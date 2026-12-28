@@ -10,6 +10,10 @@ repository, and this says what that is for.
 In the maintainer's words: "a sidecar coding buddy that will help agents and humans produce
 better code, with better architecture, better CI/CD and more efficient modular development".
 
+[28 December research on pstack, gstack and Matt Pocock’s skills](agent-workflows-and-ci-2026-12-28.md)
+includes a reproducible missed test, a refactoring experiment and measured CI waiting times.
+The phase order below still applies.
+
 ## What to do next — 22 November 2026
 
 1. **Check one real prediction.** The nightly backend test recording succeeded on 22 November.

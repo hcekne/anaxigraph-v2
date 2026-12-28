@@ -1,0 +1,1931 @@
+{
+  "date": "2026-12-28",
+  "source_revision": "8ebbc965802534297304cae2ed517a4f28bca9f7",
+  "source_version": "1.1.0",
+  "project": "AnaxiGraph V2",
+  "ci": {
+    "basis": "GitHub Actions ci.yml main pushes, first attempt. Workflow seconds from created_at to updated_at. Job and step durations from started_at to completed_at. Python 3.12 finished last on every run. No simulated time is included.",
+    "runs": [
+      {
+        "commit": "8ebbc965802534297304cae2ed517a4f28bca9f7",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/45425590808",
+        "created": "2026-11-24T15:26:46Z",
+        "workflow_seconds": 434,
+        "python_311_seconds": 245,
+        "python_312_seconds": 429,
+        "finish_gap_seconds": 184,
+        "python_312_install_seconds": 2,
+        "python_312_combined_seconds": 318,
+        "python_312_drift_seconds": 83,
+        "python_312_wheel_check_seconds": 12
+      },
+      {
+        "commit": "e08d2661f233e81773795995deee013f414d0ae4",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/45179041629",
+        "created": "2026-11-23T12:56:31Z",
+        "workflow_seconds": 484,
+        "python_311_seconds": 317,
+        "python_312_seconds": 481,
+        "finish_gap_seconds": 164,
+        "python_312_install_seconds": 3,
+        "python_312_combined_seconds": 358,
+        "python_312_drift_seconds": 94,
+        "python_312_wheel_check_seconds": 11
+      },
+      {
+        "commit": "3352e3783308f12c89bf85cd9cb075e987de8fe0",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/45083760708",
+        "created": "2026-11-22T23:32:03Z",
+        "workflow_seconds": 479,
+        "python_311_seconds": 290,
+        "python_312_seconds": 476,
+        "finish_gap_seconds": 186,
+        "python_312_install_seconds": 3,
+        "python_312_combined_seconds": 355,
+        "python_312_drift_seconds": 94,
+        "python_312_wheel_check_seconds": 12
+      },
+      {
+        "commit": "1115aba1a4b2ac455e28d968afc9d9a485608ff4",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/45082635558",
+        "created": "2026-11-22T23:19:35Z",
+        "workflow_seconds": 472,
+        "python_311_seconds": 237,
+        "python_312_seconds": 469,
+        "finish_gap_seconds": 231,
+        "python_312_install_seconds": 4,
+        "python_312_combined_seconds": 353,
+        "python_312_drift_seconds": 92,
+        "python_312_wheel_check_seconds": 12
+      },
+      {
+        "commit": "5eb24eb47a7cb552cc9771c6f7f4dc6d1424264a",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/45037685839",
+        "created": "2026-11-22T15:19:46Z",
+        "workflow_seconds": 479,
+        "python_311_seconds": 361,
+        "python_312_seconds": 475,
+        "finish_gap_seconds": 114,
+        "python_312_install_seconds": 3,
+        "python_312_combined_seconds": 358,
+        "python_312_drift_seconds": 93,
+        "python_312_wheel_check_seconds": 12
+      },
+      {
+        "commit": "6f94f1007a93c074b3c4b6aa7866178c22ca2f68",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/44637346144",
+        "created": "2026-11-19T23:24:09Z",
+        "workflow_seconds": 507,
+        "python_311_seconds": 353,
+        "python_312_seconds": 503,
+        "finish_gap_seconds": 150,
+        "python_312_install_seconds": 4,
+        "python_312_combined_seconds": 375,
+        "python_312_drift_seconds": 99,
+        "python_312_wheel_check_seconds": 13
+      },
+      {
+        "commit": "bdb0ed4557c65a06e0016f7c824f5bc903f47ecf",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/44428944095",
+        "created": "2026-11-19T00:25:58Z",
+        "workflow_seconds": 496,
+        "python_311_seconds": 341,
+        "python_312_seconds": 491,
+        "finish_gap_seconds": 151,
+        "python_312_install_seconds": 3,
+        "python_312_combined_seconds": 367,
+        "python_312_drift_seconds": 95,
+        "python_312_wheel_check_seconds": 12
+      },
+      {
+        "commit": "3bc289657b6efc23e97db0c1639af9ee6bc390a4",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/44371078916",
+        "created": "2026-11-18T18:33:52Z",
+        "workflow_seconds": 472,
+        "python_311_seconds": 314,
+        "python_312_seconds": 469,
+        "finish_gap_seconds": 154,
+        "python_312_install_seconds": 3,
+        "python_312_combined_seconds": 356,
+        "python_312_drift_seconds": 87,
+        "python_312_wheel_check_seconds": 11
+      },
+      {
+        "commit": "d5f9a660f49f63e52580d9de33f69521713c4e90",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/44359646899",
+        "created": "2026-11-18T17:31:37Z",
+        "workflow_seconds": 509,
+        "python_311_seconds": 260,
+        "python_312_seconds": 506,
+        "finish_gap_seconds": 246,
+        "python_312_install_seconds": 6,
+        "python_312_combined_seconds": 377,
+        "python_312_drift_seconds": 99,
+        "python_312_wheel_check_seconds": 13
+      },
+      {
+        "commit": "d7cbdb2f69dcf21d3c7400020e1b1f2ecc3529b4",
+        "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/44359475802",
+        "created": "2026-11-18T17:30:42Z",
+        "workflow_seconds": 478,
+        "python_311_seconds": 315,
+        "python_312_seconds": 474,
+        "finish_gap_seconds": 158,
+        "python_312_install_seconds": 4,
+        "python_312_combined_seconds": 352,
+        "python_312_drift_seconds": 93,
+        "python_312_wheel_check_seconds": 12
+      }
+    ]
+  },
+  "test_reach": {
+    "basis": "Each of the 70 most recent first-parent changes touching suite scope replayed against the named unit test record. The left_out count compares with known observations only.",
+    "run": 45425590808,
+    "commits": [
+      "1115aba1a",
+      "5eb24eb47",
+      "bdb0ed455",
+      "d7cbdb2f6",
+      "f61366c86",
+      "c6b0846ab",
+      "a777587f5",
+      "13428f023",
+      "e37060976",
+      "816381d5a",
+      "d40002d13",
+      "15225470f",
+      "6ba0f8c45",
+      "62598e7a1",
+      "ad4497edf",
+      "4f59124a3",
+      "fd3aa3226",
+      "f9c5be491",
+      "efb92981f",
+      "b4d4b82eb",
+      "cfdadf109",
+      "c2dcd2315",
+      "f0dc4cd26",
+      "5c8933df5",
+      "969a72020",
+      "e6aa01a88",
+      "a58a5fec6",
+      "34e5ff038",
+      "187de1332",
+      "d3f9c5ad1",
+      "640f76f3e",
+      "a7fa7f0df",
+      "6a25fe663",
+      "988b42592",
+      "6e6a0157c",
+      "21f8fc94e",
+      "f1c6d3203",
+      "e7f494b48",
+      "e4e059b22",
+      "e2ae5224c",
+      "b5ddb61f1",
+      "26a864976",
+      "072e50cd6",
+      "c98400d38",
+      "746037a72",
+      "d75e1588d",
+      "babebd859",
+      "efcd6ed6f",
+      "8b8e6c033",
+      "a89ea3ac8",
+      "21035f9e4",
+      "2afdf7ad0",
+      "2192d542c",
+      "adbe1c267",
+      "5e804ba6c",
+      "103f26461",
+      "e3df627cf",
+      "00b95c6dd",
+      "288713e2c",
+      "88c219841",
+      "6dbd18521",
+      "f4609aa7f",
+      "856646b82",
+      "c0f6522a1",
+      "c14113d5d",
+      "2eae228bf",
+      "cd9e3a843",
+      "f285511af",
+      "35c996abc",
+      "a669e17d4"
+    ],
+    "records": [
+      {
+        "artifact": "unit-test-record-3.12",
+        "tests": 73,
+        "selection": {
+          "median": 0.969,
+          "mean": 0.9249571428571428,
+          "nearly_all": 47,
+          "under_fifth": 0,
+          "whole_suite": 14,
+          "left_out": 0
+        },
+        "always": {
+          "share": 0.7902589515619686,
+          "test_files": 33,
+          "rules": {
+            "tests with no recorded input": 0.0005635718797065539,
+            "tests that started another process": 0.42610406646261484,
+            "tests of code that started another process": 0.4177330806976631
+          },
+          "whole_suite_because": []
+        },
+        "optimistic_process_visibility": {
+          "change": "the recording sees inside the tests that start another program",
+          "kind": "attributed",
+          "median": 0.969,
+          "mean": 0.7136,
+          "nearly_all": 44,
+          "under_fifth": 19
+        }
+      },
+      {
+        "artifact": "unit-test-record-3.11",
+        "tests": 73,
+        "selection": {
+          "median": 0.9684999999999999,
+          "mean": 0.925,
+          "nearly_all": 46,
+          "under_fifth": 0,
+          "whole_suite": 14,
+          "left_out": 0
+        },
+        "always": {
+          "share": 0.7906324488123255,
+          "test_files": 33,
+          "rules": {
+            "tests with no recorded input": 0.0009173553097578031,
+            "tests that started another process": 0.4274950936529539,
+            "tests of code that started another process": 0.4176598416434195
+          },
+          "whole_suite_because": []
+        },
+        "optimistic_process_visibility": {
+          "change": "the recording sees inside the tests that start another program",
+          "kind": "attributed",
+          "median": 0.9684999999999999,
+          "mean": 0.7045714285714285,
+          "nearly_all": 44,
+          "under_fifth": 19
+        }
+      }
+    ]
+  },
+  "test_suggestions": {
+    "basis": "Subset of the 70 that modified an existing tests/test_*.py or experiments/**/test_*.py. Each title was used against the parent checkout. Modified test files are a proxy for relevance. This does not measure correctness, live failures or permission to skip tests.",
+    "brief": "First three tests from prepare_change at the parent, with no model reviews or test recordings.",
+    "names": "BM25 over path and test function names of existing tests/test_*.py and experiments/**/test_*.py. Each distinct query word scores once. Rank positive scores, descending. Break ties by path ascending.",
+    "token_pattern": "[a-z][a-z0-9]{2,}",
+    "lowercase": true,
+    "k1": 1.5,
+    "b": 0.75,
+    "stop_words": [
+      "the",
+      "and",
+      "for",
+      "with",
+      "from",
+      "into",
+      "that",
+      "this",
+      "when",
+      "only",
+      "keep",
+      "verify",
+      "add",
+      "use",
+      "support",
+      "make",
+      "after",
+      "before",
+      "then",
+      "their",
+      "its",
+      "are",
+      "not",
+      "all",
+      "change",
+      "improve",
+      "implement",
+      "should",
+      "existing"
+    ],
+    "mix": "Take the first three unique paths from the first two brief results, names, then remaining brief results, in that order.",
+    "hits_in_first": {
+      "brief": 3,
+      "names": 11,
+      "mix": 3
+    },
+    "hits_in_first_three": {
+      "brief": 7,
+      "names": 19,
+      "mix": 16
+    },
+    "cases": [
+      {
+        "sha": "bdb0ed455",
+        "task": "Only the workflows of the job that runs a suite count as its CI setup",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "tests/test_ci_evidence.py",
+          "tests/test_delivery_analysis.py",
+          "tests/test_delivery_application.py"
+        ],
+        "names": [
+          "tests/test_test_selection.py",
+          "tests/test_architecture_workflows.py",
+          "tests/test_ci_evidence.py"
+        ],
+        "mix": [
+          "tests/test_ci_evidence.py",
+          "tests/test_delivery_analysis.py",
+          "tests/test_test_selection.py"
+        ]
+      },
+      {
+        "sha": "d7cbdb2f6",
+        "task": "Attribute measured code outside the suite's folders; trial: follow fields",
+        "actual": [
+          "experiments/real_repository/test_interface_picking.py",
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/real_repository/test_interface_picking.py",
+          "tests/test_python_dependency_facts.py",
+          "experiments/architecture_quality/test_campaign.py"
+        ],
+        "names": [
+          "tests/test_boundaries.py",
+          "tests/test_test_selection.py",
+          "tests/test_quality.py"
+        ],
+        "mix": [
+          "experiments/real_repository/test_interface_picking.py",
+          "tests/test_python_dependency_facts.py",
+          "tests/test_boundaries.py"
+        ]
+      },
+      {
+        "sha": "f61366c86",
+        "task": "Say what a plan's files cost in tests, and guard the process rule",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_process_guard.py",
+          "experiments/real_repository/test_reach_report.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_process_guard.py",
+          "tests/test_incremental_map.py",
+          "tests/test_task_freshness.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_process_guard.py",
+          "tests/test_incremental_map.py"
+        ]
+      },
+      {
+        "sha": "c6b0846ab",
+        "task": "Make a recording say what it is worth, and stop three causes of over-picking",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/real_repository/test_interface_picking.py",
+          "experiments/real_repository/test_reach_report.py",
+          "experiments/snow_rankings/test_adjudication.py"
+        ],
+        "names": [
+          "experiments/real_repository/test_interface_picking.py",
+          "tests/test_test_selection.py",
+          "tests/test_real_layouts.py"
+        ],
+        "mix": [
+          "experiments/real_repository/test_interface_picking.py",
+          "experiments/real_repository/test_reach_report.py",
+          "tests/test_test_selection.py"
+        ]
+      },
+      {
+        "sha": "a777587f5",
+        "task": "Tell an agent what a change to each likely owner costs in tests",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/owner_replay/test_replay.py",
+          "tests/test_http_mcp.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_real_layouts.py",
+          "tests/test_owner_retrieval.py",
+          "experiments/real_repository/test_reach_report.py"
+        ],
+        "mix": [
+          "experiments/owner_replay/test_replay.py",
+          "tests/test_http_mcp.py",
+          "tests/test_real_layouts.py"
+        ]
+      },
+      {
+        "sha": "13428f023",
+        "task": "Measure picking by changed names: 2 points, so it does not ship",
+        "actual": [
+          "experiments/real_repository/test_reach_report.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py"
+        ],
+        "names": [
+          "tests/test_extension_points.py",
+          "tests/test_behavior_contracts.py",
+          "tests/test_portable_context.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_extension_points.py"
+        ]
+      },
+      {
+        "sha": "ad4497edf",
+        "task": "Index behavior identities without repository-sized regex compilation",
+        "actual": [
+          "tests/test_behavior_contracts.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_behavior_contracts.py",
+          "experiments/architecture_quality/test_campaign.py"
+        ],
+        "names": [
+          "tests/test_analysis_scaling.py",
+          "tests/test_task_freshness.py",
+          "tests/test_inert_modules.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_behavior_contracts.py",
+          "tests/test_analysis_scaling.py"
+        ]
+      },
+      {
+        "sha": "4f59124a3",
+        "task": "Capture new review work without losing frozen workflow identity",
+        "actual": [
+          "tests/test_application.py",
+          "tests/test_pattern_screening.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_discovery.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_coupled.py"
+        ],
+        "names": [
+          "tests/test_ci_context.py",
+          "tests/test_architecture_workflows.py",
+          "tests/test_indexing.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_discovery.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_ci_context.py"
+        ]
+      },
+      {
+        "sha": "f9c5be491",
+        "task": "Keep compatible architecture advice and its decisions available",
+        "actual": [
+          "tests/test_review_scope.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_implementation.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_pattern_decisions.py",
+          "tests/test_architecture_decisions.py",
+          "tests/test_architecture_workflows.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_implementation.py",
+          "tests/test_pattern_decisions.py"
+        ]
+      },
+      {
+        "sha": "efb92981f",
+        "task": "Keep validation on one snapshot and remove duplicate graph work",
+        "actual": [
+          "tests/test_child_recording.py",
+          "tests/test_ci_evidence.py",
+          "tests/test_graph_views.py",
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_graph_views.py",
+          "tests/test_storage.py",
+          "tests/test_dashboard_scans.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "tests/test_graph_views.py"
+        ]
+      },
+      {
+        "sha": "cfdadf109",
+        "task": "Recognize source-supported tests without dropping runtime consumers",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_architecture_followthrough.py",
+          "experiments/feature_drift/test_scenarios.py",
+          "tests/test_test_selection.py"
+        ],
+        "mix": [
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_architecture_followthrough.py"
+        ]
+      },
+      {
+        "sha": "c2dcd2315",
+        "task": "Fix explicit owner witnesses and bind replay to the imported runtime",
+        "actual": [
+          "experiments/owner_replay/test_replay.py",
+          "tests/test_owner_retrieval.py"
+        ],
+        "brief": [
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/owner_replay/test_replay.py"
+        ],
+        "names": [
+          "experiments/owner_replay/test_replay.py",
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/feature_drift/test_scenarios.py"
+        ],
+        "mix": [
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/owner_replay/test_replay.py",
+          "experiments/feature_drift/test_scenarios.py"
+        ]
+      },
+      {
+        "sha": "f0dc4cd26",
+        "task": "Keep new architectural findings visible and reuse graph comparison views",
+        "actual": [
+          "tests/test_compact_interaction.py",
+          "tests/test_interfaces.py"
+        ],
+        "brief": [
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_implementation.py"
+        ],
+        "names": [
+          "tests/test_ci_context.py",
+          "tests/test_plan_batches.py",
+          "tests/test_behavior_contracts.py"
+        ],
+        "mix": [
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_ci_context.py"
+        ]
+      },
+      {
+        "sha": "5c8933df5",
+        "task": "Pin new dashboard changes to the captured working files",
+        "actual": [
+          "tests/test_task_freshness.py"
+        ],
+        "brief": [
+          "tests/test_ci_evidence.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_delivery_application.py",
+          "tests/test_http_security.py",
+          "tests/test_ci_evidence.py"
+        ],
+        "mix": [
+          "tests/test_ci_evidence.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_delivery_application.py"
+        ]
+      },
+      {
+        "sha": "969a72020",
+        "task": "Retain test consumers of warm cached and dynamically executed Python source",
+        "actual": [
+          "tests/test_child_recording.py",
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_python_dependency_facts.py",
+          "experiments/declared_ci/test_ci_obligations.py"
+        ],
+        "names": [
+          "tests/test_indexing.py",
+          "tests/test_child_recording.py",
+          "experiments/owner_replay/test_replay.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_python_dependency_facts.py",
+          "tests/test_indexing.py"
+        ]
+      },
+      {
+        "sha": "e6aa01a88",
+        "task": "Persist task plan decisions across resumable batches and source edits",
+        "actual": [
+          "tests/test_architecture_decisions.py",
+          "tests/test_architecture_followthrough.py",
+          "tests/test_extension_points.py",
+          "tests/test_pattern_decisions.py"
+        ],
+        "brief": [
+          "tests/test_http_mcp.py",
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_http_security.py"
+        ],
+        "names": [
+          "tests/test_architecture_decisions.py",
+          "tests/test_task_freshness.py",
+          "tests/test_pattern_decisions.py"
+        ],
+        "mix": [
+          "tests/test_http_mcp.py",
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_architecture_decisions.py"
+        ]
+      },
+      {
+        "sha": "187de1332",
+        "task": "Give source-aware reviews verified scoped implementation without storage duplication",
+        "actual": [
+          "tests/test_architecture_scouts.py",
+          "tests/test_pattern_screening.py",
+          "tests/test_workflows.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_storage.py",
+          "experiments/architecture_quality/test_review.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "tests/test_behavior_contracts.py"
+        ]
+      },
+      {
+        "sha": "d3f9c5ad1",
+        "task": "Keep unobserved Python startup effects in test scope",
+        "actual": [
+          "tests/test_child_recording.py",
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/owner_replay/test_scoring.py",
+          "tests/test_python_dependency_facts.py"
+        ],
+        "names": [
+          "experiments/snow_rankings/test_adjudication.py",
+          "experiments/architecture_quality/test_coupled.py",
+          "tests/test_delivery_workflows.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/snow_rankings/test_adjudication.py"
+        ]
+      },
+      {
+        "sha": "640f76f3e",
+        "task": "Use delivered response contracts to project saved analysis results",
+        "actual": [
+          "tests/test_inert_modules.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_workflow_execution.py",
+          "tests/test_interfaces.py",
+          "tests/test_delivery_analysis.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "tests/test_workflow_execution.py"
+        ]
+      },
+      {
+        "sha": "a7fa7f0df",
+        "task": "Retain test consumers through caches across module boundaries",
+        "actual": [
+          "tests/test_child_recording.py"
+        ],
+        "brief": [
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_real_layouts.py",
+          "experiments/google_transfer/test_hypotheses.py",
+          "tests/test_boundaries.py"
+        ],
+        "mix": [
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_real_layouts.py"
+        ]
+      },
+      {
+        "sha": "6a25fe663",
+        "task": "Widen test selection for shared ancestor dependencies and CI setup",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/declared_ci/test_ci_obligations.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_boundaries.py",
+          "experiments/declared_ci/test_ci_policy.py",
+          "tests/test_ci_context.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/declared_ci/test_ci_obligations.py",
+          "tests/test_boundaries.py"
+        ]
+      },
+      {
+        "sha": "988b42592",
+        "task": "Attribute completed Python child reads with bounded recording receipts",
+        "actual": [
+          "tests/test_boundaries.py",
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_interfaces.py",
+          "tests/test_test_selection.py",
+          "tests/test_evidence.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "tests/test_interfaces.py"
+        ]
+      },
+      {
+        "sha": "6e6a0157c",
+        "task": "Expose recorded test coupling in module inspection and dashboard",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "tests/test_http_mcp.py",
+          "tests/test_http_security.py",
+          "experiments/dashboard_evals/validation.test.cjs"
+        ],
+        "names": [
+          "experiments/owner_replay/test_scoring.py",
+          "tests/test_screened_workflows.py",
+          "tests/test_application.py"
+        ],
+        "mix": [
+          "tests/test_http_mcp.py",
+          "tests/test_http_security.py",
+          "experiments/owner_replay/test_scoring.py"
+        ]
+      },
+      {
+        "sha": "21f8fc94e",
+        "task": "Qualify shadow comparisons and retain measured process-helper consumers",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_fault_probes.py",
+          "experiments/feature_drift/test_process_guard.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_report.py",
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_transport.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_fault_probes.py",
+          "experiments/feature_drift/test_process_guard.py",
+          "experiments/feature_drift/test_report.py"
+        ]
+      },
+      {
+        "sha": "f1c6d3203",
+        "task": "Isolate nested coverage runs in recorded CI execution",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/declared_ci/test_ci_validation_gate.py",
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_ci_validation_interfaces.py"
+        ],
+        "names": [
+          "tests/test_architecture_workflows.py",
+          "tests/test_indexing.py",
+          "tests/test_owner_retrieval.py"
+        ],
+        "mix": [
+          "experiments/declared_ci/test_ci_validation_gate.py",
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_architecture_workflows.py"
+        ]
+      },
+      {
+        "sha": "e7f494b48",
+        "task": "Bind test recordings to source, completed workers and report bytes",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_review.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_evidence.py",
+          "experiments/snow_rankings/test_launcher.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_review.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_evidence.py"
+        ]
+      },
+      {
+        "sha": "e4e059b22",
+        "task": "Keep selector experiment qualification outside the product API",
+        "actual": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "tests/test_ci_validation_interfaces.py",
+          "tests/test_delivery_application.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "names": [
+          "tests/test_workflow_recovery.py",
+          "tests/test_ci_evidence.py",
+          "tests/test_http_security.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "tests/test_workflow_recovery.py"
+        ]
+      },
+      {
+        "sha": "e2ae5224c",
+        "task": "Preserve unknown process impact and compare shadow failures per testcase",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "names": [
+          "experiments/snow_rankings/test_harness.py",
+          "tests/test_portable.py",
+          "experiments/feature_drift/test_preparation.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/snow_rankings/test_harness.py"
+        ]
+      },
+      {
+        "sha": "b5ddb61f1",
+        "task": "Record the measured selection results, and tell git commands that cannot read the checkout",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "tests/test_portable.py",
+          "tests/test_portable_context.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_test_selection.py",
+          "tests/test_scan_publication.py",
+          "tests/test_architecture_portability.py"
+        ],
+        "mix": [
+          "tests/test_portable.py",
+          "tests/test_portable_context.py",
+          "tests/test_test_selection.py"
+        ]
+      },
+      {
+        "sha": "26a864976",
+        "task": "Compare binary files, and treat a dependency list as every test's input",
+        "actual": [
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_trial_application.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_evidence.py",
+          "experiments/snow_rankings/test_harness.py",
+          "tests/test_application.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_trial_application.py",
+          "tests/test_evidence.py"
+        ]
+      },
+      {
+        "sha": "072e50cd6",
+        "task": "Pick tests from what a run read and loaded, not only what it executed",
+        "actual": [
+          "tests/test_boundaries.py",
+          "tests/test_test_selection.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "names": [
+          "tests/test_test_selection.py",
+          "tests/test_real_layouts.py",
+          "tests/test_incremental_map.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_test_selection.py"
+        ]
+      },
+      {
+        "sha": "746037a72",
+        "task": "Retire the declared-input CI planner from the product",
+        "actual": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "experiments/google_transfer/test_hypotheses.py",
+          "tests/test_ci_context.py",
+          "tests/test_ci_obligations.py",
+          "tests/test_delivery_application.py",
+          "tests/test_delivery_workflows.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py",
+          "experiments/google_transfer/test_hypotheses.py"
+        ],
+        "names": [
+          "tests/test_workflow_recovery.py",
+          "tests/test_analysis_scaling.py",
+          "tests/test_ci_obligations.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py",
+          "tests/test_workflow_recovery.py"
+        ]
+      },
+      {
+        "sha": "d75e1588d",
+        "task": "Pick tests from a recorded run, and everything when it cannot tell",
+        "actual": [
+          "tests/test_delivery_application.py",
+          "tests/test_delivery_workflows.py",
+          "tests/test_interfaces.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "names": [
+          "tests/test_architecture_workflows.py",
+          "experiments/architecture_quality/test_transport.py",
+          "experiments/feature_drift/test_report.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_architecture_workflows.py"
+        ]
+      },
+      {
+        "sha": "babebd859",
+        "task": "Call a family only what shares an interface, and advise instead of gating",
+        "actual": [
+          "tests/test_architecture_followthrough.py",
+          "tests/test_compact_interaction.py",
+          "tests/test_extension_points.py",
+          "tests/test_http_mcp.py",
+          "tests/test_interfaces.py"
+        ],
+        "brief": [
+          "tests/test_extension_points.py",
+          "tests/test_python_dependency_facts.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_extension_points.py",
+          "tests/test_real_layouts.py",
+          "tests/test_incremental_map.py"
+        ],
+        "mix": [
+          "tests/test_extension_points.py",
+          "tests/test_python_dependency_facts.py",
+          "tests/test_real_layouts.py"
+        ]
+      },
+      {
+        "sha": "efcd6ed6f",
+        "task": "Read JavaScript and TypeScript into the same per-file facts",
+        "actual": [
+          "experiments/feature_drift/test_process_guard.py",
+          "experiments/google_transfer/test_hypotheses.py",
+          "tests/test_ci_context.py",
+          "tests/test_delivery_analysis.py",
+          "tests/test_indexing.py",
+          "tests/test_portable_context.py",
+          "tests/test_real_layouts.py"
+        ],
+        "brief": [
+          "tests/test_architecture_charter.py",
+          "tests/test_portable.py",
+          "tests/test_portable_context.py"
+        ],
+        "names": [
+          "tests/test_incremental_map.py",
+          "tests/test_boundaries.py",
+          "tests/test_storage.py"
+        ],
+        "mix": [
+          "tests/test_architecture_charter.py",
+          "tests/test_portable.py",
+          "tests/test_incremental_map.py"
+        ]
+      },
+      {
+        "sha": "8b8e6c033",
+        "task": "Read one file per edit, keep one record per file, and never refuse a changed checkout",
+        "actual": [
+          "tests/test_application.py",
+          "tests/test_architecture_followthrough.py",
+          "tests/test_dashboard_scans.py",
+          "tests/test_delivery_application.py",
+          "tests/test_integration_audit.py",
+          "tests/test_owner_retrieval.py",
+          "tests/test_storage.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "tests/test_storage.py",
+          "tests/test_portable.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ]
+      },
+      {
+        "sha": "103f26461",
+        "task": "Repair a rejected model output once instead of failing the stage",
+        "actual": [
+          "tests/test_workflow_observability.py",
+          "tests/test_workflows.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "names": [
+          "tests/test_workflows.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_workflow_recovery.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "tests/test_workflows.py"
+        ]
+      },
+      {
+        "sha": "e3df627cf",
+        "task": "Run anaxi_evals tracks through the feature-drift runner",
+        "actual": [
+          "experiments/feature_drift/test_scenarios.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "names": [
+          "experiments/feature_drift/tracks/aetherloom/seed/tests/test_health.py",
+          "experiments/feature_drift/tracks/chronoweave/seed/tests/test_health.py",
+          "experiments/feature_drift/test_fault_probes.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/tracks/aetherloom/seed/tests/test_health.py"
+        ]
+      },
+      {
+        "sha": "288713e2c",
+        "task": "Avoid redundant automatic sandbox masks under explicit private roots",
+        "actual": [
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_executor_policy.py",
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_review.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/feature_drift/test_executor_policy.py"
+        ]
+      },
+      {
+        "sha": "88c219841",
+        "task": "Adapt selective refresh integration to durable preparation receipts",
+        "actual": [
+          "tests/test_selective_refresh.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_preparation.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py"
+        ],
+        "names": [
+          "tests/test_selective_refresh.py",
+          "tests/test_integration_audit.py",
+          "tests/test_dashboard_scans.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_preparation.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_selective_refresh.py"
+        ]
+      },
+      {
+        "sha": "6dbd18521",
+        "task": "Record ChronoWeave outcomes and qualify isolated pilot preparation",
+        "actual": [
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_discovery.py",
+          "experiments/architecture_quality/test_coupled.py"
+        ],
+        "names": [
+          "experiments/architecture_quality/test_transport.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "tests/test_integration_audit.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_discovery.py",
+          "experiments/architecture_quality/test_transport.py"
+        ]
+      },
+      {
+        "sha": "f4609aa7f",
+        "task": "Keep data-label exemptions limited to lowercase words",
+        "actual": [
+          "tests/test_behavior_contracts.py"
+        ],
+        "brief": [
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/feature_drift/scenario/hidden/conftest.py",
+          "experiments/feature_drift/scenario/hidden/probe_1.py"
+        ],
+        "names": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_quality.py",
+          "tests/test_task_freshness.py"
+        ],
+        "mix": [
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/feature_drift/scenario/hidden/conftest.py",
+          "tests/test_behavior_contracts.py"
+        ]
+      },
+      {
+        "sha": "856646b82",
+        "task": "Distinguish observable data labels from helper names",
+        "actual": [
+          "tests/test_behavior_contracts.py"
+        ],
+        "brief": [
+          "tests/test_extension_points.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_quality.py",
+          "tests/test_ci_policy.py",
+          "experiments/google_transfer/test_hypotheses.py"
+        ],
+        "mix": [
+          "tests/test_extension_points.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_quality.py"
+        ]
+      },
+      {
+        "sha": "c0f6522a1",
+        "task": "Encode CI evidence sets as bounded lossless ranges",
+        "actual": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "tests/test_ci_obligations.py"
+        ],
+        "brief": [
+          "tests/test_ci_evidence.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_ci_evidence.py",
+          "tests/test_evidence.py",
+          "tests/test_interfaces.py"
+        ],
+        "mix": [
+          "tests/test_ci_evidence.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_evidence.py"
+        ]
+      },
+      {
+        "sha": "c14113d5d",
+        "task": "Format MCP telemetry regression fixture",
+        "actual": [
+          "experiments/feature_drift/test_session_logging.py"
+        ],
+        "brief": [
+          "tests/test_http_mcp.py",
+          "tests/test_architecture_workflows.py",
+          "tests/test_ci_validation_interfaces.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_fault_probes.py",
+          "tests/test_task_freshness.py",
+          "tests/test_http_mcp.py"
+        ],
+        "mix": [
+          "tests/test_http_mcp.py",
+          "tests/test_architecture_workflows.py",
+          "experiments/feature_drift/test_fault_probes.py"
+        ]
+      },
+      {
+        "sha": "2eae228bf",
+        "task": "Count failed MCP statuses in benchmark telemetry",
+        "actual": [
+          "experiments/feature_drift/test_session_logging.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_audit.py",
+          "tests/test_http_mcp.py",
+          "experiments/feature_drift/scenario/hidden/conftest.py"
+        ],
+        "names": [
+          "experiments/snow_rankings/test_launcher.py",
+          "tests/test_quality.py",
+          "tests/test_http_mcp.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_audit.py",
+          "tests/test_http_mcp.py",
+          "experiments/snow_rankings/test_launcher.py"
+        ]
+      },
+      {
+        "sha": "cd9e3a843",
+        "task": "Preflight benchmark local concurrency with externally blocked networking",
+        "actual": [
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_scenarios.py",
+          "experiments/feature_drift/test_session_logging.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "experiments/snow_rankings/test_launcher.py",
+          "experiments/architecture_quality/test_transport.py",
+          "tests/test_selective_refresh.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/snow_rankings/test_launcher.py"
+        ]
+      },
+      {
+        "sha": "f285511af",
+        "task": "Distinguish comparison means from recorded experiment cost sums",
+        "actual": [
+          "experiments/feature_drift/test_report.py"
+        ],
+        "brief": [
+          "tests/test_delivery_analysis.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_report.py",
+          "tests/test_delivery_application.py"
+        ],
+        "mix": [
+          "tests/test_delivery_analysis.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/feature_drift/test_continuation.py"
+        ]
+      },
+      {
+        "sha": "35c996abc",
+        "task": "Include verification resource policy in frozen-scenario test fixtures",
+        "actual": [
+          "experiments/feature_drift/test_scenarios.py"
+        ],
+        "brief": [
+          "experiments/architecture_quality/test_discovery.py",
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/architecture_quality/test_campaign.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_report.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/feature_drift/scenario/seed/tests/test_health.py"
+        ],
+        "mix": [
+          "experiments/architecture_quality/test_discovery.py",
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_report.py"
+        ]
+      },
+      {
+        "sha": "a669e17d4",
+        "task": "Recover evaluator mutations durably and contain verification processes",
+        "actual": [
+          "experiments/feature_drift/test_continuation.py"
+        ],
+        "brief": [
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_session_logging.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_report.py",
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_mapping_reliability.py"
+        ],
+        "mix": [
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_report.py"
+        ]
+      }
+    ]
+  },
+  "focused_check": {
+    "command": "uv run pytest -p no:cacheprovider -q tests/test_workflow_limits.py -k unsupported_reasoning --tb=short",
+    "basis": "Local Python 3.12.15. Five runs per copy under concurrent load, reversing order each round. Wall seconds including uv setup. v2 and split passed all three cases each time. fault failed exactly the invalid unlimited case each time.",
+    "seconds": {
+      "v2": [
+        1.248,
+        1.317,
+        1.095,
+        1.494,
+        1.207
+      ],
+      "split": [
+        1.188,
+        1.063,
+        1.069,
+        1.233,
+        1.121
+      ],
+      "fault": [
+        1.581,
+        1.459,
+        1.407,
+        1.269,
+        1.234
+      ]
+    }
+  },
+  "configuration_experiment": {
+    "basis": "Three disposable checkouts at the source revision on local Python 3.12.15. The split moves configured_model and reasoning_effort unchanged to workflows/worker_config.py, imported by both engine and providers. The fault also accepts unlimited as a Codex effort. Each ran all tests under tests/. The two good copies provided separate verified records. The fault run supplied JUnit and reads against the split record. The shared weights are durations from unit-test-record-3.12 in the cited hosted run.",
+    "results": {
+      "v2": {
+        "run": {
+          "tests": 1134,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_files": 73,
+        "process_modules": [
+          "src/anaxigraph/workflows/providers.py"
+        ],
+        "always_selected": [
+          "tests/test_architecture_decisions.py",
+          "tests/test_architecture_portability.py",
+          "tests/test_architecture_workflows.py",
+          "tests/test_behavior_contracts.py",
+          "tests/test_change_observations.py",
+          "tests/test_child_recording.py",
+          "tests/test_ci_context.py",
+          "tests/test_dashboard_loading.py",
+          "tests/test_delivery_application.py",
+          "tests/test_delivery_workflows.py",
+          "tests/test_documentation_consumers.py",
+          "tests/test_drift_benchmark.py",
+          "tests/test_incremental_review_reuse.py",
+          "tests/test_inert_modules.py",
+          "tests/test_mapping_reliability.py",
+          "tests/test_plan_batches.py",
+          "tests/test_portable.py",
+          "tests/test_portable_context.py",
+          "tests/test_repositories.py",
+          "tests/test_request_capture.py",
+          "tests/test_review_implementation.py",
+          "tests/test_screened_retention.py",
+          "tests/test_screened_workflows.py",
+          "tests/test_selection_delivery.py",
+          "tests/test_selective_refresh.py",
+          "tests/test_task_freshness.py",
+          "tests/test_test_roles.py",
+          "tests/test_test_selection.py",
+          "tests/test_workflow_execution.py",
+          "tests/test_workflow_limits.py",
+          "tests/test_workflow_observability.py",
+          "tests/test_workflow_recovery.py",
+          "tests/test_workflows.py"
+        ],
+        "always_share_hosted_weights": 0.79026
+      },
+      "split": {
+        "run": {
+          "tests": 1135,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_files": 73,
+        "process_modules": [
+          "src/anaxigraph/workflows/providers.py"
+        ],
+        "always_selected": [
+          "tests/test_change_observations.py",
+          "tests/test_child_recording.py",
+          "tests/test_dashboard_loading.py",
+          "tests/test_documentation_consumers.py",
+          "tests/test_drift_benchmark.py",
+          "tests/test_plan_batches.py",
+          "tests/test_request_capture.py",
+          "tests/test_selection_delivery.py",
+          "tests/test_task_freshness.py",
+          "tests/test_test_roles.py",
+          "tests/test_test_selection.py",
+          "tests/test_workflow_limits.py",
+          "tests/test_workflows.py"
+        ],
+        "always_share_hosted_weights": 0.42702
+      },
+      "fault": {
+        "run": {
+          "tests": 1135,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "against_split_record": {
+          "status": "selected",
+          "selected": 34,
+          "total": 73,
+          "time_share": 0.719,
+          "shadow": {
+            "evidence_status": "source-bound",
+            "missing_recorded_test_files": [],
+            "failing_test_files": 1,
+            "failing_when_recorded": 0,
+            "caught": 1,
+            "missed": []
+          }
+        }
+      }
+    },
+    "matched_history": {
+      "basis": "The 64 of 70 first-parent commits that did not touch the refactored paths. Apply identical paths and import-change classifications from the original history to both recorded layouts. Percent of the 73 test files by recorded seconds, using the same hosted Python 3.12 weights. Other checks have no weight here.",
+      "changes": [
+        {
+          "commit": "1115aba1a",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "5eb24eb47",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "bdb0ed455",
+          "original_percent": 96.94,
+          "split_percent": 96.94
+        },
+        {
+          "commit": "d7cbdb2f6",
+          "original_percent": 90.6,
+          "split_percent": 60.26
+        },
+        {
+          "commit": "f61366c86",
+          "original_percent": 96.94,
+          "split_percent": 96.94
+        },
+        {
+          "commit": "c6b0846ab",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "a777587f5",
+          "original_percent": 97.39,
+          "split_percent": 97.39
+        },
+        {
+          "commit": "13428f023",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "e37060976",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "816381d5a",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "d40002d13",
+          "original_percent": 82.56,
+          "split_percent": 47.49
+        },
+        {
+          "commit": "15225470f",
+          "original_percent": 96.94,
+          "split_percent": 96.94
+        },
+        {
+          "commit": "6ba0f8c45",
+          "original_percent": 90.72,
+          "split_percent": 60.38
+        },
+        {
+          "commit": "62598e7a1",
+          "original_percent": 94.67,
+          "split_percent": 94.67
+        },
+        {
+          "commit": "ad4497edf",
+          "original_percent": 96.19,
+          "split_percent": 96.19
+        },
+        {
+          "commit": "fd3aa3226",
+          "original_percent": 97.72,
+          "split_percent": 97.72
+        },
+        {
+          "commit": "f9c5be491",
+          "original_percent": 98.17,
+          "split_percent": 98.17
+        },
+        {
+          "commit": "efb92981f",
+          "original_percent": 97.75,
+          "split_percent": 97.75
+        },
+        {
+          "commit": "b4d4b82eb",
+          "original_percent": 97.56,
+          "split_percent": 97.56
+        },
+        {
+          "commit": "cfdadf109",
+          "original_percent": 95.92,
+          "split_percent": 95.92
+        },
+        {
+          "commit": "c2dcd2315",
+          "original_percent": 91.03,
+          "split_percent": 62.34
+        },
+        {
+          "commit": "f0dc4cd26",
+          "original_percent": 98.5,
+          "split_percent": 98.5
+        },
+        {
+          "commit": "5c8933df5",
+          "original_percent": 97.52,
+          "split_percent": 97.52
+        },
+        {
+          "commit": "969a72020",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "e6aa01a88",
+          "original_percent": 98.21,
+          "split_percent": 98.21
+        },
+        {
+          "commit": "a58a5fec6",
+          "original_percent": 95.49,
+          "split_percent": 95.49
+        },
+        {
+          "commit": "d3f9c5ad1",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "640f76f3e",
+          "original_percent": 95.45,
+          "split_percent": 95.45
+        },
+        {
+          "commit": "a7fa7f0df",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "6a25fe663",
+          "original_percent": 95.19,
+          "split_percent": 93.54
+        },
+        {
+          "commit": "6e6a0157c",
+          "original_percent": 97.56,
+          "split_percent": 97.56
+        },
+        {
+          "commit": "21f8fc94e",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "f1c6d3203",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "e7f494b48",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "e4e059b22",
+          "original_percent": 96.94,
+          "split_percent": 96.94
+        },
+        {
+          "commit": "e2ae5224c",
+          "original_percent": 96.94,
+          "split_percent": 96.94
+        },
+        {
+          "commit": "b5ddb61f1",
+          "original_percent": 90.6,
+          "split_percent": 60.26
+        },
+        {
+          "commit": "26a864976",
+          "original_percent": 97.75,
+          "split_percent": 97.75
+        },
+        {
+          "commit": "072e50cd6",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "c98400d38",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "746037a72",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "d75e1588d",
+          "original_percent": 97.75,
+          "split_percent": 97.75
+        },
+        {
+          "commit": "babebd859",
+          "original_percent": 96.98,
+          "split_percent": 96.98
+        },
+        {
+          "commit": "efcd6ed6f",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "8b8e6c033",
+          "original_percent": 99.37,
+          "split_percent": 99.37
+        },
+        {
+          "commit": "a89ea3ac8",
+          "original_percent": 100.0,
+          "split_percent": 100.0
+        },
+        {
+          "commit": "2afdf7ad0",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "2192d542c",
+          "original_percent": 95.07,
+          "split_percent": 95.07
+        },
+        {
+          "commit": "adbe1c267",
+          "original_percent": 91.78,
+          "split_percent": 90.14
+        },
+        {
+          "commit": "5e804ba6c",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "e3df627cf",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "00b95c6dd",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "288713e2c",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "88c219841",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "6dbd18521",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "f4609aa7f",
+          "original_percent": 96.19,
+          "split_percent": 96.19
+        },
+        {
+          "commit": "856646b82",
+          "original_percent": 96.19,
+          "split_percent": 96.19
+        },
+        {
+          "commit": "c0f6522a1",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "c14113d5d",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "2eae228bf",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "cd9e3a843",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        },
+        {
+          "commit": "f285511af",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "35c996abc",
+          "original_percent": 79.03,
+          "split_percent": 42.7
+        },
+        {
+          "commit": "a669e17d4",
+          "original_percent": 79.03,
+          "split_percent": 43.77
+        }
+      ]
+    }
+  }
+}
