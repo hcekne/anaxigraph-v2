@@ -438,3 +438,30 @@ def test_transferred_ci_review_rebuilds_coverage_and_repairs_the_record(
     exported = json.loads(target.read_text())["analyses"][0]
     assert exported == original | {"body": body | {"delivery_coverage": captured}}
     assert Application(root).export_record()["changed"] is False
+
+
+def test_filtered_ci_review_warns_about_gaps_before_suggestions_on_every_surface(application):
+    path = ".github/workflows/checks.yml"
+    write(
+        application.root,
+        path,
+        "jobs:\n  checks:\n    steps:\n      - run: MODE=hidden123 npm test\n",
+    )
+    request = application.analysis_request("delivery", pipeline_paths=[path])
+    identity = request["request_id"]
+    application.submit_analysis(identity, answer(request))
+    note = application.analysis_reconcile("delivery", [identity])["coverage_note"]
+    assert "Filtered" in note and "Partial evidence" in note and f"{path}:4" in note
+    assert "hidden123" not in note
+    assert application.reviews("delivery")["items"][0]["coverage_note"] == note
+    record = application.inspect("review:" + identity)["entity"]["data"]
+    assert record["coverage_note"] == note
+    assert "coverage_note" not in record["result"]
+    prepared = application.prepare_change("modify the runner")["delivery"]
+    assert prepared["coverage_note"] == note
+    assert prepared["scope_status"] == "filtered"
+    write(application.root, path, "jobs:\n  checks:\n    steps:\n      - run: npm test\n")
+    stale = application.prepare_change("modify the runner")["delivery"]
+    assert stale["status"] == "stale" and not stale.get("coverage_note")
+    assert not stale["suggestions"]
+    assert not application.reviews("delivery")["items"][0].get("coverage_note")

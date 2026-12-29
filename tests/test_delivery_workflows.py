@@ -33,6 +33,14 @@ def test_root_ci_review_needs_no_python_or_annotation_and_reuses_saved_result(tm
     first = runner.start("ci", background=False)
     assert first["status"] == "completed", first
     assert first["total_batches"] == first["completed_batches"] == 1
+    summary = first["reconciliation"]
+    assert summary["assessed_pipelines"] == 0
+    assert summary["pipeline_ids"] == ["project"]
+    assert "No CI workflow" in summary["coverage_note"]
+    brief = application.prepare_change("set up CI")["delivery"]
+    assert brief["coverage_note"] == summary["coverage_note"]
+    assert brief["coverage"]["pipeline_ids_total"] == 0
+    assert "1 pipeline" not in application.reviews("delivery")["items"][0]["summary"]
     assert application.status()["annotations"]["current"] == 0
     assert calls == ["delivery"]
     repeated = runner.start("delivery", background=False)
@@ -118,9 +126,12 @@ def test_ci_scope_filters_pipeline_evidence_while_pattern_module_scope_stays_sep
     runner = WorkflowRunner(application, provider)
     scoped = runner.start("ci", scope=[paths[0]], background=False)
     assert scoped["status"] == "completed", scoped
+    assert "Filtered" in scoped["reconciliation"]["coverage_note"]
+    assert "Partial evidence" not in scoped["reconciliation"]["coverage_note"]
     assert scopes == [[paths[0]]]
     patterns = runner.start("patterns", scope=["unit0.py"], background=False)
     assert patterns["status"] == "completed", patterns
+    assert not patterns["reconciliation"]["delivery"].get("coverage_note")
     assert scopes == [[paths[0]], paths]
 
 

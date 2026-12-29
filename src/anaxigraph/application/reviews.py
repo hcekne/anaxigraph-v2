@@ -13,7 +13,7 @@ from anaxigraph.analysis import (
 )
 from anaxigraph.analysis.architecture import reconcile_architecture
 from anaxigraph.analysis.architecture_guidance import proposals as scout_proposals
-from anaxigraph.analysis.delivery import capture_coverage, reconcile_delivery
+from anaxigraph.analysis.delivery import capture_coverage, coverage_note, reconcile_delivery
 from anaxigraph.analysis.fields import annotation_context, fingerprint
 from anaxigraph.analysis.packets import SOURCE_REVIEW_KINDS, catalogue, request_modules
 from anaxigraph.analysis.patterns import (
@@ -239,7 +239,8 @@ def _review_state(app: Application, row: dict[str, Any], graph: Graph) -> dict[s
     request = applicable_request(app, row, graph)
     current = request is not None
     if request is not None and row["kind"] == "delivery":
-        row = row | {"result": row["result"] | result_metadata(request)}
+        body = row["result"] | result_metadata(request)
+        row = row | {"result": body, "coverage_note": coverage_note(body)}
     return row | {
         "status": "current" if current else "stale",
         "checked_snapshot_id": graph.snapshot.id,

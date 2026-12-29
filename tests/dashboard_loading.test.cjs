@@ -107,12 +107,16 @@ function server() {
       } else if (url.startsWith("/api/modules?")) {
         assert.equal(jobs.get(repository)?.status, "completed", "A live module read started before structural refresh finished");
         result = { total: value.empty ? 0 : 1, items: value.empty ? [] : [value.node] };
+      } else if (url.startsWith("/api/reviews?")) {
+        result = { total: 1, items: [value.review] };
+      } else if (url.startsWith("/api/entity?") && url.includes("review%3A")) {
+        result = { entity: { data: value.review } };
       } else if (url.startsWith("/api/entity?")) {
         result = { entity: value.node, incoming: [], outgoing: [], neighbors: [], snapshot_id: "current" };
         if (value.holdEntity) await new Promise((resolve) => { value.releaseEntity = resolve; });
       } else if (url === "/api/workflows/config") {
         result = {};
-      } else if (url === "/api/workflows") result = { items: [] };
+      } else if (url === "/api/workflows") result = { items: value.runs || [] };
       else throw new Error(`Unexpected request: ${url}`);
       return { ok: true, json: async () => result };
     },
@@ -132,17 +136,18 @@ async function load(backend = server(), repository = "left") {
     fetch: backend.fetch.bind(backend),
     setTimeout: (callback, delay) => { timers.set(++nextTimer, { callback, delay }); return nextTimer; },
     clearTimeout: (id) => timers.delete(id),
-    AnaxiGraphCI: { bind() {} },
   });
+  context.window = context;
+  vm.runInContext(fs.readFileSync(path.join(assets, "ci.js"), "utf8"), context);
   vm.runInContext(fs.readFileSync(path.join(assets, "workspace.js"), "utf8"), context);
   const boot = vm.runInContext(fs.readFileSync(path.join(assets, "app.js"), "utf8"), context);
+  const api = vm.runInContext("({state, selectEntity, refreshWorkflows, refreshReviews})", context);
   // Those independent collaborators have their own tests and actual-browser qualification.
   vm.runInContext(`
     renderModelSettings = () => {};
     refreshWorkflows = async () => {};
   `, context);
   await boot;
-  const api = vm.runInContext("({state, selectEntity})", context);
   const fixture = {
     backend, document, timers, api, repository,
     get: (selector) => document.querySelector(selector),
@@ -248,4 +253,39 @@ test("a completed empty map is interactive and distinct from a loading map", asy
   assert.equal(f.get("#module-empty").hidden, false);
   assert.ok(f.document.pages.every((page) => !page.inert));
   assert.equal(f.api.state.selected, null);
+});
+
+
+test("CI scope appears before expansion and updates if the checkout changed meanwhile", async () => {
+  const f = await load();
+  await f.complete();
+  const note = "Partial evidence. Check .github/actions/<hidden>/action.yml before narrowing CI.";
+  f.backend.review = {
+    kind: "delivery", id: "ci", status: "current", coverage_note: note,
+    result: { result: { assessments: [], recommendations: [] } },
+  };
+  await f.api.refreshReviews();
+  const [section] = f.get("#saved-reviews").children;
+  const [heading, content] = section.children;
+  assert.equal(heading.children[0].textContent, note);
+  assert.equal(heading.children[0].className, "ci-scope");
+  f.backend.review = { ...f.backend.review, status: "stale", coverage_note: "" };
+  section.open = true;
+  await section.events.toggle();
+  assert.match(heading.textContent, /stale/);
+  assert.equal(heading.children.length, 0);
+  assert.ok(content.children.some((item) => item.className === "review-stale"));
+});
+
+test("both CI and pattern workflow results surface scope, complete reviews stay quiet", async () => {
+  const f = await load();
+  const note = "Partial evidence. Check scripts in package.json before narrowing CI.";
+  const review = { coverage_note: note };
+  f.backend.runs = [review, { delivery: review }, { coverage_note: "" }].map((reconciliation, i) => ({
+    run_id: String(i), kind: i === 1 ? "patterns" : "delivery", status: "completed", reconciliation,
+  }));
+  await f.api.refreshWorkflows();
+  const notices = f.get("#workflow-runs").children.map((card) =>
+    card.children.filter((item) => item.className === "ci-scope").map((item) => item.textContent));
+  assert.deepEqual(notices, [[note], [note], []]);
 });

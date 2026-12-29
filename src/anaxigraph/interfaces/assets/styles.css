@@ -111,6 +111,7 @@ form button { margin-top: .8rem; }
 .review-card { border-top: 1px solid var(--line); padding-top: .8rem; text-align: left; }
 .review-card:first-child { border-top: 0; }
 .review-content { padding-top: .75rem; overflow-wrap: anywhere; }
+.ci-scope { display: block; margin-top: .55rem; border-left: 2px solid var(--warning); padding: .35rem .75rem; color: var(--warning); font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; }
 .design-alternative { margin: .9rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: #142022; }
 .design-alternative > p, .pattern-evaluation > p { font-size: .8rem; }
 .review-content h4 { margin: .8rem 0 .3rem; color: var(--accent); font-size: .75rem; }

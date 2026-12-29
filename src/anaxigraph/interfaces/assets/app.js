@@ -264,7 +264,13 @@ async function refreshReviews(append = false) {
   $("#more-reviews").hidden = data.next_offset == null;
   for (const item of items) {
     const section = textElement("details", "", "review-card");
-    const summary = textElement("summary", `${item.kind === "delivery" ? "CI/CD" : item.kind || "Review"} · ${item.status || "saved"} · ${item.producer || "producer unspecified"}`);
+    const summary = document.createElement("summary");
+    function heading(record) {
+      summary.replaceChildren();
+      summary.textContent = `${item.kind === "delivery" ? "CI/CD" : item.kind || "Review"} · ${record.status || "saved"} · ${item.producer || "producer unspecified"}`;
+      AnaxiGraphCI.showCoverage(summary, record);
+    }
+    heading(item);
     const content = textElement("div", item.summary || "Expand to load the full saved review.", "review-content");
     section.append(summary, content);
     let loaded = false;
@@ -276,6 +282,7 @@ async function refreshReviews(append = false) {
       try {
         const id = item.id || item.review_id;
         const detail = await api(`/api/entity?${new URLSearchParams({ entity_id: `review:${id}` })}`);
+        heading(detail.entity.data);
         renderReview(content, detail.entity.data);
         loaded = true;
       } catch (error) {
@@ -540,6 +547,7 @@ async function refreshWorkflows() {
     for (const failure of run.attempt_failures || []) card.append(textElement("p", `Earlier attempt ${failure.attempt}, batch ${failure.batch_id} (${failure.phase}): ${failure.error}`, "run-error"));
     card.append(timings.get(run.run_id) || workflowTiming(run.run_id));
     if (run.reconciliation) card.append(textElement("p", `Final reconciliation: ${run.reconciliation.status}. ${run.record_exported ? "Portable record saved." : "Results saved locally."}`));
+    AnaxiGraphCI.showCoverage(card, run.reconciliation?.delivery || run.reconciliation);
     if (run.reconciliation?.mode === "screened") card.append(textElement("p", `${run.reconciliation.screened_pairs} module × pattern checks screened · ${run.reconciliation.selected_pairs} selected · ${run.reconciliation.detailed_pairs} evaluated in detail. Screening is not a detailed rating.`, "section-note"));
     parent.append(card);
     running ||= ["running", "queued"].includes(run.status);

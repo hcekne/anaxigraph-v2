@@ -411,6 +411,8 @@ def test_missing_or_redacted_step_inputs_are_partial(tmp_path, step):
     coverage = capture_coverage(captured)
     assert coverage["incomplete_declarations"] == [path]
     assert coverage["partial_evidence"]
+    location = coverage["first_incomplete_input"]
+    assert location["path"] == path and location["line"] == 4
 
 
 @pytest.mark.parametrize("level", ["workflow", "job"])
@@ -440,6 +442,11 @@ def test_missing_local_action_is_attributed_to_its_caller(tmp_path):
     coverage = capture_coverage(capture_ci_evidence(tmp_path, files, [path]))
     assert coverage["incomplete_declarations"] == [local]
     assert coverage["pipeline_ids"] == [path]
+    assert coverage["first_incomplete_input"] == {
+        "path": local,
+        "line": 4,
+        "kind": "local_reference",
+    }
 
 
 @pytest.mark.parametrize(

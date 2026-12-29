@@ -53,7 +53,7 @@ def _scope(body: dict) -> dict:
     paths = body.get("request_options", {}).get("pipeline_paths") or []
     captured = body.get("delivery_coverage") or {}
     partial = captured.get("partial_evidence") is not False
-    reviewed = len(captured.get("pipeline_ids", []))
+    reviewed = len(set(captured.get("pipeline_ids", [])) - {"project"})
     return {
         "pipeline_paths": [value[:240] for value in paths[:3]],
         "pipeline_paths_total": len(paths),
@@ -81,6 +81,7 @@ def advice(app: Any, graph, changed_paths=None) -> dict:
     return {
         "status": "compatible_design_review",
         **scope,
+        "coverage_note": row["coverage_note"],
         "review_id": row["id"],
         "basis": "Matching CI, component inventory/topology and policy inputs; no checks were executed or reused.",
         "suggestions": [

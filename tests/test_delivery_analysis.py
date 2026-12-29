@@ -236,3 +236,34 @@ def test_capture_coverage_keeps_policy_and_component_projection_limits_visible(
     _, context = setup
     assert capture_coverage(context)["partial_evidence"] is False
     assert capture_coverage(context | {context_field: {flag: True}})["partial_evidence"] is True
+
+
+@pytest.mark.parametrize(
+    "gap,expected",
+    [
+        ({"incomplete_declarations": [".github/actions/check/action.yaml"]}, "check/action.yaml"),
+        ({"package_scripts_partial": True}, "package.json"),
+        ({"package_scripts_truncated": True}, "package.json"),
+        ({"script_paths_unresolved": True}, "scripts"),
+        ({"script_bodies_partial": True}, "scripts"),
+        ({"script_references_truncated": True}, "scripts"),
+        ({"pipelines_truncated": True}, "workflow"),
+        ({"local_references_may_be_truncated": True}, "local action"),
+        ({"component_areas_truncated": True}, "component"),
+        ({"component_dependencies_truncated": True}, "component"),
+        ({"policy_targets_truncated": True}, "policy"),
+    ],
+)
+def test_partial_review_points_to_an_input_for_manual_verification(setup, gap, expected):
+    graph, context = setup
+    coverage = capture_coverage(context) | gap | {"partial_evidence": True}
+    body = {
+        "scope": [],
+        "result": answer(request(graph, context)),
+        "delivery_coverage": coverage,
+    }
+    summary = reconcile_delivery([{"kind": "delivery", "result": body}])
+    note = summary["coverage_note"]
+    assert "Partial evidence" in note and expected in note
+    assert summary["recommendations"] == 1
+    assert len(note) <= 300

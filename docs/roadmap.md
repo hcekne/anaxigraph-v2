@@ -48,7 +48,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [workflow experiment](../experiments/real_repository/README.md#can-an-independent-check-finish-sooner)
    can now replay runs and propose a reversible edit for a reviewed independent check.
    A [current review can still be incomplete](verification-plan.md#can-a-current-ci-review-still-be-incomplete).
-   Show people and agents which input needs attention before they act on a proposal.
+   The dashboard and agent brief now flag missing inputs before a developer acts on a proposal.
+   Measure whether this helps someone locate and fix a broken check sooner.
    [V2's own CI](../.github/workflows/ci.yml) now surfaces static failures earlier.
    In [seven earlier recoveries](verification-plan.md#how-long-until-the-build-passed-again)
    we found six repair pushes and one successful rerun. A repeated failure can

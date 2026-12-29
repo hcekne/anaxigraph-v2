@@ -487,8 +487,16 @@ workflows and actions. Check `package_scripts_partial` for redacted or unreadabl
 
 For a filtered review, `prepare` shows `delivery.scope_status` as `filtered`. Read
 `delivery.coverage.partial_evidence` separately to see if any selected inputs were incomplete.
+The dashboard, saved review list, workflow result and `prepare` share a `coverage_note`.
+For example, if a step calls a missing local action, the note points to the start of that
+step. Open the file at that line to check the action path. The full saved review includes
+`delivery_coverage.first_incomplete_input` when a job or step can be located. Other limits
+may also apply. A project without a recognized workflow keeps its project-level assessment
+and counts zero pipelines.
+
 AnaxiGraph recalculates coverage when a saved or imported review matches the checkout.
-An assessment alone never grants permission to skip a check.
+A workflow run shows what was known at the time. Open the saved review to check whether
+it still applies. An assessment alone never grants permission to skip a check.
 
 To supply observed test-selection evidence, use the separate experimental collector from this checkout:
 

@@ -163,7 +163,7 @@ def capture_coverage(context: dict) -> dict:
     """Application-owned capture facts, never a model's assertion of completeness."""
     pipelines = context.get("pipelines", [])
     items = pipelines + context.get("local_references", [])
-    incomplete = [item["id"] for item in items if _partial_item(item)]
+    incomplete = [item for item in items if _partial_item(item)]
     package = context.get("package_scripts", {})
     flags = {
         "pipelines_truncated": bool(context.get("pipelines_truncated")),
@@ -188,7 +188,8 @@ def capture_coverage(context: dict) -> dict:
     return {
         "pipeline_ids": [item["id"] for item in pipelines],
         "pipelines_total": context.get("pipelines_total", len(pipelines)),
-        "incomplete_declarations": incomplete,
+        "incomplete_declarations": [item["id"] for item in incomplete],
+        "first_incomplete_input": _input_location(incomplete),
         **flags,
         "partial_evidence": bool(incomplete) or any(flags.values()),
     }
@@ -202,6 +203,57 @@ def _partial_item(item: dict) -> bool:
         job.get("steps_truncated") or job.get("needs_truncated") or job.get("inputs_partial")
         for job in item.get("jobs", [])
     )
+
+
+def _input_location(items: list[dict]) -> dict | None:
+    for item in items:
+        if line := item.get("unresolved_local_line"):
+            return {"path": item["id"], "line": line, "kind": "local_reference"}
+        for group in [item, *item.get("jobs", [])]:
+            for step in group.get("steps", []):
+                if step.get("inputs_partial"):
+                    return {"path": item["id"], "line": step["line"], "kind": "step"}
+    return None
+
+
+def _first_gap(coverage: dict) -> str:
+    if location := coverage.get("first_incomplete_input"):
+        target = "unresolved local reference" if location["kind"] == "local_reference" else "step"
+        return f"the {target} at {field_checks.short(location['path'], 120)}:{location['line']}"
+    paths = coverage.get("incomplete_declarations")
+    if paths:
+        return f"the full declaration in {field_checks.short(paths[0], 140)}"
+    for flags, subject in (
+        (("package_scripts_partial", "package_scripts_truncated"), "scripts in package.json"),
+        (
+            ("script_paths_unresolved", "script_bodies_partial", "script_references_truncated"),
+            "referenced scripts",
+        ),
+        (("pipelines_truncated",), "the remaining workflow files"),
+        (("local_references_may_be_truncated",), "local actions and reusable workflows"),
+        (
+            ("component_areas_truncated", "component_dependencies_truncated"),
+            "component dependencies",
+        ),
+        (("policy_targets_truncated",), "CI policy targets"),
+    ):
+        if any(coverage.get(flag) for flag in flags):
+            return subject
+    return "the original CI configuration"
+
+
+def coverage_note(body: dict) -> str:
+    """Give one bounded, actionable warning without changing the saved proposal."""
+    coverage = body.get("delivery_coverage") or {}
+    notes = []
+    if coverage.get("pipeline_ids") == ["project"]:
+        notes.append("No CI workflow was found. This review covers the project only.")
+    elif paths := body.get("request_options", {}).get("pipeline_paths"):
+        scope = "one workflow" if len(paths) == 1 else f"{len(paths)} workflows"
+        notes.append(f"Filtered review of {scope}.")
+    if coverage.get("partial_evidence") is not False:
+        notes.append(f"Partial evidence. Check {_first_gap(coverage)} before reducing CI checks.")
+    return " ".join(notes)
 
 
 def reconcile_delivery(rows: list[dict]) -> dict:
@@ -222,11 +274,12 @@ def reconcile_delivery(rows: list[dict]) -> dict:
         )
     partial = not isinstance(coverage, dict) or coverage.get("partial_evidence") is not False
     return {
-        "assessed_pipelines": len(identities),
+        "assessed_pipelines": len(identities - {"project"}),
         "pipeline_ids": sorted(identities),
         "outcomes": dict(Counter(outcomes.values())),
         "recommendations": len(result["recommendations"]),
         "scope_status": "partial_evidence" if partial else "reviewed",
         "capture_coverage": coverage,
+        "coverage_note": coverage_note(body),
         "assessment_note": "Captured declarations were assessed; evidence limits remain visible. Recommendations are proposals; no CI checks were executed or authorized to be skipped.",
     }

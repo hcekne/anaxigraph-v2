@@ -277,11 +277,11 @@ def _capture(root: Path, files: dict[str, str], path: str, sources: list[dict]) 
         }
 
 
-def _local_uses(item: dict) -> list[str]:
+def _local_uses(item: dict) -> list[tuple[str, int]]:
     jobs = item.get("jobs", [])
     steps = item.get("steps", []) + [step for job in jobs for step in job["steps"]]
     return [
-        ref
+        (ref, entry["line"])
         for entry in jobs + steps
         if isinstance(ref := entry.get("uses"), str) and ref.startswith("./")
     ]
@@ -310,10 +310,11 @@ def _related(
     pending = list(pipelines)
     while pending and len(result) < MAX_LOCAL_FILES:
         current = pending.pop(0)
-        for reference in _local_uses(current):
+        for reference, line in _local_uses(current):
             path = _local_path(reference, files)
             if path is None:
                 current["inputs_partial"] = True
+                current.setdefault("unresolved_local_line", line)
             elif path not in seen:
                 seen.add(path)
                 captured = _capture(root, files, path, sources)

@@ -402,8 +402,21 @@ local actions. The [application tests](../tests/test_delivery_application.py) co
 reviews and transfer between checkouts. With matching inputs, removing or changing the
 coverage in the portable record must leave the proposal and its origin intact. The next
 export must repair the coverage and a second export must leave the file unchanged.
-These are deterministic tests with synthetic review answers. They measure evidence handling,
-not whether a model's proposed pipeline change saves time.
+These are deterministic tests with synthetic review answers. They measure evidence handling.
+
+**Where does the developer see the gap?** We reviewed one of two workflows in a temporary
+checkout. Its fourth line called a missing local action. The command line, MCP and dashboard
+gave the same caution and location, `.github/workflows/ci.yml:4`. In Chrome at 390 and
+1,280 pixels wide, the text fit the workflow card and the saved review heading before and
+after expansion. The proposed change remained visible. The
+[dashboard tests](../tests/dashboard_loading.test.cjs) also change the checkout status
+between listing and opening a review. The heading must then show the stale status.
+With no recognized workflow, a project assessment counts as zero pipelines.
+
+The capture and transfer fixes added 41 production lines. Surfacing the limits and
+locating the first affected step added 68, bringing the package to 15,157 lines.
+These checks establish that the message reaches the developer. A faster repair still
+needs a timed comparison with a developer or agent who has not seen the fault.
 
 ## Shorten the development cycle
 
