@@ -84,7 +84,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    commands caught eleven failures in disposable local clones. On GitHub the workflow
    retained the tested wheel and blocked the build on a broken assertion.
    [Checking each component](verification-plan.md#did-both-components-run) caught a
-   missing consumer even when the other passed. Try separately packaged consumers.
+   missing consumer even when the other passed. [Testing an installed consumer](verification-plan.md#will-the-installed-wheel-work-for-a-separate-consumer)
+   stopped a broken invoice package after its own checks passed. Test upgrades and
+   rollback with older consumers that are still in use.
    Build once, test the exact artifact, verify delivery and rehearse recovery.
    Test safe reuse, cancellation and balanced
    parallel jobs one at a time. Recheck after the project changes.

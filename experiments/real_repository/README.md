@@ -33,7 +33,7 @@ file, and the planted faults show no failing test file left out. Results are in
 
 ## How can I add a first pipeline?
 
-For a single Python CLI package using uv, [ci_starter.py](ci_starter.py) proposes a GitHub
+For a Python CLI package using uv, [ci_starter.py](ci_starter.py) proposes a GitHub
 Actions workflow. It reads the checkout and prints a patch. It has no project execution,
 write or publication step. The command below assumes a Python 3.12 project with a console
 command called `invoice` whose `--version` output ends with its package version.
@@ -81,10 +81,48 @@ It checks the installed version, console entry point, command output and wheel d
 before retaining the wheel. Build tools may still need downloads. The proposal makes
 no assertion about release readiness. It supplies no publisher or deployment.
 
-Existing CI, multiple package roots or missing inputs require review. Running the proposal
-again leaves local edits alone. To remove the unchanged trial file, use
+Existing CI and unreviewed package roots require review. Running the proposal again
+leaves local edits alone. To remove the unchanged trial file, use
 `git -C "$project" apply -R "$patch"`. See the [local and hosted checks](../../docs/verification-plan.md#first-pipeline-trial)
 for the failure cases and remaining limits.
+
+### Will another package work with this wheel?
+
+If a separately packaged app uses the CLI package as a library, name its folder when
+generating the proposal. For example, a receipt app imports an invoice function.
+
+```bash
+uv run python -m experiments.real_repository.ci_starter "$project" \
+  --python 3.12 --version-command invoice-demo --consumer receipt
+```
+
+Each package needs its own `pyproject.toml`, `uv.lock`, build backend, static version,
+pytest development dependency and test paths. The consumer must be a direct subfolder
+with a different distribution name and an unconditional dependency on the provider.
+Only the root package needs a console command. The [two-package trial](../../docs/verification-plan.md#will-the-installed-wheel-work-for-a-separate-consumer)
+uses a local source for that dependency in `receipt/pyproject.toml`.
+
+```toml
+[project]
+name = "invoice-receipt"
+version = "1.0.0"
+dependencies = ["invoice-demo>=0.1,<0.2"]
+
+[tool.uv.sources]
+invoice-demo = {path = ".."}
+```
+
+The generated job checks the tracked package manifests and names before installation.
+Adding a new Python or Node package requires reviewing the tests. After building the
+root wheel once, it installs the consumer and its locked dependencies in a separate
+environment, omitting the provider. It then installs the exact wheel, checks installed
+dependencies, runs the consumer's tests and checks the wheel digest again. Pytest runs
+with importlib mode and its `pythonpath` setting cleared to avoid testing local source
+in place of the installed code. Check custom plugins and import hooks separately.
+
+This supports one named consumer in the same checkout. Other layouts, including uv
+workspaces and independently versioned checkouts, need a separate plan. Older clients
+already in use may still depend on the previous interface.
 
 ## Can an independent check finish sooner?
 

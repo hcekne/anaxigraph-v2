@@ -130,6 +130,27 @@ def test_actual_embedded_report_check_detects_empty_or_broken_runs(root, junit, 
     assert result.returncode == (0 if ok else 1)
 
 
+def _run_tests(root, step):
+    """Exercise the generated pytest and report commands with the local installation."""
+    python = root / ".venv/bin/python"
+    python.parent.mkdir(parents=True, exist_ok=True)
+    python.write_text('#!/bin/sh\nexec "$TEST_PYTHON" "$@"\n')
+    python.chmod(0o755)
+    return subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", step],
+        cwd=root,
+        env={
+            "PATH": str(python.parent) + os.pathsep + os.environ["PATH"],
+            "TEST_PYTHON": sys.executable,
+            "RUNNER_TEMP": str(root),
+            "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        },
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+
+
 def test_one_pytest_run_must_exercise_both_consumers_of_the_same_schema(root):
     project = root / "pyproject.toml"
     project.write_text(PROJECT.replace('["tests"]', '["tests", "tests_receipts"]'))
@@ -146,38 +167,17 @@ def test_one_pytest_run_must_exercise_both_consumers_of_the_same_schema(root):
     job = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]
     [step] = [s["run"] for s in job["steps"] if "junitxml" in s.get("run", "")]
     assert step.count("-m pytest") == 1
-    # Exercise the generated test step with the local pytest installation.
-    python = root / ".venv/bin/python"
-    python.parent.mkdir(parents=True)
-    python.write_text('#!/bin/sh\nexec "$TEST_PYTHON" "$@"\n')
-    python.chmod(0o755)
-
-    def run():
-        return subprocess.run(
-            ["bash", "-eo", "pipefail", "-c", step],
-            cwd=root,
-            env={
-                "PATH": str(python.parent) + os.pathsep + os.environ["PATH"],
-                "TEST_PYTHON": sys.executable,
-                "RUNNER_TEMP": str(root),
-                "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
-            },
-            text=True,
-            capture_output=True,
-            timeout=30,
-        )
-
-    healthy = run()
+    healthy = _run_tests(root, step)
     assert healthy.returncode == 0 and "2 passed" in healthy.stdout
     (root / "schema.py").write_text('AMOUNT = "other_field"\n')
-    broken = run()
+    broken = _run_tests(root, step)
     assert broken.returncode and "2 failed" in broken.stdout
     (root / "schema.py").write_text('AMOUNT = "cents"\n')
     receipt.write_text("import pytest\ndef test_receipt(): pytest.skip('disabled')\n")
-    skipped = run()
+    skipped = _run_tests(root, step)
     assert skipped.returncode and "No passing test recorded for tests_receipts" in skipped.stderr
     project.write_text(PROJECT)
-    removed = run()
+    removed = _run_tests(root, step)
     assert removed.returncode and "testpaths changed" in removed.stderr
 
 
@@ -272,3 +272,141 @@ def test_testpaths_cannot_insert_runner_expressions_even_when_the_directory_exis
     (root / path / "test_suite.py").write_text("def test_case(): pass\n")
     (root / "pyproject.toml").write_text(PROJECT.replace('"tests"', f'"{path}"'))
     assert starter(root)["status"] == "needs_input"
+
+
+@pytest.fixture
+def receipt(root):
+    child = root / "receipt"
+    (child / "tests").mkdir(parents=True)
+    (child / "pyproject.toml").write_text(
+        PROJECT.replace(
+            'name = "invoice"', 'name = "sales_receipt"\ndependencies = ["Invoice>=0.1"]'
+        )
+        .replace('[project.scripts]\ninvoice = "billing:main"\n', "")
+        .replace('testpaths = ["tests"]', 'testpaths = ["tests"]\npythonpath = ["../src"]')
+    )
+    (child / "uv.lock").write_text("version = 1\n")
+    (child / "tests/test_receipt.py").write_text("def test_receipt(): pass\n")
+    return child
+
+
+def test_package_changes_interrupt_the_original_workflow_before_installation(root):
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "add", "."], cwd=root, check=True)
+    assert apply(root, starter(root)["patch"]).returncode == 0
+    steps = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]["steps"]
+    install = next(s["run"] for s in steps if "pip install uv==" in s.get("run", ""))
+    guard = install.split("python -m pip install", 1)[0]
+    subprocess.run(["bash", "-e", "-c", guard], cwd=root, check=True)
+    manifest = root / "pyproject.toml"
+    manifest.write_text(PROJECT.replace('name = "invoice"', 'name = "new-package"'))
+    changed = subprocess.run(["bash", "-e", "-c", guard], cwd=root, text=True, capture_output=True)
+    assert changed.returncode and "Expected invoice in pyproject.toml" in changed.stderr
+    manifest.write_text(PROJECT)
+    (root / "other").mkdir()
+    (root / "other/pyproject.toml").write_text(PROJECT)
+    subprocess.run(["git", "add", "other"], cwd=root, check=True)
+    result = subprocess.run(["bash", "-e", "-c", guard], cwd=root, text=True, capture_output=True)
+    assert result.returncode and "Review required consumers" in result.stderr
+
+
+def test_installed_consumer_ignores_local_sources_and_keeps_its_own_obligations(root, receipt):
+    assert starter(root)["status"] == "needs_input"
+    plan = propose(root, "3.12", "invoice", consumer="receipt")
+    assert plan["inputs"] == {
+        p: hashlib.sha256((root / p).read_bytes()).hexdigest()
+        for p in ("pyproject.toml", "uv.lock", "receipt/pyproject.toml", "receipt/uv.lock")
+    }
+    assert apply(root, plan["patch"]).returncode == 0
+    steps = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]["steps"]
+    smoke, consumer, upload = steps[-3:]
+    assert upload["uses"].startswith("actions/upload-artifact")
+    assert "wheel.sha256" in smoke["run"]
+    step = consumer["run"]
+    assert "--locked --no-editable --no-install-package invoice" in step
+    assert "uv pip check" in step and "ruff check" in step
+    assert step.index("uv pip install") < step.index("-m pytest") < step.rindex("sha256sum")
+    subprocess.run(["bash", "-n"], input=step, text=True, check=True)
+
+    # A pytest pythonpath can make a missing wheel file appear to be present.
+    (root / "src").mkdir()
+    (root / "src/checkout_only.py").write_text("amount = 5\n")
+    test = receipt / "tests/test_receipt.py"
+    test.write_text("from checkout_only import amount\ndef test_receipt(): assert amount == 5\n")
+    command = ".venv/bin/python -I -m pytest"
+    script = command + step.split(command)[1].rsplit('test "$(sha256sum', 1)[0]
+    assert _run_tests(receipt, script.replace(" -o pythonpath=", "")).returncode == 0
+    broken = _run_tests(receipt, script)
+    assert broken.returncode and "No module named 'checkout_only'" in broken.stdout
+    test.write_text("def test_receipt(): assert True\n")
+    assert _run_tests(receipt, script).returncode == 0
+    test.write_text("import pytest\ndef test_receipt(): pytest.skip('off')\n")
+    skipped = _run_tests(receipt, script)
+    assert skipped.returncode and "No passing test recorded for tests" in skipped.stderr
+    assert apply(root, plan["patch"], "-R").returncode == 0
+
+
+def test_installed_metadata_and_final_wheel_are_checked_even_after_passing_tests(root, receipt):
+    plan = propose(root, "3.12", "invoice", consumer="receipt")
+    assert apply(root, plan["patch"]).returncode == 0
+    steps = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]["steps"]
+    step = steps[-2]["run"]
+    installed = receipt / "sales_receipt-0.1.dist-info"
+    installed.mkdir()
+    metadata = installed / "METADATA"
+    program = step.split("<<'PY'\n", 1)[1].split("\nPY", 1)[0]
+    for requirement, ok in [
+        ("Invoice>=0.1", True),
+        ("another", False),
+        ("invoice; extra=='dev'", False),
+    ]:
+        metadata.write_text(f"Name: sales-receipt\nVersion: 0.1\nRequires-Dist: {requirement}\n")
+        check = subprocess.run(
+            [sys.executable, "-I", "-", str(receipt)],
+            input="import sys\nsys.path.insert(0, sys.argv[1])\n" + program,
+            capture_output=True,
+            text=True,
+        )
+        assert (check.returncode == 0) is ok
+        if not ok:
+            assert "lost its required dependency" in check.stderr
+
+    wheel = root / "wheels/invoice.whl"
+    wheel.parent.mkdir()
+    wheel.write_bytes(b"tested")
+    digest = hashlib.sha256(wheel.read_bytes()).hexdigest() + "  " + str(wheel)
+    check_wheel = step.rsplit("\nPY\n", 1)[1]
+    for content, ok in [(b"tested", True), (b"changed", False)]:
+        wheel.write_bytes(content)
+        result = subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", check_wheel],
+            env={"PATH": os.environ["PATH"], "RUNNER_TEMP": str(root), "digest": digest},
+            capture_output=True,
+            text=True,
+        )
+        assert (result.returncode == 0) is ok
+        if not ok:
+            assert "tested wheel changed" in result.stderr
+
+
+def test_consumer_needs_its_own_lock_and_unconditional_dependency(root, receipt):
+    def plan(name="receipt"):
+        return propose(root, "3.12", "invoice", consumer=name)
+
+    for folder in ["", "../receipt", "receipt/.", "receipt\nnext", "other", "receipt;exit"]:
+        assert plan(folder)["status"] == "needs_input"
+    manifest = receipt / "pyproject.toml"
+    saved = manifest.read_text()
+    for old, new in [
+        ("Invoice>=0.1", "Invoice-archive"),
+        ("Invoice>=0.1", "Invoice; python_version < '3.10'"),
+        ("sales_receipt", "invoice"),
+        ("sales_receipt", "name$()"),
+        ("pytest>=8", "pytest-cov"),
+        ('["tests"]', '["../tests"]'),
+    ]:
+        manifest.write_text(saved.replace(old, new))
+        assert plan()["status"] == "needs_input"
+    manifest.write_text(saved)
+    (receipt / "uv.lock").unlink()
+    assert "receipt" in plan()["reason"]

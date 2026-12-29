@@ -719,6 +719,48 @@ no package. Each push took 16 seconds from run creation to job completion.
 test can still lose a different test. Separately packaged consumers, changing schemas across
 versions and safe reuse of a previous build need their own trials.
 
+### Will the installed wheel work for a separate consumer?
+
+An invoice package can calculate a total correctly while returning it under a new
+field name. A separately installed receipt app still expects `cents`. We added
+[an optional consumer](../experiments/real_repository/README.md#will-another-package-work-with-this-wheel)
+to check the built wheel against that app before retaining it.
+
+We started with the previous workflow from the invoice project, then added the
+receipt app with its own package and lockfile. That existing workflow kept passing
+on 15 of [16 broken examples](evidence/packaged-consumer.json). Only a failed
+invoice test stopped it. The previous generator already declined to create a fresh
+proposal for a project with two packages.
+
+| What failed | How the revised workflow caught it |
+| --- | --- |
+| A package moved or changed its name | Checked tracked manifests and names before installing dependencies |
+| The original invoice test failed | Kept the original suite before building the wheel |
+| Receipt dependencies changed | Rejected a stale lock or a package missing its declared dependency on invoices |
+| Receipt tests were missing, empty, skipped or reconfigured | Checked the result and required a passing test per declared path |
+| The app failed to import, expected another total or used a missing field | Ran the receipt suite against both installed packages |
+| A file was present only in the source of either package | Exercised installed code, including when pytest pointed at local source |
+| The receipt test rewrote the wheel | Detected changed bytes after both suites passed |
+
+The first attempt missed one packaging fault. Pytest added `../src` from the app's
+configuration, so the test found a file the wheel lacked. Clearing that setting
+for the installed test exposed the failure. We also moved a package name check
+from the last step to the first. In one local replay the error appeared after 0.23
+seconds instead of a traceback after 10.48. The healthy consumer step took 4.37
+seconds locally. All 22 examples with one distribution retained their earlier outcomes.
+
+On GitHub the [working pair](https://github.com/hcekne/anaxigraph-v2/actions/runs/52604700173)
+took 21 seconds. We checked the downloaded archive and matched the wheel digest
+to the one recorded on the runner. We then changed just the name of the returned
+field from `cents` to `amount`. The invoice tests, build and installed version check
+passed. The [installed receipt failed](https://github.com/hcekne/anaxigraph-v2/actions/runs/52604835532)
+on the missing field. The job ended after 19 seconds with no uploaded artifact.
+
+**Decision.** Keep the explicit consumer option in experiments. Both pushes used the
+receipt code from the same checkout. A team that updates both packages together can
+still break a customer running an earlier version. Next, exercise that version during
+an upgrade and a rollback. Neither push published a release.
+
 ## Decide whether the sidekick helps
 
 Use the [previous comparison](chronoweave-exploratory-results-2026-11-11.md) as a warning.
