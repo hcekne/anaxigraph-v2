@@ -30,3 +30,59 @@ A ranking signal belongs in the product only when it beats keyword search here. 
 rule belongs there only when the replay leaves out no test that executed or read a changed
 file, and the planted faults show no failing test file left out. Results are in
 [the real-repository plan](../../docs/real-repository-plan.md).
+
+## Can an independent check finish sooner?
+
+The [pipeline trial](../../docs/verification-plan.md#first-experiment) starts with one question.
+Would moving a check off the last job let a developer merge sooner, while preserving every
+required result? Read the commands and their inputs first. The [V2 review](v2-drift.json)
+names the reusable setup, the check, its report and the reason the check can run independently.
+Its digest pins that decision to one workflow. Recheck the underlying scripts and consumers
+before acting on the proposal, even when the workflow is unchanged.
+
+Reproduce the historical case from a V2 checkout with `gh`, `jq` and the development environment.
+This reads GitHub and writes only to a temporary folder. The example uses the exact workflow
+reviewed at `c58e17e` so later edits to CI do not change the question.
+
+```bash
+set -eu
+out=$(mktemp -d)
+git archive c58e17e .github/workflows/ci.yml | tar -x -C "$out"
+runs=$(jq -r '.ci.runs[].run | split("/")[-1]' docs/evidence/agent-workflows-and-ci-2026-12-28.json)
+uv run python -m experiments.real_repository.ci_timing --github hcekne/anaxigraph-v2 $runs > "$out/history.json"
+uv run python -m experiments.real_repository.ci_proposal "$out" \
+  experiments/real_repository/v2-drift.json "$out/history.json" > "$out/proposal.json"
+jq -e 'select(.status == "proposed") | .timing' "$out/proposal.json"
+jq -jr '.patch' "$out/proposal.json" > "$out/parallel.patch"
+jq -jr '.control_patch' "$out/proposal.json" > "$out/control.patch"
+(cd "$out" && git apply --check parallel.patch && git apply parallel.patch && git apply -R parallel.patch)
+cmp "$out/.github/workflows/ci.yml" <(git show c58e17e:.github/workflows/ci.yml)
+```
+
+For local replay, omit `--github` and pass one JSON file per attempt. Each file contains
+`run` (the GitHub run object for that attempt), `jobs` (the matching API response including
+`total_count`) and `workflow_sha256` (the digest of the workflow bytes at `head_sha`).
+These are supplied observations. The reader checks the run, attempt, revision and job counts.
+The GitHub reader fetches the workflow by commit and rejects incomplete job pages.
+
+The ten first attempts show Python 3.12 finishing last every time. Median workflow time
+was 479 seconds from creation to the workflow update, including queueing. The last job
+finished after 478.5 seconds at the median. The runners together spent 786 seconds.
+The 93.5 seconds available for overlap describe the old schedule. Only paired runs can
+measure time saved. Use `required_wait` with all required workflow paths and attempts for a
+commit to see whether another workflow determines the wait. Missing requirements, failed
+runs or gaps in the sequence leave the time to success unknown.
+
+The proposal handles one read-only Ubuntu job, optionally a single matrix axis. It checks
+the captured declaration and compares both edited workflows against the full source.
+It keeps the exact commands, separates reviewed timing boundaries in both arms and makes
+a missing report an error. Review shell state across those boundaries. A matching digest
+alone cannot establish independence. If a slower job would still finish at the same time,
+the result is `keep`. Incomplete evidence or an unsupported workflow gives `unknown`.
+Neither result includes an edit.
+
+Inspect both patches. Apply each to a **separate disposable copy** of the same source.
+Run both workflows and compare their artifacts, actual runtimes, failures and runner cost.
+Require the additional job wherever branch rules name individual checks. To undo the
+trial apply the same patch with `git apply -R`. No command here dispatches CI, changes branch
+rules or authorizes skipping work.

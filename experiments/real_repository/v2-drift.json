@@ -1,0 +1,15 @@
+{
+  "repository": "hcekne/anaxigraph-v2",
+  "workflow": ".github/workflows/ci.yml",
+  "sha256": "757361758fe36892862f91489d7a2dae801da56f3b9f69cf7bbbff7b025c8204",
+  "job": "v2",
+  "setup_steps": 4,
+  "move": "Qualify sequential drift behavior and verification selection",
+  "new_job": "drift",
+  "name": "Sequential drift (Python 3.12)",
+  "independence": "The campaign generates its own fixture under RUNNER_TEMP. It needs the locked checkout and Python 3.12. It reads no unit-test record or package output. The following build reads no qualification output. Keep the 26 episodes together with their report.",
+  "timing_boundaries": {
+    "uv run pytest experiments": "Run experiments",
+    "uv run ruff check src tests scripts experiments": "Check style, types, source budget and JavaScript"
+  }
+}

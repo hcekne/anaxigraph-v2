@@ -26,6 +26,10 @@ uv run pytest -q tests/test_ci_evidence.py tests/test_delivery_analysis.py
 
 ### First experiment
 
+The [timing reader and proposal experiment](../experiments/real_repository/README.md#can-an-independent-check-finish-sooner)
+replay the original runs and generate the two patches below. The overlap estimate is a
+hypothesis. Keep the existing schedule until the comparison justifies a change.
+
 1. **Reconstruct the wait.** Extend the work in [real_repository](../experiments/real_repository/README.md).
    Start offline with the ten saved summaries. Reproduce both medians and the last job. Collect
    matching job and step times for a fresh comparison. Mark missing dependency, queue or
