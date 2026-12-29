@@ -340,11 +340,15 @@ def opportunity(attempts: list[dict], review: dict, name: str) -> dict:
     }
 
 
+def api_bytes(path: str) -> bytes:
+    return subprocess.check_output(["gh", "api", "repos/" + path], timeout=60)
+
+
 def _api(path: str) -> dict:
-    return json.loads(subprocess.check_output(["gh", "api", "repos/" + path], timeout=60))
+    return json.loads(api_bytes(path))
 
 
-def fetch(repository: str, identity: int) -> list[dict]:
+def fetch_attempts(repository: str, identity: int) -> list[dict]:
     """Read all attempts and the declaration at their revision. No dispatch or checkout."""
     if not re.fullmatch(r"[\w-]+/[\w.-]+", repository) or identity < 1:
         raise ValueError("Expected OWNER/REPO and a positive run ID")
@@ -372,7 +376,11 @@ def fetch(repository: str, identity: int) -> list[dict]:
         rows.append(
             dict(run=run, jobs=_api(attempt + "/jobs?per_page=100"), workflow_sha256=digest)
         )
-    return measure_attempts(rows)
+    return rows
+
+
+def fetch(repository: str, identity: int) -> list[dict]:
+    return measure_attempts(fetch_attempts(repository, identity))
 
 
 def main():

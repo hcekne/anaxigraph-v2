@@ -234,6 +234,45 @@ Require the additional job wherever branch rules name individual checks. To undo
 trial apply the same patch with `git apply -R`. No command here dispatches CI, changes branch
 rules or authorizes skipping work.
 
+## Which faster tests would shorten a build?
+
+Compare a proposed reduction in test time with the wait for every job in one workflow.
+The [V2 example](../../docs/evidence/ci-test-cost.json) names the reviewed jobs, workflow
+digest, suite step, Python versions and test artifacts. Replay its three original pushes
+while the logs and artifacts are available. This needs read access through `gh`.
+
+```bash
+uv run python -m experiments.real_repository.ci_test_cost \
+  docs/evidence/ci-test-cost.json --fraction 0.10 \
+  --github 52620819882 52622495145 52624252395
+```
+
+`files` ranks individual changes by the median reduction in the wait for the last job.
+Each row models cutting 10% from the recorded time of **one file** wherever it runs.
+`whole_suite` makes the reduction to all recorded test times at once. Never add the rows.
+A faster suite may have to wait for other work on its runner. Another runner can
+then become the last to finish. Compare `modelled_test_reduction_s` with
+`modelled_runner_reduction_s` and `modelled_wait_reduction_s`. Only a separate paired
+trial can establish actual savings. Keep all required checks.
+
+Use this experiment for independent jobs with fixed start times, serial tests inside the
+measured suite and unchanged work after the suites finish. Check those assumptions first.
+The reader does not interpret dependency graphs or estimate CPU contention, other required
+workflows or deployment time. For another workflow, copy the example's `review`, verify the
+workflow bytes and list every job. Use `null` for an unaffected job such as lint. For each
+measured job, name its recorded Python version, artifact and all `peers` finishing in that
+step. The V2 log reader expects a line like `unit finished after 160 seconds with exit code 0`
+for each suite, timed from the same step start. Logs and records remain supplied reports.
+
+For local replay, omit `--github` and supply `review` and `samples` in one JSON file. Each
+sample contains `attempt`, the raw run, jobs and workflow digest object used by
+`ci_timing`, and `reports`, one object per measured job. Each report has the numeric
+`job_id`, `record` containing the verified test record and `finished_after_seconds`
+such as `{"experiments":79,"drift":133,"unit":160}`. The last offset must match the
+recorded step duration within one second. The reader rejects failed or repeated runs,
+mismatched revisions and incomplete reports. Files absent from a measured job are listed
+under `excluded_files` and left out of the individual ranking.
+
 ## Would reusing a passing run hide a failure?
 
 Try the proposed rule against prior pushes before changing CI. The following pair

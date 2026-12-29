@@ -1,0 +1,455 @@
+{
+  "review": {
+    "repository": "hcekne/anaxigraph-v2",
+    "workflow": ".github/workflows/ci.yml",
+    "step": "Run unit and experiment suites",
+    "suite": "unit",
+    "jobs": {
+      "V2 Python 3.11": {
+        "peers": [
+          "experiments"
+        ],
+        "python": "3.11",
+        "artifact": "unit-test-record-3.11"
+      },
+      "V2 Python 3.12": {
+        "peers": [
+          "experiments",
+          "drift"
+        ],
+        "python": "3.12",
+        "artifact": "unit-test-record-3.12"
+      }
+    },
+    "sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af"
+  },
+  "description": "Medians of three successful first attempts on each of two workflow versions. Each scenario changes time spent in one file across the matrix, or the whole recorded suite at once. Durations use seconds. The same source must supply the workflow, job data and recordings for each run. Whole runs are not paired trials.",
+  "observations": [
+    {
+      "run": 52620819882,
+      "revision": "de4aecb50f50d64d401e82b40bf40729ed6445c6",
+      "wait_s": 246.0,
+      "runner_s": 419.0,
+      "jobs": [
+        {
+          "id": 162834589748,
+          "job": "V2 Python 3.11",
+          "finished": "2026-12-29T21:51:30Z",
+          "finished_after_seconds": {
+            "experiments": 94,
+            "unit": 206
+          },
+          "files": 73,
+          "recorded_test_s": 195.281,
+          "child_recording_s": 19.567,
+          "child_recording_rank": 1
+        },
+        {
+          "id": 162834590079,
+          "job": "V2 Python 3.12",
+          "finished": "2026-12-29T21:50:32Z",
+          "finished_after_seconds": {
+            "experiments": 74,
+            "drift": 125,
+            "unit": 158
+          },
+          "files": 73,
+          "recorded_test_s": 149.414,
+          "child_recording_s": 15.347,
+          "child_recording_rank": 1
+        }
+      ]
+    },
+    {
+      "run": 52622495145,
+      "revision": "c5812959668b19f1cd90847bbc99a3608ef5d4b0",
+      "wait_s": 306.0,
+      "runner_s": 539.0,
+      "jobs": [
+        {
+          "id": 162840298988,
+          "job": "V2 Python 3.12",
+          "finished": "2026-12-29T22:02:45Z",
+          "finished_after_seconds": {
+            "experiments": 120,
+            "drift": 210,
+            "unit": 259
+          },
+          "files": 73,
+          "recorded_test_s": 244.039,
+          "child_recording_s": 23.55,
+          "child_recording_rank": 1
+        },
+        {
+          "id": 162840299437,
+          "job": "V2 Python 3.11",
+          "finished": "2026-12-29T22:01:48Z",
+          "finished_after_seconds": {
+            "experiments": 95,
+            "unit": 207
+          },
+          "files": 73,
+          "recorded_test_s": 194.916,
+          "child_recording_s": 19.072,
+          "child_recording_rank": 1
+        }
+      ]
+    },
+    {
+      "run": 52624252395,
+      "revision": "cf0edcfa63a821d8153985f6b66e14dc148c8726",
+      "wait_s": 251.0,
+      "runner_s": 441.0,
+      "jobs": [
+        {
+          "id": 162846221610,
+          "job": "V2 Python 3.11",
+          "finished": "2026-12-29T22:12:13Z",
+          "finished_after_seconds": {
+            "experiments": 88,
+            "unit": 209
+          },
+          "files": 73,
+          "recorded_test_s": 197.85,
+          "child_recording_s": 18.295,
+          "child_recording_rank": 1
+        },
+        {
+          "id": 162846222251,
+          "job": "V2 Python 3.12",
+          "finished": "2026-12-29T22:11:42Z",
+          "finished_after_seconds": {
+            "experiments": 79,
+            "drift": 133,
+            "unit": 160
+          },
+          "files": 73,
+          "recorded_test_s": 150.883,
+          "child_recording_s": 16.277,
+          "child_recording_rank": 1
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "runs": [
+        52620819882,
+        52622495145,
+        52624252395
+      ],
+      "observed_median_wait_s": 251.0,
+      "observed_median_runner_s": 441.0,
+      "fraction_removed": 0.1,
+      "excluded_files": [],
+      "whole_suite": {
+        "modelled_wait_reduction_s": 19.785,
+        "modelled_runner_reduction_s": 34.873,
+        "modelled_test_reduction_s": 34.873,
+        "runs_finishing_sooner": 3
+      },
+      "measured_saving_s": null,
+      "assumptions": "Independent jobs with fixed starts, serial tests, other work unchanged. Scenarios overlap and cannot be added. All checks remain required.",
+      "ranked": 73,
+      "first_three": [
+        {
+          "path": "tests/test_child_recording.py",
+          "modelled_wait_reduction_s": 1.957,
+          "modelled_runner_reduction_s": 3.491,
+          "modelled_test_reduction_s": 3.491,
+          "runs_finishing_sooner": 3
+        },
+        {
+          "path": "tests/test_test_selection.py",
+          "modelled_wait_reduction_s": 1.494,
+          "modelled_runner_reduction_s": 2.48,
+          "modelled_test_reduction_s": 2.48,
+          "runs_finishing_sooner": 3
+        },
+        {
+          "path": "tests/test_drift_benchmark.py",
+          "modelled_wait_reduction_s": 1.073,
+          "modelled_runner_reduction_s": 2.08,
+          "modelled_test_reduction_s": 2.08,
+          "runs_finishing_sooner": 3
+        }
+      ]
+    },
+    {
+      "runs": [
+        52620819882,
+        52622495145,
+        52624252395
+      ],
+      "observed_median_wait_s": 251.0,
+      "observed_median_runner_s": 441.0,
+      "fraction_removed": 0.5,
+      "excluded_files": [],
+      "whole_suite": {
+        "modelled_wait_reduction_s": 58.0,
+        "modelled_runner_reduction_s": 130.641,
+        "modelled_test_reduction_s": 174.366,
+        "runs_finishing_sooner": 3
+      },
+      "measured_saving_s": null,
+      "assumptions": "Independent jobs with fixed starts, serial tests, other work unchanged. Scenarios overlap and cannot be added. All checks remain required.",
+      "ranked": 73,
+      "first_three": [
+        {
+          "path": "tests/test_child_recording.py",
+          "modelled_wait_reduction_s": 9.784,
+          "modelled_runner_reduction_s": 17.457,
+          "modelled_test_reduction_s": 17.457,
+          "runs_finishing_sooner": 3
+        },
+        {
+          "path": "tests/test_test_selection.py",
+          "modelled_wait_reduction_s": 7.468,
+          "modelled_runner_reduction_s": 12.401,
+          "modelled_test_reduction_s": 12.401,
+          "runs_finishing_sooner": 3
+        },
+        {
+          "path": "tests/test_drift_benchmark.py",
+          "modelled_wait_reduction_s": 5.367,
+          "modelled_runner_reduction_s": 10.398,
+          "modelled_test_reduction_s": 10.398,
+          "runs_finishing_sooner": 3
+        }
+      ]
+    }
+  ],
+  "preceding_workflow": {
+    "sha256": "fa2db53d4a776477e3a3aa671ac5e600d64d17bd2b5e8cbc4021faa416120d72",
+    "observations": [
+      {
+        "run": 52615815058,
+        "revision": "7ead6b4af3b9e6e64f836095e83e3f0b3d795857",
+        "wait_s": 303.0,
+        "runner_s": 477.0,
+        "jobs": [
+          {
+            "id": 162817442500,
+            "job": "V2 Python 3.11",
+            "finished": "2026-12-29T21:21:07Z",
+            "finished_after_seconds": {
+              "experiments": 73,
+              "unit": 147
+            },
+            "files": 73,
+            "recorded_test_s": 138.336,
+            "child_recording_s": 15.127,
+            "child_recording_rank": 1
+          },
+          {
+            "id": 162817443250,
+            "job": "V2 Python 3.12",
+            "finished": "2026-12-29T21:22:52Z",
+            "finished_after_seconds": {
+              "experiments": 114,
+              "drift": 204,
+              "unit": 259
+            },
+            "files": 73,
+            "recorded_test_s": 244.924,
+            "child_recording_s": 24.121,
+            "child_recording_rank": 1
+          }
+        ]
+      },
+      {
+        "run": 52617253455,
+        "revision": "0a94b306ec926817d41d0c6cbfdd274872b466ab",
+        "wait_s": 336.0,
+        "runner_s": 606.0,
+        "jobs": [
+          {
+            "id": 162822363978,
+            "job": "V2 Python 3.11",
+            "finished": "2026-12-29T21:31:47Z",
+            "finished_after_seconds": {
+              "experiments": 118,
+              "unit": 289
+            },
+            "files": 73,
+            "recorded_test_s": 276.264,
+            "child_recording_s": 26.712,
+            "child_recording_rank": 1
+          },
+          {
+            "id": 162822364403,
+            "job": "V2 Python 3.12",
+            "finished": "2026-12-29T21:30:55Z",
+            "finished_after_seconds": {
+              "experiments": 98,
+              "drift": 167,
+              "unit": 242
+            },
+            "files": 73,
+            "recorded_test_s": 229.919,
+            "child_recording_s": 22.165,
+            "child_recording_rank": 1
+          }
+        ]
+      },
+      {
+        "run": 52618776783,
+        "revision": "463e936b32abb12b29f0722736787fc6074f249a",
+        "wait_s": 286.0,
+        "runner_s": 472.0,
+        "jobs": [
+          {
+            "id": 162827607169,
+            "job": "V2 Python 3.12",
+            "finished": "2026-12-29T21:39:56Z",
+            "finished_after_seconds": {
+              "experiments": 107,
+              "drift": 181,
+              "unit": 240
+            },
+            "files": 73,
+            "recorded_test_s": 227.37,
+            "child_recording_s": 23.603,
+            "child_recording_rank": 1
+          },
+          {
+            "id": 162827607467,
+            "job": "V2 Python 3.11",
+            "finished": "2026-12-29T21:38:29Z",
+            "finished_after_seconds": {
+              "experiments": 74,
+              "unit": 165
+            },
+            "files": 73,
+            "recorded_test_s": 155.668,
+            "child_recording_s": 17.266,
+            "child_recording_rank": 1
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "runs": [
+          52615815058,
+          52617253455,
+          52618776783
+        ],
+        "observed_median_wait_s": 303.0,
+        "observed_median_runner_s": 477.0,
+        "fraction_removed": 0.1,
+        "excluded_files": [],
+        "whole_suite": {
+          "modelled_wait_reduction_s": 24.492,
+          "modelled_runner_reduction_s": 38.326,
+          "modelled_test_reduction_s": 38.326,
+          "runs_finishing_sooner": 3
+        },
+        "measured_saving_s": null,
+        "assumptions": "Independent jobs with fixed starts, serial tests, other work unchanged. Scenarios overlap and cannot be added. All checks remain required.",
+        "ranked": 73,
+        "first_three": [
+          {
+            "path": "tests/test_child_recording.py",
+            "modelled_wait_reduction_s": 2.412,
+            "modelled_runner_reduction_s": 4.087,
+            "modelled_test_reduction_s": 4.087,
+            "runs_finishing_sooner": 3
+          },
+          {
+            "path": "tests/test_test_selection.py",
+            "modelled_wait_reduction_s": 1.784,
+            "modelled_runner_reduction_s": 2.752,
+            "modelled_test_reduction_s": 2.752,
+            "runs_finishing_sooner": 3
+          },
+          {
+            "path": "tests/test_drift_benchmark.py",
+            "modelled_wait_reduction_s": 1.417,
+            "modelled_runner_reduction_s": 2.416,
+            "modelled_test_reduction_s": 2.416,
+            "runs_finishing_sooner": 3
+          }
+        ]
+      },
+      {
+        "runs": [
+          52615815058,
+          52617253455,
+          52618776783
+        ],
+        "observed_median_wait_s": 303.0,
+        "observed_median_runner_s": 477.0,
+        "fraction_removed": 0.5,
+        "excluded_files": [],
+        "whole_suite": {
+          "modelled_wait_reduction_s": 59.0,
+          "modelled_runner_reduction_s": 136.834,
+          "modelled_test_reduction_s": 191.63,
+          "runs_finishing_sooner": 3
+        },
+        "measured_saving_s": null,
+        "assumptions": "Independent jobs with fixed starts, serial tests, other work unchanged. Scenarios overlap and cannot be added. All checks remain required.",
+        "ranked": 73,
+        "first_three": [
+          {
+            "path": "tests/test_child_recording.py",
+            "modelled_wait_reduction_s": 12.06,
+            "modelled_runner_reduction_s": 20.434,
+            "modelled_test_reduction_s": 20.434,
+            "runs_finishing_sooner": 3
+          },
+          {
+            "path": "tests/test_test_selection.py",
+            "modelled_wait_reduction_s": 8.919,
+            "modelled_runner_reduction_s": 13.761,
+            "modelled_test_reduction_s": 13.761,
+            "runs_finishing_sooner": 3
+          },
+          {
+            "path": "tests/test_drift_benchmark.py",
+            "modelled_wait_reduction_s": 7.085,
+            "modelled_runner_reduction_s": 12.08,
+            "modelled_test_reduction_s": 12.08,
+            "runs_finishing_sooner": 3
+          }
+        ]
+      }
+    ]
+  },
+  "following_push": {
+    "run": 52626371817,
+    "revision": "f3cbf9f9d2e4f6120bae8cd3103a1d13afbd8549",
+    "wait_s": 308.0,
+    "runner_s": 544.0,
+    "jobs": [
+      {
+        "id": 162853401174,
+        "job": "V2 Python 3.11",
+        "finished": "2026-12-29T22:25:08Z",
+        "finished_after_seconds": {
+          "experiments": 86,
+          "unit": 211
+        },
+        "files": 73,
+        "recorded_test_s": 199.827,
+        "child_recording_s": 16.652,
+        "child_recording_rank": 1
+      },
+      {
+        "id": 162853401513,
+        "job": "V2 Python 3.12",
+        "finished": "2026-12-29T22:26:06Z",
+        "finished_after_seconds": {
+          "experiments": 119,
+          "drift": 211,
+          "unit": 263
+        },
+        "files": 73,
+        "recorded_test_s": 248.011,
+        "child_recording_s": 20.617,
+        "child_recording_rank": 1
+      }
+    ]
+  }
+}

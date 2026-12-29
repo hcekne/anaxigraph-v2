@@ -61,7 +61,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)
    in four paired measurements of the test phase. Starting the simulation while the
    unit recording finishes [saved 58 and 93 seconds](verification-plan.md#starting-drift-checks-during-the-unit-run)
-   in two more pairs. Track the full wait and runner cost on subsequent pushes.
+   in two more pairs. The [test cost replay](verification-plan.md#how-much-would-a-faster-test-shorten-the-build)
+   estimates that cutting 10% from the slowest test file alone would save about two
+   seconds of waiting. Look for shared costs across many tests and remeasure the full wait.
    The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in

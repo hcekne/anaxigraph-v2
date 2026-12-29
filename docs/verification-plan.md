@@ -185,6 +185,36 @@ the median wait was 306.5 seconds and median runner use was 519.5 seconds. Pytho
 finished last eight times. The full wait ranged from 223 to 367 seconds. The next
 trial should measure repeated work inside the longest steps on both versions.
 
+### How much would a faster test shorten the build?
+
+The [test cost experiment](../experiments/real_repository/README.md#which-faster-tests-would-shorten-a-build)
+uses three kinds of time. First, how much time did a test take? Second, how soon could its
+job finish if the test got faster? The job must still wait for other suites on the same
+machine. Third, when would the last required job finish? Recalculate that after the change,
+since the slowest job can switch.
+
+We replayed [three pushes on each of two workflow versions](evidence/ci-test-cost.json).
+On the more recent version, the median observed wait was 251 seconds from submission
+through the last required job. The two runners worked for a combined median of 441 seconds.
+The following reductions are **scenarios**, holding start times and all other work fixed.
+
+| Change in recorded test time | Less test work | Less runner time | Less waiting |
+| --- | ---: | ---: | ---: |
+| Cut child recording by 10% | 3.5 s | 3.5 s | 2.0 s |
+| Cut each unit test by 10% | 34.9 s | 34.9 s | 19.8 s |
+| Cut each unit test by 50% | 174.4 s | 130.6 s | 58.0 s |
+
+Each column gives the median of three differences. Child recording ranked first out of
+73 files on both workflow versions. The recent GitHub replay matched the offline results
+for every file. The [tests](../experiments/real_repository/test_ci_test_cost.py) include
+a faster suite that still waits for another suite, tied jobs and an unaffected last job.
+The reader rejects missing reports, mixed revisions and failed or retried runs.
+
+**Decision.** Use the replay to choose small experiments and check expectations. A slow
+file can be worth improving for local development even if CI gains only seconds. For
+a larger reduction, investigate shared costs across many tests. The three pushes per
+version have different code, load and queue times. They cannot establish actual savings.
+
 ### Can the simulation run faster and still catch bad checks?
 
 The simulation deliberately breaks working code, then asks whether the selected
@@ -701,6 +731,12 @@ in turn broke the relevant test. Restoring it made that test pass.
 **Decision.** Keep the change in this fixture. Other projects may rely on plugins they
 load implicitly. Require matching observations and a working failure case before applying
 the same idea elsewhere. Check the hosted file time and last required job separately.
+
+On the [next push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52626371817)
+the file took 16.7 and 20.6 seconds. It was still the slowest file, accounting for
+8.3% of recorded test time in both jobs. On the three preceding pushes its share
+ranged from 9.2% to 10.8%. The full wait was 308 seconds. This single follow-up
+cannot distinguish the effect of the change from variation between runners.
 
 ### When tests may be skipped
 
