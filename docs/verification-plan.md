@@ -15,7 +15,8 @@ should be able to accept, reject or revise the diff before it touches a working 
 Use [V2 CI](../.github/workflows/ci.yml) as the first case. In the
 [ten recorded builds](evidence/agent-workflows-and-ci-2026-12-28.json) the median wait was
 479 seconds. Python 3.12 finished last every time. Its sequential change simulation took
-93.5 seconds at the median. This is a candidate for overlap. The saving remains unknown.
+93.5 seconds at the median. We tried overlapping that check and
+[measured the result](#what-happened-on-runners).
 
 Start with the existing checks for reading a workflow, assessing recommendations and
 handling a repository without CI. These provide a baseline for the experiment.
@@ -27,8 +28,8 @@ uv run pytest -q tests/test_ci_evidence.py tests/test_delivery_analysis.py
 ### First experiment
 
 The [timing reader and proposal experiment](../experiments/real_repository/README.md#can-an-independent-check-finish-sooner)
-replay the original runs and generate the two patches below. The overlap estimate is a
-hypothesis. Keep the existing schedule until the comparison justifies a change.
+replay the original runs and generate the two patches below. The overlap estimate describes
+the time available in those runs. Use the following procedure to test an actual change.
 
 1. **Reconstruct the wait.** Extend the work in [real_repository](../experiments/real_repository/README.md).
    Start offline with the ten saved summaries. Reproduce both medians and the last job. Collect
@@ -54,6 +55,41 @@ hypothesis. Keep the existing schedule until the comparison justifies a change.
    result preserved. A tie or insufficient evidence warrants no speed claim. If extra runner
    time buys the improvement, show the cost before adoption. Repeat on a second, different
    pipeline with its own baseline. Keep the original schedule available for rollback.
+
+### What happened on runners?
+
+**Keep the simulation in the existing Python 3.12 job.** Across
+[ten pairs on 29 December](evidence/ci-trial.json), the schedule with an extra job
+finished 15.5 seconds later at the median of the paired differences. It won four times
+and lost six, ranging from 113 seconds slower to 213 seconds faster. That misses the target
+of one minute saved. The runners spent 7,322 seconds on the new schedule and 6,715 on the
+original over ten builds, an extra 10 minutes and 7 seconds.
+
+| Schedule | Median wait | Slowest wait | Total runner minutes |
+| --- | ---: | ---: | ---: |
+| Simulation on Python 3.12 | 360 s | 499 s | 111.92 |
+| Simulation in its own job | 382.5 s | 461 s | 122.03 |
+
+The table summarizes each schedule separately. The decision uses the difference within each
+pair. Both ran the same source from `c58e17e`, with separate timing steps and a required
+report in both workflows. We alternated dispatch order and included queueing through the
+last job. The runners used the same image and tool versions, with no explicit cache restore
+in the logs. Machine speed still varied. All 20 first attempts passed, with no cancellations
+or retries. Each supplied two verified test records, two tested package builds and an ordered
+26-stage report. The [replay](../experiments/real_repository/README.md#compare-the-schedules)
+retains the comparison procedure and run IDs.
+
+In a separate [negative control](https://github.com/hcekne/anaxigraph-v2/actions/runs/52560522369),
+we omitted the proposed checks in the last stage. Both Python jobs passed, the independent
+job failed, the workflow failed and the uploaded report identified the omission. Any future
+split must preserve that behavior and the branch's required checks.
+
+**Next trial.** The original schedule's recorded unit runs took 179.5 and 182 seconds at the
+median on Python 3.11 and 3.12 respectively. Experiment tests took 69.5 and 72.5 seconds.
+Try overlapping the suites on one runner, keeping the unit recording intact. Match every
+test case against a clean run, check the saved observations, and fail each suite in turn.
+Reject timing comparisons after interrupted runs or when a worker's results are missing.
+Run static checks first in both schedules.
 
 ### How quickly do developers see mistakes?
 

@@ -44,16 +44,19 @@ and checks, and compares predicted tests against a full run. The work below is p
 Start in `experiments/`. Each step ends with a result and a decision to keep, change or drop
 the idea. The [verification plan](verification-plan.md) defines the tests and comparisons.
 
-1. **Improve a real pipeline while retaining every check.** Give AnaxiGraph a workflow and
-   matching run history. Have it identify the delay, explain why a job can move, propose a
-   reviewable workflow diff and show how to verify and undo the change. Start with
-   [V2's own CI](../.github/workflows/ci.yml). Try running the simulation of 26 consecutive
-   changes alongside the Python jobs, keeping those changes in order. Then try it on a
-   different pipeline. A hand-tuned fix to this repo alone would leave the product unfinished.
+1. **Improve a real pipeline while retaining every check.** The
+   [workflow experiment](../experiments/real_repository/README.md#can-an-independent-check-finish-sooner)
+   can now replay runs and propose a reversible edit for a reviewed independent check.
+   [V2's own CI](../.github/workflows/ci.yml) now surfaces static failures earlier.
+   [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
+   simulation to a separate job. Next, try reducing the longer wait for tests on both
+   Python versions. Repeat the process on a different pipeline with its own history.
+   Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** Compare the current task brief with plain
    search and a combined answer on new tasks. Show one public entry point, the behavior at
    risk, a runnable check and the wider checks still owed. Test with people and coding agents.
-   Turn the known file-presence miss into a regression case before trying any narrower selection.
+   Keep the [file-presence regressions](verification-plan.md#when-tests-may-be-skipped)
+   passing before trying any narrower selection.
 3. **Help teams design for the next change.** Find costly areas that change often, propose a
    smaller public interface and prove it with a replacement and a later requirement. Compare
    current and alternative designs against the same behavior. Exercise shared settings, data,

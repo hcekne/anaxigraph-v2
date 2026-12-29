@@ -1,0 +1,779 @@
+{
+  "method": {
+    "date": "2026-12-29",
+    "comparison": "First ten consecutive dispatches of each schedule, with order reversed on even pairs. Each pair overlaps in time. The next pair starts after both runs and evidence checks finish.",
+    "baseline": "Identical source except the CI file. Both arms split timings and require a drift report. The candidate moves all 26 ordered episodes and their upload to a separate Python 3.12 job.",
+    "clocks": "Wait runs from workflow creation to the last job. Runner time sums job intervals. A positive difference means the candidate finished sooner. Queue medians start at job creation. Durations use provider timestamps rounded to seconds.",
+    "limits": "Hosted runner speed, other workloads and internal caches can vary even on the same runner image. No explicit cache restore appeared in the logs. Runner time is not billed cost. This comparison covers one workflow and no deployment or branch protection changes.",
+    "verification": "Checked each first attempt against its Git revision and workflow digest. Checked setup and test counts in job logs, upload digests, both passing 73-file source-bound records, all 26 qualified stages in order and both source distributions and wheels. The wheel package contents matched across the trial.",
+    "wheel_package_digest": "7d1afd3c0d277cda900d8e4c99f58121416e29aa799c9c98a19e6c3f53de5489",
+    "wheel_digest_method": "SHA-256 of sorted-key Python json.dumps mapping each anaxigraph/ wheel path to its SHA-256 hex digest, using default separators.",
+    "receipt_format": "Manual observations apply to the listed run IDs on attempt 1 with these job IDs. Artifact IDs follow study.artifacts order. Binary artifacts and provider logs can expire."
+  },
+  "study": {
+    "repository": "hcekne/anaxigraph-v2",
+    "workflow": ".github/workflows/ci.yml",
+    "event": "workflow_dispatch",
+    "minimum_pairs": 10,
+    "target_seconds": 60,
+    "schedules": {
+      "control": {
+        "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+        "workflow_sha256": "db7556d1ac9c519aa18ff93d8e1578249dd75455fdda105b924a4b5115975595",
+        "jobs": {
+          "V2 Python 3.11": [
+            "Install isolated V2 project",
+            "Check V2 behavior and boundaries",
+            "Run experiments",
+            "Check style, types, source budget and JavaScript",
+            "Retain source-bound unit-test evidence",
+            "Build the standalone V2 package",
+            "Exercise the installed wheel through uvx"
+          ],
+          "V2 Python 3.12": [
+            "Install isolated V2 project",
+            "Check V2 behavior and boundaries",
+            "Run experiments",
+            "Check style, types, source budget and JavaScript",
+            "Retain source-bound unit-test evidence",
+            "Build the standalone V2 package",
+            "Exercise the installed wheel through uvx",
+            "Qualify sequential drift behavior and verification selection",
+            "Retain drift qualification evidence"
+          ]
+        }
+      },
+      "candidate": {
+        "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+        "workflow_sha256": "6b8c916a07333d1d52e4dbfbcf7a551f26bcf3f9dceb9012c1ca7572a1752e88",
+        "jobs": {
+          "V2 Python 3.11": [
+            "Install isolated V2 project",
+            "Check V2 behavior and boundaries",
+            "Run experiments",
+            "Check style, types, source budget and JavaScript",
+            "Retain source-bound unit-test evidence",
+            "Build the standalone V2 package",
+            "Exercise the installed wheel through uvx"
+          ],
+          "V2 Python 3.12": [
+            "Install isolated V2 project",
+            "Check V2 behavior and boundaries",
+            "Run experiments",
+            "Check style, types, source budget and JavaScript",
+            "Retain source-bound unit-test evidence",
+            "Build the standalone V2 package",
+            "Exercise the installed wheel through uvx"
+          ],
+          "Sequential drift (Python 3.12) (3.12)": [
+            "Install isolated V2 project",
+            "Qualify sequential drift behavior and verification selection",
+            "Retain drift qualification evidence"
+          ]
+        }
+      }
+    },
+    "pairs": [
+      {
+        "control": 52559814220,
+        "candidate": 52559819237
+      },
+      {
+        "control": 52561151825,
+        "candidate": 52561141073
+      },
+      {
+        "control": 52562314033,
+        "candidate": 52562324346
+      },
+      {
+        "control": 52563733912,
+        "candidate": 52563724242
+      },
+      {
+        "control": 52565361594,
+        "candidate": 52565371568
+      },
+      {
+        "control": 52566669892,
+        "candidate": 52566659656
+      },
+      {
+        "control": 52568276497,
+        "candidate": 52568287252
+      },
+      {
+        "control": 52569410466,
+        "candidate": 52569401670
+      },
+      {
+        "control": 52570652949,
+        "candidate": 52570664369
+      },
+      {
+        "control": 52572242253,
+        "candidate": 52572231834
+      }
+    ],
+    "artifacts": [
+      "anaxigraph-v2-3.11",
+      "anaxigraph-v2-3.12",
+      "unit-test-record-3.11",
+      "unit-test-record-3.12",
+      "drift-qualification"
+    ],
+    "runner": [
+      "ubuntu-latest"
+    ],
+    "inputs": {
+      "source_except_workflow": "c58e17e1944c53a4f4ef443948057aa299f8bc60",
+      "image": "ubuntu-26.04",
+      "version": "20261214.36.1",
+      "node": "v22.24.0",
+      "uv": "0.14.0",
+      "installs": "54",
+      "cache_hit": false,
+      "python": [
+        "3.11.18",
+        "3.12.16"
+      ],
+      "test_counts": [
+        "1134",
+        "434"
+      ]
+    }
+  },
+  "result": {
+    "pairs": [
+      {
+        "runs": {
+          "control": 52559814220,
+          "candidate": 52559819237
+        },
+        "control": {
+          "wait_seconds": 324.0,
+          "runner_seconds": 565.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 379.0,
+          "runner_seconds": 710.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "seconds_saved": -55.0
+      },
+      {
+        "runs": {
+          "control": 52561151825,
+          "candidate": 52561141073
+        },
+        "control": {
+          "wait_seconds": 314.0,
+          "runner_seconds": 538.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 349.0,
+          "runner_seconds": 697.0,
+          "last": [
+            "V2 Python 3.11"
+          ]
+        },
+        "seconds_saved": -35.0
+      },
+      {
+        "runs": {
+          "control": 52562314033,
+          "candidate": 52562324346
+        },
+        "control": {
+          "wait_seconds": 433.0,
+          "runner_seconds": 636.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 407.0,
+          "runner_seconds": 757.0,
+          "last": [
+            "V2 Python 3.11"
+          ]
+        },
+        "seconds_saved": 26.0
+      },
+      {
+        "runs": {
+          "control": 52563733912,
+          "candidate": 52563724242
+        },
+        "control": {
+          "wait_seconds": 498.0,
+          "runner_seconds": 855.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 285.0,
+          "runner_seconds": 574.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "seconds_saved": 213.0
+      },
+      {
+        "runs": {
+          "control": 52565361594,
+          "candidate": 52565371568
+        },
+        "control": {
+          "wait_seconds": 369.0,
+          "runner_seconds": 705.0,
+          "last": [
+            "V2 Python 3.11"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 388.0,
+          "runner_seconds": 748.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "seconds_saved": -19.0
+      },
+      {
+        "runs": {
+          "control": 52566669892,
+          "candidate": 52566659656
+        },
+        "control": {
+          "wait_seconds": 499.0,
+          "runner_seconds": 817.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 387.0,
+          "runner_seconds": 786.0,
+          "last": [
+            "V2 Python 3.11"
+          ]
+        },
+        "seconds_saved": 112.0
+      },
+      {
+        "runs": {
+          "control": 52568276497,
+          "candidate": 52568287252
+        },
+        "control": {
+          "wait_seconds": 342.0,
+          "runner_seconds": 557.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 355.0,
+          "runner_seconds": 718.0,
+          "last": [
+            "V2 Python 3.11"
+          ]
+        },
+        "seconds_saved": -13.0
+      },
+      {
+        "runs": {
+          "control": 52569410466,
+          "candidate": 52569401670
+        },
+        "control": {
+          "wait_seconds": 351.0,
+          "runner_seconds": 683.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 369.0,
+          "runner_seconds": 758.0,
+          "last": [
+            "V2 Python 3.11"
+          ]
+        },
+        "seconds_saved": -18.0
+      },
+      {
+        "runs": {
+          "control": 52570652949,
+          "candidate": 52570664369
+        },
+        "control": {
+          "wait_seconds": 481.0,
+          "runner_seconds": 722.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 386.0,
+          "runner_seconds": 699.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "seconds_saved": 95.0
+      },
+      {
+        "runs": {
+          "control": 52572242253,
+          "candidate": 52572231834
+        },
+        "control": {
+          "wait_seconds": 348.0,
+          "runner_seconds": 637.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "candidate": {
+          "wait_seconds": 461.0,
+          "runner_seconds": 875.0,
+          "last": [
+            "V2 Python 3.12"
+          ]
+        },
+        "seconds_saved": -113.0
+      }
+    ],
+    "complete": 10,
+    "excluded": 0,
+    "decision": "keep original schedule",
+    "control": {
+      "median_seconds": 360.0,
+      "slowest_seconds": 499.0,
+      "runner_minutes": 111.92
+    },
+    "candidate": {
+      "median_seconds": 382.5,
+      "slowest_seconds": 461.0,
+      "runner_minutes": 122.03
+    },
+    "median_seconds_saved": -15.5,
+    "range_seconds_saved": [
+      -113.0,
+      213.0
+    ],
+    "wins": 4,
+    "ties": 0,
+    "losses": 6
+  },
+  "job_timings": {
+    "control": {
+      "finished_last": {
+        "V2 Python 3.12": 9,
+        "V2 Python 3.11": 1
+      },
+      "median_seconds": {
+        "V2 Python 3.11": {
+          "job": 279.5,
+          "queue_after_job_creation": 7.5,
+          "Install isolated V2 project": 3.0,
+          "Check V2 behavior and boundaries": 179.5,
+          "Run experiments": 69.5,
+          "Check style, types, source budget and JavaScript": 5.5,
+          "Retain source-bound unit-test evidence": 1.0,
+          "Build the standalone V2 package": 1.0,
+          "Exercise the installed wheel through uvx": 8.0
+        },
+        "V2 Python 3.12": {
+          "job": 344.5,
+          "queue_after_job_creation": 7.0,
+          "Install isolated V2 project": 3.0,
+          "Check V2 behavior and boundaries": 182.0,
+          "Run experiments": 72.5,
+          "Check style, types, source budget and JavaScript": 6.5,
+          "Retain source-bound unit-test evidence": 1.0,
+          "Build the standalone V2 package": 1.0,
+          "Exercise the installed wheel through uvx": 9.0,
+          "Qualify sequential drift behavior and verification selection": 62.5,
+          "Retain drift qualification evidence": 1.0
+        }
+      }
+    },
+    "candidate": {
+      "finished_last": {
+        "V2 Python 3.12": 5,
+        "V2 Python 3.11": 5
+      },
+      "median_seconds": {
+        "V2 Python 3.11": {
+          "job": 342.5,
+          "queue_after_job_creation": 8.0,
+          "Install isolated V2 project": 5.0,
+          "Check V2 behavior and boundaries": 222.0,
+          "Run experiments": 81.5,
+          "Check style, types, source budget and JavaScript": 7.5,
+          "Retain source-bound unit-test evidence": 1.0,
+          "Build the standalone V2 package": 1.5,
+          "Exercise the installed wheel through uvx": 9.5
+        },
+        "V2 Python 3.12": {
+          "job": 307.5,
+          "queue_after_job_creation": 8.0,
+          "Install isolated V2 project": 4.0,
+          "Check V2 behavior and boundaries": 196.5,
+          "Run experiments": 79.5,
+          "Check style, types, source budget and JavaScript": 7.0,
+          "Retain source-bound unit-test evidence": 1.0,
+          "Build the standalone V2 package": 1.0,
+          "Exercise the installed wheel through uvx": 10.0
+        },
+        "Sequential drift (Python 3.12) (3.12)": {
+          "job": 93.0,
+          "queue_after_job_creation": 8.0,
+          "Install isolated V2 project": 3.5,
+          "Qualify sequential drift behavior and verification selection": 80.5,
+          "Retain drift qualification evidence": 1.0
+        }
+      }
+    }
+  },
+  "negative_control": {
+    "run": 52560522369,
+    "revision": "2963201b5ad8f60d87b067dc79c68a016abc783c",
+    "change": "Omit the proposed verification checks on stage 25 of 0 to 25.",
+    "artifact": 18159299895,
+    "failed_stages": [
+      {
+        "stage": 25,
+        "failures": [
+          "selected_verification_missed_mutant",
+          "missing_required_checks",
+          "omitted_planned_obligation",
+          "failed_or_omitted_gate"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "name": "Sequential drift (Python 3.12) (3.12)",
+        "id": 162626257572,
+        "conclusion": "failure"
+      },
+      {
+        "name": "V2 Python 3.11",
+        "id": 162626257943,
+        "conclusion": "success"
+      },
+      {
+        "name": "V2 Python 3.12",
+        "id": 162626258127,
+        "conclusion": "success"
+      }
+    ],
+    "workflow": "failure"
+  },
+  "receipts": {
+    "52559814220": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162623767348,
+        162623767800
+      ],
+      "artifact_ids": [
+        18161058264,
+        18161201752,
+        18159399731,
+        18161221648,
+        18162361110
+      ]
+    },
+    "52559819237": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162623785691,
+        162623786081,
+        162623786357
+      ],
+      "artifact_ids": [
+        18160784316,
+        18162326287,
+        18161377443,
+        18161616084,
+        18159783639
+      ]
+    },
+    "52561141073": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162628400466,
+        162628401093,
+        162628401095
+      ],
+      "artifact_ids": [
+        18160938142,
+        18160104671,
+        18160658605,
+        18162451694,
+        18162800547
+      ]
+    },
+    "52561151825": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162628436025,
+        162628436731
+      ],
+      "artifact_ids": [
+        18162346801,
+        18160189646,
+        18162165892,
+        18160398816,
+        18161992360
+      ]
+    },
+    "52562314033": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162632498902,
+        162632499510
+      ],
+      "artifact_ids": [
+        18160569147,
+        18163106241,
+        18162671140,
+        18163466041,
+        18161589635
+      ]
+    },
+    "52562324346": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162632537580,
+        162632537972,
+        162632538153
+      ],
+      "artifact_ids": [
+        18161298631,
+        18163545216,
+        18163420722,
+        18162572793,
+        18162026999
+      ]
+    },
+    "52563724242": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162637397987,
+        162637398450,
+        162637398891
+      ],
+      "artifact_ids": [
+        18162043028,
+        18163835444,
+        18162064758,
+        18162097723,
+        18160794968
+      ]
+    },
+    "52563733912": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162637430515,
+        162637431273
+      ],
+      "artifact_ids": [
+        18160824970,
+        18161898901,
+        18162303649,
+        18161723890,
+        18163028664
+      ]
+    },
+    "52565361594": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162643065836,
+        162643066328
+      ],
+      "artifact_ids": [
+        18163134453,
+        18162598475,
+        18164366336,
+        18164246717,
+        18161499620
+      ]
+    },
+    "52565371568": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162643103628,
+        162643104141,
+        162643104230
+      ],
+      "artifact_ids": [
+        18164041268,
+        18162519008,
+        18162763396,
+        18163009756,
+        18161894216
+      ]
+    },
+    "52566659656": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162647654319,
+        162647654989,
+        162647655026
+      ],
+      "artifact_ids": [
+        18164042409,
+        18163697922,
+        18164586266,
+        18164527139,
+        18161984285
+      ]
+    },
+    "52566669892": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162647692497,
+        162647693066
+      ],
+      "artifact_ids": [
+        18163353618,
+        18165760093,
+        18164816541,
+        18165205306,
+        18163353930
+      ]
+    },
+    "52568276497": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162653273269,
+        162653273968
+      ],
+      "artifact_ids": [
+        18165781412,
+        18166110240,
+        18165460838,
+        18163014428,
+        18164818091
+      ]
+    },
+    "52568287252": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162653303332,
+        162653303782,
+        162653303906
+      ],
+      "artifact_ids": [
+        18163948491,
+        18164498760,
+        18165281470,
+        18166060326,
+        18165775372
+      ]
+    },
+    "52569401670": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162657236056,
+        162657236620,
+        162657236701
+      ],
+      "artifact_ids": [
+        18164722558,
+        18165558001,
+        18164647583,
+        18165312161,
+        18164319823
+      ]
+    },
+    "52569410466": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162657260724,
+        162657261436
+      ],
+      "artifact_ids": [
+        18166266608,
+        18165871443,
+        18165892507,
+        18164768991,
+        18166660149
+      ]
+    },
+    "52570652949": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162661564117,
+        162661564823
+      ],
+      "artifact_ids": [
+        18165727004,
+        18166700990,
+        18166665616,
+        18166656825,
+        18166745895
+      ]
+    },
+    "52570664369": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162661602476,
+        162661603153,
+        162661603225
+      ],
+      "artifact_ids": [
+        18165247504,
+        18165432961,
+        18165872005,
+        18167115164,
+        18165991636
+      ]
+    },
+    "52572231834": {
+      "revision": "37fcf220f9a083ab670d6281039e073c6bdb31e1",
+      "job_ids": [
+        162667065822,
+        162667066412,
+        162667066459
+      ],
+      "artifact_ids": [
+        18165813090,
+        18165713881,
+        18165942855,
+        18164544651,
+        18165372995
+      ]
+    },
+    "52572242253": {
+      "revision": "8a42dd931ec97018ae976a39bb804de42cd6a98d",
+      "job_ids": [
+        162667099903,
+        162667100340
+      ],
+      "artifact_ids": [
+        18166242844,
+        18167076059,
+        18166493589,
+        18166846553,
+        18164824669
+      ]
+    }
+  }
+}

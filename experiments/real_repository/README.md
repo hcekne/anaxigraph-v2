@@ -107,3 +107,47 @@ Open the job log to find the failing command if the step combines several. A mis
 timestamp contributes no timing. A developer watching a step can see the error while other
 checks continue. The time to a notification or to a correct result needs separate evidence.
 See [V2's replay and workflow trials](../../docs/evidence/early-feedback-2026-12-29.json).
+
+## Compare the schedules
+
+Declare the two revisions, workflow hashes, event, runner labels, required successful steps
+and expected artifacts before examining times. Keep a dispatch log with one run ID per arm
+in each pair, control first on odd pairs. Include failed, incomplete and retried runs. The
+[recorded study](../../docs/evidence/ci-trial.json) contains an example under `study`.
+
+Pass `ci_comparison` that study and a JSON array from `ci_timing`. For each attempt supply
+`inputs` from an independent check of source differences, environment and cache logs.
+Supply `verified_artifacts` only after checking the uploads, their digests and contents.
+A passing job alone cannot provide either field. The comparison checks the supplied
+observations against the study. Missing results, retries or an incomplete pair prevent a
+recommendation. The comparison reports the runner cost of complete pairs and lists excluded
+attempts separately. A positive difference means the candidate finished sooner.
+
+To replay the V2 measurements, use the **recorded observations for these runs only**.
+This re-fetches the timings and checks the attempt, revision and job IDs before joining the
+observations. The original artifact checks are described in `method`. This replay cannot
+repeat those checks after GitHub removes the logs and uploads.
+
+```bash
+set -eu
+out=$(mktemp -d)
+e=docs/evidence/ci-trial.json
+jq '.study' "$e" > "$out/study.json"
+ids=$(jq -r '.study.pairs[] | .control, .candidate' "$e")
+uv run python -m experiments.real_repository.ci_timing --github hcekne/anaxigraph-v2 $ids > "$out/runs.json"
+jq --slurpfile trial "$e" '
+  $trial[0] as $t | map(
+    $t.receipts[.run|tostring] as $r |
+    if .attempt == 1 and .revision == $r.revision and
+       ([.jobs[].id] | sort) == $r.job_ids and
+       ($r.artifact_ids | unique | length) == ($t.study.artifacts | length)
+    then . + {inputs: $t.study.inputs, verified_artifacts: $t.study.artifacts}
+    else error("No matching trial observation") end
+  )' "$out/runs.json" > "$out/observations.json"
+uv run python -m experiments.real_repository.ci_comparison "$out/study.json" "$out/observations.json" > "$out/result.json"
+diff -u <(jq -S '.result' "$e") <(jq -S . "$out/result.json")
+```
+
+For a new trial, record fresh observations for each attempt. Never copy the expected values
+from this example into another study's measurements. Investigate any discrepancy and test a
+deliberate failure before acting on a recommendation.
