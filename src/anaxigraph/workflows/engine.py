@@ -376,8 +376,8 @@ class WorkflowRunner:
                 return self._summary(run)
             if self._summary(run)["status"] == "running":
                 raise ValueError("This workflow is already running")
-            run.pop("finished_at", None)
-            run.pop("error", None)
+            for key in ("finished_at", "error", "record_exported", "export_error"):
+                run.pop(key, None)
             run["status"], run["pid"] = "queued", os.getpid()
             for batch in run["batches"]:
                 if batch["status"] != "completed":

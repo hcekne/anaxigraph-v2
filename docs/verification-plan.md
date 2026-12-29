@@ -799,6 +799,38 @@ leaves open whether stored orders or pending work can survive it. Test interrupt
 replay and duplicate handling before making a recovery claim. These trials used
 isolated installations and made no deployment.
 
+### What survives an interrupted mapping run?
+
+**Saved analyses survived every switch.** Two builds gave misleading answers about
+which results were ready to share. A failed write could report success from an earlier
+attempt. A successful retry could still display the old error.
+
+We [tested seven combinations](evidence/workflow-recovery.json) of the installed
+1.1.0 release, a [wheel built on main](https://github.com/hcekne/anaxigraph-v2/actions/runs/52605356553)
+and a local wheel with the fix. All three report the same version, so we compared
+their installed package files to source. Each trial used a disposable three-file
+project, one worker and a synthetic provider. Every step ran in a fresh process.
+
+| Interruption or failure | Total provider calls including retries | What happened on resume |
+| --- | ---: | --- |
+| Exit after saving the second analysis, before saving progress | 3 | Progress showed one completed batch. The database held two results. Only the third file needed a call. |
+| Exit during the second call | 4 | No saved result for the second file. That call ran again. |
+| Exit after replacing the portable file, before saving final status | 3 | The run finished without further calls. |
+| Fail the second call, then fail to replace the partial file on retry | 4 | Two results stayed on disk in the shared file while all three were saved locally. A further retry exported all three. |
+| Fail the first export with no existing file | 3 | Retrying created the file without further calls. |
+
+Across 35 trials we saw no repeat calls for saved results. We copied each final
+record with the source into a fresh directory, leaving the local database behind.
+The starting build read three current annotations and no local run history each time.
+
+**Decision.** Reset both export fields when starting a new attempt. In all three
+combinations that resumed with the fix, the status matched the file. In the other
+four, including rollback to the release, the older code still gave stale answers.
+Keep [the restart and export cases](../tests/test_workflow_recovery.py) in CI.
+This covers a local worker on unchanged source. Check what happens if the worker
+cannot save its own progress or another worker tries to resume at the same time.
+Remote queues, schema migrations and live provider charges remain untested here.
+
 ## Decide whether the sidekick helps
 
 Use the [previous comparison](chronoweave-exploratory-results-2026-11-11.md) as a warning.

@@ -87,8 +87,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    missing consumer even when the other passed. [Testing an installed consumer](verification-plan.md#will-the-installed-wheel-work-for-a-separate-consumer)
    stopped a broken invoice package after its own checks passed.
    [Checking an earlier consumer](verification-plan.md#can-the-packages-change-in-either-order)
-   exposed a second failure when both packages changed together. Test whether
-   persisted data and pending work survive an interrupted upgrade and rollback.
+   exposed a second failure when both packages changed together.
+   [Restarting V2 across builds](verification-plan.md#what-survives-an-interrupted-mapping-run)
+   preserved saved work in 35 trials and exposed stale export status on retry.
+   Check failed progress writes and concurrent attempts to resume pending work.
    Build once, test the exact artifact, verify delivery and rehearse recovery.
    Test safe reuse, cancellation and balanced
    parallel jobs one at a time. Recheck after the project changes.

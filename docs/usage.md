@@ -184,6 +184,15 @@ A whole-repository run on a large codebase is a deliberate, paid action: Mapping
 screening each take one model call per production module. Completed batches are saved
 immediately; resume unfinished work instead of starting everything again.
 
+If a mapping run stops, check the local progress and the portable file separately.
+On an unchanged checkout, resuming can reuse an analysis saved just before the worker
+stopped. A call interrupted before its result was saved may have to run again.
+`record_exported` reports whether this attempt wrote `anaxigraph/record.json`.
+Even a failed run can export partial work. If a retry fails to replace the file,
+`export_error` explains why and the previous file can still be on disk. Fix the write
+problem and resume the same run. A successful retry clears the error. Commit and push
+the updated record separately if you want another checkout to receive it.
+
 Default semantic Mapping covers executable production modules. Tests and inert namespace markers
 remain in the structural map; use explicit module scopes or configuration `include_tests: true`
 to annotate them too. Progress reports needed/reused/excluded module counts. Unchanged compatible

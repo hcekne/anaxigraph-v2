@@ -4,16 +4,120 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from test_workflows import answer, app
 
 from anaxigraph.analysis import packets, validation
+from anaxigraph.application import Application
 from anaxigraph.workflows import engine
 from anaxigraph.workflows.engine import WorkflowRunner
 
 BRIEF = ("functional_summary", "functional_requirements", "functional_coverage")
+MAPPING = {"workers": 1, "stages": {"annotate": {"provider": "codex", "model": "fixture"}}}
+
+
+def _interrupt_after_save(root):
+    application = app(root, count=3)
+    submit = application.submit_analysis
+
+    def interrupt(request_id, result):
+        accepted = submit(request_id, result)
+        if result["annotations"][0]["node_id"] == "module:unit1.py":
+            os._exit(75)  # Stop the disposable worker before it updates its progress file.
+        return accepted
+
+    application.submit_analysis = interrupt
+    runner = WorkflowRunner(application, lambda request, *_args, **_kwargs: answer(request))
+    runner.start("mapping", MAPPING, background=False)
+
+
+def test_restart_reuses_analysis_saved_before_worker_exit(tmp_path):
+    child = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys\nfrom pathlib import Path\n"
+            "from test_workflow_recovery import _interrupt_after_save\n"
+            "_interrupt_after_save(Path(sys.argv[1]))",
+            tmp_path,
+        ],
+        cwd=Path(__file__).parent,
+        env={"PATH": os.environ["PATH"], "PYTHONPATH": str(Path(__file__).parents[1] / "src")},
+        timeout=30,
+    )
+    assert child.returncode == 75
+    calls = []
+
+    def provider(request, *_args, **_kwargs):
+        calls.append(request["packet"]["modules"][0]["id"])
+        return answer(request)
+
+    application = Application(tmp_path)
+    runner = WorkflowRunner(application, provider)
+    (interrupted,) = runner.status()["items"]
+    assert interrupted["status"] == "interrupted" and interrupted["completed_batches"] == 1
+    assert application.status()["annotations"]["current"] == 2
+    for _ in range(2):
+        result = runner.resume(interrupted["run_id"], background=False)
+        assert result["status"] == "completed" and result["completed_batches"] == 3
+        assert result["reused_batches"] == 1
+    assert calls == ["module:unit2.py"]
+    record = json.loads((tmp_path / "anaxigraph/record.json").read_bytes())
+    assert sum(m["status"] == "current" for m in record["modules"]) == 3
+
+
+@pytest.mark.parametrize("partial", [True, False])
+def test_retry_reports_only_its_own_portable_export(tmp_path, monkeypatch, partial):
+    application = app(tmp_path, count=2)
+    calls = []
+
+    def provider(request, *_args, **_kwargs):
+        module = request["packet"]["modules"][0]["id"]
+        calls.append(module)
+        if partial and len(calls) == 2:
+            raise ValueError("Synthetic interruption")
+        return answer(request)
+
+    runner = WorkflowRunner(application, provider)
+    record = tmp_path / "anaxigraph/record.json"
+    before = None
+    if partial:
+        first = runner.start("mapping", MAPPING, background=False)
+        assert first["status"] == "failed" and first["record_exported"]
+        assert first["completed_batches"] == 1
+        before = record.read_bytes()
+
+    replace = os.replace
+
+    def unavailable(source, target, **kwargs):
+        if target == "record.json":
+            raise OSError("Synthetic record write failure")
+        return replace(source, target, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", unavailable)
+        failed = (
+            runner.resume(first["run_id"], background=False)
+            if partial
+            else runner.start("mapping", MAPPING, background=False)
+        )
+    assert failed["status"] == "failed" and failed["completed_batches"] == 2
+    assert failed["export_error"] == "Synthetic record write failure"
+    assert (record.read_bytes() if record.exists() else None) == before
+    assert failed["record_exported"] is False
+
+    fresh = WorkflowRunner(Application(tmp_path), provider)
+    recovered = fresh.resume(failed["run_id"], background=False)
+    assert recovered["status"] == "completed" and recovered["record_exported"]
+    assert recovered["export_error"] is None
+    assert len(json.loads(record.read_bytes())["modules"]) == 2
+    assert len(calls) == (3 if partial else 2)
 
 
 @pytest.mark.parametrize("rescan", [False, True])

@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-29",
+  "environment": "Python 3.11.17 on Linux, isolated installations reporting 1.1.0, package files matched to source. Only released is a public release.",
+  "builds": {
+    "released": {
+      "source": "1115aba1a4b2ac455e28d968afc9d9a485608ff4",
+      "installed_files": 73
+    },
+    "ci": {
+      "source": "6bdc1ac5fdb0c7f73b48416cc1972ce254b2ec36",
+      "run": 52605356553,
+      "wheel_sha256": "8104169ac8f6c3d9d5395089ddd4fdb497608904688732e4ff4a4d859772514e",
+      "installed_files": 74
+    },
+    "fixed": {
+      "base": "1d86a4baea9bca06a0e2839ddbcafd6213f831b6",
+      "changed": "src/anaxigraph/workflows/engine.py",
+      "file_sha256": "cf2c86241ef635bc0a8fa1f3db84087301021af19eaabe30722bb16cd1111227",
+      "wheel_sha256": "4fa9d121e04393fcad1bf6fa1380e58501e57952a11ff778e497c78112a55d09",
+      "installed_files": 74
+    }
+  },
+  "fixture": "Three Python modules in a disposable checkout, one worker, synthetic annotation provider. Each step opens a new process. Log each provider call and accepted submission to disk. Exit 75 terminates only the fixture worker.",
+  "scenarios_per_pair": [
+    "Exit after saving the second annotation. Read status, resume, then resume again on the starting build.",
+    "Exit during the second provider call. Resume.",
+    "Exit after replacing record.json and before saving final progress. Resume.",
+    "Fail second provider call. On resume, fail replacement of the partial file. Resume twice, last on the starting build.",
+    "Fail the first export without a previous file. Resume."
+  ],
+  "pairs": [
+    {
+      "start": "released",
+      "resume": "ci",
+      "reported_export_on_failed_replacement": true,
+      "error_after_successful_replacement": true,
+      "error_after_retry": true
+    },
+    {
+      "start": "ci",
+      "resume": "released",
+      "reported_export_on_failed_replacement": true,
+      "error_after_successful_replacement": true,
+      "error_after_retry": true
+    },
+    {
+      "start": "ci",
+      "resume": "ci",
+      "reported_export_on_failed_replacement": true,
+      "error_after_successful_replacement": true,
+      "error_after_retry": true
+    },
+    {
+      "start": "released",
+      "resume": "fixed",
+      "reported_export_on_failed_replacement": false,
+      "error_after_successful_replacement": false,
+      "error_after_retry": false
+    },
+    {
+      "start": "ci",
+      "resume": "fixed",
+      "reported_export_on_failed_replacement": false,
+      "error_after_successful_replacement": false,
+      "error_after_retry": false
+    },
+    {
+      "start": "fixed",
+      "resume": "fixed",
+      "reported_export_on_failed_replacement": false,
+      "error_after_successful_replacement": false,
+      "error_after_retry": false
+    },
+    {
+      "start": "fixed",
+      "resume": "released",
+      "reported_export_on_failed_replacement": true,
+      "error_after_successful_replacement": true,
+      "error_after_retry": true
+    }
+  ],
+  "totals": {
+    "workflow_processes": 98,
+    "scenarios": 35,
+    "clean_imports": 35
+  },
+  "observed_in_every_pair": {
+    "provider_calls_in_scenario_order": [
+      3,
+      4,
+      3,
+      4,
+      3
+    ],
+    "accepted_modules_per_scenario": 3,
+    "repeated_calls_for_accepted_modules": 0,
+    "progress_after_second_save": {
+      "completed_batches": 1,
+      "current_annotations": 2
+    },
+    "partial_file_preserved_on_write_failure": true,
+    "final_record_current_annotations": 3,
+    "readback": "Copy source and record.json without the local database into a fresh directory. The starting build reads three current annotations and no workflow history."
+  },
+  "limits": "Same sources and one worker throughout. No live model, remote queue, schema migration, simultaneous writers or deployment."
+}
