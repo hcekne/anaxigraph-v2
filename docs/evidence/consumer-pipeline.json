@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-29",
+  "before": "17dc87dc2e60d106610a2cd9f059e10689bef5fd",
+  "project": "A Python CLI distribution with a store and receipt module reading the amount_cents field through one shared schema. Two declared pytest roots each contain one test.",
+  "inputs": {
+    "pyproject.toml": "6e1fe3f012731cf09817b3d3a37cac7ddc6d0ae8be775c2259ab3761180b2547",
+    "src/invoice_demo/__init__.py": "47730ed7d2b67baf019c47e557f037bc318260097e74e23a75e564b9e453643f",
+    "src/invoice_demo/receipt.py": "43c8d21a772ca95120777ab9e71a6afc60c3f8dc2c30e701eadbeef7403e8137",
+    "src/invoice_demo/schema.py": "3033f4e179ac4c333e06a1cff556e78b7474d47872d4da82f420a2e9a45ec7fa",
+    "src/invoice_demo/store.py": "bbf98bb600a2b00ef70ed10c9728566032719fa0af34bb6e70c623898274b314",
+    "tests/receipt/test_display.py": "c537d2e440331e8c93f43c4393718d8dc8c2ad91689a712cf3bbe0e92aa26686",
+    "tests/store/test_discount.py": "594514bcf27330957f1609edb10a8b84e9c5380a51f5312431c521ab70303740",
+    "uv.lock": "ad5868f511af07130b90dcaf5efe9e6bfcacf001ddee2530ccabaada22f47530"
+  },
+  "workflow_sha256": {
+    "before": "4de51d7cd81b5747afbaef5b8c753a03c0df109559a732b345c694fe012fc78a",
+    "after": "fd4328c63d7b173115c490c0f9b39026a9e04714fa985f6bb9e4fd83d2cd4099"
+  },
+  "local": "Linux, Python 3.12.15, uv 0.13.5, pytest 8.4.2. Fresh clone per case, Bash -eo pipefail. Success requires all five shell steps and the digest of one wheel.",
+  "setup": "Both skip fixtures initially stopped at Ruff. Fixed import spacing and reran the baseline with the same test files as the candidate.",
+  "cases": [
+    {
+      "case": "No change",
+      "before": "passed",
+      "after": "passed"
+    },
+    {
+      "case": "Delete the receipt test file",
+      "before": "passed",
+      "after": "No passing test recorded for tests/receipt"
+    },
+    {
+      "case": "Empty the receipt test file",
+      "before": "passed",
+      "after": "No passing test recorded for tests/receipt"
+    },
+    {
+      "case": "Skip the only receipt test",
+      "before": "passed",
+      "after": "No passing test recorded for tests/receipt"
+    },
+    {
+      "case": "Skip the only store test",
+      "before": "passed",
+      "after": "No passing test recorded for tests/store"
+    },
+    {
+      "case": "Expect a different receipt total",
+      "before": "Receipt test failed",
+      "after": "Receipt test failed"
+    },
+    {
+      "case": "Rename the shared field to price_cents",
+      "before": "Both tests failed",
+      "after": "Both tests failed"
+    },
+    {
+      "case": "Remove the receipt root from testpaths",
+      "before": "passed",
+      "after": "Declared testpaths changed. Review the required checks."
+    },
+    {
+      "case": "Declare another root with no test",
+      "before": "passed",
+      "after": "Declared testpaths changed. Review the required checks."
+    },
+    {
+      "case": "Rename receipt to receipts in the path and declaration",
+      "before": "passed",
+      "after": "Declared testpaths changed. Review the required checks."
+    }
+  ],
+  "single_root": {
+    "workflow_sha256": "059f6e6c01e5ccabf1c4daa3eaf6c3f986a0cae6ccea029aacfa508b6eb6a429",
+    "comparison": "All 12 local cases from first-pipeline.json stopped at the same step with the same exit code."
+  },
+  "hosted": {
+    "environment": "GitHub Actions, ubuntu-latest, Python 3.12 on a temporary invoice-demo branch. Run creation to job completion on attempt 1.",
+    "positive": {
+      "run": 52594663793,
+      "revision": "8c720ac21004adbb461d23ae737872cad9c35250",
+      "wait_seconds": 16.0,
+      "conclusion": "success",
+      "shell_and_upload": {
+        "Install locked dependencies": "success",
+        "Check Python code": "success",
+        "Run all configured tests": "success",
+        "Build one wheel": "success",
+        "Exercise the installed wheel outside the checkout": "success",
+        "Retain the tested wheel": "success"
+      },
+      "artifacts": 1,
+      "wheel": "invoice_demo-0.1.0-py3-none-any.whl",
+      "sha256": "8b7e0e517048f8980904bba2b36573fd61cba95988b24863c67a0c0056cf58d0",
+      "archive_sha256": "2bf32b3c753d509e7eb736c0e57d22b5b76d83ffaca11e5e83335174aee550c5"
+    },
+    "skipped_receipt": {
+      "run": 52594742438,
+      "revision": "26fe3f6263c48ba6e321292f6ce6da84c87f6796",
+      "wait_seconds": 16.0,
+      "conclusion": "failure",
+      "shell_and_upload": {
+        "Install locked dependencies": "success",
+        "Check Python code": "success",
+        "Run all configured tests": "failure",
+        "Build one wheel": "skipped",
+        "Exercise the installed wheel outside the checkout": "skipped",
+        "Retain the tested wheel": "skipped"
+      },
+      "artifacts": 0
+    },
+    "published": false
+  }
+}

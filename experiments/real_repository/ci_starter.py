@@ -16,7 +16,7 @@ from anaxigraph.indexing.package_metadata import MAX_MANIFEST_BYTES
 DESTINATION = ".github/workflows/verify.yml"
 
 
-def _workflow(python, script, dev, lint):
+def _workflow(python, script, dev, lint, paths):
     fast = (
         """
       - name: Check Python code
@@ -47,15 +47,23 @@ jobs:
           uv sync --locked {dev}{fast}
       - name: Run all configured tests
         run: |
-          .venv/bin/python -m pytest --junitxml="$RUNNER_TEMP/tests.xml"
+          .venv/bin/python -m pytest -o junit_family=xunit1 --junitxml="$RUNNER_TEMP/tests.xml"
           python -I - "$RUNNER_TEMP/tests.xml" <<'PY'
-          import sys
+          import sys, tomllib
+          from pathlib import Path
           from xml.etree import ElementTree
+          expected = {paths!r}
+          tool = tomllib.loads(Path("pyproject.toml").read_text("utf-8")).get("tool", {{}})
+          declared = tool.get("pytest", {{}}).get("ini_options", {{}}).get("testpaths")
+          if declared != expected:
+              sys.exit("Declared testpaths changed. Review the required checks.")
           tests = ElementTree.parse(sys.argv[1]).findall(".//testcase")
           if any(case.find(tag) is not None for case in tests for tag in ("error", "failure")):
               sys.exit("The report contains failing tests")
-          if not any(case.find("skipped") is None for case in tests):
-              sys.exit("No test ran")
+          passed = [Path(t.get("file")) for t in tests if t.get("file") and t.find("skipped") is None]
+          for root in expected:
+              if not any(p.is_relative_to(root) and ".." not in p.parts and p.is_file() for p in passed):
+                  sys.exit("No passing test recorded for " + root)
           PY
       - name: Build one wheel
         run: |
@@ -148,17 +156,21 @@ def _plan(root, files, python, script):
         or not all(
             isinstance(p, str)
             and p.strip()
+            and re.fullmatch(r"[a-zA-Z0-9_./ -]+", p)
             and any(PurePosixPath(f).is_relative_to(p) for f in files if f.endswith(".py"))
             for p in paths
         )
     ):
-        raise ValueError("Declare pytest testpaths containing Python tests")
+        raise ValueError("Declare simple relative pytest testpaths containing Python tests")
+    roots = [PurePosixPath(p) for p in paths]
+    if any(sum(root.is_relative_to(other) for other in roots) > 1 for root in roots):
+        raise ValueError("Use separate pytest testpaths so each suite can be verified")
     groups = _deps(data.get("dependency-groups", {}).get("dev", []))
     extra = _deps(project.get("optional-dependencies", {}).get("dev", []))
     if "pytest" not in groups | extra:
         raise ValueError("Declare pytest in the dev group or dev extra")
     dev = " ".join(flag for flag, deps in (("--group dev", groups), ("--extra dev", extra)) if deps)
-    return _workflow(python, script, dev, "ruff" in groups | extra)
+    return _workflow(python, script, dev, "ruff" in groups | extra, paths)
 
 
 def propose(root: Path, python: str | None, script: str | None) -> dict:

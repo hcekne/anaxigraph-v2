@@ -48,6 +48,21 @@ The project needs `uv.lock`, a static name and version, a build backend and a co
 in `pyproject.toml`. Declare `pytest` in the dev group or dev extra and set `testpaths`
 under `[tool.pytest.ini_options]`. The proposal includes a Ruff check when declared there.
 Review any additional checks, runtime versions and branch protection requirements.
+
+Give each required component its own test directory when you want evidence for each one.
+For example, a store and a receipt generator can read the same invoice data.
+
+```toml
+[tool.pytest.ini_options]
+testpaths = ["tests/store", "tests/receipt"]
+```
+
+Use simple relative paths without overlap. The job runs pytest once. It requests file
+names in the JUnit report and requires a passing test from each declared path. If every
+receipt test is skipped, the store tests cannot turn the build green. A change to the
+list requires review of the workflow too. This check cannot detect a missing assertion
+or the loss of an individual test while another still passes in that directory.
+
 Run the commands below only on a trusted disposable checkout after reviewing the proposal.
 
 ```bash
@@ -68,7 +83,7 @@ no assertion about release readiness. It supplies no publisher or deployment.
 
 Existing CI, multiple package roots or missing inputs require review. Running the proposal
 again leaves local edits alone. To remove the unchanged trial file, use
-`git -C "$project" apply -R "$patch"`. See the [local checks](../../docs/verification-plan.md#first-pipeline-trial)
+`git -C "$project" apply -R "$patch"`. See the [local and hosted checks](../../docs/verification-plan.md#first-pipeline-trial)
 for the failure cases and remaining limits.
 
 ## Can an independent check finish sooner?

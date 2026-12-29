@@ -1,6 +1,7 @@
 """Review and apply a first workflow in a temporary project without executing its code."""
 
 import hashlib
+import os
 import subprocess
 import sys
 import venv
@@ -108,9 +109,12 @@ def test_first_workflow_runs_locked_checks_and_smokes_one_artifact(root, extra):
     "junit,ok",
     [
         ("", False),
-        ("<testcase><skipped/></testcase>", False),
-        ("<testcase/>", True),
-        ("<testcase/><testcase><failure/></testcase>", False),
+        ("<testcase/>", False),
+        ('<testcase file="tests/test_amount.py"><skipped/></testcase>', False),
+        ('<testcase file="tests/test_amount.py"/>', True),
+        ('<testcase file="tests/test_amount.py"/><testcase><failure/></testcase>', False),
+        ('<testcase file="tests/../billing.py"/>', False),
+        ('<testcase file="tests/missing.py"/>', False),
     ],
 )
 def test_actual_embedded_report_check_detects_empty_or_broken_runs(root, junit, ok):
@@ -120,8 +124,61 @@ def test_actual_embedded_report_check_detects_empty_or_broken_runs(root, junit, 
     script = step.split("<<'PY'\n")[1].split("\nPY")[0]
     report = root / "report.xml"
     report.write_text(f"<testsuites><testsuite>{junit}</testsuite></testsuites>")
-    result = subprocess.run([sys.executable, "-I", "-", str(report)], input=script, text=True)
+    result = subprocess.run(
+        [sys.executable, "-I", "-", str(report)], input=script, text=True, cwd=root
+    )
     assert result.returncode == (0 if ok else 1)
+
+
+def test_one_pytest_run_must_exercise_both_consumers_of_the_same_schema(root):
+    project = root / "pyproject.toml"
+    project.write_text(PROJECT.replace('["tests"]', '["tests", "tests_receipts"]'))
+    (root / "tests_receipts").mkdir()
+    (root / "schema.py").write_text('AMOUNT = "cents"\n')
+    (root / "tests/test_amount.py").write_text(
+        "from schema import AMOUNT\ndef test_store(): assert {AMOUNT: 42} == {'cents': 42}\n"
+    )
+    receipt = root / "tests_receipts/test_display.py"
+    receipt.write_text(
+        "from schema import AMOUNT\ndef test_receipt(): assert {'cents': 42}[AMOUNT] == 42\n"
+    )
+    assert apply(root, starter(root)["patch"]).returncode == 0
+    job = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]
+    [step] = [s["run"] for s in job["steps"] if "junitxml" in s.get("run", "")]
+    assert step.count("-m pytest") == 1
+    # Exercise the generated test step with the local pytest installation.
+    python = root / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text('#!/bin/sh\nexec "$TEST_PYTHON" "$@"\n')
+    python.chmod(0o755)
+
+    def run():
+        return subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", step],
+            cwd=root,
+            env={
+                "PATH": str(python.parent) + os.pathsep + os.environ["PATH"],
+                "TEST_PYTHON": sys.executable,
+                "RUNNER_TEMP": str(root),
+                "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+            },
+            text=True,
+            capture_output=True,
+            timeout=30,
+        )
+
+    healthy = run()
+    assert healthy.returncode == 0 and "2 passed" in healthy.stdout
+    (root / "schema.py").write_text('AMOUNT = "other_field"\n')
+    broken = run()
+    assert broken.returncode and "2 failed" in broken.stdout
+    (root / "schema.py").write_text('AMOUNT = "cents"\n')
+    receipt.write_text("import pytest\ndef test_receipt(): pytest.skip('disabled')\n")
+    skipped = run()
+    assert skipped.returncode and "No passing test recorded for tests_receipts" in skipped.stderr
+    project.write_text(PROJECT)
+    removed = run()
+    assert removed.returncode and "testpaths changed" in removed.stderr
 
 
 def test_installed_check_reads_the_distribution_and_exercises_its_command(root, tmp_path_factory):
@@ -169,6 +226,8 @@ def test_installed_check_reads_the_distribution_and_exercises_its_command(root, 
         ('"pytest>=8"', '"pytest-cov"'),
         ('["tests"]', '["missing"]'),
         ('["tests"]', "[]"),
+        ('["tests"]', '["tests", "tests/test_amount.py"]'),
+        ('["tests"]', '["tests", "./tests/"]'),
         ("[project.scripts]", "[other]"),
         ('version = "0.1.0"', 'dynamic = ["version"]'),
         (
@@ -205,3 +264,11 @@ def test_untrusted_names_cannot_supply_workflow_expressions_or_shell_commands(ro
         (root / "pyproject.toml").write_text(PROJECT.replace("invoice =", key + " ="))
         assert "patch" not in propose(root, "3.12", value)
         assert "patch" not in propose(root, value, "invoice")
+
+
+def test_testpaths_cannot_insert_runner_expressions_even_when_the_directory_exists(root):
+    path = "${{ secrets.TOKEN }}"
+    (root / path).mkdir()
+    (root / path / "test_suite.py").write_text("def test_case(): pass\n")
+    (root / "pyproject.toml").write_text(PROJECT.replace('"tests"', f'"{path}"'))
+    assert starter(root)["status"] == "needs_input"

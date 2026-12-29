@@ -169,6 +169,11 @@ can now coincide with a running simulation. Keep both results for diagnosis. Tra
 waits and runner cost on subsequent pushes. Revert to the schedule at `17dc87d` if
 checks diverge, a failure escapes or the slower runner outweighs the gain.
 
+The [first main run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52595379936)
+took 340 seconds and used 594 runner seconds. Drift finished 231 seconds into testing
+and the unit record finished at 290 seconds. One run below the previous median wait
+and above the median runner time leaves the longer-term tradeoff open.
+
 ### How quickly do developers see mistakes?
 
 The [100-push review and trials](evidence/early-feedback-2026-12-29.json) found 89 first
@@ -555,7 +560,37 @@ and after the installed command ran. Changing only the expected invoice total fr
 
 **Decision.** Keep this in experiments. The hosted trial covers a push to one tiny
 project. Required branch checks, pull requests and deployment remain untested.
-Try two consumers of one schema. Confirm runtime versions and triggers before adoption.
+Confirm runtime versions and triggers before adoption.
+
+### Did both components run?
+
+A store and a receipt generator shared an invoice amount field in one Python distribution.
+Each had a test directory in `testpaths`. In the original workflow, skipping all the
+receipt tests still let the store test turn the build green.
+
+The [revised proposal](../experiments/real_repository/ci_starter.py) runs pytest once and
+requests file paths in its JUnit report. Each declared path needs a passing test. It
+also compares the current list with the one reviewed in the workflow. A developer who
+removes a suite from the configuration has to review the workflow too.
+
+| What we changed in a fresh clone | Original workflow | Revised workflow |
+| --- | --- | --- |
+| Both tests passed | Built and checked the wheel | Built and checked the wheel |
+| Deleted or emptied the receipt test, or skipped every test in either directory | Passed all four cases | Named the directory with no passing test in all four |
+| Removed, added or renamed a test directory in the configuration | Passed all three cases | Required review in all three |
+| Expected the wrong receipt total | Receipt test failed | Receipt test failed |
+| Renamed the shared field | Both tests failed | Both tests failed |
+
+All [nine faults](evidence/consumer-pipeline.json) stopped before packaging. All twelve
+single-directory cases retained their original outcomes. On GitHub the
+[healthy pair](https://github.com/hcekne/anaxigraph-v2/actions/runs/52594663793) produced
+one wheel with the tested digest. With [only the receipt test skipped](https://github.com/hcekne/anaxigraph-v2/actions/runs/52594742438),
+pytest reported one pass and one skip. The workflow failed at the test step and retained
+no package. Each push took 16 seconds from run creation to job completion.
+
+**Decision.** Keep the per-directory check in the experiment. A directory with one passing
+test can still lose a different test. Separately packaged consumers, changing schemas across
+versions and safe reuse of a previous build need their own trials.
 
 ## Decide whether the sidekick helps
 

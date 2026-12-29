@@ -53,7 +53,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)
    in four paired measurements of the test phase. Starting the simulation while the
    unit recording finishes [saved 58 and 93 seconds](verification-plan.md#starting-drift-checks-during-the-unit-run)
-   in two more pairs. Track the full wait and runner cost on subsequent pushes. The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
+   in two more pairs. Track the full wait and runner cost on subsequent pushes.
+   The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in
    experiments until a hosted rehearsal demonstrates a useful gain. Continue with the
@@ -78,9 +79,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
 4. **Design pipelines from scratch and improve delivery.** The [first pipeline trial](verification-plan.md#first-pipeline-trial)
    now proposes a GitHub Actions check for a Python CLI package using uv. The generated
    commands caught eleven failures in disposable local clones. On GitHub the workflow
-   retained the tested wheel and blocked the build on a broken assertion. Try two
-   components sharing a schema. Build once, test the exact artifact,
-   verify delivery and rehearse recovery. Test safe reuse, cancellation and balanced
+   retained the tested wheel and blocked the build on a broken assertion.
+   [Checking each component](verification-plan.md#did-both-components-run) caught a
+   missing consumer even when the other passed. Try separately packaged consumers.
+   Build once, test the exact artifact, verify delivery and rehearse recovery.
+   Test safe reuse, cancellation and balanced
    parallel jobs one at a time. Recheck after the project changes.
 5. **Prove the sidekick earns its place.** Compare equivalent work with and without V2.
    Include setup, repair, review and delivery costs. Promote only the pieces that help on
