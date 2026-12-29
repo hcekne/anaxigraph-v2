@@ -28,7 +28,23 @@ def _seconds(start: str, end: str) -> float:
     return elapsed
 
 
-def _job(job: dict, run: dict) -> dict:
+def _carried_job(job: dict, previous: list[dict]) -> dict:
+    """A partial rerun can copy a completed job under a new ID and creation time."""
+    matches = [old for old in previous if old["name"] == job["name"]]
+    fields = ("runner_id", "labels", "started_at", "completed_at", "steps", "conclusion")
+    if (
+        len(matches) != 1
+        or job["conclusion"] != "success"
+        or not job.get("runner_id")
+        or not job["steps"]
+        or _time(job["completed_at"]) > _time(job["created_at"])
+        or any(job[k] != matches[0].get(k) for k in fields)
+    ):
+        raise ValueError("Reversed queue clock without one matching earlier success")
+    return {"attempt": matches[0]["run_attempt"], "job": matches[0]["id"]}
+
+
+def _job(job: dict, run: dict, previous: list[dict]) -> dict:
     if (job["run_id"], job["run_attempt"], job["head_sha"]) != (
         run["id"],
         run["run_attempt"],
@@ -57,7 +73,7 @@ def _job(job: dict, run: dict) -> dict:
                 "finished": end,
             }
         )
-    return {
+    result = {
         "id": job["id"],
         "name": job["name"],
         "labels": job["labels"],
@@ -65,26 +81,62 @@ def _job(job: dict, run: dict) -> dict:
         "seconds": duration,
         "finished": finished,
         "steps": steps,
-        "queued_seconds": _seconds(job["created_at"], started)
-        if job.get("created_at") and started and duration is not None
-        else None,
+        "queued_seconds": None,
     }
+    if duration is not None:
+        if run["run_attempt"] > 1 and _time(started) < _time(run["created_at"]):
+            if not job.get("created_at") or _time(finished) > _time(run["created_at"]):
+                raise ValueError("Cannot attribute job to this attempt")
+            result["carried_from"] = _carried_job(job, previous)
+        elif job.get("created_at"):
+            result["queued_seconds"] = _seconds(job["created_at"], started)
+    return result
 
 
 def measure(run: dict, jobs: dict, workflow_sha256: str) -> dict:
+    return _measure(run, jobs, workflow_sha256, [])
+
+
+def measure_attempts(records: list[dict]) -> list[dict]:
+    """Match prior jobs only within the same revision, workflow and consecutive attempts."""
+    seen = {}
+    rows = []
+    for record in sorted(records, key=lambda r: r["run"]["run_attempt"]):
+        run = record["run"]
+        key = (
+            run["repository"]["full_name"],
+            run["id"],
+            run["path"],
+            run["head_sha"],
+            record["workflow_sha256"],
+        )
+        attempt = run["run_attempt"]
+        if (key, attempt) in seen:
+            raise ValueError("Repeated workflow attempt")
+        previous = seen.get((key, attempt - 1), [])
+        rows.append(_measure(**record, previous=previous))
+        seen[key, attempt] = record["jobs"]["jobs"]
+    return rows
+
+
+def _measure(run: dict, jobs: dict, workflow_sha256: str, previous: list[dict]) -> dict:
     """One attempt. The caller supplies the workflow digest from the recorded revision."""
     if not re.fullmatch("[0-9a-f]{64}", workflow_sha256):
         raise ValueError("Missing workflow identity")
-    rows = [_job(job, run) for job in jobs["jobs"]]
+    rows = [_job(job, run, previous) for job in jobs["jobs"]]
     if not rows or len(rows) != jobs["total_count"] or len({j["id"] for j in rows}) != len(rows):
         raise ValueError("Missing or repeated job records")
-    finished = [j["finished"] for j in rows if j["finished"]]
-    end = max(finished, key=_time) if len(finished) == len(rows) else None
-    amounts = [j["seconds"] for j in rows]
+    reused = [j["carried_from"]["job"] for j in rows if "carried_from" in j]
+    if len(set(reused)) != len(reused):
+        raise ValueError("Repeated earlier job")
+    active = [j for j in rows if j["outcome"] != "skipped" and "carried_from" not in j]
+    finished = [j["finished"] for j in active if j["finished"]]
+    end = max(finished, key=_time) if finished and len(finished) == len(active) else None
+    amounts = [j["seconds"] for j in active]
     created = run["created_at"]
     failed = [
         (step["finished"], job["name"], step["name"])
-        for job in rows
+        for job in active
         for step in job["steps"]
         if step["outcome"] == "failure" and step["finished"]
     ]
@@ -105,7 +157,7 @@ def measure(run: dict, jobs: dict, workflow_sha256: str) -> dict:
         "workflow_seconds": _seconds(created, run["updated_at"]) if run["conclusion"] else None,
         "wait_seconds": _seconds(created, end) if end else None,
         "runner_seconds": sum(amounts) if None not in amounts else None,
-        "last": [j["name"] for j in rows if end and j["finished"] == end],
+        "last": [j["name"] for j in active if end and j["finished"] == end],
         "first_failed_step": {
             "job": first[1],
             "step": first[2],
@@ -117,7 +169,20 @@ def measure(run: dict, jobs: dict, workflow_sha256: str) -> dict:
     }
 
 
-def required_wait(attempts: list[dict], required: set[str] | None) -> dict:
+def _checks_passed(group: list[dict], required_jobs: set[str] | None) -> bool:
+    observed = {j["name"] for row in group for j in row["jobs"] if j["outcome"] != "skipped"}
+    expected = required_jobs
+    if expected is None:
+        expected = {j["name"] for row in group for j in row["jobs"]}
+    if not expected or observed != expected:
+        return False
+    results = [(j["name"], j["outcome"]) for j in group[-1]["jobs"] if j["name"] in expected]
+    return Counter(results) == Counter((name, "success") for name in expected)
+
+
+def required_wait(
+    attempts: list[dict], required: set[str] | None, required_jobs: set[str] | None = None
+) -> dict:
     """From first submission to last required job, including waits between attempts."""
     unknown = {"wait_seconds": None, "first_pass": None, "last": None}
     selected = [a for a in attempts if required and a["workflow"] in required]
@@ -133,7 +198,8 @@ def required_wait(attempts: list[dict], required: set[str] | None) -> dict:
             or [a["attempt"] for a in group] != list(range(1, len(group) + 1))
             or any(not a["finished"] or not a["outcome"] for a in group)
             or group[-1]["outcome"] != "success"
-            or any(j["outcome"] != "success" for j in group[-1]["jobs"])
+            or not _checks_passed(group, required_jobs)
+            or any(_time(a["finished"]) > _time(b["finished"]) for a, b in zip(group, group[1:]))
         ):
             return unknown
         final.append(group[-1])
@@ -146,7 +212,23 @@ def required_wait(attempts: list[dict], required: set[str] | None) -> dict:
     }
 
 
-def feedback(history: list[dict]) -> dict:
+def _retry(previous: dict, current: dict) -> dict:
+    end = previous["finished"]
+    gap = (
+        _seconds(end, current["created"])
+        if end and _time(end) <= _time(current["created"])
+        else None
+    )
+    return {
+        "attempt": current["attempt"],
+        "gap_seconds": gap,
+        "wait_seconds": current["wait_seconds"],
+        "runner_seconds": current["runner_seconds"],
+        "carried_jobs": [j["name"] for j in current["jobs"] if "carried_from" in j],
+    }
+
+
+def feedback(history: list[dict], required_jobs: set[str] | None = None) -> dict:
     """Where did failures first surface? A retried run is still one initial outcome."""
     by_run = defaultdict(list)
     for row in history:
@@ -180,8 +262,9 @@ def feedback(history: list[dict]) -> dict:
                 {
                     "run": run,
                     "outcomes": [r["outcome"] for r in attempts],
+                    "reruns": [_retry(a, b) for a, b in zip(attempts, attempts[1:])],
                     "until_first_success_seconds": required_wait(
-                        attempts[:first_success], {first["workflow"]}
+                        attempts[:first_success], {first["workflow"]}, required_jobs
                     )["wait_seconds"],
                 }
             )
@@ -275,7 +358,7 @@ def fetch(repository: str, identity: int) -> list[dict]:
     rows = []
     for n in range(1, latest["run_attempt"] + 1):
         attempt = f"{path}/attempts/{n}"
-        run = latest if n == latest["run_attempt"] else _api(attempt)
+        run = latest if latest["run_attempt"] == 1 else _api(attempt)
         if (
             run["repository"]["full_name"],
             run["id"],
@@ -284,8 +367,10 @@ def fetch(repository: str, identity: int) -> list[dict]:
             run["run_attempt"],
         ) != (repository, identity, workflow, revision, n):
             raise ValueError("Different run, attempt or workflow returned")
-        rows.append(measure(run, _api(attempt + "/jobs?per_page=100"), digest))
-    return rows
+        rows.append(
+            dict(run=run, jobs=_api(attempt + "/jobs?per_page=100"), workflow_sha256=digest)
+        )
+    return measure_attempts(rows)
 
 
 def main():
@@ -294,13 +379,21 @@ def main():
     parser.add_argument(
         "--feedback", action="store_true", help="Summarize first failures and retries"
     )
+    parser.add_argument(
+        "--required-job",
+        action="append",
+        help="With --feedback, name each required job. All others must be skipped.",
+    )
     parser.add_argument("records", nargs="+", help="Local evidence files or GitHub run IDs")
     args = parser.parse_args()
+    if args.required_job and not args.feedback:
+        parser.error("--required-job needs --feedback")
     if args.github:
         rows = [a for record in args.records for a in fetch(args.github, int(record))]
     else:
-        rows = [measure(**json.loads(Path(p).read_text())) for p in args.records]
-    print(json.dumps(feedback(rows) if args.feedback else rows, indent=2))
+        rows = measure_attempts([json.loads(Path(p).read_text()) for p in args.records])
+    expected = set(args.required_job) if args.required_job else None
+    print(json.dumps(feedback(rows, expected) if args.feedback else rows, indent=2))
 
 
 if __name__ == "__main__":

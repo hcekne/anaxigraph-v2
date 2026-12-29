@@ -123,7 +123,9 @@ runner seconds. The preceding serial push took 325 and used 610. These used diff
 machines and the dispatch included six new tests. We need comparable full runs to judge
 the effect on merge time. Revert the scheduling change if recordings diverge, failures
 escape or competition for the machine outweighs the gain. The serial workflow is at
-`c1bc58b`. Keep the early static checks in either schedule.
+`c1bc58b`. Keep the early static checks in either schedule. The
+[first main push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52578327340)
+with the change took 393 seconds to the last job and used 686 runner seconds.
 
 ### How quickly do developers see mistakes?
 
@@ -154,6 +156,39 @@ because moving static checks earlier can delay those results. Measure the first 
 failure, all required results, edits to repair and delivery independently. The
 [feedback reader](../experiments/real_repository/README.md#how-early-could-a-developer-see-a-failure)
 keeps retries visible. It cannot infer repairs or delivery from a rerun.
+
+### Time to a verified package
+
+Our second pipeline links the release build to publication and an installation check.
+We [replayed two releases](evidence/release-feedback.json) from source CI creation through
+the end of the public check. The release notes supplied the run IDs. We checked each
+tagged commit against both source runs and the release manifest, then compared the two
+distribution hashes with the notes and the GitHub release assets.
+
+| Version | Source CI | Gap before build | Build | Gap before publisher | Publisher through install | Total elapsed | Total runner time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [1.0.0](releases/1.0.0.md) | 212 s | 93 s | 32 s | 263 s | 74 s | 674 s | 457 s |
+| [1.1.0](releases/1.1.0.md) | 471 s | 15 s | 24 s | 53 s | 121 s | 684 s | 779 s |
+
+The [1.1.0 publisher](https://github.com/hcekne/anaxigraph/actions/runs/45083476596)
+uploaded once. Public file hashes matched. Installation failed after 45 seconds and that
+job ended after 47. The release notes record a stale package listing. After a 55-second gap,
+verification ran again and succeeded in 19 seconds. GitHub listed successful validation
+and upload again under new job IDs, with their original runners, timestamps and steps.
+The [timing reader](../experiments/real_repository/README.md#what-ran-again-after-a-failed-installation)
+now checks the prior results before counting just the new work.
+
+**Keep validation, upload and verification in that order.** These jobs depend on each
+other. The intervals between workflows may include human review. Two releases cannot
+tell us which waits are avoidable. This replay measures historical package availability.
+It does not measure a service rollout or the time to implement a change.
+
+**Next test.** Try a bounded read-only retry when the package index still lists the old
+version. Simulate the index locally and time both immediate and delayed visibility. Stop
+on mismatched bytes, a wrong installed version or failed behavior. A permanently stale
+index must time out with diagnostic evidence. Count uploads and installations independently.
+Require exactly one upload even when verification fails. Compare the result with the cost
+of restarting verification before proposing any change to a publisher.
 
 ### Test what the tool recommends
 

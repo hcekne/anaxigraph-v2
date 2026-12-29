@@ -52,7 +52,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    simulation to a separate job. Running the suites together on each existing runner
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)
    in four paired measurements of the test phase. Track the full wait and runner cost on
-   subsequent pushes. Repeat the process on a different pipeline with its own history.
+   subsequent pushes. The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
+   found a failed installation after a successful upload. Next, try a bounded retry of
+   the listing check against a temporary package index. Exercise stale results, wrong
+   bytes and failed installations. Keep the upload separate.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

@@ -1,0 +1,191 @@
+{
+  "checked": "2026-12-29",
+  "method": "GitHub Actions attempts linked by the V2 release notes. Match the source tag commit to both V2 runs and the source manifest. Compare each manifest digest to the corresponding recorded distribution digest and GitHub release metadata.",
+  "clock": "Seconds from source CI creation to the final public installation job finishing, including workflow handoffs and any gap before retry. Runner time sums executed jobs. Copied successes and skipped jobs add no runner time. Attempt timestamps have one-second resolution.",
+  "limits": "Two historical releases. The publisher runs under its own revision. The release notes connect the runs across repositories. Run durations alone cannot prove artifact identity, the cause of a delay, current public availability or production deployment.",
+  "publisher": {
+    "repository": "hcekne/anaxigraph",
+    "revision": "55eac24c82f07de731bfe94429ab9e02894eca36",
+    "required_jobs": [
+      "Validate exact standalone V2 release artifacts",
+      "Publish exact V2 artifacts through the established identity",
+      "Verify public V2 hashes and installation"
+    ]
+  },
+  "releases": [
+    {
+      "version": "1.0.0",
+      "source": "90ba360850d81eeacef2f305476222fe298256f4",
+      "manifest_sha256": "36c159239ee1787fbb94913600c9a0d496a603e486e2f843cdd8f43eedeea555",
+      "source_ci": {
+        "run": 41471489578,
+        "attempt": 1,
+        "workflow": ".github/workflows/ci.yml",
+        "workflow_sha256": "6d3716ebc2bd9b528f07041b942e1a14763ec5194d1bcc3dac7763e514522fc9",
+        "created": "2026-11-02T15:25:46Z",
+        "finished": "2026-11-02T15:29:18Z",
+        "outcome": "success",
+        "wait_seconds": 212.0,
+        "runner_seconds": 367.0
+      },
+      "before_build_seconds": 93,
+      "release_build": {
+        "run": 41472319180,
+        "attempt": 1,
+        "workflow": ".github/workflows/release.yml",
+        "workflow_sha256": "8c8a4d084f6b00dc9e96d5008bef174666088ec7cb622a7717cbecca015a2bc6",
+        "created": "2026-11-02T15:30:51Z",
+        "finished": "2026-11-02T15:31:23Z",
+        "outcome": "success",
+        "wait_seconds": 32.0,
+        "runner_seconds": 28.0
+      },
+      "before_publisher_seconds": 263,
+      "publisher_attempts": [
+        {
+          "run": 41473127890,
+          "attempt": 1,
+          "workflow": ".github/workflows/release.yml",
+          "workflow_sha256": "a52ae82f8a468eab66a1875dd27305b4b167f253b6853b96ee339c93c38125c0",
+          "created": "2026-11-02T15:35:46Z",
+          "finished": "2026-11-02T15:37:00Z",
+          "outcome": "success",
+          "wait_seconds": 74.0,
+          "runner_seconds": 62.0,
+          "verification_job": 125372065635,
+          "hash_check": "success",
+          "install": "success",
+          "carried_from": []
+        }
+      ],
+      "publisher_wait_seconds": 74.0,
+      "source_ci_to_public_check_seconds": 674,
+      "runner_seconds": 457.0
+    },
+    {
+      "version": "1.1.0",
+      "source": "1115aba1a4b2ac455e28d968afc9d9a485608ff4",
+      "manifest_sha256": "821b365a80913e46993bbfe9913cf898531e8d1da58d567cbf7546936ee7bce9",
+      "source_ci": {
+        "run": 45082635558,
+        "attempt": 1,
+        "workflow": ".github/workflows/ci.yml",
+        "workflow_sha256": "757361758fe36892862f91489d7a2dae801da56f3b9f69cf7bbbff7b025c8204",
+        "created": "2026-11-22T23:19:35Z",
+        "finished": "2026-11-22T23:27:26Z",
+        "outcome": "success",
+        "wait_seconds": 471.0,
+        "runner_seconds": 706.0
+      },
+      "before_build_seconds": 15,
+      "release_build": {
+        "run": 45083367949,
+        "attempt": 1,
+        "workflow": ".github/workflows/release.yml",
+        "workflow_sha256": "8c8a4d084f6b00dc9e96d5008bef174666088ec7cb622a7717cbecca015a2bc6",
+        "created": "2026-11-22T23:27:41Z",
+        "finished": "2026-11-22T23:28:05Z",
+        "outcome": "success",
+        "wait_seconds": 24.0,
+        "runner_seconds": 20.0
+      },
+      "before_publisher_seconds": 53,
+      "publisher_attempts": [
+        {
+          "run": 45083476596,
+          "attempt": 1,
+          "workflow": ".github/workflows/release.yml",
+          "workflow_sha256": "a52ae82f8a468eab66a1875dd27305b4b167f253b6853b96ee339c93c38125c0",
+          "created": "2026-11-22T23:28:58Z",
+          "finished": "2026-11-22T23:29:45Z",
+          "outcome": "failure",
+          "wait_seconds": 47.0,
+          "runner_seconds": 37.0,
+          "verification_job": 137396829284,
+          "hash_check": "success",
+          "install": "failure",
+          "carried_from": []
+        },
+        {
+          "run": 45083476596,
+          "attempt": 2,
+          "workflow": ".github/workflows/release.yml",
+          "workflow_sha256": "a52ae82f8a468eab66a1875dd27305b4b167f253b6853b96ee339c93c38125c0",
+          "created": "2026-11-22T23:30:40Z",
+          "finished": "2026-11-22T23:30:59Z",
+          "outcome": "success",
+          "wait_seconds": 19.0,
+          "runner_seconds": 16.0,
+          "verification_job": 137397160044,
+          "hash_check": "success",
+          "install": "success",
+          "carried_from": [
+            {
+              "job": 137397160278,
+              "previous": {
+                "attempt": 1,
+                "job": 137396685750
+              }
+            },
+            {
+              "job": 137397197911,
+              "previous": {
+                "attempt": 1,
+                "job": 137396723638
+              }
+            }
+          ]
+        }
+      ],
+      "publisher_wait_seconds": 121.0,
+      "source_ci_to_public_check_seconds": 684,
+      "runner_seconds": 779.0
+    }
+  ],
+  "publisher_feedback": {
+    "runs": 2,
+    "first_attempts": {
+      "success": 1,
+      "failure": 1
+    },
+    "retries": [
+      {
+        "run": 45083476596,
+        "outcomes": [
+          "failure",
+          "success"
+        ],
+        "reruns": [
+          {
+            "attempt": 2,
+            "gap_seconds": 55.0,
+            "wait_seconds": 19.0,
+            "runner_seconds": 16.0,
+            "carried_jobs": [
+              "Validate exact standalone V2 release artifacts",
+              "Publish exact V2 artifacts through the established identity"
+            ]
+          }
+        ],
+        "until_first_success_seconds": 121.0
+      }
+    ],
+    "failures": [
+      {
+        "run": 45083476596,
+        "revision": "55eac24c82f07de731bfe94429ab9e02894eca36",
+        "first_failed_step": {
+          "job": "Verify public V2 hashes and installation",
+          "step": "Install and execute the public replacement package",
+          "after_seconds": 45.0
+        }
+      }
+    ],
+    "with_step_timing": 1,
+    "median_first_failed_step_seconds": 45.0,
+    "first_failed_steps": {
+      "Install and execute the public replacement package": 1
+    },
+    "limits": "A failed step may group several commands. Inspect its logs. Reruns do not measure repairs or distinct defects."
+  }
+}

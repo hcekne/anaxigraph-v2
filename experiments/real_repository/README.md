@@ -108,6 +108,44 @@ timestamp contributes no timing. A developer watching a step can see the error w
 checks continue. The time to a notification or to a correct result needs separate evidence.
 See [V2's replay and workflow trials](../../docs/evidence/early-feedback-2026-12-29.json).
 
+## What ran again after a failed installation?
+
+Replay the two V2 publications using their historical publisher run IDs. This only reads
+metadata. The publisher had other jobs for unrelated workflows that were skipped. List
+**every** job expected for these releases to ask for an elapsed time to success.
+
+```bash
+uv run python -m experiments.real_repository.ci_timing --feedback \
+  --required-job 'Validate exact standalone V2 release artifacts' \
+  --required-job 'Publish exact V2 artifacts through the established identity' \
+  --required-job 'Verify public V2 hashes and installation' \
+  --github hcekne/anaxigraph 41473127890 45083476596
+```
+
+In the [recorded example](../../docs/evidence/release-feedback.json), installation failed
+45 seconds into the first attempt. That job finished at 47 seconds. The next attempt
+started 55 seconds later and finished in 19 seconds. Its only new work was verification.
+An extra successful job, a missing or skipped requirement or a repeated required name
+leaves the time to success unknown. Without a job list, every observed job must pass.
+
+Omit `--feedback` to inspect the individual jobs. On a partial retry, GitHub can assign a
+new ID to an earlier success and keep its original start and finish. The reader matches
+the name, runner, labels, timestamps, result and all steps against the preceding attempt
+of the same run and source. It reports the prior job under `carried_from`. The old duration
+remains visible and contributes no extra runner time. Unexplained reversed clocks fail
+the replay. Supply all attempts for local replay too.
+
+To check the earlier parts of the [release timeline](../../docs/verification-plan.md#time-to-a-verified-package),
+read the source and build runs linked in the two release notes.
+
+```bash
+uv run python -m experiments.real_repository.ci_timing --github hcekne/anaxigraph-v2 \
+  41471489578 41472319180 45082635558 45083367949
+```
+
+Use the recorded run IDs and package manifest to connect workflows. The publishing
+repository has its own revision. Close timestamps alone cannot identify a release.
+
 ## Compare the schedules
 
 Declare the two revisions, workflow hashes, event, runner labels, required successful steps
