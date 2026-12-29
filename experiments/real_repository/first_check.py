@@ -13,18 +13,24 @@ from anaxigraph.analysis.test_selection import _recording_limit
 from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
 
+from .cochange import capture_history, cochange_advice
 from .keyword_search import bm25, toks
 
 
 def _names(graph) -> dict[str, Counter]:
-    """Index paths and test function names. Never include a test's implementation."""
-    documents = {
-        n.path: Counter(toks(n.path))
-        for n in graph.nodes
-        if n.kind == "module" and Path(n.path).match("test_*.py")
-    }
+    """A test-like filename alone can also be a production module."""
+    documents: dict[str, Counter] = {}
     for node in graph.nodes:
-        if node.path in documents and node.kind == "function" and node.name.startswith("test_"):
+        if (
+            node.kind == "function"
+            and node.name.startswith("test_")
+            and Path(node.path).match("test_*.py")
+        ):
+            owner = node.data["qualified_name"].rpartition(".")[0]
+            if owner and not owner.startswith("Test"):
+                continue
+            if node.path not in documents:
+                documents[node.path] = Counter(toks(node.path))
             documents[node.path].update(toks(node.name))
     return documents
 
@@ -62,7 +68,22 @@ def _combined(names: list[str], observed: dict[str, list[str]]) -> list[str]:
     return list(dict.fromkeys(linked[:1] + names))[:3]
 
 
-def rank(app: Application, task: str, record: dict | None = None) -> dict:
+def _history(root, snapshot, changed, documents, names):
+    """Compare prior joint edits with the same three text matches, keeping ties stable."""
+    paths = set(changed)
+    if not paths <= snapshot.files.keys() or paths.intersection(documents):
+        raise ValueError("Choose source paths in this checkout, excluding candidate tests")
+    history = capture_history(root, snapshot.revision, paths.union(documents))
+    advice = cochange_advice(history, paths, limit=len(documents))
+    counts = {row["path"]: row["cochange_commits"] for row in advice["suggestions"]}
+    ordered = sorted(names[:3], key=lambda path: -counts.get(path, 0))
+    return advice | {
+        "suggestions": advice["suggestions"][:3],
+        "reranked": [{"path": path, "commits": counts.get(path, 0)} for path in ordered],
+    }
+
+
+def rank(app: Application, task: str, record: dict | None = None, *, changed=()) -> dict:
     brief = app.prepare_change(task)
     graph = app._current()
     if brief["snapshot_id"] != graph.snapshot.id:
@@ -73,7 +94,7 @@ def rank(app: Application, task: str, record: dict | None = None) -> dict:
     observed = _observed(record, graph.snapshot, owners)
     combined = _combined(names, observed)
     first = combined[0] if combined else None
-    return {
+    result = {
         "revision": graph.snapshot.revision,
         "task": task,
         "owners": owners,
@@ -84,6 +105,9 @@ def rank(app: Application, task: str, record: dict | None = None) -> dict:
         "first_pytest": ["python", "-m", "pytest", "-q", "--", first] if first else None,
         "limits": "A file execution or read does not establish which behavior was checked. Keep full CI and consumer checks.",
     }
+    if changed:
+        result["history"] = _history(app.root, graph.snapshot, changed, documents, names)
+    return result
 
 
 def main():
@@ -91,6 +115,7 @@ def main():
     parser.add_argument("checkout", type=Path)
     parser.add_argument("task")
     parser.add_argument("--record", type=Path)
+    parser.add_argument("--changed", nargs="+", help="Known repository-relative source paths")
     args = parser.parse_args()
     os.environ["ANAXIGRAPH_EVIDENCE"] = "off"
     try:
@@ -99,7 +124,7 @@ def main():
             parser.error("Expected a test record object")
         with TemporaryDirectory() as folder:
             app = Application(args.checkout.resolve(), Path(folder) / "check.sqlite")
-            print(json.dumps(rank(app, args.task, record), indent=2))
+            print(json.dumps(rank(app, args.task, record, changed=args.changed), indent=2))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

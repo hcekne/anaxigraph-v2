@@ -1,0 +1,2137 @@
+{
+  "through": "82b20b14321a311a8a593fa8068cc2fffb204c89",
+  "filter": "Most recent 40 non-merge first-parent commits with at least one already present modified Python file under src/anaxigraph, excluding line-check-cases.json. No filter on tests. Use final subject and modified production Python paths as the request. Score only after freezing all rankings.",
+  "comparison": "Current task brief, BM25 over test paths and names, previous joint commits with any target excluding commits touching over 30 files, same search top three reordered by support count with ties preserving search order.",
+  "outcome": "Top 1 and top 3 among existing test_*.py files modified in the actual next edit. Count commits with new tests only or no edited tests separately. This metric does not establish bug detection.",
+  "cases": [
+    {
+      "revision": "9b97bccd197c34d113eb1cf7678eef99b97e56b1",
+      "parent": "af57410d5e14a9b2ea4ac0a1c505e26445ddaef9",
+      "task": "Validate worker choices before launch and separate settings from process handling",
+      "changed": [
+        "src/anaxigraph/workflows/engine.py",
+        "src/anaxigraph/workflows/providers.py"
+      ],
+      "modified": [
+        "tests/test_architecture_workflows.py",
+        "tests/test_http_mcp.py",
+        "tests/test_workflow_limits.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/declared_ci/test_ci_validation_gate.py",
+          "tests/test_ci_validation_interfaces.py",
+          "tests/test_validation_snapshot.py"
+        ],
+        "names": [
+          "tests/test_workflow_limits.py",
+          "tests/test_trial_application.py",
+          "tests/test_screened_workflows.py"
+        ],
+        "history": [
+          "tests/test_workflows.py",
+          "tests/test_pattern_screening.py",
+          "tests/test_application.py"
+        ],
+        "reranked": [
+          "tests/test_workflow_limits.py",
+          "tests/test_trial_application.py",
+          "tests/test_screened_workflows.py"
+        ]
+      },
+      "support": 11,
+      "index": 0
+    },
+    {
+      "revision": "931cf7ae1e948da96eb0ac6d6ebdfd616f59246a",
+      "parent": "b012597418c8052b96d5e3eac662bddff1c7fb45",
+      "task": "Keep navigation and cached consumers when a file appears or disappears",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py"
+      ],
+      "modified": [
+        "experiments/real_repository/test_reach_report.py",
+        "tests/test_child_recording.py",
+        "tests/test_documentation_consumers.py",
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [],
+        "names": [
+          "tests/test_test_selection.py",
+          "tests/test_child_recording.py",
+          "tests/test_incremental_map.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_child_recording.py",
+          "experiments/real_repository/test_cochange.py"
+        ],
+        "reranked": [
+          "tests/test_test_selection.py",
+          "tests/test_child_recording.py",
+          "tests/test_incremental_map.py"
+        ]
+      },
+      "support": 16,
+      "index": 1
+    },
+    {
+      "revision": "1115aba1a4b2ac455e28d968afc9d9a485608ff4",
+      "parent": "5eb24eb47a7cb552cc9771c6f7f4dc6d1424264a",
+      "task": "Prepare AnaxiGraph 1.1.0 for PyPI",
+      "changed": [
+        "src/anaxigraph/__init__.py"
+      ],
+      "modified": [],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_http_mcp.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py"
+        ],
+        "names": [
+          "tests/test_trial_application.py",
+          "experiments/architecture_quality/test_review.py",
+          "tests/test_graph_views.py"
+        ],
+        "history": [
+          "tests/test_release_artifacts.py"
+        ],
+        "reranked": [
+          "tests/test_trial_application.py",
+          "experiments/architecture_quality/test_review.py",
+          "tests/test_graph_views.py"
+        ]
+      },
+      "support": 1,
+      "index": 2
+    },
+    {
+      "revision": "f61366c860a68bbbae75e2c825e11de21d66154c",
+      "parent": "c6b0846ab680212cf0f50eed037f204f7a0ebc5b",
+      "task": "Say what a plan's files cost in tests, and guard the process rule",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_process_guard.py",
+          "experiments/real_repository/test_reach_report.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_process_guard.py",
+          "tests/test_incremental_map.py",
+          "tests/test_task_freshness.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_interfaces.py",
+          "tests/test_application.py"
+        ],
+        "reranked": [
+          "tests/test_task_freshness.py",
+          "experiments/feature_drift/test_process_guard.py",
+          "tests/test_incremental_map.py"
+        ]
+      },
+      "support": 36,
+      "index": 3
+    },
+    {
+      "revision": "c6b0846ab680212cf0f50eed037f204f7a0ebc5b",
+      "parent": "a777587f5a23f95772daf39b74380e7f6990b396",
+      "task": "Make a recording say what it is worth, and stop three causes of over-picking",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "src/anaxigraph/application/selection.py",
+        "src/anaxigraph/indexing/python.py",
+        "src/anaxigraph/indexing/test_record.py",
+        "src/anaxigraph/recorder/anaxigraph_audit.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/real_repository/test_interface_picking.py",
+          "experiments/real_repository/test_reach_report.py",
+          "experiments/snow_rankings/test_adjudication.py"
+        ],
+        "names": [
+          "experiments/real_repository/test_interface_picking.py",
+          "tests/test_test_selection.py",
+          "tests/test_real_layouts.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_child_recording.py",
+          "tests/test_boundaries.py"
+        ],
+        "reranked": [
+          "tests/test_test_selection.py",
+          "tests/test_real_layouts.py",
+          "experiments/real_repository/test_interface_picking.py"
+        ]
+      },
+      "support": 22,
+      "index": 4
+    },
+    {
+      "revision": "a777587f5a23f95772daf39b74380e7f6990b396",
+      "parent": "13428f02376b41b92f1046833da5eb5ffbfb5141",
+      "task": "Tell an agent what a change to each likely owner costs in tests",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/selection.py",
+        "src/anaxigraph/storage/store.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [
+        "experiments/real_repository/test_cochange.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/owner_replay/test_replay.py",
+          "tests/test_http_mcp.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_real_layouts.py",
+          "tests/test_owner_retrieval.py",
+          "experiments/real_repository/test_reach_report.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_application.py",
+          "tests/test_child_recording.py"
+        ],
+        "reranked": [
+          "tests/test_real_layouts.py",
+          "tests/test_owner_retrieval.py",
+          "experiments/real_repository/test_reach_report.py"
+        ]
+      },
+      "support": 35,
+      "index": 5
+    },
+    {
+      "revision": "6ba0f8c45e0ffd98203df57c931ad1adba642017",
+      "parent": "62598e7a188ebd8d58e9f4d523c52c52abd36867",
+      "task": "Keep observed test consumers for Python code under docs",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py"
+      ],
+      "modified": [],
+      "added": [
+        "tests/test_documentation_consumers.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/scenario/hidden/conftest.py",
+          "experiments/feature_drift/scenario/hidden/probe_1.py"
+        ],
+        "names": [
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_architecture_followthrough.py",
+          "experiments/declared_ci/test_ci_obligations.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_child_recording.py",
+          "tests/test_boundaries.py"
+        ],
+        "reranked": [
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_architecture_followthrough.py",
+          "experiments/declared_ci/test_ci_obligations.py"
+        ]
+      },
+      "support": 10,
+      "index": 6
+    },
+    {
+      "revision": "ad4497edf6ed345213db5ca7a88d3e96a6d63203",
+      "parent": "4f59124a3eb1196842a191d4a71b683e75b099d1",
+      "task": "Index behavior identities without repository-sized regex compilation",
+      "changed": [
+        "src/anaxigraph/analysis/behavior.py"
+      ],
+      "modified": [
+        "tests/test_behavior_contracts.py"
+      ],
+      "added": [
+        "tests/test_behavior_index.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_behavior_contracts.py",
+          "experiments/architecture_quality/test_campaign.py"
+        ],
+        "names": [
+          "tests/test_analysis_scaling.py",
+          "tests/test_task_freshness.py",
+          "tests/test_inert_modules.py"
+        ],
+        "history": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_application.py"
+        ],
+        "reranked": [
+          "tests/test_analysis_scaling.py",
+          "tests/test_task_freshness.py",
+          "tests/test_inert_modules.py"
+        ]
+      },
+      "support": 3,
+      "index": 7
+    },
+    {
+      "revision": "4f59124a3eb1196842a191d4a71b683e75b099d1",
+      "parent": "fd3aa32266b350065f8d2b6a9e2db9ec814625aa",
+      "task": "Capture new review work without losing frozen workflow identity",
+      "changed": [
+        "src/anaxigraph/analysis/portable.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/reviews.py",
+        "src/anaxigraph/workflows/engine.py"
+      ],
+      "modified": [
+        "tests/test_application.py",
+        "tests/test_pattern_screening.py"
+      ],
+      "added": [
+        "tests/test_request_capture.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_discovery.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_coupled.py"
+        ],
+        "names": [
+          "tests/test_ci_context.py",
+          "tests/test_architecture_workflows.py",
+          "tests/test_indexing.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_delivery_application.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "tests/test_ci_context.py",
+          "tests/test_architecture_workflows.py",
+          "tests/test_indexing.py"
+        ]
+      },
+      "support": 30,
+      "index": 8
+    },
+    {
+      "revision": "fd3aa32266b350065f8d2b6a9e2db9ec814625aa",
+      "parent": "f9c5be491b0b2ada52acc8493937740519335d7b",
+      "task": "Bind contract annotations to their cited evidence",
+      "changed": [
+        "src/anaxigraph/analysis/fields.py",
+        "src/anaxigraph/analysis/packets.py",
+        "src/anaxigraph/analysis/portable.py",
+        "src/anaxigraph/analysis/validation.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/records.py",
+        "src/anaxigraph/application/reviews.py"
+      ],
+      "modified": [],
+      "added": [
+        "tests/test_annotation_evidence.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_review.py",
+          "tests/test_incremental_review_reuse.py",
+          "tests/test_python_dependency_facts.py"
+        ],
+        "names": [
+          "tests/test_portable_context.py",
+          "tests/test_delivery_analysis.py",
+          "tests/test_inert_modules.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_delivery_application.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "tests/test_portable_context.py",
+          "tests/test_inert_modules.py",
+          "tests/test_delivery_analysis.py"
+        ]
+      },
+      "support": 33,
+      "index": 9
+    },
+    {
+      "revision": "c2dcd2315c5450bfc37d0f24213118b2096dd5a4",
+      "parent": "f0dc4cd261bac2c2989533c047900252a498879d",
+      "task": "Fix explicit owner witnesses and bind replay to the imported runtime",
+      "changed": [
+        "src/anaxigraph/analysis/guidance.py",
+        "src/anaxigraph/analysis/retrieval.py"
+      ],
+      "modified": [
+        "experiments/owner_replay/test_replay.py",
+        "tests/test_owner_retrieval.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/owner_replay/test_replay.py"
+        ],
+        "names": [
+          "experiments/owner_replay/test_replay.py",
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/feature_drift/test_scenarios.py"
+        ],
+        "history": [
+          "tests/test_indexing.py",
+          "tests/test_owner_retrieval.py",
+          "experiments/architecture_quality/test_discovery.py"
+        ],
+        "reranked": [
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/owner_replay/test_replay.py",
+          "experiments/feature_drift/test_scenarios.py"
+        ]
+      },
+      "support": 8,
+      "index": 10
+    },
+    {
+      "revision": "969a72020b5637d75576133c043d32d308215bca",
+      "parent": "e6aa01a88f125cb17347e1cd60c77337f0e94d74",
+      "task": "Retain test consumers of warm cached and dynamically executed Python source",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "src/anaxigraph/indexing/test_record.py",
+        "src/anaxigraph/recorder/anaxigraph_audit.py"
+      ],
+      "modified": [
+        "tests/test_child_recording.py",
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "tests/test_python_dependency_facts.py",
+          "experiments/declared_ci/test_ci_obligations.py"
+        ],
+        "names": [
+          "tests/test_indexing.py",
+          "tests/test_child_recording.py",
+          "experiments/owner_replay/test_replay.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_child_recording.py",
+          "tests/test_boundaries.py"
+        ],
+        "reranked": [
+          "tests/test_child_recording.py",
+          "tests/test_indexing.py",
+          "experiments/owner_replay/test_replay.py"
+        ]
+      },
+      "support": 11,
+      "index": 11
+    },
+    {
+      "revision": "e6aa01a88f125cb17347e1cd60c77337f0e94d74",
+      "parent": "a58a5fec6d88dfc32697f3c914adf57b705d6fa4",
+      "task": "Persist task plan decisions across resumable batches and source edits",
+      "changed": [
+        "src/anaxigraph/analysis/architecture_guidance.py",
+        "src/anaxigraph/analysis/architecture_verification.py",
+        "src/anaxigraph/analysis/extension.py",
+        "src/anaxigraph/analysis/fields.py",
+        "src/anaxigraph/application/architecture.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/storage/schema.py",
+        "src/anaxigraph/storage/store.py"
+      ],
+      "modified": [
+        "tests/test_architecture_decisions.py",
+        "tests/test_architecture_followthrough.py",
+        "tests/test_extension_points.py",
+        "tests/test_pattern_decisions.py"
+      ],
+      "added": [
+        "tests/test_plan_batches.py"
+      ],
+      "rankings": {
+        "brief": [
+          "tests/test_http_mcp.py",
+          "experiments/architecture_quality/test_discovery.py",
+          "tests/test_http_security.py"
+        ],
+        "names": [
+          "tests/test_architecture_decisions.py",
+          "tests/test_task_freshness.py",
+          "tests/test_pattern_decisions.py"
+        ],
+        "history": [
+          "tests/test_delivery_application.py",
+          "tests/test_interfaces.py",
+          "tests/test_test_selection.py"
+        ],
+        "reranked": [
+          "tests/test_architecture_decisions.py",
+          "tests/test_task_freshness.py",
+          "tests/test_pattern_decisions.py"
+        ]
+      },
+      "support": 19,
+      "index": 12
+    },
+    {
+      "revision": "34e5ff038b405abcc970e176a3626c11b191681f",
+      "parent": "187de1332de6cb24b697729cf74f6c11f63b03a1",
+      "task": "Keep review evidence policy inside analysis boundaries",
+      "changed": [
+        "src/anaxigraph/analysis/packets.py",
+        "src/anaxigraph/application/reviews.py",
+        "src/anaxigraph/contracts.py",
+        "src/anaxigraph/workflows/providers.py"
+      ],
+      "modified": [],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_delivery_analysis.py",
+          "tests/test_boundaries.py",
+          "tests/test_interfaces.py"
+        ],
+        "history": [
+          "tests/test_workflows.py",
+          "tests/test_application.py",
+          "tests/test_indexing.py"
+        ],
+        "reranked": [
+          "tests/test_delivery_analysis.py",
+          "tests/test_boundaries.py",
+          "tests/test_interfaces.py"
+        ]
+      },
+      "support": 12,
+      "index": 13
+    },
+    {
+      "revision": "187de1332de6cb24b697729cf74f6c11f63b03a1",
+      "parent": "d3f9c5ad1b572eae874cbd5327c916e3cb9b0742",
+      "task": "Give source-aware reviews verified scoped implementation without storage duplication",
+      "changed": [
+        "src/anaxigraph/analysis/architecture.py",
+        "src/anaxigraph/analysis/packets.py",
+        "src/anaxigraph/application/reviews.py",
+        "src/anaxigraph/contracts.py",
+        "src/anaxigraph/workflows/providers.py"
+      ],
+      "modified": [
+        "tests/test_architecture_scouts.py",
+        "tests/test_pattern_screening.py",
+        "tests/test_workflows.py"
+      ],
+      "added": [
+        "experiments/architecture_quality/test_implementation.py",
+        "tests/test_review_implementation.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_storage.py",
+          "experiments/architecture_quality/test_review.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_workflows.py",
+          "tests/test_indexing.py"
+        ],
+        "reranked": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_storage.py",
+          "experiments/architecture_quality/test_review.py"
+        ]
+      },
+      "support": 13,
+      "index": 14
+    },
+    {
+      "revision": "640f76f3ef74b13f27c14e64397de028da26a77b",
+      "parent": "a7fa7f0df31425f0843f89166441739513ba4e80",
+      "task": "Use delivered response contracts to project saved analysis results",
+      "changed": [
+        "src/anaxigraph/analysis/architecture.py",
+        "src/anaxigraph/analysis/delivery.py",
+        "src/anaxigraph/analysis/fields.py",
+        "src/anaxigraph/analysis/validation.py"
+      ],
+      "modified": [
+        "tests/test_inert_modules.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_workflow_execution.py",
+          "tests/test_interfaces.py",
+          "tests/test_delivery_analysis.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_workflow_execution.py",
+          "tests/test_architecture_decisions.py"
+        ],
+        "reranked": [
+          "tests/test_workflow_execution.py",
+          "tests/test_interfaces.py",
+          "tests/test_delivery_analysis.py"
+        ]
+      },
+      "support": 9,
+      "index": 15
+    },
+    {
+      "revision": "a7fa7f0df31425f0843f89166441739513ba4e80",
+      "parent": "6a25fe663c28338ca7e6960f37de82f0a34ff2ec",
+      "task": "Retain test consumers through caches across module boundaries",
+      "changed": [
+        "src/anaxigraph/recorder/anaxigraph_audit.py"
+      ],
+      "modified": [
+        "tests/test_child_recording.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_architecture_charter.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_real_layouts.py",
+          "experiments/google_transfer/test_hypotheses.py",
+          "tests/test_boundaries.py"
+        ],
+        "history": [
+          "tests/test_boundaries.py",
+          "tests/test_child_recording.py",
+          "tests/test_test_selection.py"
+        ],
+        "reranked": [
+          "tests/test_boundaries.py",
+          "tests/test_real_layouts.py",
+          "experiments/google_transfer/test_hypotheses.py"
+        ]
+      },
+      "support": 1,
+      "index": 16
+    },
+    {
+      "revision": "6a25fe663c28338ca7e6960f37de82f0a34ff2ec",
+      "parent": "988b42592da1da111f872aed0a74dbd668fa114f",
+      "task": "Widen test selection for shared ancestor dependencies and CI setup",
+      "changed": [
+        "src/anaxigraph/analysis/delivery.py",
+        "src/anaxigraph/analysis/test_selection.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/declared_ci/test_ci_obligations.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_boundaries.py",
+          "experiments/declared_ci/test_ci_policy.py",
+          "tests/test_ci_context.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_boundaries.py",
+          "tests/test_ci_evidence.py"
+        ],
+        "reranked": [
+          "tests/test_boundaries.py",
+          "experiments/declared_ci/test_ci_policy.py",
+          "tests/test_ci_context.py"
+        ]
+      },
+      "support": 7,
+      "index": 17
+    },
+    {
+      "revision": "988b42592da1da111f872aed0a74dbd668fa114f",
+      "parent": "6e6a0157c13443b97252e630bd0dd71b35da574b",
+      "task": "Attribute completed Python child reads with bounded recording receipts",
+      "changed": [
+        "src/anaxigraph/analysis/extension.py",
+        "src/anaxigraph/application/selection.py",
+        "src/anaxigraph/indexing/test_record.py",
+        "src/anaxigraph/recorder/anaxigraph_reads.py",
+        "src/anaxigraph/workflows/engine.py"
+      ],
+      "modified": [
+        "tests/test_boundaries.py",
+        "tests/test_test_selection.py"
+      ],
+      "added": [
+        "tests/test_child_recording.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_interfaces.py",
+          "tests/test_test_selection.py",
+          "tests/test_evidence.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_extension_points.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "tests/test_test_selection.py",
+          "tests/test_interfaces.py",
+          "tests/test_evidence.py"
+        ]
+      },
+      "support": 17,
+      "index": 18
+    },
+    {
+      "revision": "6e6a0157c13443b97252e630bd0dd71b35da574b",
+      "parent": "21f8fc94ed2826c835e0e6eb2052e7055a8013d5",
+      "task": "Expose recorded test coupling in module inspection and dashboard",
+      "changed": [
+        "src/anaxigraph/analysis/charter.py",
+        "src/anaxigraph/analysis/extension.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/selection.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_http_mcp.py",
+          "tests/test_http_security.py",
+          "experiments/dashboard_evals/validation.test.cjs"
+        ],
+        "names": [
+          "experiments/owner_replay/test_scoring.py",
+          "tests/test_screened_workflows.py",
+          "tests/test_application.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_delivery_application.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "tests/test_application.py",
+          "experiments/owner_replay/test_scoring.py",
+          "tests/test_screened_workflows.py"
+        ]
+      },
+      "support": 18,
+      "index": 19
+    },
+    {
+      "revision": "e7f494b48de52820cb728b6ea65711e022876e39",
+      "parent": "e4e059b22ed38981b6722c422069354a4162e07a",
+      "task": "Bind test recordings to source, completed workers and report bytes",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/selection.py",
+        "src/anaxigraph/indexing/test_record.py",
+        "src/anaxigraph/interfaces/cli.py",
+        "src/anaxigraph/recorder/anaxigraph_reads.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_review.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_evidence.py",
+          "experiments/architecture_quality/test_recovery.py",
+          "experiments/feature_drift/test_mutation_state.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_delivery_application.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "reranked": [
+          "tests/test_evidence.py",
+          "experiments/architecture_quality/test_recovery.py",
+          "experiments/feature_drift/test_mutation_state.py"
+        ]
+      },
+      "support": 15,
+      "index": 20
+    },
+    {
+      "revision": "e4e059b22ed38981b6722c422069354a4162e07a",
+      "parent": "e2ae5224c058890fcdadafaed90ba7d5e897ae30",
+      "task": "Keep selector experiment qualification outside the product API",
+      "changed": [
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/delivery.py",
+        "src/anaxigraph/interfaces/cli.py",
+        "src/anaxigraph/interfaces/http.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "experiments/feature_drift/test_collect_evidence.py",
+        "tests/test_ci_validation_interfaces.py",
+        "tests/test_delivery_application.py"
+      ],
+      "added": [
+        "experiments/declared_ci/test_ci_obligations.py",
+        "experiments/declared_ci/test_ci_validation_gate.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "names": [
+          "tests/test_workflow_recovery.py",
+          "tests/test_ci_evidence.py",
+          "tests/test_http_security.py"
+        ],
+        "history": [
+          "tests/test_interfaces.py",
+          "experiments/google_transfer/test_hypotheses.py",
+          "tests/test_application.py"
+        ],
+        "reranked": [
+          "tests/test_workflow_recovery.py",
+          "tests/test_ci_evidence.py",
+          "tests/test_http_security.py"
+        ]
+      },
+      "support": 14,
+      "index": 21
+    },
+    {
+      "revision": "e2ae5224c058890fcdadafaed90ba7d5e897ae30",
+      "parent": "ce36d2e5e4bb32364265275eccbdd632cb0ac4d1",
+      "task": "Preserve unknown process impact and compare shadow failures per testcase",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "src/anaxigraph/application/selection.py",
+        "src/anaxigraph/indexing/test_record.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "names": [
+          "tests/test_portable.py",
+          "experiments/feature_drift/test_preparation.py",
+          "experiments/feature_drift/test_continuation.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_boundaries.py",
+          "tests/test_delivery_application.py"
+        ],
+        "reranked": [
+          "tests/test_portable.py",
+          "experiments/feature_drift/test_preparation.py",
+          "experiments/feature_drift/test_continuation.py"
+        ]
+      },
+      "support": 4,
+      "index": 22
+    },
+    {
+      "revision": "b5ddb61f1257c6b3d1f28b87c2e6229d4b9fda58",
+      "parent": "26a86497681e32c0a4da78a0cda7ad5f57522e01",
+      "task": "Record the measured selection results, and tell git commands that cannot read the checkout",
+      "changed": [
+        "src/anaxigraph/indexing/test_record.py",
+        "src/anaxigraph/recorder/anaxigraph_reads.py"
+      ],
+      "modified": [
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_portable.py",
+          "tests/test_portable_context.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_test_selection.py",
+          "tests/test_scan_publication.py",
+          "tests/test_architecture_portability.py"
+        ],
+        "history": [
+          "tests/test_test_selection.py",
+          "tests/test_boundaries.py",
+          "tests/test_delivery_application.py"
+        ],
+        "reranked": [
+          "tests/test_test_selection.py",
+          "tests/test_scan_publication.py",
+          "tests/test_architecture_portability.py"
+        ]
+      },
+      "support": 2,
+      "index": 23
+    },
+    {
+      "revision": "072e50cd665e6ea21f78ccbfec2cb7dc0fcf1a81",
+      "parent": "c98400d3871e786f8a8af7fe9cec49167a01c1b2",
+      "task": "Pick tests from what a run read and loaded, not only what it executed",
+      "changed": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "src/anaxigraph/application/selection.py",
+        "src/anaxigraph/indexing/discovery.py",
+        "src/anaxigraph/indexing/python.py",
+        "src/anaxigraph/indexing/test_record.py",
+        "src/anaxigraph/interfaces/cli.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "tests/test_boundaries.py",
+        "tests/test_test_selection.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "names": [
+          "tests/test_test_selection.py",
+          "tests/test_real_layouts.py",
+          "tests/test_incremental_map.py"
+        ],
+        "history": [
+          "tests/test_interfaces.py",
+          "experiments/google_transfer/test_hypotheses.py",
+          "tests/test_delivery_application.py"
+        ],
+        "reranked": [
+          "tests/test_real_layouts.py",
+          "tests/test_test_selection.py",
+          "tests/test_incremental_map.py"
+        ]
+      },
+      "support": 12,
+      "index": 24
+    },
+    {
+      "revision": "746037a7219a3fe12baa6b3094769ddabda459e3",
+      "parent": "d75e1588de248278748bb753b0140528c7041675",
+      "task": "Retire the declared-input CI planner from the product",
+      "changed": [
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/delivery.py",
+        "src/anaxigraph/interfaces/cli.py",
+        "src/anaxigraph/interfaces/http.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "experiments/feature_drift/test_collect_evidence.py",
+        "experiments/google_transfer/test_hypotheses.py",
+        "tests/test_ci_context.py",
+        "tests/test_ci_obligations.py",
+        "tests/test_delivery_application.py",
+        "tests/test_delivery_workflows.py"
+      ],
+      "added": [
+        "experiments/declared_ci/test_ci_policy.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py",
+          "experiments/google_transfer/test_hypotheses.py"
+        ],
+        "names": [
+          "tests/test_workflow_recovery.py",
+          "tests/test_analysis_scaling.py",
+          "tests/test_ci_obligations.py"
+        ],
+        "history": [
+          "tests/test_interfaces.py",
+          "tests/test_application.py",
+          "tests/test_extension_points.py"
+        ],
+        "reranked": [
+          "tests/test_analysis_scaling.py",
+          "tests/test_workflow_recovery.py",
+          "tests/test_ci_obligations.py"
+        ]
+      },
+      "support": 11,
+      "index": 25
+    },
+    {
+      "revision": "d75e1588de248278748bb753b0140528c7041675",
+      "parent": "babebd8594742c9f5f38b41c62fbe1327a7a8717",
+      "task": "Pick tests from a recorded run, and everything when it cannot tell",
+      "changed": [
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/indexing/discovery.py",
+        "src/anaxigraph/indexing/python.py",
+        "src/anaxigraph/interfaces/cli.py",
+        "src/anaxigraph/interfaces/http.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "tests/test_delivery_application.py",
+        "tests/test_delivery_workflows.py",
+        "tests/test_interfaces.py"
+      ],
+      "added": [
+        "tests/test_test_selection.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "names": [
+          "tests/test_architecture_workflows.py",
+          "experiments/architecture_quality/test_transport.py",
+          "experiments/feature_drift/test_report.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_extension_points.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "tests/test_architecture_workflows.py",
+          "experiments/feature_drift/test_report.py",
+          "experiments/architecture_quality/test_transport.py"
+        ]
+      },
+      "support": 13,
+      "index": 26
+    },
+    {
+      "revision": "babebd8594742c9f5f38b41c62fbe1327a7a8717",
+      "parent": "efcd6ed6f951f0ae2ad7e08592331078c793ebf2",
+      "task": "Call a family only what shares an interface, and advise instead of gating",
+      "changed": [
+        "src/anaxigraph/analysis/architecture_guidance.py",
+        "src/anaxigraph/analysis/extension.py",
+        "src/anaxigraph/application/architecture.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "tests/test_architecture_followthrough.py",
+        "tests/test_compact_interaction.py",
+        "tests/test_extension_points.py",
+        "tests/test_http_mcp.py",
+        "tests/test_interfaces.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_extension_points.py",
+          "tests/test_python_dependency_facts.py",
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_extension_points.py",
+          "tests/test_real_layouts.py",
+          "tests/test_incremental_map.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_extension_points.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "tests/test_extension_points.py",
+          "tests/test_real_layouts.py",
+          "tests/test_incremental_map.py"
+        ]
+      },
+      "support": 7,
+      "index": 27
+    },
+    {
+      "revision": "efcd6ed6f951f0ae2ad7e08592331078c793ebf2",
+      "parent": "8b8e6c033fddad473dd96225ebfe12134b5a0409",
+      "task": "Read JavaScript and TypeScript into the same per-file facts",
+      "changed": [
+        "src/anaxigraph/analysis/ci_context.py",
+        "src/anaxigraph/analysis/guidance.py",
+        "src/anaxigraph/analysis/health.py",
+        "src/anaxigraph/analysis/retrieval.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/contracts.py",
+        "src/anaxigraph/indexing/__init__.py",
+        "src/anaxigraph/indexing/discovery.py",
+        "src/anaxigraph/indexing/facts.py",
+        "src/anaxigraph/indexing/resolution.py"
+      ],
+      "modified": [
+        "experiments/feature_drift/test_process_guard.py",
+        "experiments/google_transfer/test_hypotheses.py",
+        "tests/test_ci_context.py",
+        "tests/test_delivery_analysis.py",
+        "tests/test_indexing.py",
+        "tests/test_portable_context.py",
+        "tests/test_real_layouts.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_architecture_charter.py",
+          "tests/test_portable.py",
+          "tests/test_portable_context.py"
+        ],
+        "names": [
+          "tests/test_incremental_map.py",
+          "tests/test_python_dependency_facts.py",
+          "tests/test_boundaries.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_extension_points.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "tests/test_boundaries.py",
+          "tests/test_incremental_map.py",
+          "tests/test_python_dependency_facts.py"
+        ]
+      },
+      "support": 13,
+      "index": 28
+    },
+    {
+      "revision": "8b8e6c033fddad473dd96225ebfe12134b5a0409",
+      "parent": "a89ea3ac841988753c5b44e69d2157fe298c7154",
+      "task": "Read one file per edit, keep one record per file, and never refuse a changed checkout",
+      "changed": [
+        "src/anaxigraph/analysis/charter.py",
+        "src/anaxigraph/analysis/guidance.py",
+        "src/anaxigraph/analysis/retrieval.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/delivery.py",
+        "src/anaxigraph/application/reviews.py",
+        "src/anaxigraph/contracts.py",
+        "src/anaxigraph/indexing/__init__.py",
+        "src/anaxigraph/indexing/discovery.py",
+        "src/anaxigraph/indexing/python.py",
+        "src/anaxigraph/indexing/resolution.py",
+        "src/anaxigraph/interfaces/mcp.py",
+        "src/anaxigraph/storage/__init__.py",
+        "src/anaxigraph/storage/graph_codec.py",
+        "src/anaxigraph/storage/schema.py",
+        "src/anaxigraph/storage/store.py"
+      ],
+      "modified": [
+        "tests/test_application.py",
+        "tests/test_architecture_followthrough.py",
+        "tests/test_dashboard_scans.py",
+        "tests/test_delivery_application.py",
+        "tests/test_integration_audit.py",
+        "tests/test_owner_retrieval.py",
+        "tests/test_storage.py"
+      ],
+      "added": [
+        "tests/test_incremental_map.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "tests/test_storage.py",
+          "tests/test_portable.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_extension_points.py"
+        ],
+        "reranked": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "tests/test_storage.py",
+          "tests/test_portable.py"
+        ]
+      },
+      "support": 16,
+      "index": 29
+    },
+    {
+      "revision": "a89ea3ac841988753c5b44e69d2157fe298c7154",
+      "parent": "21035f9e41f250454333c1d21c40078d72b2e742",
+      "task": "Link imports from each project's own root and report map health",
+      "changed": [
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/indexing/__init__.py",
+        "src/anaxigraph/indexing/discovery.py",
+        "src/anaxigraph/indexing/python.py",
+        "src/anaxigraph/indexing/resolution.py"
+      ],
+      "modified": [],
+      "added": [
+        "tests/test_real_layouts.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_metrics.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_delivery_analysis.py",
+          "tests/test_repositories.py",
+          "experiments/feature_drift/scenario/seed/tests/test_health.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_extension_points.py"
+        ],
+        "reranked": [
+          "tests/test_delivery_analysis.py",
+          "tests/test_repositories.py",
+          "experiments/feature_drift/scenario/seed/tests/test_health.py"
+        ]
+      },
+      "support": 9,
+      "index": 30
+    },
+    {
+      "revision": "21035f9e41f250454333c1d21c40078d72b2e742",
+      "parent": "2afdf7ad06f631ee5eaa6738cb161654cae52737",
+      "task": "Restore the size check and request reviews instead of scheduling them",
+      "changed": [
+        "src/anaxigraph/workflows/engine.py"
+      ],
+      "modified": [],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_http_mcp.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "names": [
+          "tests/test_trial_application.py",
+          "tests/test_indexing.py",
+          "experiments/feature_drift/test_session_logging.py"
+        ],
+        "history": [
+          "tests/test_workflows.py",
+          "tests/test_workflow_limits.py",
+          "tests/test_workflow_observability.py"
+        ],
+        "reranked": [
+          "tests/test_trial_application.py",
+          "tests/test_indexing.py",
+          "experiments/feature_drift/test_session_logging.py"
+        ]
+      },
+      "support": 6,
+      "index": 31
+    },
+    {
+      "revision": "2192d542ce0ad4aabcbe02696f3f61421f45db38",
+      "parent": "adbe1c267486ddb526ba7bab0f877b9a26fc63be",
+      "task": "Let Fresh Eyes designs grow with the requirements they must cover",
+      "changed": [
+        "src/anaxigraph/analysis/packets.py",
+        "src/anaxigraph/analysis/validation.py"
+      ],
+      "modified": [],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "tests/test_inert_modules.py",
+          "tests/test_application.py",
+          "tests/test_change_guidance.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_workflows.py",
+          "tests/test_analysis_scaling.py"
+        ],
+        "reranked": [
+          "tests/test_application.py",
+          "tests/test_inert_modules.py",
+          "tests/test_change_guidance.py"
+        ]
+      },
+      "support": 10,
+      "index": 32
+    },
+    {
+      "revision": "adbe1c267486ddb526ba7bab0f877b9a26fc63be",
+      "parent": "5e804ba6cc714ec75e4436e3b74af250c6254f16",
+      "task": "State every Fresh Eyes length limit in the response example",
+      "changed": [
+        "src/anaxigraph/analysis/packets.py"
+      ],
+      "modified": [],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "names": [
+          "tests/test_analysis_scaling.py",
+          "experiments/feature_drift/test_scenarios.py",
+          "tests/test_application.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_workflows.py",
+          "tests/test_analysis_scaling.py"
+        ],
+        "reranked": [
+          "tests/test_application.py",
+          "tests/test_analysis_scaling.py",
+          "experiments/feature_drift/test_scenarios.py"
+        ]
+      },
+      "support": 7,
+      "index": 33
+    },
+    {
+      "revision": "103f264619d0a8d54a92762ccde31f69864f8f16",
+      "parent": "e3df627cf1f48f6017e3fa67f80e49c10a42bc11",
+      "task": "Repair a rejected model output once instead of failing the stage",
+      "changed": [
+        "src/anaxigraph/analysis/packets.py",
+        "src/anaxigraph/workflows/engine.py",
+        "src/anaxigraph/workflows/providers.py"
+      ],
+      "modified": [
+        "tests/test_workflow_observability.py",
+        "tests/test_workflows.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_continuation.py",
+          "experiments/feature_drift/test_executor_policy.py"
+        ],
+        "names": [
+          "tests/test_workflows.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_workflow_recovery.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_workflow_limits.py",
+          "tests/test_workflows.py"
+        ],
+        "reranked": [
+          "tests/test_workflows.py",
+          "experiments/feature_drift/test_ci_feedback.py",
+          "tests/test_workflow_recovery.py"
+        ]
+      },
+      "support": 9,
+      "index": 34
+    },
+    {
+      "revision": "f4609aa7ff9926c1d8f4bb667c2172e9bc39dcaa",
+      "parent": "856646b82a42aed1d70b0b13a63823258fe372a1",
+      "task": "Keep data-label exemptions limited to lowercase words",
+      "changed": [
+        "src/anaxigraph/analysis/behavior.py"
+      ],
+      "modified": [
+        "tests/test_behavior_contracts.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/owner_replay/test_scoring.py",
+          "experiments/feature_drift/scenario/hidden/conftest.py",
+          "experiments/feature_drift/scenario/hidden/probe_1.py"
+        ],
+        "names": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_quality.py",
+          "tests/test_task_freshness.py"
+        ],
+        "history": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_application.py"
+        ],
+        "reranked": [
+          "tests/test_behavior_contracts.py",
+          "tests/test_quality.py",
+          "tests/test_task_freshness.py"
+        ]
+      },
+      "support": 2,
+      "index": 35
+    },
+    {
+      "revision": "856646b82a42aed1d70b0b13a63823258fe372a1",
+      "parent": "c0f6522a1d96028cd309d596c0600277b030761d",
+      "task": "Distinguish observable data labels from helper names",
+      "changed": [
+        "src/anaxigraph/analysis/behavior.py"
+      ],
+      "modified": [
+        "tests/test_behavior_contracts.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_extension_points.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_quality.py",
+          "tests/test_ci_policy.py",
+          "experiments/google_transfer/test_hypotheses.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_behavior_contracts.py"
+        ],
+        "reranked": [
+          "tests/test_quality.py",
+          "tests/test_ci_policy.py",
+          "experiments/google_transfer/test_hypotheses.py"
+        ]
+      },
+      "support": 1,
+      "index": 36
+    },
+    {
+      "revision": "c0f6522a1d96028cd309d596c0600277b030761d",
+      "parent": "c14113d5df9726169b35622eacd72f4e5be5e407",
+      "task": "Encode CI evidence sets as bounded lossless ranges",
+      "changed": [
+        "src/anaxigraph/analysis/ci_obligations.py"
+      ],
+      "modified": [
+        "experiments/feature_drift/test_collect_evidence.py",
+        "tests/test_ci_obligations.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "tests/test_ci_evidence.py",
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py"
+        ],
+        "names": [
+          "tests/test_ci_evidence.py",
+          "tests/test_evidence.py",
+          "tests/test_interfaces.py"
+        ],
+        "history": [
+          "experiments/feature_drift/test_ci_feedback.py",
+          "experiments/feature_drift/test_collect_evidence.py",
+          "experiments/feature_drift/test_probe_oracle.py"
+        ],
+        "reranked": [
+          "tests/test_interfaces.py",
+          "tests/test_ci_evidence.py",
+          "tests/test_evidence.py"
+        ]
+      },
+      "support": 1,
+      "index": 37
+    },
+    {
+      "revision": "7f9c688c69157db08a043acea0ad6f52bfa85056",
+      "parent": "bfb43251fd8c7c76d00ed1adfdbb20170a8a2d00",
+      "task": "Remove CI gate traps found in the second ChronoWeave campaign",
+      "changed": [
+        "src/anaxigraph/indexing/python.py"
+      ],
+      "modified": [
+        "experiments/feature_drift/test_ci_feedback.py",
+        "tests/test_ci_obligations.py"
+      ],
+      "added": [],
+      "rankings": {
+        "brief": [
+          "experiments/architecture_quality/test_campaign.py",
+          "experiments/architecture_quality/test_outcomes.py",
+          "experiments/architecture_quality/test_recovery.py"
+        ],
+        "names": [
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_portable.py",
+          "tests/test_screened_retention.py"
+        ],
+        "history": [
+          "tests/test_analysis_scaling.py",
+          "tests/test_application.py",
+          "tests/test_boundaries.py"
+        ],
+        "reranked": [
+          "experiments/architecture_quality/test_campaign.py",
+          "tests/test_portable.py",
+          "tests/test_screened_retention.py"
+        ]
+      },
+      "support": 3,
+      "index": 38
+    },
+    {
+      "revision": "6918fa1a18b8962604938d52f3041f355125ad1c",
+      "parent": "822b32b0e3872a13fdf22517eab4877c04dddf87",
+      "task": "Fix dashboard branding, repository selection and structural refresh",
+      "changed": [
+        "src/anaxigraph/__init__.py",
+        "src/anaxigraph/analysis/behavior.py",
+        "src/anaxigraph/analysis/delivery.py",
+        "src/anaxigraph/analysis/fields.py",
+        "src/anaxigraph/analysis/validation.py",
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/application/delivery.py",
+        "src/anaxigraph/indexing/__init__.py",
+        "src/anaxigraph/interfaces/cli.py",
+        "src/anaxigraph/interfaces/http.py",
+        "src/anaxigraph/interfaces/mcp.py"
+      ],
+      "modified": [
+        "tests/test_http_mcp.py"
+      ],
+      "added": [
+        "tests/test_dashboard_scans.py",
+        "tests/test_repositories.py"
+      ],
+      "rankings": {
+        "brief": [
+          "experiments/feature_drift/test_ci_feedback.py"
+        ],
+        "names": [
+          "tests/test_selective_refresh.py",
+          "tests/test_architecture_followthrough.py",
+          "experiments/feature_drift/test_collect_evidence.py"
+        ],
+        "history": [
+          "tests/test_application.py",
+          "tests/test_extension_points.py",
+          "tests/test_interfaces.py"
+        ],
+        "reranked": [
+          "experiments/feature_drift/test_collect_evidence.py",
+          "tests/test_selective_refresh.py",
+          "tests/test_architecture_followthrough.py"
+        ]
+      },
+      "support": 13,
+      "index": 39
+    }
+  ],
+  "summary": {
+    "total": 40,
+    "modified_existing": 32,
+    "only_added": 3,
+    "neither": 5,
+    "scores": {
+      "brief": {
+        "top1": 1,
+        "top3": 5
+      },
+      "names": {
+        "top1": 9,
+        "top3": 14
+      },
+      "history": {
+        "top1": 14,
+        "top3": 22
+      },
+      "reranked": {
+        "top1": 10,
+        "top3": 14
+      }
+    },
+    "without_edits_to_tests_test_test_selection_py": {
+      "cases": 20,
+      "scores": {
+        "brief": {
+          "top1": 1,
+          "top3": 5
+        },
+        "names": {
+          "top1": 6,
+          "top3": 8
+        },
+        "history": {
+          "top1": 3,
+          "top3": 11
+        },
+        "reranked": {
+          "top1": 5,
+          "top3": 8
+        }
+      }
+    },
+    "replay": {
+      "runs": 90,
+      "file_pairs": 30,
+      "pairs_with_edited_tests": 15,
+      "failed_pairs": 8,
+      "affected_indices": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        10
+      ],
+      "parent_tests": 726,
+      "fixed_tests": 758,
+      "reverted_tests": 758,
+      "failures": 55,
+      "failing_ids_absent_before": 25
+    },
+    "first_file": {
+      "brief": {
+        "commands": 7,
+        "failures_by_index": [],
+        "median_reverted_seconds": 4.981
+      },
+      "names": {
+        "commands": 8,
+        "failures_by_index": [
+          0,
+          1
+        ],
+        "median_reverted_seconds": 4.5
+      },
+      "history": {
+        "commands": 8,
+        "failures_by_index": [
+          1,
+          3,
+          4,
+          5
+        ],
+        "median_reverted_seconds": 51.2695
+      },
+      "reranked": {
+        "commands": 8,
+        "failures_by_index": [
+          0,
+          1,
+          4
+        ],
+        "median_reverted_seconds": 4.716
+      }
+    }
+  },
+  "prediction_code_sha256": "1b7c41b61b0e61c0cf70b5ffbda1ff4ccdd4112b66c353b0b76cc257da69011c",
+  "prediction_inputs_sha256": "f0cb6ec9903d5cfe93390a57443df40e6f41daa6d7cef8640c90d5642f8fc814",
+  "predictions_sha256": "78c4c7b1137d6f2e531c3535b59011bf39d2ac1517b16f77fd92a34652414032",
+  "setup": {
+    "scorer_runtime": "0868980e1c59edab9bac618d1b3e87c7f2c356e5",
+    "ranking_module": "experiments/real_repository/first_check.py",
+    "prediction_hash_basis": "Private raw predictions concatenated in index order, including elapsed time. Use the rankings below for comparisons.",
+    "previous_attempts": "Two incomplete setup attempts exposed production files with test-like names and a nested helper. The final candidate filter was fixed before scoring.",
+    "inputs": "All methods see the final title. Only the history methods see the existing changed production paths. All rankings use a clean parent checkout. No runtime test record supplied.",
+    "limits": "The request is reconstructed from the eventual edit. A few files recur often. The 20-case sensitivity check is retrospective."
+  },
+  "replay": {
+    "indices": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      7,
+      8,
+      10
+    ],
+    "selection": "Newest eight cases with modified tests. Each distinct first suggestion and every modified existing test file, run separately.",
+    "command": "python -m pytest -q --tb=short --junitxml=<report> -- <path>",
+    "conditions": "Local Python 3.11.17 with locked development dependencies. Two concurrent disposable clones, each importing its own source. Elapsed seconds include pytest startup and exclude clone setup, ranking and diagnosis.",
+    "phases": {
+      "parent": "Original tests and package at parent.",
+      "fixed": "Updated tests and package at revision.",
+      "reverted": "Updated tests at revision with the entire src/anaxigraph package restored from parent."
+    },
+    "checks": "All parent and fixed runs passed. Fixed and reverted had identical test identifiers for each file. No skips or errors. Restored package trees and test blobs checked against Git.",
+    "harness": "Discarded preliminary runs with evidence collection disabled. When restored deletions appeared as untracked files, stopped before pytest, verified prior comparisons and staged the restored tree in the remaining disposable clones.",
+    "interpretation": "A failure on the old package measures sensitivity of the updated file. Even a pre-existing identifier can have revised assertions. No evidence of detection before the edit or of time to repair. Keep full checks.",
+    "files": [
+      {
+        "index": 0,
+        "path": "experiments/declared_ci/test_ci_validation_gate.py",
+        "tests_before": 20,
+        "tests_after": 20,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 17.891,
+          "fixed": 13.905,
+          "reverted": 12.414
+        }
+      },
+      {
+        "index": 0,
+        "path": "tests/test_architecture_workflows.py",
+        "tests_before": 9,
+        "tests_after": 9,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 21.946,
+          "fixed": 20.887,
+          "reverted": 20.562
+        }
+      },
+      {
+        "index": 0,
+        "path": "tests/test_http_mcp.py",
+        "tests_before": 2,
+        "tests_after": 3,
+        "failures_on_old_package": 1,
+        "failing_ids_absent_before": 1,
+        "seconds": {
+          "parent": 6.532,
+          "fixed": 5.598,
+          "reverted": 6.139
+        }
+      },
+      {
+        "index": 0,
+        "path": "tests/test_workflow_limits.py",
+        "tests_before": 14,
+        "tests_after": 25,
+        "failures_on_old_package": 10,
+        "failing_ids_absent_before": 10,
+        "seconds": {
+          "parent": 2.47,
+          "fixed": 4.782,
+          "reverted": 5.413
+        }
+      },
+      {
+        "index": 0,
+        "path": "tests/test_workflows.py",
+        "tests_before": 18,
+        "tests_after": 18,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 17.698,
+          "fixed": 22.502,
+          "reverted": 18.408
+        }
+      },
+      {
+        "index": 1,
+        "path": "experiments/real_repository/test_reach_report.py",
+        "tests_before": 2,
+        "tests_after": 4,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 4.405,
+          "fixed": 5.124,
+          "reverted": 4.201
+        }
+      },
+      {
+        "index": 1,
+        "path": "tests/test_child_recording.py",
+        "tests_before": 34,
+        "tests_after": 35,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 74.524,
+          "fixed": 68.379,
+          "reverted": 68.053
+        }
+      },
+      {
+        "index": 1,
+        "path": "tests/test_documentation_consumers.py",
+        "tests_before": 6,
+        "tests_after": 9,
+        "failures_on_old_package": 3,
+        "failing_ids_absent_before": 3,
+        "seconds": {
+          "parent": 7.799,
+          "fixed": 13.733,
+          "reverted": 13.637
+        }
+      },
+      {
+        "index": 1,
+        "path": "tests/test_test_selection.py",
+        "tests_before": 84,
+        "tests_after": 86,
+        "failures_on_old_package": 2,
+        "failing_ids_absent_before": 2,
+        "seconds": {
+          "parent": 65.372,
+          "fixed": 64.064,
+          "reverted": 63.169
+        }
+      },
+      {
+        "index": 3,
+        "path": "experiments/feature_drift/test_metrics.py",
+        "tests_before": 5,
+        "tests_after": 5,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 1.403,
+          "fixed": 2.694,
+          "reverted": 1.342
+        }
+      },
+      {
+        "index": 3,
+        "path": "experiments/feature_drift/test_process_guard.py",
+        "tests_before": 11,
+        "tests_after": 11,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 5.078,
+          "fixed": 5.598,
+          "reverted": 5.018
+        }
+      },
+      {
+        "index": 3,
+        "path": "tests/test_task_freshness.py",
+        "tests_before": 20,
+        "tests_after": 20,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 14.347,
+          "fixed": 15.007,
+          "reverted": 13.942
+        }
+      },
+      {
+        "index": 3,
+        "path": "tests/test_test_selection.py",
+        "tests_before": 83,
+        "tests_after": 83,
+        "failures_on_old_package": 1,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 61.151,
+          "fixed": 63.083,
+          "reverted": 63.267
+        }
+      },
+      {
+        "index": 4,
+        "path": "experiments/real_repository/test_interface_picking.py",
+        "tests_before": 2,
+        "tests_after": 2,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 4.07,
+          "fixed": 4.553,
+          "reverted": 4.981
+        }
+      },
+      {
+        "index": 4,
+        "path": "tests/test_test_selection.py",
+        "tests_before": 81,
+        "tests_after": 83,
+        "failures_on_old_package": 31,
+        "failing_ids_absent_before": 2,
+        "seconds": {
+          "parent": 49.918,
+          "fixed": 61.378,
+          "reverted": 53.12
+        }
+      },
+      {
+        "index": 5,
+        "path": "experiments/owner_replay/test_replay.py",
+        "tests_before": 4,
+        "tests_after": 4,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 3.267,
+          "fixed": 3.116,
+          "reverted": 3.068
+        }
+      },
+      {
+        "index": 5,
+        "path": "tests/test_real_layouts.py",
+        "tests_before": 11,
+        "tests_after": 11,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 3.264,
+          "fixed": 2.099,
+          "reverted": 1.963
+        }
+      },
+      {
+        "index": 5,
+        "path": "tests/test_test_selection.py",
+        "tests_before": 79,
+        "tests_after": 81,
+        "failures_on_old_package": 2,
+        "failing_ids_absent_before": 2,
+        "seconds": {
+          "parent": 49.601,
+          "fixed": 51.225,
+          "reverted": 54.963
+        }
+      },
+      {
+        "index": 7,
+        "path": "experiments/architecture_quality/test_discovery.py",
+        "tests_before": 9,
+        "tests_after": 9,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 44.093,
+          "fixed": 41.535,
+          "reverted": 43.602
+        }
+      },
+      {
+        "index": 7,
+        "path": "tests/test_analysis_scaling.py",
+        "tests_before": 14,
+        "tests_after": 14,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 1.731,
+          "fixed": 1.43,
+          "reverted": 2.358
+        }
+      },
+      {
+        "index": 7,
+        "path": "tests/test_behavior_contracts.py",
+        "tests_before": 29,
+        "tests_after": 29,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 30.768,
+          "fixed": 31.65,
+          "reverted": 26.606
+        }
+      },
+      {
+        "index": 8,
+        "path": "experiments/architecture_quality/test_discovery.py",
+        "tests_before": 9,
+        "tests_after": 9,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 41.196,
+          "fixed": 41.759,
+          "reverted": 41.701
+        }
+      },
+      {
+        "index": 8,
+        "path": "tests/test_application.py",
+        "tests_before": 26,
+        "tests_after": 26,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 13.943,
+          "fixed": 16.661,
+          "reverted": 13.249
+        }
+      },
+      {
+        "index": 8,
+        "path": "tests/test_ci_context.py",
+        "tests_before": 4,
+        "tests_after": 4,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 3.827,
+          "fixed": 4.706,
+          "reverted": 4.019
+        }
+      },
+      {
+        "index": 8,
+        "path": "tests/test_pattern_screening.py",
+        "tests_before": 28,
+        "tests_after": 28,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 32.518,
+          "fixed": 37.932,
+          "reverted": 30.054
+        }
+      },
+      {
+        "index": 8,
+        "path": "tests/test_test_selection.py",
+        "tests_before": 79,
+        "tests_after": 79,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 49.689,
+          "fixed": 42.306,
+          "reverted": 49.419
+        }
+      },
+      {
+        "index": 10,
+        "path": "experiments/owner_replay/test_replay.py",
+        "tests_before": 3,
+        "tests_after": 4,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 1.725,
+          "fixed": 2.115,
+          "reverted": 2.449
+        }
+      },
+      {
+        "index": 10,
+        "path": "experiments/owner_replay/test_scoring.py",
+        "tests_before": 7,
+        "tests_after": 7,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 0.77,
+          "fixed": 0.721,
+          "reverted": 1.179
+        }
+      },
+      {
+        "index": 10,
+        "path": "tests/test_indexing.py",
+        "tests_before": 21,
+        "tests_after": 21,
+        "failures_on_old_package": 0,
+        "failing_ids_absent_before": 0,
+        "seconds": {
+          "parent": 2.552,
+          "fixed": 2.238,
+          "reverted": 2.569
+        }
+      },
+      {
+        "index": 10,
+        "path": "tests/test_owner_retrieval.py",
+        "tests_before": 12,
+        "tests_after": 19,
+        "failures_on_old_package": 5,
+        "failing_ids_absent_before": 5,
+        "seconds": {
+          "parent": 2.003,
+          "fixed": 2.657,
+          "reverted": 1.984
+        }
+      }
+    ]
+  }
+}

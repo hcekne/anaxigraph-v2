@@ -8,6 +8,7 @@ import pytest
 
 from anaxigraph.application import Application
 
+from .conftest import git
 from .first_check import _combined, rank
 
 
@@ -31,6 +32,56 @@ def test_only_the_first_observed_name_moves_ahead_of_unrelated_names():
     observed = {"invoice": ["invoice.py"], "checkout": ["orders.py"]}
     assert _combined(names, observed) == ["checkout", "other", "billing"]
     assert _combined([], observed) == []
+
+
+def test_test_like_production_modules_and_nested_helpers_are_not_pytest_commands(tmp_path):
+    (tmp_path / "test_selection.py").write_text("def select_tests(): pass\n")
+    (tmp_path / "test_record.py").write_text("def record():\n    def test_of(context): pass\n")
+    (tmp_path / "test_invoice.py").write_text(
+        "class TestInvoice:\n    def test_total(self): assert True\n"
+    )
+    app = Application(tmp_path)
+    report = rank(app, "selection record", changed=["test_selection.py", "test_record.py"])
+    assert report["first_pytest"] is None
+    assert report["history"]["status"] == "unavailable"
+    assert report["history"]["reranked"] == []
+    assert rank(app, "invoice")["names"] == ["test_invoice.py"]
+    for target in ["test_invoice.py", "../elsewhere.py", "missing.py"]:
+        with pytest.raises(ValueError, match="source paths"):
+            rank(app, "invoice", changed=[target])
+
+
+def test_history_is_bounded_by_the_checkout_and_only_reorders_name_matches(tmp_path):
+    root = tmp_path / "app"
+    root.mkdir()
+    git(root, "init", "-q")
+    (root / "price.py").write_text("rate = 1\n")
+    first, second = "test_amount.py", "test_invoice.py"
+    (root / first).write_text("def test_amount(): pass\n")
+    (root / second).write_text("def test_amount(): pass\n")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "Start")
+    (root / "price.py").write_text("rate = 2\n")
+    (root / second).write_text("def test_amount(): assert True\n")
+    git(root, "commit", "-qam", "Edit invoice and price")
+    app = Application(root, tmp_path / "state.sqlite")
+    query = "amount"
+    baseline = rank(app, query)
+    current = rank(app, query, changed=["price.py"])
+    history = current.pop("history")
+    assert current == baseline
+    assert history["through_revision"] == current["revision"]
+    assert current["names"] == [first, second]
+    assert history["reranked"] == [{"path": second, "commits": 2}, {"path": first, "commits": 1}]
+    assert history["suggestions"][0]["with_paths"] == ["price.py"]
+    git(root, "checkout", "-q", "--detach", "HEAD^")
+    before = rank(app, query, changed=["price.py"])
+    assert before["revision"] != current["revision"]
+    assert before["history"]["through_revision"] == before["revision"]
+    assert before["history"]["reranked"] == [
+        {"path": first, "commits": 1},
+        {"path": second, "commits": 1},
+    ]
 
 
 def test_suggestion_reports_the_observed_owner_from_a_verified_record(recorded):

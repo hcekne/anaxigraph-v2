@@ -320,6 +320,36 @@ Match the test identifiers against the clean run. Inspect the failures and undo 
 before continuing. A missing test, collection error or failure already present in the clean run
 cannot demonstrate a useful suggestion. Keep normal CI obligations unchanged.
 
+## Can earlier commits suggest a test?
+
+If you know which source files you intend to change, add their current paths to the
+first-check comparison. To repeat [case 1](../../docs/evidence/test-history.json) at
+the point before the fix, run from this repository with its Git history available.
+
+```bash
+set -eu
+out=$(mktemp -d)
+git worktree add --detach "$out/source" b012597
+uv run python -m experiments.real_repository.first_check "$out/source" \
+  "Keep navigation and cached consumers when a file appears or disappears" \
+  --changed src/anaxigraph/analysis/test_selection.py > "$out/prior.json"
+jq '{revision, names, history, first_pytest}' "$out/prior.json"
+git worktree remove "$out/source"
+```
+
+`history.suggestions` lists up to three test files most often edited with any given
+source file. Each commit counts once. Ties favor alphabetical order. The experiment
+reads up to 1,000 non-merge commits through the checkout's revision and ignores
+commits touching over 30 files. Check `status` and `through_revision`. A shallow clone
+can hide earlier changes. `history.reranked` sorts the first three name matches by
+the same counts, keeping search order for ties. Neither changes `first_pytest`.
+
+The [history trial](../../docs/verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
+exposed production modules named like tests. Since the ten-fault trial, name search
+requires a `test_*.py` file with an indexed `test_` function at module level or under
+a name starting with `Test`. This approximation can miss generated tests or custom
+discovery rules. Check actual collection before relying on a command.
+
 ## Which test reached the line I plan to edit?
 
 Before editing an existing line, compare tests that ran any line of its file with tests

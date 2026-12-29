@@ -372,6 +372,56 @@ We investigated the three unexplained passes separately, keeping the scores abov
 - Recreating an unchanged node gave the same visible result. Leave the implementation
   free to reuse it or make a copy.
 
+### Can earlier edits point to a useful first test?
+
+**History helped find where to add a regression test. We have little evidence it would
+have found the problem before anyone wrote that test.** For example, earlier edits
+pointed to `tests/test_test_selection.py` for a file appearing or disappearing. Its
+two failing checks for the old behavior were both new.
+
+We took [40 changes](evidence/test-history.json) through `82b20b1` in first-parent
+order, excluding merges and the 15 line examples. Each changed an existing Python
+file under `src/anaxigraph`. At each parent revision, we gave the brief and name
+search the eventual commit title. The [history experiment](../experiments/real_repository/README.md#can-earlier-commits-suggest-a-test)
+also knew which existing source files would change. That is extra information a
+developer may have after finding the owner. We saved all rankings before scoring.
+
+Of those changes, 32 modified existing test files, three only added tests and five
+did neither. We counted a match if a suggestion named any existing test file the
+developer then modified. We also reran the comparison excluding the 12 changes to
+`tests/test_test_selection.py` after noticing it accounted for 11 of 14 first
+matches from history.
+
+| Ordering | First match out of 32 | Within three out of 32 | First match in the other 20 |
+| --- | ---: | ---: | ---: |
+| Current brief | 1 | 5 | 1 |
+| Test name search | 9 | 14 | 6 |
+| Most earlier edits together | 14 | 22 | 3 |
+| Same three name matches ordered by earlier edits | 10 | 14 | 5 |
+
+For the eight most recent changes with modified tests, we ran each distinct first
+suggestion and every modified test file separately. For each we ran the original
+checkout, the updated checkout and then the updated tests with the entire previous
+`src/anaxigraph` package restored. Across 90 local runs, both clean versions passed.
+The latter two runs per file had identical test names, 758 cases each in total.
+
+| First file | Changes where the updated file failed on the old package | Median local run on old package |
+| --- | ---: | ---: |
+| Current brief | 0/8 | 4.98 s for seven suggestions, one absent |
+| Test name search | 2/8 | 4.50 s |
+| Most earlier edits together | 4/8 | 51.27 s |
+| Name matches reordered | 3/8 | 4.72 s |
+
+Eight of 15 modified files failed on the old package across six changes. All 15
+unchanged suggestions passed. Of 55 failing cases, 25 had new names. The others
+could have new assertions or fixtures. Times include pytest startup on a busy machine
+and exclude ranking, diagnosis and repair.
+
+**Decision.** Keep history optional in experiments. All four failures it found first
+came from the same slow file. Reordering search gained three first matches and lost
+two across the 32 changes. First reduce the cost of that file while preserving all
+its checks. Then compare on fresh tasks with tests available before the edit.
+
 ### When tests may be skipped
 
 First reproduce the [missing guide failure](agent-workflows-and-ci-2026-12-28.md#reproduce-the-missed-test).
