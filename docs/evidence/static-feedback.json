@@ -1,0 +1,288 @@
+{
+  "base": "463e936b32abb12b29f0722736787fc6074f249a",
+  "commands": {
+    "Lint Python": "uv run ruff check src tests scripts experiments",
+    "Check Python formatting": "uv run ruff format --check src tests scripts experiments",
+    "Check Python types": "uv run mypy",
+    "Check source budget": "uv run python scripts/quality.py",
+    "Check app.js syntax": "node --check src/anaxigraph/interfaces/assets/app.js",
+    "Check ci.js syntax": "node --check src/anaxigraph/interfaces/assets/ci.js",
+    "Check workspace.js syntax": "node --check src/anaxigraph/interfaces/assets/workspace.js",
+    "Check evals.js syntax": "node --check experiments/dashboard_evals/assets/evals.js",
+    "Test dashboard report validation": "node --test experiments/dashboard_evals/validation.test.cjs"
+  },
+  "captured": {
+    "before": {
+      "steps": 11,
+      "complete_commands": 6
+    },
+    "after": {
+      "steps": 19,
+      "complete_commands": 9
+    }
+  },
+  "hosted": {
+    "control": {
+      "run": 52619655577,
+      "revision": "f007b9ffbab44b2a6185ee00955784f91861cbf1",
+      "workflow_sha256": "fa2db53d4a776477e3a3aa671ac5e600d64d17bd2b5e8cbc4021faa416120d72",
+      "outcome": "failure",
+      "runner_seconds": 525.0,
+      "wait_seconds": 285.0,
+      "jobs": {
+        "3.12": {
+          "job": 162830630338,
+          "failed_steps_after_seconds": {
+            "Check style, types, source budget and JavaScript": 15.0
+          },
+          "unit_tests": 1186,
+          "experiments": 632,
+          "verified_unit_files": 73
+        },
+        "3.11": {
+          "job": 162830630901,
+          "failed_steps_after_seconds": {
+            "Check style, types, source budget and JavaScript": 18.0
+          },
+          "unit_tests": 1186,
+          "experiments": 632,
+          "verified_unit_files": 73
+        }
+      },
+      "tested_packages": 0,
+      "drift_stages": 0
+    },
+    "candidate": {
+      "run": 52619660496,
+      "revision": "b504e47b6ce3262361cde33f13a63987e9e2bb54",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "outcome": "failure",
+      "runner_seconds": 530.0,
+      "wait_seconds": 289.0,
+      "jobs": {
+        "3.12": {
+          "job": 162830650695,
+          "failed_steps_after_seconds": {
+            "Lint Python": 16.0,
+            "Check Python formatting": 16.0,
+            "Check Python types": 24.0,
+            "Check source budget": 25.0,
+            "Test dashboard report validation": 25.0
+          },
+          "unit_tests": 1186,
+          "experiments": 633,
+          "verified_unit_files": 73
+        },
+        "3.11": {
+          "job": 162830651093,
+          "failed_steps_after_seconds": {
+            "Lint Python": 16.0,
+            "Check Python formatting": 16.0,
+            "Check Python types": 24.0,
+            "Check source budget": 24.0,
+            "Test dashboard report validation": 24.0
+          },
+          "unit_tests": 1186,
+          "experiments": 633,
+          "verified_unit_files": 73
+        }
+      },
+      "tested_packages": 0,
+      "drift_stages": 0
+    },
+    "clean": {
+      "run": 52619731959,
+      "revision": "966079a90cc5363555194a1d36855037af2d1361",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "outcome": "success",
+      "runner_seconds": 549.0,
+      "wait_seconds": 299.0,
+      "jobs": {
+        "3.12": {
+          "job": 162830890734,
+          "failed_steps_after_seconds": {},
+          "unit_tests": 1186,
+          "experiments": 633,
+          "verified_unit_files": 73
+        },
+        "3.11": {
+          "job": 162830891299,
+          "failed_steps_after_seconds": {},
+          "unit_tests": 1186,
+          "experiments": 633,
+          "verified_unit_files": 73
+        }
+      },
+      "tested_packages": 2,
+      "drift_stages": 26
+    },
+    "prior_push": {
+      "run": 52618776783,
+      "revision": "463e936b32abb12b29f0722736787fc6074f249a",
+      "workflow_sha256": "fa2db53d4a776477e3a3aa671ac5e600d64d17bd2b5e8cbc4021faa416120d72",
+      "outcome": "success",
+      "runner_seconds": 472.0,
+      "wait_seconds": 286.0
+    }
+  },
+  "method": "Control and candidate contain identical deliberate faults. A new test and the updated simulation condition assertion accompany the new workflow. Verify each failed step, successful suite step, downloaded artifact digest, recording revision and provenance, and absence of builds and drift after failure. The clean dispatch exercised both wheels and all 26 stages.",
+  "faults": [
+    "Unused import in experiments/lint_trial.py",
+    "Formatting in experiments/format_trial.py",
+    "A wrong return type in an unused function in scripts/quality.py",
+    "A temporary total line allowance below the current count",
+    "An extra failing assertion in experiments/dashboard_evals/validation.test.cjs"
+  ],
+  "local": {
+    "python": "3.11.17",
+    "node": "v18.19.1",
+    "method": "Run the original shell with bash -e or each new command separately when installed. Trace the commands, change only reported faults using the same predetermined repairs and rerun until all nine pass. Two local pairs alternate order with warm tooling caches. The timers exclude the edits, full suites and any GitHub overhead.",
+    "pairs": [
+      {
+        "control": {
+          "repairs": 5,
+          "checks": 28,
+          "seconds": 9.897,
+          "attempts": [
+            {
+              "commands": 1,
+              "reported": [
+                "Lint Python"
+              ],
+              "seconds": 0.121
+            },
+            {
+              "commands": 2,
+              "reported": [
+                "Check Python formatting"
+              ],
+              "seconds": 0.257
+            },
+            {
+              "commands": 3,
+              "reported": [
+                "Check Python types"
+              ],
+              "seconds": 0.808
+            },
+            {
+              "commands": 4,
+              "reported": [
+                "Check source budget"
+              ],
+              "seconds": 2.217
+            },
+            {
+              "commands": 9,
+              "reported": [
+                "Test dashboard report validation"
+              ],
+              "seconds": 3.251
+            },
+            {
+              "commands": 9,
+              "reported": [],
+              "seconds": 3.243
+            }
+          ]
+        },
+        "candidate": {
+          "repairs": 1,
+          "checks": 18,
+          "seconds": 6.898,
+          "attempts": [
+            {
+              "commands": 9,
+              "reported": [
+                "Lint Python",
+                "Check Python formatting",
+                "Check Python types",
+                "Check source budget",
+                "Test dashboard report validation"
+              ],
+              "seconds": 3.468
+            },
+            {
+              "commands": 9,
+              "reported": [],
+              "seconds": 3.43
+            }
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "repairs": 1,
+          "checks": 18,
+          "seconds": 6.911,
+          "attempts": [
+            {
+              "commands": 9,
+              "reported": [
+                "Lint Python",
+                "Check Python formatting",
+                "Check Python types",
+                "Check source budget",
+                "Test dashboard report validation"
+              ],
+              "seconds": 3.16
+            },
+            {
+              "commands": 9,
+              "reported": [],
+              "seconds": 3.751
+            }
+          ]
+        },
+        "control": {
+          "repairs": 5,
+          "checks": 28,
+          "seconds": 9.654,
+          "attempts": [
+            {
+              "commands": 1,
+              "reported": [
+                "Lint Python"
+              ],
+              "seconds": 0.094
+            },
+            {
+              "commands": 2,
+              "reported": [
+                "Check Python formatting"
+              ],
+              "seconds": 0.185
+            },
+            {
+              "commands": 3,
+              "reported": [
+                "Check Python types"
+              ],
+              "seconds": 0.926
+            },
+            {
+              "commands": 4,
+              "reported": [
+                "Check source budget"
+              ],
+              "seconds": 1.715
+            },
+            {
+              "commands": 9,
+              "reported": [
+                "Test dashboard report validation"
+              ],
+              "seconds": 3.263
+            },
+            {
+              "commands": 9,
+              "reported": [],
+              "seconds": 3.471
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "limits": "One hosted run per case on different machines. Each pair in the local trial follows a scripted repair rule. These results cannot measure a developer response, typical repair savings, or faster full builds."
+}

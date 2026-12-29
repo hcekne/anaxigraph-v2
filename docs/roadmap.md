@@ -50,7 +50,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [V2's own CI](../.github/workflows/ci.yml) now surfaces static failures earlier.
    In [seven earlier recoveries](verification-plan.md#how-long-until-the-build-passed-again)
    we found six repair pushes and one successful rerun. A repeated failure can
-   survive unrelated edits. Help the developer see which check still needs attention.
+   survive unrelated edits. [Separate static checks](verification-plan.md#how-many-mistakes-can-one-push-reveal)
+   exposed five planted errors within 25 seconds on both runners. Track later
+   repairs and the extra checks run after a single error.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
    simulation to a separate job. Running the suites together on each existing runner
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)

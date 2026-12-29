@@ -1,11 +1,14 @@
 """Exercise this repository's CI shell with controlled suites and a simulated drift run."""
 
+import hashlib
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 import yaml
+
+from anaxigraph.indexing.ci_evidence import capture_ci_evidence
 
 CI = Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml"
 
@@ -78,7 +81,7 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
     steps = yaml.load(CI.read_text(), Loader=yaml.BaseLoader)["jobs"]["v2"]["steps"]
     [suites] = [step for step in steps if step.get("id") == "suites"]
     condition = suites["env"]["QUALIFY_DRIFT"]
-    assert "matrix.python == '3.12' && steps.static.outcome == 'success'" in condition
+    assert "matrix.python == '3.12' && job.status == 'success'" in condition
     [evidence] = [s for s in steps if s.get("name") == "Retain drift qualification evidence"]
     assert "always() && steps.suites.outputs.drift_started == 'true'" in evidence["if"]
     assert evidence["with"]["if-no-files-found"] == "error"
@@ -124,3 +127,32 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
     assert flags == (["drift_started=true"] if drift else []) + (
         ["recorded=true"] if recorded else []
     )
+
+
+def test_every_static_check_has_an_independent_result_and_a_complete_command():
+    steps = yaml.load(CI.read_text(), Loader=yaml.BaseLoader)["jobs"]["v2"]["steps"]
+    start = next(i for i, step in enumerate(steps) if step.get("id") == "install") + 1
+    end = next(i for i, step in enumerate(steps) if step.get("id") == "suites")
+    checks = steps[start:end]
+    commands = [
+        "uv run ruff check src tests scripts experiments",
+        "uv run ruff format --check src tests scripts experiments",
+        "uv run mypy",
+        "uv run python scripts/quality.py",
+        "node --check src/anaxigraph/interfaces/assets/app.js",
+        "node --check src/anaxigraph/interfaces/assets/ci.js",
+        "node --check src/anaxigraph/interfaces/assets/workspace.js",
+        "node --check experiments/dashboard_evals/assets/evals.js",
+        "node --test experiments/dashboard_evals/validation.test.cjs",
+    ]
+    assert [step["run"] for step in checks] == commands
+    assert len({step["name"] for step in checks}) == len(commands)
+    for step in steps[start : end + 1]:
+        assert step["if"] == "${{ !cancelled() && steps.install.outcome == 'success' }}"
+        assert "continue-on-error" not in step
+    root = CI.parents[2]
+    files = {CI.relative_to(root).as_posix(): hashlib.sha256(CI.read_bytes()).hexdigest()}
+    [pipeline] = capture_ci_evidence(root, files)["pipelines"]
+    [job] = pipeline["jobs"]
+    assert not job["steps_truncated"]
+    assert [entry["run"] for entry in job["steps"][start:end]] == commands

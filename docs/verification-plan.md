@@ -285,6 +285,43 @@ separate. When a check fails repeatedly, show the failing condition and which
 edits addressed it. Validate that advice against a repeated failure and a new
 failure in the same step. A green build still needs independent delivery evidence.
 
+### How many mistakes can one push reveal?
+
+At `463e936` the first static error stopped eight later commands. We gave
+each command a named step under the same two Python jobs. A
+[shared condition](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#yaml-anchors-and-aliases)
+requires a successful installation and permits later checks after a failure
+unless the run was cancelled. The simulation still requires a
+[successful job so far](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context)
+and passing experiments on Python 3.12. Every check remains required.
+
+We planted the same five faults in two temporary branches. They broke lint,
+formatting, type checking, the source line budget and a JavaScript assertion.
+Times below start when GitHub created the workflow run.
+
+| Trial | Failures shown per job | First failure | Last failure | Full wait | Runner seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [One step](https://github.com/hcekne/anaxigraph-v2/actions/runs/52619655577) | 1 | 15–18 s | 15–18 s | 285 s | 525 |
+| [Separate steps](https://github.com/hcekne/anaxigraph-v2/actions/runs/52619660496) | 5 | 16 s | 24–25 s | 289 s | 530 |
+| [Separate steps on clean code](https://github.com/hcekne/anaxigraph-v2/actions/runs/52619731959) | 0 | — | — | 299 s | 549 |
+
+Both failure runs finished both suites and retained two verified unit records.
+Neither started the simulation or built a package. The clean run retained both
+tested builds, both records and all 26 simulation stages. The new workflow also
+lets AnaxiGraph read all nine static commands within the existing capture limits.
+Previously it could read six in full. Other long steps still have partial evidence.
+
+In [two local pairs](evidence/static-feedback.json) we fixed only the reported
+problems after each run. The one-step version needed five edits in succession
+and executed 28 commands through the final pass. The new version needed one
+round of edits and 18 commands. Reversing the order gave the same result.
+The repairs were scripted. A developer could spot several issues independently.
+
+**Decision.** Keep separate results for these cheap independent checks. A single
+fault can cost more runner time because later checks still run. One hosted
+trial on each configuration cannot establish typical costs or speed. For a
+dependent step such as testing a wheel, require its build to succeed first.
+
 ### Time to a verified package
 
 Our second pipeline links the release build to publication and an installation check.

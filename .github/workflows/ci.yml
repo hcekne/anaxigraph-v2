@@ -30,23 +30,39 @@ jobs:
         run: |
           python -m pip install uv
           uv sync --locked --extra dev --python ${{ matrix.python }}
-      - name: Check style, types, source budget and JavaScript
-        id: static
-        run: |
-          uv run ruff check src tests scripts experiments
-          uv run ruff format --check src tests scripts experiments
-          uv run mypy
-          uv run python scripts/quality.py
-          node --check src/anaxigraph/interfaces/assets/app.js
-          node --check src/anaxigraph/interfaces/assets/ci.js
-          node --check src/anaxigraph/interfaces/assets/workspace.js
-          node --check experiments/dashboard_evals/assets/evals.js
-          node --test experiments/dashboard_evals/validation.test.cjs
+      # Report independent failures together while keeping every check required.
+      - name: Lint Python
+        if: &installed ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run ruff check src tests scripts experiments
+      - name: Check Python formatting
+        if: *installed
+        run: uv run ruff format --check src tests scripts experiments
+      - name: Check Python types
+        if: *installed
+        run: uv run mypy
+      - name: Check source budget
+        if: *installed
+        run: uv run python scripts/quality.py
+      - name: Check app.js syntax
+        if: *installed
+        run: node --check src/anaxigraph/interfaces/assets/app.js
+      - name: Check ci.js syntax
+        if: *installed
+        run: node --check src/anaxigraph/interfaces/assets/ci.js
+      - name: Check workspace.js syntax
+        if: *installed
+        run: node --check src/anaxigraph/interfaces/assets/workspace.js
+      - name: Check evals.js syntax
+        if: *installed
+        run: node --check experiments/dashboard_evals/assets/evals.js
+      - name: Test dashboard report validation
+        if: *installed
+        run: node --test experiments/dashboard_evals/validation.test.cjs
       - name: Run unit and experiment suites
         id: suites
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: *installed
         env:
-          QUALIFY_DRIFT: ${{ matrix.python == '3.12' && steps.static.outcome == 'success' }}
+          QUALIFY_DRIFT: ${{ matrix.python == '3.12' && job.status == 'success' }}
         run: |
           set -eo pipefail
           report() {
