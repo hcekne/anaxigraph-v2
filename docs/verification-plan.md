@@ -275,6 +275,42 @@ on a busy machine. We tested all suggested files and additional controls for eac
 Other tests could also catch a fault. These authored examples do not establish human or
 agent repair times, general ranking quality or permission to skip checks.
 
+### Does knowing the line help?
+
+A developer planning an edit often knows the exact line. We picked
+[15 single-line reversions](../experiments/real_repository/line-check-cases.json) from
+V2 history and recorded 1,144 passing unit tests at `944a783`. For each commit title,
+we searched test names among functions that ran the file and then among functions that
+ran that line. We froze both choices before changing any source. A hit means a previously
+passing test failed when we restored just the earlier line.
+
+| Candidate tests | Median functions to search | Hits | Median time to run first command |
+| --- | ---: | ---: | ---: |
+| Ran the file | 163 | 3/15 | 4.27 s |
+| Ran the line | 39 | 4/15 | 3.73 s |
+
+Both methods picked the same function eleven times. Of the four differences, one helped.
+The line led to a test that caught an edit to one finding corrupting later results.
+The file led to a passing test of how validation uses recorded consumers.
+
+Separately, we ran groups of tests edited alongside the original changes. Fourteen
+commits had such tests still present and twelve groups caught the reversion. We knew the
+original commit and allowed multiple tests. This gives us examples to study. A developer
+starting a new task lacks that information. The remaining three edits have no observed
+failure here. One only changes whether an unchanged node is copied.
+
+The [19 distinct first commands](evidence/line-check.json) include all parameter cases
+and pytest startup on a busy local machine. Identical choices share a measurement.
+Loading the reports with source fingerprints and worker checks took a median 0.48 seconds
+versus 15.31 seconds including full graph construction. All three paired runs reproduced
+the frozen suggestions. Timing excludes the initial recording and interpreting failures.
+
+**Decision.** Keep the [line query](../experiments/real_repository/README.md#which-test-reached-the-line-i-plan-to-edit)
+in experiments. One extra failure gives little reason to change the default. Check the
+unexplained passes for missing behavior tests. On fresh work, try using only history
+available before the request to identify tests written for the same behavior. Retain
+the wider file and every consumer obligation.
+
 ### When tests may be skipped
 
 First reproduce the [missing guide failure](agent-workflows-and-ci-2026-12-28.md#reproduce-the-missed-test).

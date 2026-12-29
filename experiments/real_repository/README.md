@@ -264,3 +264,38 @@ additional tests listed under `also_tested` in [the results](../../docs/evidence
 Match the test identifiers against the clean run. Inspect the failures and undo the substitution
 before continuing. A missing test, collection error or failure already present in the clean run
 cannot demonstrate a useful suggestion. Keep normal CI obligations unchanged.
+
+## Which test reached the line I plan to edit?
+
+Before editing an existing line, compare tests that ran any line of its file with tests
+that ran that particular line. Use the original checkout and the raw **passing** reports
+from [recording pytest](../../docs/usage.md#tests-for-a-change), including worker files
+beside the reads report. The compact CI record lacks individual line contexts.
+
+For the [first example](line-check-cases.json), set `source` to the clean V2 checkout
+at `944a783` where pytest ran and `out` to its report directory. Run from this repository.
+
+```bash
+uv run python -m experiments.real_repository.line_check "$source" \
+  "Only the workflows of the job that runs a suite count as its CI setup" \
+  src/anaxigraph/application/selection.py 232 \
+  --coverage "$out/unit.coverage" --reads "$out/reads.json" --junit "$out/junit.xml"
+```
+
+Paths and line numbers refer to the original checkout, starting at line one. Set
+`--run-root backend` if pytest ran in `backend/`. Each result gives pytest arguments for
+one function with all its parameters and for its whole test file. Run from `run_root`
+in the project's own test environment. A null result means no matching call was observed.
+The experiment never runs the suggested commands or changes the required checks.
+
+Both rankings search test paths, classes and function names with BM25. Ties favor lower
+total JUnit time across all parameters, then alphabetical order. Only pytest call contexts
+with matching JUnit identities count. A setup hook or an import alone earns no credit.
+
+To [repeat the comparison](../../docs/verification-plan.md#does-knowing-the-line-help),
+freeze both answers for all 15 cases using only the task, path and line. In a separate
+clean checkout replace the unique `current` line with `prior`, run each distinct suggestion
+and restore the file between commands. Compare all test identifiers with the clean run.
+As a separate check, find module-level `test_*` functions with added lines in that commit's
+`tests/` diff, including decorators. Run those still present under the same path and name
+as a group against the same reversion. The original commit is known only in hindsight.

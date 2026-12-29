@@ -1,0 +1,486 @@
+{
+  "revision": "944a783629d58f51ddfb3841dca0889bcaf3d7bc",
+  "date": "2026-12-29",
+  "inputs_sha256": "6b2d29509f21c8407cc52e6c56263994a0f58d803cdc071d87a26531a01f2be8",
+  "predictions_sha256": "a55accf4148b1f9acdec33acfd1b720728f7c16818ec4b65a7a2079801a1e222",
+  "recording_sha256": {
+    "unit.coverage": "76653d9b6ae958128c0963e669c46ce7224a45e4c4d659301dd4d97b4efa6675",
+    "reads.json": "c02fe60dc2df8bc4c6db93f92d60f34e8a0c6244a18444989cbd5e39bb0e5d8c",
+    "junit.xml": "631d654c848eec5dea937eaacb8464e7a44ec9530f9b6ac8ccedddd0797f21b0"
+  },
+  "python": "3.12.15",
+  "clean_unit_tests": 1144,
+  "eligible_functions": 603,
+  "cases": 15,
+  "distinct_commands": 19,
+  "same_first_choice": 11,
+  "file": {
+    "median_candidate_functions": 163,
+    "reversions_detected": 3,
+    "median_command_seconds": 4.271
+  },
+  "exact": {
+    "median_candidate_functions": 39,
+    "reversions_detected": 4,
+    "median_command_seconds": 3.729
+  },
+  "related": {
+    "cases_with_tests": 14,
+    "reversions_detected": 12
+  },
+  "loading_comparison": [
+    {
+      "pair": 1,
+      "method": "fast",
+      "loading_seconds": 0.477,
+      "all_suggestions_seconds": 0.634
+    },
+    {
+      "pair": 1,
+      "method": "fullmap",
+      "loading_seconds": 15.915,
+      "all_suggestions_seconds": 1.392
+    },
+    {
+      "pair": 2,
+      "method": "fullmap",
+      "loading_seconds": 13.423,
+      "all_suggestions_seconds": 1.029
+    },
+    {
+      "pair": 2,
+      "method": "fast",
+      "loading_seconds": 0.484,
+      "all_suggestions_seconds": 1.24
+    },
+    {
+      "pair": 3,
+      "method": "fast",
+      "loading_seconds": 0.667,
+      "all_suggestions_seconds": 0.723
+    },
+    {
+      "pair": 3,
+      "method": "fullmap",
+      "loading_seconds": 15.305,
+      "all_suggestions_seconds": 0.867
+    }
+  ],
+  "results": [
+    {
+      "commit": "bdb0ed4",
+      "file_candidates": 163,
+      "line_candidates": 64,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_test_selection.py::test_only_the_workflows_of_the_job_that_runs_the_suite_are_its_setup",
+          "tests": 1,
+          "failures": 1,
+          "seconds": 8.167
+        }
+      ],
+      "related": {
+        "functions": 1,
+        "tests": 1,
+        "failures": 1,
+        "failing_functions": [
+          "tests/test_test_selection.py::test_only_the_workflows_of_the_job_that_runs_the_suite_are_its_setup"
+        ],
+        "seconds": 8.925
+      }
+    },
+    {
+      "commit": "d7cbdb2",
+      "file_candidates": 24,
+      "line_candidates": 19,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_test_selection.py::test_shared_setup_outside_the_scope_cannot_be_ignored",
+          "tests": 12,
+          "failures": 0,
+          "seconds": 9.914
+        }
+      ],
+      "related": {
+        "functions": 1,
+        "tests": 1,
+        "failures": 1,
+        "failing_functions": [
+          "tests/test_test_selection.py::test_recording_says_what_every_change_costs_and_what_it_could_not_measure"
+        ],
+        "seconds": 4.894
+      }
+    },
+    {
+      "commit": "1522547",
+      "file_candidates": 368,
+      "line_candidates": 39,
+      "commands": [
+        {
+          "methods": [
+            "exact"
+          ],
+          "target": "tests/test_test_selection.py::test_validation_uses_one_snapshot_with_real_recorded_consumers",
+          "tests": 2,
+          "failures": 0,
+          "seconds": 6.832
+        },
+        {
+          "methods": [
+            "file"
+          ],
+          "target": "tests/test_boundary_scope.py::test_actual_role_edit_is_reported_through_application_validation",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 2.213
+        }
+      ],
+      "related": {
+        "functions": 4,
+        "tests": 4,
+        "failures": 2,
+        "failing_functions": [
+          "tests/test_selection_delivery.py::test_cli_full_validation_expands_consumers_without_qualifying_unchecked_work",
+          "tests/test_selection_delivery.py::test_full_validation_expands_test_consumers_without_moving_its_baseline"
+        ],
+        "seconds": 16.19
+      }
+    },
+    {
+      "commit": "62598e7",
+      "file_candidates": 368,
+      "line_candidates": 80,
+      "commands": [
+        {
+          "methods": [
+            "exact"
+          ],
+          "target": "tests/test_annotation_evidence.py::test_legacy_annotation_requires_proof_for_external_citations_but_keeps_its_original_record",
+          "tests": 2,
+          "failures": 0,
+          "seconds": 2.782
+        },
+        {
+          "methods": [
+            "file"
+          ],
+          "target": "tests/test_annotation_evidence.py::test_malformed_portable_citations_do_not_prevent_structural_mapping",
+          "tests": 5,
+          "failures": 0,
+          "seconds": 5.814
+        }
+      ],
+      "related": null
+    },
+    {
+      "commit": "f9c5be4",
+      "file_candidates": 111,
+      "line_candidates": 31,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_architecture_decisions.py::test_ordinary_change_gets_current_scout_advice_without_architecture_keyword",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 1.953
+        }
+      ],
+      "related": {
+        "functions": 8,
+        "tests": 28,
+        "failures": 9,
+        "failing_functions": [
+          "tests/test_review_applicability.py::test_compatible_advice_survives_unrelated_edits_without_rewriting_its_capture"
+        ],
+        "seconds": 29.592
+      }
+    },
+    {
+      "commit": "b4d4b82",
+      "file_candidates": 44,
+      "line_candidates": 43,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_boundary_scope.py::test_empty_role_transition_is_visible_without_inventing_boundary_changes",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 1.446
+        }
+      ],
+      "related": {
+        "functions": 9,
+        "tests": 13,
+        "failures": 2,
+        "failing_functions": [
+          "tests/test_boundary_scope.py::test_application_full_validation_expands_scope_deltas_without_hiding_new_concerns",
+          "tests/test_boundary_scope.py::test_real_concerns_precede_many_scope_changes_and_full_output_is_available"
+        ],
+        "seconds": 2.467
+      }
+    },
+    {
+      "commit": "cfdadf1",
+      "file_candidates": 218,
+      "line_candidates": 215,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_architecture_followthrough.py::test_harmful_source_edit_after_assessment_and_composition_root_consumers",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 1.846
+        }
+      ],
+      "related": {
+        "functions": 11,
+        "tests": 28,
+        "failures": 4,
+        "failing_functions": [
+          "tests/test_test_roles.py::test_unconventional_filename_needs_both_fixture_import_and_test_definition"
+        ],
+        "seconds": 17.681
+      }
+    },
+    {
+      "commit": "f0dc4cd",
+      "file_candidates": 45,
+      "line_candidates": 45,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_validation_snapshot.py::test_an_unchanged_baseline_reuses_the_captured_graph_and_retains_findings",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 3.729
+        }
+      ],
+      "related": {
+        "functions": 13,
+        "tests": 46,
+        "failures": 1,
+        "failing_functions": [
+          "tests/test_change_observations.py::test_new_boundary_regressions_survive_more_than_fifty_existing_warnings"
+        ],
+        "seconds": 18.682
+      }
+    },
+    {
+      "commit": "5c8933d",
+      "file_candidates": 368,
+      "line_candidates": 82,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_task_freshness.py::test_current_baseline_captures_working_files_and_then_stays_pinned",
+          "tests": 3,
+          "failures": 3,
+          "seconds": 4.832
+        }
+      ],
+      "related": {
+        "functions": 4,
+        "tests": 7,
+        "failures": 7,
+        "failing_functions": [
+          "tests/test_task_freshness.py::test_current_baseline_captures_working_files_and_then_stays_pinned",
+          "tests/test_task_freshness.py::test_current_baseline_stays_with_its_captured_source_when_another_process_scans",
+          "tests/test_task_freshness.py::test_dashboard_refreshes_a_new_baseline_in_one_request_and_preserves_normal_preparation",
+          "tests/test_task_freshness.py::test_explicit_current_baseline_resets_the_local_plan_even_without_source_edits"
+        ],
+        "seconds": 6.883
+      }
+    },
+    {
+      "commit": "a58a5fe",
+      "file_candidates": 295,
+      "line_candidates": 28,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_pattern_decisions.py::test_recent_blind_reviews_do_not_hide_a_material_pattern",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 3.402
+        }
+      ],
+      "related": {
+        "functions": 8,
+        "tests": 12,
+        "failures": 0,
+        "failing_functions": [],
+        "seconds": 11.284
+      }
+    },
+    {
+      "commit": "21f8fc9",
+      "file_candidates": 23,
+      "line_candidates": 18,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_test_selection.py::test_process_helpers_keep_all_their_observed_consumers_without_forcing_other_tests",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 4.271
+        }
+      ],
+      "related": {
+        "functions": 5,
+        "tests": 8,
+        "failures": 2,
+        "failing_functions": [
+          "tests/test_test_selection.py::test_completed_and_interrupted_real_runs_have_distinct_recording_status"
+        ],
+        "seconds": 10.894
+      }
+    },
+    {
+      "commit": "26a8649",
+      "file_candidates": 415,
+      "line_candidates": 132,
+      "commands": [
+        {
+          "methods": [
+            "exact"
+          ],
+          "target": "tests/test_test_selection.py::test_an_ancestor_dependency_list_widens_nested_scopes",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 4.797
+        },
+        {
+          "methods": [
+            "file"
+          ],
+          "target": "tests/test_test_selection.py::test_a_binary_file_is_compared_like_any_other_input",
+          "tests": 1,
+          "failures": 0,
+          "seconds": 4.615
+        }
+      ],
+      "related": {
+        "functions": 3,
+        "tests": 3,
+        "failures": 0,
+        "failing_functions": [],
+        "seconds": 4.846
+      }
+    },
+    {
+      "commit": "9d797e8",
+      "file_candidates": 91,
+      "line_candidates": 28,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_owner_retrieval.py::test_ordinary_english_verb_does_not_override_relevant_source_and_symbols",
+          "tests": 1,
+          "failures": 1,
+          "seconds": 1.405
+        }
+      ],
+      "related": {
+        "functions": 1,
+        "tests": 1,
+        "failures": 1,
+        "failing_functions": [
+          "tests/test_owner_retrieval.py::test_ordinary_english_verb_does_not_override_relevant_source_and_symbols"
+        ],
+        "seconds": 0.984
+      }
+    },
+    {
+      "commit": "d3f9c5a",
+      "file_candidates": 24,
+      "line_candidates": 17,
+      "commands": [
+        {
+          "methods": [
+            "exact",
+            "file"
+          ],
+          "target": "tests/test_test_selection.py::test_shared_setup_outside_the_scope_cannot_be_ignored",
+          "tests": 12,
+          "failures": 0,
+          "seconds": 9.592
+        }
+      ],
+      "related": {
+        "functions": 6,
+        "tests": 41,
+        "failures": 1,
+        "failing_functions": [
+          "tests/test_test_selection.py::test_invalid_recording_cannot_replace_the_last_good_record"
+        ],
+        "seconds": 50.371
+      }
+    },
+    {
+      "commit": "efb9298",
+      "file_candidates": 286,
+      "line_candidates": 13,
+      "commands": [
+        {
+          "methods": [
+            "exact"
+          ],
+          "target": "tests/test_graph_views.py::test_finding_expansion_cannot_mutate_shared_cycle_or_private_access_observations",
+          "tests": 1,
+          "failures": 1,
+          "seconds": 1.028
+        },
+        {
+          "methods": [
+            "file"
+          ],
+          "target": "tests/test_test_selection.py::test_validation_uses_one_snapshot_with_real_recorded_consumers",
+          "tests": 2,
+          "failures": 0,
+          "seconds": 4.976
+        }
+      ],
+      "related": {
+        "functions": 6,
+        "tests": 17,
+        "failures": 1,
+        "failing_functions": [
+          "tests/test_graph_views.py::test_finding_expansion_cannot_mutate_shared_cycle_or_private_access_observations"
+        ],
+        "seconds": 27.236
+      }
+    }
+  ]
+}

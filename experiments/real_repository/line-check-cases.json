@@ -1,0 +1,125 @@
+{
+  "revision": "944a783629d58f51ddfb3841dca0889bcaf3d7bc",
+  "cases": [
+    {
+      "commit": "bdb0ed4557c65a06e0016f7c824f5bc903f47ecf",
+      "task": "Only the workflows of the job that runs a suite count as its CI setup",
+      "path": "src/anaxigraph/application/selection.py",
+      "line": 232,
+      "current": "        picked = select_tests(record, graph, ci)",
+      "prior": "        picked = select_tests(record, graph)"
+    },
+    {
+      "commit": "d7cbdb2f69dcf21d3c7400020e1b1f2ecc3529b4",
+      "task": "Attribute measured code outside the suite's folders; trial: follow fields",
+      "path": "src/anaxigraph/indexing/test_record.py",
+      "line": 106,
+      "current": "        if source in known:  # Whatever coverage measured is the suite's code, wherever it lies.",
+      "prior": "        if source in known and source.startswith(scope):"
+    },
+    {
+      "commit": "15225470f1a343c6e0c488a3c9d5c93a64cb33ad",
+      "task": "Expose complete recorded test lists through MCP and full validation",
+      "path": "src/anaxigraph/application/core.py",
+      "line": 517,
+      "current": "        result[\"tests\"] = selection.tests_for_snapshot(self, graph, full)",
+      "prior": "        result[\"tests\"] = selection.tests_for_snapshot(self, graph)"
+    },
+    {
+      "commit": "62598e7a188ebd8d58e9f4d523c52c52abd36867",
+      "task": "Retain structural nodes when refreshing annotation metadata",
+      "path": "src/anaxigraph/application/core.py",
+      "line": 203,
+      "current": "            nodes.append(replace(node, data=data) if annotation else node)",
+      "prior": "            nodes.append(replace(node, data=data))"
+    },
+    {
+      "commit": "f9c5be491b0b2ada52acc8493937740519335d7b",
+      "task": "Keep compatible architecture advice and its decisions available",
+      "path": "src/anaxigraph/analysis/guidance.py",
+      "line": 161,
+      "current": "        and row.get(\"checked_snapshot_id\", row.get(\"snapshot_id\")) == graph.snapshot.id",
+      "prior": "        and row.get(\"snapshot_id\") == graph.snapshot.id"
+    },
+    {
+      "commit": "b4d4b82ebdb295ce387473640b48ee2228eed0f6",
+      "task": "Distinguish analysis scope changes from boundary improvements",
+      "path": "src/anaxigraph/analysis/architecture_verification.py",
+      "line": 62,
+      "current": "        \"findings\": findings if full else findings[:50],",
+      "prior": "        \"findings\": findings[:50],"
+    },
+    {
+      "commit": "cfdadf109113b4db8500fde92c30a98f2abad07a",
+      "task": "Recognize source-supported tests without dropping runtime consumers",
+      "path": "src/anaxigraph/analysis/health.py",
+      "line": 15,
+      "current": "    return bool(node.data.get(\"is_test\") and (named or node.data.get(\"test_basis\")))",
+      "prior": "    return bool(node.data.get(\"is_test\")) and named"
+    },
+    {
+      "commit": "f0dc4cd261bac2c2989533c047900252a498879d",
+      "task": "Keep new architectural findings visible and reuse graph comparison views",
+      "path": "src/anaxigraph/analysis/changes.py",
+      "line": 70,
+      "current": "    return sorted(findings, key=lambda item: item[\"change\"] in {\"unchanged\", \"improved\"})",
+      "prior": "    return findings"
+    },
+    {
+      "commit": "5c8933df508609229ff58845fb5c7c45daad2e32",
+      "task": "Pin new dashboard changes to the captured working files",
+      "path": "src/anaxigraph/application/core.py",
+      "line": 406,
+      "current": "            graph.snapshot.id if baseline_id == \"current\" else baseline_id,",
+      "prior": "            baseline_id,"
+    },
+    {
+      "commit": "a58a5fec6d88dfc32697f3c914adf57b705d6fa4",
+      "task": "Carry material Pattern advice through plan decisions and validation",
+      "path": "src/anaxigraph/analysis/patterns.py",
+      "line": 101,
+      "current": "        if type(item.get(\"opportunity\")) is int and 1 <= item[\"opportunity\"] <= 3",
+      "prior": "        if type(item.get(\"opportunity\")) is int and item[\"opportunity\"] > 0"
+    },
+    {
+      "commit": "21f8fc94ed2826c835e0e6eb2052e7055a8013d5",
+      "task": "Qualify shadow comparisons and retain measured process-helper consumers",
+      "path": "src/anaxigraph/indexing/test_run.py",
+      "line": 37,
+      "current": "    if coverage is not None and artifacts.get(\"coverage\") != digest(coverage):",
+      "prior": "    if artifacts.get(\"coverage\") != digest(coverage):"
+    },
+    {
+      "commit": "26a86497681e32c0a4da78a0cda7ad5f57522e01",
+      "task": "Compare binary files, and treat a dependency list as every test's input",
+      "path": "src/anaxigraph/indexing/discovery.py",
+      "line": 334,
+      "current": "            elif suffix in SCRIPT_SUFFIXES and b\"\\0\" not in content[:8192]:",
+      "prior": "            elif suffix in SCRIPT_SUFFIXES:"
+    },
+    {
+      "commit": "9d797e86fcd0e79781d41829764f44e5473f7fa0",
+      "task": "Stop ordinary verbs overriding source relevance in owner ranking",
+      "path": "src/anaxigraph/analysis/retrieval.py",
+      "line": 59,
+      "current": "        scores[kind] = 20.0 if path_match or \"_\" in exact.name else 2.0",
+      "prior": "        scores[kind] = 20.0"
+    },
+    {
+      "commit": "d3f9c5ad1b572eae874cbd5327c916e3cb9b0742",
+      "task": "Keep unobserved Python startup effects in test scope",
+      "path": "src/anaxigraph/indexing/test_record.py",
+      "line": 163,
+      "current": "                for key in (\"format\", \"run_id\", \"session_id\", \"environment\")",
+      "prior": "                for key in (\"run_id\", \"session_id\", \"environment\")"
+    },
+    {
+      "commit": "efb92981f0ddae45cc48bd0cb6b8a7b12031ecae",
+      "task": "Keep validation on one snapshot and remove duplicate graph work",
+      "path": "src/anaxigraph/analysis/charter.py",
+      "line": 293,
+      "current": "                finding[\"evidence\"] = deepcopy(facts[\"private_accesses\"])",
+      "prior": "                finding[\"evidence\"] = facts[\"private_accesses\"]"
+    }
+  ]
+}

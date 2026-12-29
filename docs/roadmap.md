@@ -60,7 +60,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one
-   failure was hard to interpret. Compare the brief, search and the combined answer on fresh
+   failure was hard to interpret. [Knowing the line](verification-plan.md#does-knowing-the-line-help)
+   caught one extra reversion in 15 tries. Investigate gaps and test whether past changes
+   can lead us to better checks. Compare the brief, search and the combined answer on fresh
    tasks with people and coding agents. Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#when-tests-may-be-skipped)
