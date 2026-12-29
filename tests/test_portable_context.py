@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 from collections import Counter
+from functools import cache
 
 import pytest
 from test_workflows import answer, app
@@ -83,10 +84,25 @@ def fixture(tmp_path, kind, *, evidence=False, initialize_git=False):
     return application, provider, calls
 
 
-def clone(original, tmp_path):
+def clone(source, tmp_path):
     root = tmp_path / "clone"
-    shutil.copytree(original.root, root, ignore=shutil.ignore_patterns(".git", ".anaxigraph-v2"))
+    shutil.copytree(source, root, ignore=shutil.ignore_patterns(".git", ".anaxigraph-v2"))
     return Application(root)
+
+
+@pytest.fixture(scope="module")
+def portable_source(tmp_path_factory):
+    @cache
+    def source(kind):
+        original, _, _ = fixture(tmp_path_factory.mktemp(kind), kind)
+        return original.root
+
+    return source
+
+
+@pytest.fixture
+def target(portable_source, tmp_path, kind):
+    return clone(portable_source(kind), tmp_path)
 
 
 @pytest.mark.parametrize("kind,review_count", [("patterns", 5), ("fresh-eyes", 2)])
@@ -142,56 +158,51 @@ def test_doc_only_commit_and_fresh_clone_reuse_without_calls_and_keep_provenance
 
 @pytest.mark.parametrize("kind,review_count", [("patterns", 5), ("fresh-eyes", 2)])
 def test_a_changed_script_is_checked_like_other_read_source_not_as_an_opaque_resource(
-    tmp_path, kind, review_count
+    target, kind, review_count
 ):
-    original, _provider, calls = fixture(tmp_path, kind)
-    target = clone(original, tmp_path)
     (target.root / "static/app.js").write_text(CHANGED_RESOURCES["static/app.js"])
-    count = len(calls)
     assert target.scan()["portable_import"]["analyses_imported"] == review_count
-    assert len(calls) == count
+    assert target.workflow_status()["total"] == 0
 
 
 @pytest.mark.parametrize("kind", ["patterns", "fresh-eyes"])
 @pytest.mark.parametrize("path", [path for path in RESOURCES if not path.endswith(".js")])
-def test_changed_opaque_behavioral_resource_blocks_reuse(tmp_path, kind, path):
-    original, _provider, calls = fixture(tmp_path, kind)
-    target = clone(original, tmp_path)
+def test_changed_opaque_behavioral_resource_blocks_reuse(target, kind, path):
     (target.root / path).write_text(CHANGED_RESOURCES[path])
-    count = len(calls)
     imported = target.scan()["portable_import"]
     assert imported["annotations_imported"] == 1
     assert imported["analyses_imported"] == (1 if kind == "patterns" else 0)
     assert target.reviews(kind)["total"] == 0
-    assert len(calls) == count
+    assert target.workflow_status()["total"] == 0
 
 
 @pytest.mark.parametrize("kind,review_count", [("patterns", 5), ("fresh-eyes", 2)])
 @pytest.mark.parametrize("path,compatible", [("unit0.py", False), ("unit1.py", True)])
 def test_python_changes_are_checked_by_exact_scoped_input(
-    tmp_path, kind, review_count, path, compatible
+    target, kind, review_count, path, compatible
 ):
-    original, provider, calls = fixture(tmp_path, kind)
-    target = clone(original, tmp_path)
     source = target.root / path
     source.write_text(source.read_text().replace("return", "return 10 +"))
-    count = len(calls)
+
+    def unexpected_call(*_args, **_kwargs):
+        pytest.fail("A compatible imported review should need no new provider call")
+
     imported = target.scan()["portable_import"]
     assert imported["analyses_imported"] == (
         review_count if compatible else int(kind == "patterns")
     )
     if compatible:
-        repeated = WorkflowRunner(target, provider).start(
+        repeated = WorkflowRunner(target, unexpected_call).start(
             kind, CONFIG, ["unit0.py"], background=False
         )
         assert repeated["status"] == "completed", repeated
-        assert len(calls) == count
+        assert repeated["reused_batches"] == review_count
 
 
 @pytest.mark.parametrize("kind", ["patterns", "fresh-eyes"])
 def test_cited_document_is_guarded_from_annotation_evidence(tmp_path, kind):
     original, _provider, _calls = fixture(tmp_path, kind, evidence=True)
-    target = clone(original, tmp_path)
+    target = clone(original.root, tmp_path)
     (target.root / "POLICY.md").write_text("Changed admission and validation obligations.\n")
     imported = target.scan()["portable_import"]
     assert imported["analyses_imported"] == (1 if kind == "patterns" else 0)
@@ -210,7 +221,7 @@ def test_document_cited_only_outside_the_review_scope_does_not_invalidate_it(tmp
     ]
     original.submit_analysis(request["request_id"], result)
     original.export_record()
-    target = clone(original, tmp_path)
+    target = clone(original.root, tmp_path)
     (target.root / "POLICY.md").write_text("Changed obligations for an unrelated responsibility.\n")
     assert target.scan()["portable_import"]["analyses_imported"] == 5
     count = len(calls)
@@ -222,14 +233,13 @@ def test_document_cited_only_outside_the_review_scope_does_not_invalidate_it(tmp
 
 
 @pytest.mark.parametrize("changed", [False, True])
-def test_legacy_context_is_backfilled_only_after_global_match(tmp_path, changed):
-    original, _provider, _calls = fixture(tmp_path, "patterns")
-    path = original.root / "anaxigraph/record.json"
+def test_legacy_context_is_backfilled_only_after_global_match(tmp_path, changed, portable_source):
+    target = clone(portable_source("patterns"), tmp_path)
+    path = target.root / "anaxigraph/record.json"
     record = json.loads(path.read_text())
     for row in record["analyses"]:
         row.pop("analysis_context")
     path.write_text(json.dumps(record))
-    target = clone(original, tmp_path)
     if changed:
         (target.root / "review.md").write_text("A later review document.\n")
     imported = target.scan()["portable_import"]

@@ -496,6 +496,35 @@ repeated preparation before dropping checks. Try sharing only the unchanged inpu
 then rerun in a different order and with known failures. These local timings cannot
 tell us how much sooner CI finishes.
 
+### Can portable review tests share their setup?
+
+The [portable review tests](../tests/test_portable_context.py) change one input
+at a time to see which saved reviews are still valid. Eighteen cases started
+from the same two projects. Prepare each once, copy the source and exported
+record for each case, then run the import in a fresh database. The Git clone
+and custom evidence tests still build their own projects.
+
+| Python | Ran first | Original | Shared setup | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Original | 60.44 s | 36.35 s | 24.09 s |
+| 3.12 | Shared setup | 61.47 s | 33.46 s | 28.01 s |
+| 3.11 | Shared setup | 61.83 s | 31.98 s | 29.85 s |
+| 3.12 | Original | 61.33 s | 33.70 s | 27.63 s |
+
+All 23 cases passed in the [four local pairs](evidence/portable-setup.json),
+saving **27.8 seconds at the median**. Both setups also passed with the order
+reversed. Initial builds fell from 23 to seven, reducing simulated provider
+calls during setup from 108 to 33. The 21 ordinary copies had
+distinct source files, records and databases. Two other cases used Git clones.
+Clearing the analyses in one copy made only that case fail. Both shared
+projects kept their original contents. Repeating a compatible Python review
+now checks the exact reuse count and fails on any new provider call.
+
+**Decision.** Keep this setup. Track the file on GitHub separately. On ten
+earlier pushes its recorded time was a median 9.8 seconds on Python 3.11
+and 12.4 seconds on 3.12. Those times exclude pytest startup. The local
+speedup cannot predict how much sooner the entire pipeline will finish.
+
 ### When tests may be skipped
 
 First reproduce the [missing guide failure](agent-workflows-and-ci-2026-12-28.md#reproduce-the-missed-test).

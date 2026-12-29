@@ -1,0 +1,165 @@
+{
+  "base": "be313d8ad4cd8aecaa393098db340d34a05da4ca",
+  "path": "tests/test_portable_context.py",
+  "original_sha256": "319af928841cefb6532e3a4b7258b10ccaa7d619306dacee41fa98bf2179a950",
+  "fast_sha256": "a6ca1c184c6b58e8ac7f46f71fd97a6939111bdccacd65564cd77425a35f1724",
+  "measured": "Sequential local runs on a shared machine. Elapsed time includes pytest startup. Each pair used the same locked dependencies and imported the source from its own checkout.",
+  "command": "python -m pytest -q --tb=short --durations=0 --junitxml=<output> -- tests/test_portable_context.py",
+  "passed_per_run": 23,
+  "test_ids_sha256": "db5416f3690c9a2f7be27b342d63c1cd12d51e0275618dab122d42149e7c49cc",
+  "test_ids": "Sorted JUnit classname::name entries including parameters, one per line. The same 23 passed with no skips or errors in all eight timed and two reverse-order runs.",
+  "pairs": [
+    {
+      "python": "3.11.17",
+      "first": "original",
+      "original_seconds": 60.444,
+      "fast_seconds": 36.352,
+      "saved_seconds": 24.092
+    },
+    {
+      "python": "3.12.15",
+      "first": "fast",
+      "original_seconds": 61.468,
+      "fast_seconds": 33.462,
+      "saved_seconds": 28.006
+    },
+    {
+      "python": "3.11.17",
+      "first": "fast",
+      "original_seconds": 61.833,
+      "fast_seconds": 31.979,
+      "saved_seconds": 29.854
+    },
+    {
+      "python": "3.12.15",
+      "first": "original",
+      "original_seconds": 61.329,
+      "fast_seconds": 33.699,
+      "saved_seconds": 27.63
+    }
+  ],
+  "median_saved_seconds": 27.818,
+  "reverse_order": {
+    "python": "3.11.17",
+    "original": {
+      "counts": {
+        "builds": 23,
+        "setup_calls": 108,
+        "copies": 21
+      },
+      "templates": 0,
+      "fault": false,
+      "unique_copies": {
+        "unit0.py": 21,
+        "anaxigraph/record.json": 21,
+        ".anaxigraph-v2/knowledge.sqlite": 21
+      }
+    },
+    "fast": {
+      "counts": {
+        "builds": 7,
+        "setup_calls": 33,
+        "copies": 21
+      },
+      "templates": 2,
+      "fault": false,
+      "unique_copies": {
+        "unit0.py": 21,
+        "anaxigraph/record.json": 21,
+        ".anaxigraph-v2/knowledge.sqlite": 21
+      }
+    },
+    "method": "Count initial builds and synthetic provider calls during those builds only. Check separate device and inode pairs for each of the 21 ordinary copies. Compare source and record bytes on copy and verify the two shared templates again at the end. Two separate Git clone tests ran outside that counter."
+  },
+  "fault_trial": {
+    "python": "3.11.17",
+    "method": "Remove analyses from one copied record before the changed JavaScript test with Patterns. Only this test failed. The other 22 passed and both templates were unchanged.",
+    "failed": [
+      "test_a_changed_script_is_checked_like_other_read_source_not_as_an_opaque_resource[patterns-5]"
+    ],
+    "fast": {
+      "counts": {
+        "builds": 7,
+        "setup_calls": 33,
+        "copies": 21
+      },
+      "templates": 2,
+      "fault": true,
+      "unique_copies": {
+        "unit0.py": 21,
+        "anaxigraph/record.json": 21,
+        ".anaxigraph-v2/knowledge.sqlite": 21
+      }
+    }
+  },
+  "prior_ci": {
+    "method": "Ten successful main pushes through 275d83f with this exact original test file. Seconds per file from the verified unit test record. These exclude pytest startup and can include competing work on a shared runner.",
+    "median_seconds": {
+      "3.11": 9.8065,
+      "3.12": 12.4305
+    },
+    "seconds": [
+      {
+        "run": 52596649725,
+        "revision": "0868980e1c59edab9bac618d1b3e87c7f2c356e5",
+        "3.11": 10.382,
+        "3.12": 11.839
+      },
+      {
+        "run": 52598692826,
+        "revision": "cef594c5b563f64cb12a2e3e39ec63614291a9c1",
+        "3.11": 11.914,
+        "3.12": 8.199
+      },
+      {
+        "run": 52600386577,
+        "revision": "0d08800ae84b639c8a48d14476bf4e591917f142",
+        "3.11": 18.91,
+        "3.12": 8.146
+      },
+      {
+        "run": 52601717895,
+        "revision": "ca058929d0a836184ee611da5ccd11d0c9b2eb2a",
+        "3.11": 6.878,
+        "3.12": 9.235
+      },
+      {
+        "run": 52602847708,
+        "revision": "96c4a73a78c7c495910135abe0c06d9ab9ad55d2",
+        "3.11": 6.892,
+        "3.12": 14.296
+      },
+      {
+        "run": 52605356553,
+        "revision": "6bdc1ac5fdb0c7f73b48416cc1972ce254b2ec36",
+        "3.11": 7.313,
+        "3.12": 12.702
+      },
+      {
+        "run": 52607484644,
+        "revision": "1d86a4baea9bca06a0e2839ddbcafd6213f831b6",
+        "3.11": 10.489,
+        "3.12": 12.681
+      },
+      {
+        "run": 52609268422,
+        "revision": "a4a511a0539e0d291d83e7c6a157fc97fe3be0ab",
+        "3.11": 9.231,
+        "3.12": 13.822
+      },
+      {
+        "run": 52610676399,
+        "revision": "feafc3a2c1bab8fa15ba284101bc6142bd1b87b6",
+        "3.11": 8.465,
+        "3.12": 19.813
+      },
+      {
+        "run": 52612188750,
+        "revision": "275d83f1aa355dc3c9450eb185adcdfe7305216c",
+        "3.11": 10.84,
+        "3.12": 12.18
+      }
+    ]
+  },
+  "limits": "One file. Local elapsed time and hosted per-file time are different measures. Neither gives total CI savings."
+}

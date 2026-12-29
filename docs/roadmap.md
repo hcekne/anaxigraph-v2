@@ -95,7 +95,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    showed that reusing a pass when only package code matched would have hidden
    three failures. [Simpler simulation worker startup](verification-plan.md#can-the-simulation-run-faster-and-still-catch-bad-checks)
    saved time in eight local pairs while stricter checks caught five false passes.
-   Look for repeated setup in the unit suite that usually finishes last.
+   [Sharing the initial review](verification-plan.md#can-portable-review-tests-share-their-setup)
+   saved a median 27.8 seconds locally across 23 portable import cases.
+   Compare recorded file time and the full wait on later pushes.
    Build once, test the exact artifact, verify delivery and rehearse recovery.
    Test safe reuse, cancellation and balanced
    parallel jobs one at a time. Recheck after the project changes.
