@@ -14,12 +14,12 @@ import subprocess
 import tempfile
 import threading
 import time
-import tomllib
 from pathlib import Path
 from typing import Any
 
 from anaxigraph.analysis.packets import SOURCE_REVIEW_KINDS
 from anaxigraph.evidence import provider_usage
+from anaxigraph.workflows.worker_config import selected_worker
 
 NO_TOOLS = (
     "shell_tool",
@@ -42,20 +42,6 @@ NO_TOOLS = (
 OUTPUT_BYTES = 8 * 1024 * 1024
 _OUTPUT_LOCK = threading.Lock()
 _ACTIVE_OUTPUT: dict[int, int] = {}
-
-
-def configured_model(provider: str) -> str:
-    """Read only the model choice; never import user tools, hooks or MCP config."""
-    if provider != "codex":
-        return ""
-    directory = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
-    try:
-        config = tomllib.loads((directory / "config.toml").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return ""
-    profile = config.get("profiles", {}).get(config.get("profile", ""), {})
-    model = profile.get("model", config.get("model", ""))
-    return model if isinstance(model, str) else ""
 
 
 @functools.lru_cache(maxsize=4)
@@ -97,16 +83,6 @@ def _verified(provider: str) -> None:
             raise ValueError("Claude cannot enforce tool-free workers; upgrade the CLI")
     else:
         raise ValueError("Model provider must be codex or claude")
-
-
-def reasoning_effort(worker: dict[str, Any]) -> str | None:
-    effort = worker.get("reasoning_effort")
-    if effort is not None and (
-        worker.get("provider", "codex") != "codex"
-        or effort not in ("low", "medium", "high", "xhigh")
-    ):
-        raise ValueError("reasoning_effort is low, medium, high or xhigh for Codex workers only")
-    return effort
 
 
 def _command(
@@ -222,9 +198,9 @@ def execute(
     timeout: int | None = 600,
     draft: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    provider, model = worker.get("provider", "codex"), worker.get("model", "")
-    effort = reasoning_effort(worker)
-    model = model or configured_model(provider)
+    selected = selected_worker(worker)
+    provider, model = selected["provider"], selected["model"]
+    effort = selected.get("reasoning_effort")
     _verified(provider)
     # Keep server metadata private; source-aware reviews alone receive scoped implementation.
     allowed: tuple[str, ...] = ("request_id", "kind", "packet", "response_schema")

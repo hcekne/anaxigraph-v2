@@ -76,6 +76,67 @@ def test_unsupported_reasoning_is_rejected_before_cli_launch(tmp_path, worker, m
         providers.execute({}, worker)
 
 
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        False,
+        [],
+        {"stages": {"mapping": {"provider": []}}},
+        {"stages": {"patterns": {"fallbacks": [{"provider": {}}]}}},
+        {"review_passes": [{"provider": []}]},
+    ],
+    ids=["false", "empty-list", "stage", "fallback", "reviewer"],
+)
+def test_invalid_settings_preserve_saved_worker_choices(tmp_path, invalid):
+    application = app(tmp_path)
+    saved = application.workflow_configure({"workers": 2, "timeout_seconds": None})
+    with pytest.raises(ValueError, match="settings|provider"):
+        application.workflow_configure(invalid)
+    assert application.workflow_configure() == saved
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        "profiles = []",
+        "profile = []",
+        'profile = "work"\nprofiles.work = 1',
+        "model = 5",
+        'model = "' + "x" * 151 + '"',
+    ],
+    ids=["profiles", "profile-name", "profile-table", "model-type", "model-length"],
+)
+def test_invalid_local_model_settings_stop_before_provider_launch(tmp_path, monkeypatch, config):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("CODEX_HOME", str(home))
+    (home / "config.toml").write_text(config)
+    monkeypatch.setattr(
+        providers, "_verified", lambda *_: pytest.fail("Bad settings must stop before CLI checks")
+    )
+    with pytest.raises(ValueError, match="profile|model"):
+        providers.execute({}, {"provider": "codex"})
+
+
+def test_explicit_worker_keeps_its_model_even_with_a_broken_local_profile(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("CODEX_HOME", str(home))
+    (home / "config.toml").write_text('profile = ["broken"]')
+    source = tmp_path / "project"
+    source.mkdir()
+    observed = []
+
+    def provider(request, worker, **_kwargs):
+        observed.append(worker["model"])
+        return answer(request)
+
+    runner = WorkflowRunner(app(source, count=1), provider)
+    choices = {"stages": {"annotate": {"model": "explicit"}}}
+    assert runner.start("mapping", choices, background=False)["status"] == "completed"
+    assert observed == ["explicit"]
+
+
 class Process:
     pid = 42
 

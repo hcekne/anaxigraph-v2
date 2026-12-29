@@ -5,6 +5,7 @@ import json
 from fastapi.testclient import TestClient
 
 from anaxigraph.application import Application
+from anaxigraph.interfaces.cli import main
 from anaxigraph.interfaces.http import create_app
 
 
@@ -45,7 +46,12 @@ def test_dashboard_and_stateless_mcp_share_the_same_application(tmp_path):
         )
         names = {tool["name"] for tool in tools.json()["result"]["tools"]}
         assert names >= {"status", "scan", "prepare_change", "workflow_start", "export_record"}
-        assert not names & {"import_record", "portable_status", "export_evidence"}
+        assert not names & {
+            "import_record",
+            "portable_status",
+            "export_evidence",
+            "workflow_configure",
+        }
         schemas = {tool["name"]: tool["inputSchema"] for tool in tools.json()["result"]["tools"]}
         for name in ("status", "scan", "export_record"):
             assert not schemas[name].get("properties"), "Private options must stay outside MCP"
@@ -77,6 +83,28 @@ def test_dashboard_and_stateless_mcp_share_the_same_application(tmp_path):
         status = result.get("structuredContent") or json.loads(result["content"][0]["text"])
         assert status["root"] == str(tmp_path)
         assert status["snapshot"]["id"] == client.get("/api/status").json()["snapshot"]["id"]
+
+
+def test_cli_and_dashboard_reject_a_malformed_provider_without_resetting_settings(tmp_path, capsys):
+    path = tmp_path / "choices.json"
+    command = ["workflow-config", "--repo", str(tmp_path), "--file", str(path)]
+    path.write_text(json.dumps({"workers": 3}))
+    assert main(command) == 0
+    saved = json.loads(capsys.readouterr().out)
+    assert saved["workers"] == 3
+    invalid = {"stages": {"mapping": {"provider": []}}}
+    path.write_text(json.dumps(invalid))
+    assert main(command) == 2
+    error = json.loads(capsys.readouterr().err)["error"]
+    assert "provider" in error
+    with TestClient(
+        create_app(Application(tmp_path)), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)
+    ) as client:
+        route = "/api/workflows/config"
+        assert client.get(route).json() == saved
+        rejected = client.post(route, json={"config": invalid})
+        assert rejected.status_code == 400 and rejected.json()["detail"] == error
+    assert Application(tmp_path).workflow_configure() == saved
 
 
 def test_source_exclusions_apply_to_mapping_live_checks_and_exports(tmp_path):

@@ -71,6 +71,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    smaller public interface and prove it with a replacement and a later requirement. Compare
    current and alternative designs against the same behavior. Exercise shared settings, data,
    authorization and error paths even when function signatures stay the same.
+   [Separating worker settings](verification-plan.md#can-one-settings-change-stay-local)
+   reduced predicted work for 11 of 64 edits. The next trial needs an independent
+   developer and a new requirement. Check whether the design saves time on that change.
 4. **Design pipelines from scratch and improve delivery.** Derive a minimal workflow from
    the project's actual commands and dependencies. Build once, test the exact artifact,
    verify its installation or deployment and rehearse recovery. Test safe reuse, cancellation

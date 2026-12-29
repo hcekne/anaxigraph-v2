@@ -64,10 +64,15 @@ def test_component_workflow_runs_three_parallel_lenses_and_reuses_every_result(t
 def test_positive_scout_is_strongly_corrected_and_reused_without_new_calls(
     tmp_path, monkeypatch, review_model
 ):
-    application = app(tmp_path, count=2)
+    source = tmp_path / "project"
+    source.mkdir()
+    application = app(source, count=2)
     calls = []
     expected = "gpt-6.1-sol" if review_model is None else "configured-review-model"
-    monkeypatch.setattr("anaxigraph.workflows.engine.configured_model", lambda _provider: expected)
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+    (tmp_path / "config.toml").write_text(
+        'model = "other"\nprofile = "work"\n[profiles.work]\nmodel = "configured-review-model"\n'
+    )
 
     def provider(request, worker, *, draft=None, **_kwargs):
         calls.append(

@@ -401,6 +401,55 @@ design helps in practice.
    design. Reject a simpler-looking structure if it loses behavior or moves complexity into
    every caller. Report the up-front migration cost alongside later gains.
 
+### Can one settings change stay local?
+
+A malformed provider choice such as `{"provider": []}` produced a traceback in the CLI
+and HTTP 500 on the dashboard. Passing `false` or `[]` to the Python configuration method
+replaced saved settings with defaults. The [new checks](../tests/test_workflow_limits.py)
+require invalid choices to leave settings intact, including fallback and reviewer choices.
+The CLI now reports an input error and the dashboard returns HTTP 400. We exercised both
+against the same settings file and checked the bytes after each rejection.
+
+We first moved the settings code without changing its decisions. On two disposable
+checkouts at `14bb9e1`, we recorded the same 1,144 passing tests on Python 3.12.15.
+The new module also passed the automatically generated dependency check. We replayed
+the latest 70 first-parent changes touching the recorded folders, excluding six that
+changed the files we moved code between. We used the same [hosted durations](https://github.com/hcekne/anaxigraph-v2/actions/runs/52585208724)
+for both sets of 73 files.
+
+| What the recording shows | Original layout | Settings separated |
+| --- | ---: | ---: |
+| Test files executing code in the process launcher | 24 | 2 |
+| Test files selected on every edit | 33 | 13 |
+| Their share of recorded test time | 78.8% | 41.4% |
+| Mean predicted share across 64 edits | 96.9% | 92.0% |
+| Median predicted share | 100% | 100% |
+
+[Eleven edits](evidence/worker-settings.json) selected less work, 53 were unchanged
+and none selected more. Both layouts kept every observed reader or caller checked in
+the replay. The full suite was still required for 40 edits. A smaller set of tests
+that always run leaves many other reasons to run everything.
+
+We then applied the input fixes to both layouts. One kept the rules with the process
+launcher. The other placed them in [worker_config.py](../src/anaxigraph/workflows/worker_config.py).
+Both retained the same answers to 17 earlier examples covering saved settings, model
+selection, rejected inputs and recovery. We checked the seven malformed cases separately.
+An explicit model still bypasses local profile lookup. No live provider was used.
+
+Each layout wrote settings once for one accepted change. Reads and four rejected edits
+added no writes. In the separate layout we deliberately repeated a write and detected the
+second file replacement. We also doubled a simulated provider call. The
+[recovery test](../tests/test_workflows.py) saw two and three attempts where it expected
+one and two. Allowing unsupported effort failed the existing pre-launch check.
+Each check passed after restoration.
+
+**Decision.** Keep settings separate. The comparison cost nine additional lines for
+the separate module. The final implementation adds 11 production lines to V2, including
+the input fixes. It lets the scheduler and launcher use the same rules without making
+a settings check execute code in the process launcher. These estimates concern unit
+test selection. CI still runs every check. The trial used one developer, and gives no
+measure of an independent developer’s time to implement a new requirement.
+
 ## Design CI/CD for new projects and verify delivery
 
 Start with a repository that has tests and a build but no workflow. Then try a project with

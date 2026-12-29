@@ -24,7 +24,7 @@ from anaxigraph.workflows.progress import (
     start_batch,
     timing_summary,
 )
-from anaxigraph.workflows.providers import configured_model, execute, reasoning_effort
+from anaxigraph.workflows.providers import execute
 from anaxigraph.workflows.scouts import (
     applied_reviewers,
     consumable_saved,
@@ -35,6 +35,7 @@ from anaxigraph.workflows.scouts import (
     review_choices,
     review_workflow,
 )
+from anaxigraph.workflows.worker_config import selected_worker, worker_settings
 
 _MUTEX = threading.RLock()
 _RUNNING: dict[tuple[str, str], threading.Thread] = {}
@@ -87,25 +88,6 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
-def _worker(value: Any) -> dict[str, Any]:
-    if not isinstance(value, dict) or value.get("provider", "codex") not in {"codex", "claude"}:
-        raise ValueError("Each model worker must choose provider codex or claude")
-    model = value.get("model", "")
-    if not isinstance(model, str) or len(model) > 150:
-        raise ValueError("model must be a CLI model name, or blank for its configured default")
-    selected = {"provider": value.get("provider", "codex"), "model": model}
-    effort = reasoning_effort(value)
-    if effort is not None:
-        selected["reasoning_effort"] = effort
-    return selected
-
-
-def _selected_worker(value: dict[str, Any]) -> dict[str, Any]:
-    selected = _worker(value)
-    selected["model"] = selected["model"] or configured_model(selected["provider"])
-    return selected
-
-
 def _stage_choices(stages: Any) -> dict[str, Any]:
     if not isinstance(stages, dict):
         raise ValueError("stages must map analysis names to model choices")
@@ -124,18 +106,17 @@ def _stage_choices(stages: Any) -> dict[str, Any]:
             raise ValueError(
                 "Finding review uses one worker; configure ordered review_passes for multiple reviewers"
             )
-        selected[KINDS.get(name, name)] = _worker(choice) | {
-            "fallbacks": [_worker(x) for x in fallbacks]
+        selected[KINDS.get(name, name)] = worker_settings(choice) | {
+            "fallbacks": [worker_settings(x) for x in fallbacks]
         }
     return selected
 
 
 def _config(value: dict[str, Any] | None) -> dict[str, Any]:
     config = deepcopy(DEFAULTS)
-    if isinstance(value, dict):
-        value = {key: item for key, item in value.items() if key != "effective_finding_review"}
-    if value:
-        if not isinstance(value, dict) or set(value) - set(DEFAULTS):
+    if value is not None:
+        allowed = DEFAULTS.keys() | {"effective_finding_review"}
+        if not isinstance(value, dict) or not value.keys() <= allowed:
             raise ValueError(
                 "Workflow settings are workers, timeout_seconds, pattern_mode, include_tests, stages and review_passes"
             )
@@ -153,7 +134,7 @@ def _config(value: dict[str, Any] | None) -> dict[str, Any]:
     passes = config["review_passes"]
     if not isinstance(passes, list) or len(passes) > 4:
         raise ValueError("Select at most four ordered review passes")
-    config["review_passes"] = [_worker(x) for x in passes]
+    config["review_passes"] = [worker_settings(x) for x in passes]
     return config | {"effective_finding_review": finding_review_policy(config)}
 
 
@@ -492,7 +473,7 @@ class WorkflowRunner:
                 elif stage == "patterns" and run["config"].get("pattern_mode") == "screened":
                     self._plan_details(run)
                 else:
-                    plan_workflow_scopes(self, run, stage, plan_scopes, _selected_worker)
+                    plan_workflow_scopes(self, run, stage, plan_scopes, selected_worker)
                 run["stages_planned"].append(stage)
         self._save(run)
         pending = [
@@ -552,10 +533,10 @@ class WorkflowRunner:
                 batch["request_id"] = request["request_id"]
                 self._save(run)
             choice = run["config"]["stages"][batch["kind"]]
-            selected = _selected_worker(choice) | {
-                "fallbacks": [_selected_worker(x) for x in choice.get("fallbacks", [])]
+            selected = selected_worker(choice) | {
+                "fallbacks": [selected_worker(x) for x in choice.get("fallbacks", [])]
             }
-            reviewers = [_selected_worker(x) for x in review_choices(run, batch["kind"])]
+            reviewers = [selected_worker(x) for x in review_choices(run, batch["kind"])]
             pipeline = {"worker": selected, "review_passes": reviewers}
             self.application._require_live(graph, run["snapshot_id"])
             if self.application.analysis_saved(
@@ -585,7 +566,7 @@ class WorkflowRunner:
     def _attempts(self, run, batch, request, graph, pipeline, state) -> None:
         """Try each worker in turn; a last worker's rejected output gets one repair pass."""
         selected, reviewers = pipeline["worker"], pipeline["review_passes"]
-        candidates = [_worker(selected), *selected.get("fallbacks", [])]
+        candidates = [worker_settings(selected), *selected.get("fallbacks", [])]
         attempts: list[tuple[dict, dict | None]] = [(worker, None) for worker in candidates]
         executed, last_error = [], None
         for candidate, repair in attempts:  # The repair pass is appended below.
