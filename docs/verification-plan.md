@@ -387,6 +387,43 @@ fault can cost more runner time because later checks still run. One hosted
 trial on each configuration cannot establish typical costs or speed. For a
 dependent step such as testing a wheel, require its build to succeed first.
 
+### When can someone name the failing test?
+
+In the normal pytest log, a developer can see an `F` beside a filename and
+still have to wait for the function name. We added a [small pytest hook](../scripts/ci/early_failure.py)
+to print the phase, file and function while the rest of the suite continues.
+It leaves parameter values and captured output for the final report.
+
+We [planted two failures](evidence/early-test-feedback.json) on temporary branches.
+One test failed in the unit suite on Python 3.11. A different test failed in the
+experiments on Python 3.12. The table uses runner log timestamps from workflow
+creation. The final column measures the time between the name and the detailed
+`FAILED` line in the same job.
+
+| Run | Suite | File and F | First function name | Lead over final report |
+| --- | --- | ---: | ---: | ---: |
+| [Ordinary output](https://github.com/hcekne/anaxigraph-v2/actions/runs/52633928558) | Unit | 37.3 s | 228.7 s | <0.1 s |
+| Ordinary output | Experiments | 26.4 s | 124.2 s | <0.1 s |
+| [Exception notice](https://github.com/hcekne/anaxigraph-v2/actions/runs/52633919482) | Unit | 36.2 s | 36.2 s | 190.5 s |
+| Exception notice | Experiments | 25.0 s | 25.0 s | 93.7 s |
+
+Both runs collected 1,227 unit cases and 684 experiment cases on each job.
+Both blocked packaging and kept the verified unit record from the passing unit
+suite. The waits were 230 and 229 seconds with 430 and 417 runner seconds.
+One pair cannot establish a speed improvement. The measurements tell us when
+the runner printed a name. Browser display, time to start a repair and time to a
+passing build need separate measurement.
+
+**Keep the exception notice.** A local passing example printed 583 bytes with
+or without it. Verbose output took 757 bytes and also showed a passing case's
+parameter ID. An earlier hook ran for every passing case and
+[distorted test selection](#can-reporting-a-failure-hide-another-test).
+The [regression tests](../experiments/real_repository/test_suite_overlap.py)
+inspect the log from a later test while pytest is still running. They cover
+setup, test calls, teardown, expected failures and collection errors. Unusual
+names get a generic message. Outcomes without an exception can lack a notice.
+Always check the final pytest result and the workflow status.
+
 ### Time to a verified package
 
 Our second pipeline links the release build to publication and an installation check.

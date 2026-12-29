@@ -1,0 +1,235 @@
+{
+  "base": "ee0a81753fe701582e6ab6163ec1fabba3628fbc",
+  "method": [
+    "Two independent pairs of manual runs on temporary branches. Each adds two synthetic parameterized tests, failing one unit case on Python 3.11 and one experiment case on 3.12. Within a pair only the two pytest commands change. Reverse dispatch order on the second pair.",
+    "Read runner timestamps relative to workflow creation. The first F, first function name, final pytest FAILED line and failed Actions step answer different questions. No browser, notification or repair timing. Wait ends at the last job. Runner seconds sum overlapping jobs.",
+    "Each job collected 1227 unit cases and 684 experiment cases, reported the planted assertion and exited unsuccessfully. Both package builds and installed checks stayed blocked. Only 3.12 retained its successful verified 74-file unit record. No simulation ran.",
+    "Locally pipe a three-case pytest run through the CI prefix filter. Delay the second case to check for early output. Compare JUnit identities and outcomes plus stdout length with final newlines, excluding trailing whitespace. One repetition per setting and failure phase.",
+    "Local follow-up adjusts only the wording when the path or name is unsupported. GitHub trials used ordinary pytest function names."
+  ],
+  "trials": [
+    {
+      "revision": "1ddbf47a456c2bc718baa7452804ed5c327f32a4",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "run": 52632706114,
+      "created": "2026-12-29T23:01:13Z",
+      "wait_seconds": 248.0,
+      "runner_seconds": 438.0,
+      "outcome": "failure",
+      "hook": "pytest_runtest_logreport",
+      "enabled": false,
+      "plugin_sha256": "b1303bf8182f290bbd3bc2361976693d85b63c2f137659535d888dd892ee67e5",
+      "jobs": [
+        {
+          "id": 162874813834,
+          "python": "3.12",
+          "failed_suite": "experiments",
+          "file_marker_seconds": 33.819,
+          "first_function_seconds": 146.477,
+          "final_failure_seconds": 146.478,
+          "function_lead_seconds": 0.001,
+          "failed_step_seconds": 245.0,
+          "early_notice_bytes": 0,
+          "job_log_bytes": 74041
+        },
+        {
+          "id": 162874814155,
+          "python": "3.11",
+          "failed_suite": "unit",
+          "file_marker_seconds": 33.632,
+          "first_function_seconds": 207.609,
+          "final_failure_seconds": 207.61,
+          "function_lead_seconds": 0.001,
+          "failed_step_seconds": 207.0,
+          "early_notice_bytes": 0,
+          "job_log_bytes": 70447
+        }
+      ]
+    },
+    {
+      "revision": "c6d8b88a606e40aed58321215676ea6b6f90fb81",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "run": 52632716479,
+      "created": "2026-12-29T23:01:17Z",
+      "wait_seconds": 259.0,
+      "runner_seconds": 395.0,
+      "outcome": "failure",
+      "hook": "pytest_runtest_logreport",
+      "enabled": true,
+      "plugin_sha256": "b1303bf8182f290bbd3bc2361976693d85b63c2f137659535d888dd892ee67e5",
+      "jobs": [
+        {
+          "id": 162874845965,
+          "python": "3.11",
+          "failed_suite": "unit",
+          "file_marker_seconds": 24.719,
+          "first_function_seconds": 24.719,
+          "final_failure_seconds": 149.668,
+          "function_lead_seconds": 124.949,
+          "failed_step_seconds": 150.0,
+          "early_notice_bytes": 97,
+          "job_log_bytes": 70779
+        },
+        {
+          "id": 162874846454,
+          "python": "3.12",
+          "failed_suite": "experiments",
+          "file_marker_seconds": 29.39,
+          "first_function_seconds": 29.39,
+          "final_failure_seconds": 142.34,
+          "function_lead_seconds": 112.949,
+          "failed_step_seconds": 254.0,
+          "early_notice_bytes": 133,
+          "job_log_bytes": 74406
+        }
+      ]
+    },
+    {
+      "revision": "9307f55211480a31d0c6cbbd3a12104b78aea890",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "run": 52633919482,
+      "created": "2026-12-29T23:08:55Z",
+      "wait_seconds": 229.0,
+      "runner_seconds": 417.0,
+      "outcome": "failure",
+      "hook": "pytest_exception_interact",
+      "enabled": true,
+      "plugin_sha256": "f690e40d02f69196a90ad8a41804a048225f16a98097ea9c0aab72d4ecec1108",
+      "jobs": [
+        {
+          "id": 162878856563,
+          "python": "3.11",
+          "failed_suite": "unit",
+          "file_marker_seconds": 36.204,
+          "first_function_seconds": 36.204,
+          "final_failure_seconds": 226.714,
+          "function_lead_seconds": 190.51,
+          "failed_step_seconds": 227.0,
+          "early_notice_bytes": 97,
+          "job_log_bytes": 70808
+        },
+        {
+          "id": 162878857182,
+          "python": "3.12",
+          "failed_suite": "experiments",
+          "file_marker_seconds": 25.04,
+          "first_function_seconds": 25.04,
+          "final_failure_seconds": 118.735,
+          "function_lead_seconds": 93.695,
+          "failed_step_seconds": 202.0,
+          "early_notice_bytes": 133,
+          "job_log_bytes": 74633
+        }
+      ]
+    },
+    {
+      "revision": "a187ca528d519626aaeb964c9a3c86a6c006ead9",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "run": 52633928558,
+      "created": "2026-12-29T23:08:59Z",
+      "wait_seconds": 230.0,
+      "runner_seconds": 430.0,
+      "outcome": "failure",
+      "hook": "pytest_exception_interact",
+      "enabled": false,
+      "plugin_sha256": "f690e40d02f69196a90ad8a41804a048225f16a98097ea9c0aab72d4ecec1108",
+      "jobs": [
+        {
+          "id": 162878889444,
+          "python": "3.11",
+          "failed_suite": "unit",
+          "file_marker_seconds": 37.271,
+          "first_function_seconds": 228.697,
+          "final_failure_seconds": 228.699,
+          "function_lead_seconds": 0.002,
+          "failed_step_seconds": 229.0,
+          "early_notice_bytes": 0,
+          "job_log_bytes": 70430
+        },
+        {
+          "id": 162878889951,
+          "python": "3.12",
+          "failed_suite": "experiments",
+          "file_marker_seconds": 26.362,
+          "first_function_seconds": 124.233,
+          "final_failure_seconds": 124.234,
+          "function_lead_seconds": 0.001,
+          "failed_step_seconds": 214.0,
+          "early_notice_bytes": 0,
+          "job_log_bytes": 74015
+        }
+      ]
+    }
+  ],
+  "local": {
+    "call": {
+      "default": {
+        "early": false,
+        "bytes": 1063,
+        "shows_passing_id": false
+      },
+      "exception": {
+        "early": true,
+        "bytes": 1127,
+        "shows_passing_id": false
+      },
+      "verbose": {
+        "early": true,
+        "bytes": 1237,
+        "shows_passing_id": true
+      }
+    },
+    "setup": {
+      "default": {
+        "early": false,
+        "bytes": 1053,
+        "shows_passing_id": false
+      },
+      "exception": {
+        "early": true,
+        "bytes": 1118,
+        "shows_passing_id": false
+      },
+      "verbose": {
+        "early": true,
+        "bytes": 1227,
+        "shows_passing_id": true
+      }
+    },
+    "teardown": {
+      "default": {
+        "early": false,
+        "bytes": 1096,
+        "shows_passing_id": false
+      },
+      "exception": {
+        "early": true,
+        "bytes": 1164,
+        "shows_passing_id": false
+      },
+      "verbose": {
+        "early": true,
+        "bytes": 1357,
+        "shows_passing_id": true
+      }
+    },
+    "pass": {
+      "default": {
+        "early": null,
+        "bytes": 583,
+        "shows_passing_id": false
+      },
+      "exception": {
+        "early": null,
+        "bytes": 583,
+        "shows_passing_id": false
+      },
+      "verbose": {
+        "early": null,
+        "bytes": 757,
+        "shows_passing_id": true
+      }
+    }
+  },
+  "local_plugin_sha256": "401b7ef85c730c844848e3e5f3a45841b5b9c41cb3976b074c782b073e587d29"
+}

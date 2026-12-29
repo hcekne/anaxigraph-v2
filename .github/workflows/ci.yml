@@ -82,6 +82,7 @@ jobs:
             printf '[run]\ndata_file = %s\n' "${RUNNER_TEMP}/unit.coverage" > "${RUNNER_TEMP}/unit-coveragerc"
             recorder="$(uv run anaxigraph tests --recorder)"
             PYTHONPATH="$recorder" uv run pytest \
+              -o pythonpath=scripts/ci -p early_failure \
               -p anaxigraph_reads --cov=anaxigraph --cov=experiments --cov=scripts --cov-context=test --cov-report= \
               --cov-config="${RUNNER_TEMP}/unit-coveragerc" \
               -o cache_dir="$RUNNER_TEMP/unit-cache" --junitxml="${RUNNER_TEMP}/unit.xml" \
@@ -94,6 +95,7 @@ jobs:
           (
             trap 'report experiments $?' EXIT
             uv run pytest experiments -o cache_dir="$RUNNER_TEMP/experiments-cache" \
+              -o pythonpath=scripts/ci -p early_failure \
               2>&1 | sed -u 's/^/[experiments] /'
           ) &
           experiments_pid=$!

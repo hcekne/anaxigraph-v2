@@ -1,8 +1,10 @@
 """Exercise this repository's CI shell with controlled suites and a simulated drift run."""
 
 import hashlib
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -39,6 +41,7 @@ uv() {
     *) return 75 ;;
   esac
   if [[ "$phase" == unit || "$phase" == experiments ]]; then
+    [[ "$*" == *"-o pythonpath=scripts/ci -p early_failure"* ]] || return 79
     printf '%s progress' "$phase"
   fi
   touch "$phase"
@@ -156,3 +159,77 @@ def test_every_static_check_has_an_independent_result_and_a_complete_command():
     [job] = pipeline["jobs"]
     assert not job["steps_truncated"]
     assert [entry["run"] for entry in job["steps"][start:end]] == commands
+
+
+def test_failing_cases_are_named_before_the_suite_ends_without_printing_parameters(tmp_path):
+    (tmp_path / "test_sample.py").write_text(
+        """from pathlib import Path
+import pytest
+
+@pytest.fixture
+def broken_start():
+    pytest.fail("setup detail")
+
+@pytest.fixture
+def broken_end():
+    yield
+    pytest.fail("teardown detail")
+
+def test_setup(broken_start): pass
+
+@pytest.mark.parametrize("value", [1], ids=["parameter-detail"])
+def test_amount(value):
+    print("captured detail")
+    assert value == 2
+
+def test_cleanup(broken_end): pass
+
+@pytest.mark.xfail
+def test_known(): assert False
+
+def test_still_running():
+    Path("early.log").write_bytes(Path("full.log").read_bytes())
+"""
+    )
+    run, full = _run_with_notices(tmp_path)
+    early = (tmp_path / "early.log").read_text()
+    assert run.returncode == 1 and "1 failed, 2 passed, 1 xfailed, 2 errors" in full
+    assert early.count("Test failed during") == 3
+    for phase, name in [("setup", "setup"), ("call", "amount"), ("teardown", "cleanup")]:
+        assert f"Test failed during {phase} at test_sample.py::test_{name}" in early
+    for value in ["setup detail", "captured detail", "parameter-detail", "teardown detail"]:
+        assert value not in early and value in full
+
+
+def test_collection_errors_keep_their_final_details_and_omit_unusual_names(tmp_path):
+    for name in ("test_load.py", "test_odd name.py"):
+        (tmp_path / name).write_text("raise ValueError('collection detail')\n")
+    run, full = _run_with_notices(tmp_path)
+    early, _, detail = full.partition("ERROR collecting")
+    assert run.returncode == 2 and "ValueError: collection detail" in detail
+    assert "Test failed during collect at test_load.py" in early
+    assert "Test failed during collect (see final report)" in early
+    assert "test_odd name" not in early and "test_odd name" in detail
+
+
+def _run_with_notices(tmp_path):
+    plugins = CI.parents[2] / "scripts" / "ci"
+    with (tmp_path / "full.log").open("wb") as log:
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "-o",
+                f"pythonpath={plugins}",
+                "-p",
+                "early_failure",
+            ],
+            cwd=tmp_path,
+            env={**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            timeout=30,
+        )
+    return run, (tmp_path / "full.log").read_text()

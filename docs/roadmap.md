@@ -54,8 +54,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    In [seven earlier recoveries](verification-plan.md#how-long-until-the-build-passed-again)
    we found six repair pushes and one successful rerun. A repeated failure can
    survive unrelated edits. [Separate static checks](verification-plan.md#how-many-mistakes-can-one-push-reveal)
-   exposed five planted errors within 25 seconds on both runners. Track later
-   repairs and the extra checks run after a single error.
+   exposed five planted errors within 25 seconds on both runners.
+   [Early pytest notices](verification-plan.md#when-can-someone-name-the-failing-test)
+   named two failing tests 94 and 190 seconds before the final reports.
+   Measure how soon a developer can reproduce a failure, the edits to fix it
+   and the extra checks run after a single error.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
    simulation to a separate job. Running the suites together on each existing runner
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)
