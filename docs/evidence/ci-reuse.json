@@ -1,0 +1,354 @@
+{
+  "date": "2026-12-29",
+  "repository": "hcekne/anaxigraph-v2",
+  "branch": "main",
+  "workflow": ".github/workflows/ci.yml",
+  "attempts": 101,
+  "first_pushes_in_order": [
+    41092590977,
+    41156283861,
+    41167004363,
+    41239837344,
+    41380541900,
+    41471489578,
+    41474040582,
+    41530324948,
+    41560012874,
+    41560547614,
+    41826788273,
+    41907110938,
+    41932618427,
+    42023953943,
+    42172538522,
+    42226454200,
+    42609362658,
+    42615536075,
+    42616178931,
+    42618700185,
+    42631456268,
+    42769031788,
+    42769895484,
+    42796331527,
+    42807258304,
+    42808260245,
+    42958526171,
+    42959107751,
+    42960797693,
+    43009945390,
+    43356828256,
+    43363245668,
+    43363514909,
+    43374630355,
+    43385430490,
+    43415151595,
+    43767668025,
+    43769322108,
+    43772730125,
+    43774400136,
+    43776091235,
+    43778021434,
+    43779305975,
+    43780189013,
+    43840645023,
+    43843780502,
+    43851268694,
+    43861028756,
+    43865690851,
+    43980991533,
+    43981924914,
+    43983794095,
+    43984838929,
+    43986009097,
+    43987100713,
+    43999374840,
+    44000550900,
+    44001952326,
+    44004286036,
+    44008212785,
+    44014226172,
+    44014647189,
+    44018404090,
+    44026781719,
+    44030576915,
+    44037221049,
+    44047632793,
+    44052093804,
+    44061524162,
+    44068613386,
+    44076597102,
+    44090588051,
+    44095004593,
+    44100506697,
+    44114355217,
+    44120420479,
+    44124816613,
+    44128641050,
+    44269558304,
+    44322882152,
+    44325604371,
+    44327621091,
+    44332492499,
+    44334976487,
+    44339162281,
+    44342021318,
+    44342299305,
+    44359475802,
+    44359646899,
+    44371078916,
+    44428944095,
+    44637346144,
+    45037685839,
+    45082635558,
+    45083760708,
+    45179041629,
+    45425590808,
+    52305247575,
+    52532531044,
+    52561975646
+  ],
+  "method": "Compare adjacent supplied first attempts. Only a prior single-attempt successful result available before the next push can match. Match workflow bytes, job names, runner labels and chosen Git entries. Read both outcomes independently. Count retries separately.",
+  "rules": [
+    {
+      "inputs": [],
+      "exclude": [],
+      "blocked": {
+        "inputs_changed": 90,
+        "workflow_or_jobs": 9
+      },
+      "observed_runner_seconds": 0,
+      "failures_after_pass": 0,
+      "matches": 0,
+      "median_wait_seconds": null
+    },
+    {
+      "inputs": [
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "exclude": [],
+      "blocked": {
+        "inputs_changed": 4,
+        "workflow_or_jobs": 9,
+        "prior_result": 9,
+        "not_ready": 2
+      },
+      "observed_runner_seconds": 41048.0,
+      "failures_after_pass": 6,
+      "matches": 75,
+      "median_wait_seconds": 315.0
+    },
+    {
+      "inputs": [
+        "src"
+      ],
+      "exclude": [],
+      "blocked": {
+        "inputs_changed": 51,
+        "workflow_or_jobs": 9,
+        "prior_result": 5,
+        "not_ready": 2
+      },
+      "observed_runner_seconds": 17831.0,
+      "failures_after_pass": 3,
+      "matches": 32,
+      "median_wait_seconds": 308.5
+    },
+    {
+      "inputs": [],
+      "exclude": [
+        "docs"
+      ],
+      "blocked": {
+        "inputs_changed": 80,
+        "workflow_or_jobs": 9,
+        "not_ready": 2
+      },
+      "observed_runner_seconds": 5151.0,
+      "failures_after_pass": 0,
+      "matches": 8,
+      "median_wait_seconds": 447.0
+    }
+  ],
+  "failed_matches": [
+    {
+      "prior": 42609362658,
+      "run": 42615536075,
+      "changed": [
+        "experiments"
+      ],
+      "first_failed_step_seconds": 131.0,
+      "matching_inputs": [
+        [
+          "pyproject.toml",
+          "uv.lock"
+        ],
+        [
+          "src"
+        ]
+      ]
+    },
+    {
+      "prior": 42631456268,
+      "run": 42769031788,
+      "changed": [
+        "experiments"
+      ],
+      "first_failed_step_seconds": 173.0,
+      "matching_inputs": [
+        [
+          "pyproject.toml",
+          "uv.lock"
+        ],
+        [
+          "src"
+        ]
+      ]
+    },
+    {
+      "prior": 42808260245,
+      "run": 42958526171,
+      "changed": [
+        "docs",
+        "experiments"
+      ],
+      "first_failed_step_seconds": 76.0,
+      "matching_inputs": [
+        [
+          "pyproject.toml",
+          "uv.lock"
+        ],
+        [
+          "src"
+        ]
+      ]
+    },
+    {
+      "prior": 43356828256,
+      "run": 43363245668,
+      "changed": [
+        "src",
+        "tests"
+      ],
+      "first_failed_step_seconds": 131.0,
+      "matching_inputs": [
+        [
+          "pyproject.toml",
+          "uv.lock"
+        ]
+      ]
+    },
+    {
+      "prior": 43769322108,
+      "run": 43772730125,
+      "changed": [
+        "AGENTS.md",
+        "docs",
+        "scripts",
+        "src",
+        "tests"
+      ],
+      "first_failed_step_seconds": 128.0,
+      "matching_inputs": [
+        [
+          "pyproject.toml",
+          "uv.lock"
+        ]
+      ]
+    },
+    {
+      "prior": 44008212785,
+      "run": 44014226172,
+      "changed": [
+        "docs",
+        "experiments",
+        "src",
+        "tests"
+      ],
+      "first_failed_step_seconds": 135.0,
+      "matching_inputs": [
+        [
+          "pyproject.toml",
+          "uv.lock"
+        ]
+      ]
+    }
+  ],
+  "documentation_only_matches": [
+    41474040582,
+    43861028756,
+    43865690851,
+    44371078916,
+    45083760708,
+    45179041629,
+    45425590808,
+    52305247575
+  ],
+  "local_controls": {
+    "fixture": "tests/test_documentation_consumers.py at feafc3a. Start with six passing tests and a verified record, copy for each edit, run pytest locally and read the JUnit results. Supply synthetic CI metadata to replay the two commits.",
+    "when_excluding_docs": "All seven matched. Five changed checkouts failed. All failing files were retained by the existing selector.",
+    "cases": [
+      {
+        "path": "docs/rules.py",
+        "action": "edit",
+        "failed_files": [
+          "tests/test_rules.py"
+        ],
+        "selected_files": 1,
+        "status": "selected"
+      },
+      {
+        "path": "docs/limits.py",
+        "action": "edit",
+        "failed_files": [
+          "tests/test_limits.py",
+          "tests/test_limits_other.py"
+        ],
+        "selected_files": 2,
+        "status": "selected"
+      },
+      {
+        "path": "docs/settings.json",
+        "action": "edit",
+        "failed_files": [
+          "tests/test_data.py"
+        ],
+        "selected_files": 1,
+        "status": "selected"
+      },
+      {
+        "path": "docs/guide.md",
+        "action": "delete",
+        "failed_files": [
+          "tests/test_nav.py"
+        ],
+        "selected_files": 6,
+        "status": "all"
+      },
+      {
+        "path": "docs/draft.md",
+        "action": "add",
+        "failed_files": [
+          "tests/test_nav.py"
+        ],
+        "selected_files": 6,
+        "status": "all"
+      },
+      {
+        "path": "docs/guide.md",
+        "action": "edit",
+        "failed_files": [],
+        "selected_files": 0,
+        "status": "nothing_to_run"
+      },
+      {
+        "path": "docs/other.rst",
+        "action": "add",
+        "failed_files": [],
+        "selected_files": 6,
+        "status": "all"
+      }
+    ]
+  },
+  "measured_saving_seconds": null,
+  "limits": "Past failures indicate unsafe rules. Observed runner time is the time spent on the later matching pushes. No check was skipped or CI result reused. The same source cannot establish matching external state or trust."
+}

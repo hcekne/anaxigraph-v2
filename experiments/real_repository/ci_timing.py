@@ -145,6 +145,8 @@ def _measure(run: dict, jobs: dict, workflow_sha256: str, previous: list[dict]) 
         _seconds(end, run["updated_at"])
     return {
         "repository": run["repository"]["full_name"],
+        "head_repository": (run.get("head_repository") or {}).get("full_name"),
+        "branch": run.get("head_branch"),
         "workflow": run["path"],
         "workflow_sha256": workflow_sha256,
         "revision": run["head_sha"],

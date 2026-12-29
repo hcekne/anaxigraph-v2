@@ -180,6 +180,11 @@ Across the five pushes the median wait was 282 seconds and median runner use was
 Machines and changes differed across these pushes.
 Use the paired runs above for estimates of the effect on testing time.
 
+Across the [first ten pushes ending at feafc3a](https://github.com/hcekne/anaxigraph-v2/actions/runs/52610676399)
+the median wait was 306.5 seconds and median runner use was 519.5 seconds. Python 3.12
+finished last eight times. The full wait ranged from 223 to 367 seconds. The next
+trial should measure repeated work inside the longest steps on both versions.
+
 ### How quickly do developers see mistakes?
 
 The [100-push review and trials](evidence/early-feedback-2026-12-29.json) found 89 first
@@ -798,6 +803,41 @@ it supports. Keep rollback as a separate obligation. A successful package switch
 leaves open whether stored orders or pending work can survive it. Test interruption,
 replay and duplicate handling before making a recovery claim. These trials used
 isolated installations and made no deployment.
+
+### Would reusing a pass have hidden a failure?
+
+**Keep running the checks.** We compared each of [100 consecutive pushes](evidence/ci-reuse.json)
+after the first with its predecessor. All 101 attempts counted toward the history.
+An earlier pass needed matching workflow bytes, job names and runner labels. It had
+to finish before the next push and have no retries. We tried four rules for which
+Git entries also had to match.
+
+| Inputs compared | Matches in 99 pairs | Later first attempts that failed | Runner seconds on those matching pushes |
+| --- | ---: | ---: | ---: |
+| Every tracked file | 0 | 0 | 0 |
+| Only `pyproject.toml` and `uv.lock` | 75 | 6 | 41,048 |
+| Only `src` | 32 | 3 | 17,831 |
+| All except `docs` | 8 | 0 | 5,151 |
+
+These rows overlap. Runner seconds describe work performed. They give no estimate
+of time saved. Identical dependency files might help with installing packages.
+They cannot justify carrying a test result forward. In [one failed push](https://github.com/hcekne/anaxigraph-v2/actions/runs/42615536075)
+only the experiments changed. Reusing the previous pass based on `src` would have
+hidden the failure reported after 131 seconds.
+
+The eight documentation matches all passed, with a median wait of 447 seconds.
+Two more documentation pushes arrived before the previous result was available.
+We then tried ignoring `docs` in a [six-test project](../tests/test_documentation_consumers.py)
+where documentation includes Python, configuration and pages used by navigation.
+With one change at a time, actual local tests failed in five of seven cases.
+All seven would have matched the old pass. These trials used synthetic workflow
+timings. V2's recorded test selection retained every failing file. It also ran all
+six checks on one harmless page addition because the application queried file presence.
+
+**Decision.** Keep the [replay](../experiments/real_repository/README.md#would-reusing-a-passing-run-hide-a-failure)
+as a way to reject unsafe rules. Even equal tracked files leave tool versions,
+external data, trust and the actual collected tests unresolved. Look for repeated
+setup inside a run before sharing test results between commits.
 
 ### What survives an interrupted mapping run?
 

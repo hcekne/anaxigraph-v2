@@ -210,6 +210,40 @@ Require the additional job wherever branch rules name individual checks. To undo
 trial apply the same patch with `git apply -R`. No command here dispatches CI, changes branch
 rules or authorizes skipping work.
 
+## Would reusing a passing run hide a failure?
+
+Try the proposed rule against prior pushes before changing CI. The following pair
+had identical package code and a different result. Run these commands from V2
+with Git history for both commits and read access to the GitHub runs.
+
+```bash
+out=$(mktemp -d)
+uv run python -m experiments.real_repository.ci_timing \
+  --github hcekne/anaxigraph-v2 42609362658 42615536075 > "$out/history.json"
+uv run python -m experiments.real_repository.ci_reuse . "$out/history.json"
+uv run python -m experiments.real_repository.ci_reuse . "$out/history.json" --inputs src
+```
+
+The first replay compares every tracked top-level entry, including directory contents
+and file modes. The second compares only `src`. Its one match reports a failure and
+identifies `experiments` as the omitted change. For another project, supply its Git
+root and consecutive push attempts from one branch, including failures and retries.
+Use the current `ci_timing` reader so the history includes branch and repository
+identities. To replay locally, pass one raw attempt file per argument to that reader.
+
+Use literal top-level names. For example, `--inputs pyproject.toml uv.lock` compares
+dependency files alone. Alternatively `--exclude docs` compares everything outside
+that folder. The workflow bytes, job names and runner labels must still match.
+An earlier run must have passed on its only attempt before the next push arrived.
+The replay compares adjacent pushes in the supplied history. It cannot detect omitted
+runs. An unfinished later run contributes no evidence that the rule worked.
+
+Inspect `matches` for the two run IDs, changed entries, subsequent outcome and
+first failed step. `observed_runner_seconds` counts actual runner time for those
+later first attempts. It cannot predict time saved. The [100-push replay](../../docs/verification-plan.md#would-reusing-a-pass-have-hidden-a-failure)
+found failures under both narrow input rules. Run all required checks. This
+experiment only reads Git objects and supplied results.
+
 ## How early could a developer see a failure?
 
 Use `--feedback` to group the attempts of each run. For example, inspect a deliberate format
