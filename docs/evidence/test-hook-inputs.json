@@ -1,0 +1,159 @@
+{
+  "selector_baseline": "9e4ed528d21db825831ac6819d26c4cbe0d70533",
+  "candidate_selector_sha256": "6481e994b3ba45e930195aeb0a43a0212a531681442ff56ce5b63ca4e8508151",
+  "method": [
+    "Local Python 3.11.17 runs of tests/test_test_roles.py with real coverage, reads and JUnit. Compare old and revised file lists on the same changed checkout with a verified passing record per example. Each full run has three cases.",
+    "Replay two pairs of verified GitHub Actions Python 3.12 unit records. Within each pair the workflow enables or omits the plugin. The synthetic failure is in the experiment suite on that runner. Every unit case passes.",
+    "For each of 350 scoped Python files, simulate a content edit and a forced import fingerprint mismatch with the graph held fixed. Compare sorted predicted files including the fallback for unseen inputs. Separately edit the actual plugin message and refresh the graph.",
+    "Record counts describe predictions. The synthetic test is a passing control in the replay. Only the local projects demonstrate actual missed failures. No tests skipped in CI."
+  ],
+  "examples": [
+    {
+      "name": "reporter",
+      "failing_files": [
+        "tests/test_size.py"
+      ],
+      "before": [
+        "tests/test_read.py"
+      ],
+      "after": [
+        "tests/test_read.py",
+        "tests/test_size.py"
+      ]
+    },
+    {
+      "name": "aliased_fixture_in_conftest",
+      "failing_files": [
+        "tests/test_size.py"
+      ],
+      "before": [
+        "tests/test_read.py"
+      ],
+      "after": [
+        "tests/test_read.py",
+        "tests/test_size.py"
+      ]
+    },
+    {
+      "name": "fixture_plugin",
+      "failing_files": [
+        "tests/test_size.py"
+      ],
+      "before": [
+        "tests/test_read.py"
+      ],
+      "after": [
+        "tests/test_read.py",
+        "tests/test_size.py"
+      ]
+    },
+    {
+      "name": "unused_plugin",
+      "failing_files": [
+        "tests/test_size.py"
+      ],
+      "before": [
+        "tests/test_read.py",
+        "tests/test_size.py"
+      ],
+      "after": [
+        "tests/test_read.py",
+        "tests/test_size.py"
+      ]
+    },
+    {
+      "name": "unmeasured_dynamic_import",
+      "failing_files": [
+        "tests/test_use.py"
+      ],
+      "before": [
+        "tests/test_read.py"
+      ],
+      "after": [
+        "checks/test_bill.py",
+        "tests/test_read.py",
+        "tests/test_use.py"
+      ]
+    }
+  ],
+  "replay": [
+    {
+      "control": {
+        "run": 52632706114,
+        "head": "1ddbf47a456c2bc718baa7452804ed5c327f32a4",
+        "unit_record_sha256": "cf1e7d9a06977cbd9c8cd76eacb7929c6e1fa313e10c436d5b45beec76c5a3c9",
+        "test_files": 74,
+        "simulated_changes": 700,
+        "predictions_widened": 0,
+        "predictions_narrowed": 0,
+        "predictions_sha256_before": "5f0956f3b78d1b03a8725a7759724f7b0d0c4a4eff7917c75cef4d9b9079c75c",
+        "predictions_sha256_after": "5f0956f3b78d1b03a8725a7759724f7b0d0c4a4eff7917c75cef4d9b9079c75c"
+      },
+      "notice": {
+        "run": 52632716479,
+        "head": "c6d8b88a606e40aed58321215676ea6b6f90fb81",
+        "unit_record_sha256": "3de3180e02117200fdb94be5bd3bb45550d4f6be933b7923c2288e946fcd979f",
+        "test_files": 74,
+        "simulated_changes": 700,
+        "predictions_widened": 692,
+        "predictions_narrowed": 0,
+        "predictions_sha256_before": "5073ede2e1aa048102281ad1abc17d667b8b382e22cb5749490ddc1be54fea00",
+        "predictions_sha256_after": "b0e301c12a49568582fe076b27e6105b41b0c1bf8d477ee0a154192f57882c3f"
+      },
+      "plugin_enabled_dropped_test_before": {
+        "tests/test_000_trial_unit.py": 692
+      },
+      "plugin_enabled_dropped_test_after": {},
+      "plugin_enabled_differences_after": {
+        "scripts/ci/early_failure.py:body": [
+          16,
+          74
+        ],
+        "scripts/ci/early_failure.py:top": [
+          16,
+          74
+        ]
+      },
+      "edited_plugin_selected_before": 74,
+      "edited_plugin_selected_after": 74
+    },
+    {
+      "quiet": {
+        "run": 52633928558,
+        "head": "a187ca528d519626aaeb964c9a3c86a6c006ead9",
+        "unit_record_sha256": "3eeed2b63e91ef3d42cf39e886a186a41af7d53c8b120ea4b87bf18944562d22",
+        "test_files": 74,
+        "simulated_changes": 700,
+        "predictions_widened": 0,
+        "predictions_narrowed": 0,
+        "predictions_sha256_before": "5f0956f3b78d1b03a8725a7759724f7b0d0c4a4eff7917c75cef4d9b9079c75c",
+        "predictions_sha256_after": "5f0956f3b78d1b03a8725a7759724f7b0d0c4a4eff7917c75cef4d9b9079c75c"
+      },
+      "exception": {
+        "run": 52633919482,
+        "head": "9307f55211480a31d0c6cbbd3a12104b78aea890",
+        "unit_record_sha256": "49ded657b6e7b7039eea9095be0fdb807f2b8665f93685bcd149aa9ddfe9c9fa",
+        "test_files": 74,
+        "simulated_changes": 700,
+        "predictions_widened": 2,
+        "predictions_narrowed": 0,
+        "predictions_sha256_before": "5f0956f3b78d1b03a8725a7759724f7b0d0c4a4eff7917c75cef4d9b9079c75c",
+        "predictions_sha256_after": "b0e301c12a49568582fe076b27e6105b41b0c1bf8d477ee0a154192f57882c3f"
+      },
+      "plugin_enabled_dropped_test_before": {},
+      "plugin_enabled_dropped_test_after": {},
+      "plugin_enabled_differences_after": {
+        "scripts/ci/early_failure.py:body": [
+          16,
+          74
+        ],
+        "scripts/ci/early_failure.py:top": [
+          16,
+          74
+        ]
+      },
+      "edited_plugin_selected_before": 16,
+      "edited_plugin_selected_after": 74
+    }
+  ]
+}

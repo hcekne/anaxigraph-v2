@@ -946,6 +946,39 @@ unrelated tests out. The same 70 historical selections and three V2 examples wer
 unchanged. Sharing the initial recording cut local setup and test time from about 26 to
 15 seconds in one trial. Each fault still gets its own full run.
 
+### Can reporting a failure hide another test?
+
+We tried printing the name of a failing test during CI. With a pytest hook that ran
+for every test, coverage credited every test with running the reporter. A test that
+checked a file's size without opening it used to run on every change. Now it looked
+as though its only input was the reporter. Editing the file broke the test and the
+prediction missed it. A shared fixture produced the same mistake.
+
+The [five small projects](../tests/test_test_roles.py) each run all three tests before
+and after one edit. The old rule missed four failing files. The revised rule kept all
+five. In the four file-size examples it still left out an unrelated billing test.
+In the fifth example one test read a Python file as text while another imported it
+dynamically. Coverage missed the import. A change to loaded but unmeasured code
+now requires the whole suite, including the unrelated billing test.
+
+We [replayed four verified unit recordings](evidence/test-hook-inputs.json) from CI.
+Each had 74 test files, including a passing test with no visible project input.
+For each of 350 Python files we simulated a body edit and a change at import.
+
+| Plugin enabled compared with disabled | Earlier selection | Revised selection |
+| --- | --- | --- |
+| Hook that runs for every test | Dropped the passing test on 692 of 700 edits | Kept it on all 700 |
+| Hook that runs on exceptions | Editing the reporter selected 16 files | Editing it selected all 74 |
+
+Across all 2,800 predictions the revision only added tests. Within each pair the
+revised lists matched except on the two edits to the plugin itself. These are
+predictions on a fixed graph. We also edited the reporter message and refreshed
+the checkout to check the result. The local projects demonstrate actual failures.
+
+**Keep the wider checks.** Counting a module with a recognized hook or fixture as
+setup can include extra tests when ordinary helpers share that module. Unrecognized
+aliases and indirect calls can still hide an input. Continue running every test in CI.
+
 ## Make a rebuild safe and the next change cheaper
 
 Use the [architecture discovery exercises](../experiments/architecture_quality/README.md)

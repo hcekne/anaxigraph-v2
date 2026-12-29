@@ -297,8 +297,9 @@ not independent attestation of execution or complete behavioral coverage.
 suite's time that any change will pick, and `whole_suite_because` says why when that is all of
 it. `loaded_but_not_measured` counts, per folder, the code other than tests that the run loaded
 without coverage measuring it; name those folders with `--cov`, and with `--scope` where they
-lie outside the suite's folders, and record again. Until then a change to such a file outside
-the suite's folders selects the whole suite, because nothing says which tests ran it.
+lie outside the suite's folders, and record again. Until then a change to any such file
+selects the whole suite. A test that read the file as text cannot identify all the tests
+that ran its code.
 
 Coverage shows the code each test ran. Name every folder the suite loads code from with
 `--cov`, also one that a tool loads by path, such as database migrations: coverage then lists
@@ -375,11 +376,13 @@ and test obligations are the same in both views. A test file is selected when:
   running outside a test), and the test imports the file or executed a module that uses it.
   The same holds again for every module whose own import-time code uses the file, since such
   a module passes the change on to its own users. Data read while a module was imported
-  counts as part of that module. A file the record has no measurement of, because it is new
-  or coverage was not measuring it, is treated this way for any change;
+  counts as part of that module. This rule applies to any change to a new module.
 - it changed itself or is new, a helper it imports changed, or a `conftest.py` above it changed;
-- the record cannot name its inputs: it executed no recorded source and read no recorded
-  file, or it started a process whose reads are not seen (a `git` command working outside
+- the record cannot name its inputs. A test that ran only pytest setup code and made no
+  recorded reads still qualifies. AnaxiGraph recognizes modules containing `pytest_*`
+  functions, `@fixture` or `@pytest.fixture` decorators and decorated functions in
+  `conftest.py`. An edit to that setup still selects the tests that executed it.
+- it started a process whose reads are not seen (a `git` command working outside
   the checkout does not count). The tests of a measured process-starting helper also run, since
   it may keep the result for later callers. These run whenever anything changed. An opaque
   start outside a test, or in code coverage did not measure, requires the whole suite.
@@ -403,6 +406,7 @@ The whole suite is selected, with the reason, when a changed input cannot be att
   selects only the tests that read it, and the answer lists the workflows it went by as
   `ci_workflows`;
 - a Python file that was removed: what still imports it is not in the record;
+- a Python file listed as loaded but unmeasured, even inside the suite's scope.
 - a module that nothing imports and whose folder nothing scanned, when it is new, was not
   measured, or changed what it does at import. Something other than an import statement loads
   such a file, and the record cannot say for which tests. The same holds when following the
@@ -427,6 +431,9 @@ Run the whole suite on your main branch regardless. These are not seen:
   specific additions and removals. Existence checks on Python source and on other projects'
   out-of-scope data can still be missed.
 - state that one test or a session-wide fixture sets up and another test uses;
+- file metadata checks such as size. A test with another recorded input can still be
+  missed. Aliased fixture decorators outside `conftest.py` and indirect setup helpers
+  can look like ordinary project code.
 - a module-level import whose name the importing file also assigns;
 - a module that, when imported, changes what another module keeps, for the tests that only ask
   that other module;

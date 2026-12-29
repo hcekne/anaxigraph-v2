@@ -724,10 +724,12 @@ def test_a_file_coverage_did_not_measure_is_not_taken_for_unloaded(checkout, unr
         (root / "shop/migrations/step_one.py").write_text("STEP = 1\n")
         suite = picked(root)
         assert suite["status"] == "all", root
-        assert (
-            "shop/migrations/step_one.py: new, or not measured when recorded, and nothing imports it"
-            in suite["everything_because"]
+        why = (
+            "loaded by the recorded run, but not measured"
+            if root == checkout
+            else "new, or not measured when recorded, and nothing imports it"
         )
+        assert f"shop/migrations/step_one.py: {why}" in suite["everything_because"]
     # Coverage alone cannot tell a file nobody loaded from one it was not measuring.
     (unread / "shop/migrations/step_one.py").write_text(FILES["shop/migrations/step_one.py"])
     (unread / "shop/tools.py").write_text("def tool():\n    return 2\n")

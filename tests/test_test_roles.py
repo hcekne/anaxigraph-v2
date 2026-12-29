@@ -353,3 +353,109 @@ def test_test_roles_keep_dynamic_runtime_consumers(tmp_path, recorded_roles, sco
     if name in {"test_selection", "selection_test"}:
         consumers.add(helper)  # Keep potential tests too.
     assert set(selection["test_files"]) == consumers
+
+
+def _billing_project(root):
+    write(root, "billing/__init__.py", "")
+    write(root, "billing/prices.py", "def price(): return 1\n")
+    write(
+        root,
+        "checks/test_bill.py",
+        "from billing.prices import price\ndef test_bill(): assert price() == 1\n",
+    )
+
+
+@pytest.mark.parametrize(
+    ("module", "body"),
+    [
+        ("reporter", "def pytest_runtest_logreport(report): pass\n"),
+        (
+            "conftest",
+            "from pytest import fixture as setup\n@setup(autouse=True)\ndef ready(): return True\n",
+        ),
+        ("fixtures", "import pytest\n@pytest.fixture(autouse=True)\ndef ready(): return True\n"),
+        ("ordinary", "def unused(): pass\n"),
+    ],
+    ids=["reporter", "conftest", "fixture-plugin", "control"],
+)
+def test_runner_code_cannot_hide_a_test_without_observed_inputs(tmp_path, module, body):
+    root = tmp_path / "project"
+    _billing_project(root)
+    plugin = f"billing/{module}.py"
+    write(root, plugin, body)
+    write(root, "conftest.py", f"pytest_plugins = ['billing.{module}']\n")
+    write(root, "limits.txt", "1")
+    write(
+        root,
+        "tests/test_read.py",
+        "from pathlib import Path\ndef test_read(): assert Path('limits.txt').read_text()\n",
+    )
+    write(
+        root,
+        "tests/test_size.py",
+        "from pathlib import Path\ndef test_size(): assert Path('limits.txt').stat().st_size == 1\n",
+    )
+    app = Application(root)
+    record = _record_examples(app, tmp_path)
+    if module != "ordinary":
+        assert set(record["executed"][plugin]) == set(range(3))
+        write(root, plugin, body + "\n")
+        [changed] = app.tests_for_change()["suites"]
+        assert set(changed["test_files"]) == set(record["tests"])
+        write(root, plugin, body)
+    write(root, "limits.txt", "12")
+    [selection] = app.tests_for_change()["suites"]
+    _failed_examples(app, tmp_path, {"tests/test_size.py"})
+    assert selection["status"] == "selected"
+    assert selection["test_files"] == ["tests/test_read.py", "tests/test_size.py"]
+
+
+def test_reading_unmeasured_code_as_text_does_not_explain_a_dynamic_import(tmp_path):
+    root = tmp_path / "project"
+    _billing_project(root)
+    write(root, "plugins/tax.py", "def tax(): return 1\n")
+    write(
+        root,
+        "tests/test_read.py",
+        "from pathlib import Path\ndef test_read(): assert Path('plugins/tax.py').read_text()\n",
+    )
+    write(
+        root,
+        "tests/test_use.py",
+        "import importlib\nfrom billing.prices import price\n"
+        "def test_total(): assert price() + importlib.import_module('plugins.tax').tax() == 2\n",
+    )
+    app = Application(root)
+    record = _record_examples(app, tmp_path)
+    assert "plugins/tax.py" in record["unmeasured"]
+    assert record["reads"]["opened"]["plugins/tax.py"] == [
+        record["tests"].index("tests/test_read.py")
+    ]
+    write(root, "plugins/tax.py", "def tax(): return 2\n")
+    [selection] = app.tests_for_change()["suites"]
+    _failed_examples(app, tmp_path, {"tests/test_use.py"})
+    assert selection["status"] == "all", selection
+    assert set(selection["test_files"]) == set(record["tests"])
+
+
+def _record_examples(app, folder):
+    result = _role_suite(app.root, folder / "unit.xml", recording=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    saved = app.record_tests(
+        folder / "unit.coverage",
+        "unit",
+        ["."],
+        junit=[folder / "unit.xml"],
+        reads=folder / "reads.json",
+    )
+    record = json.loads(Path(saved["path"]).read_text())
+    assert record["provenance"]["status"] == "verified"
+    return record
+
+
+def _failed_examples(app, folder, expected):
+    path = folder / "changed.xml"
+    result = _role_suite(app.root, path)
+    assert result.returncode == 1, result.stdout + result.stderr
+    ran, failures = junit_cases([path], ".", app._current().snapshot.files)
+    assert len(ran) == 3 and set(failures) == expected

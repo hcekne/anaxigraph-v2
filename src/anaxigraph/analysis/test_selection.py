@@ -27,7 +27,7 @@ from collections import defaultdict, deque
 from pathlib import PurePosixPath
 from typing import Any
 
-from anaxigraph.contracts import SOURCE_SUFFIXES, Graph
+from anaxigraph.contracts import SOURCE_SUFFIXES, Graph, Node
 
 _PROSE = {".md", ".rst", ".adoc"}
 _ASSURANCE = {
@@ -87,12 +87,25 @@ def _users(graph: Graph, inside: set[str]) -> tuple[dict[str, set[str]], Any]:
     return users, importing
 
 
+def _pytest_setup(node: Node) -> bool:
+    """A hook or fixture can run even for a test with no visible project inputs."""
+    if node.kind != "function":
+        return False
+    decorators = node.data.get("decorators", ())
+    return (
+        node.name.startswith("pytest_")
+        or (bool(decorators) and posixpath.basename(node.path) == "conftest.py")
+        or any(d.partition("(")[0].split(".")[-1] == "fixture" for d in decorators)
+    )
+
+
 class _Selection:
     def __init__(self, record: dict[str, Any], graph: Graph, ci: set[str] | None = None):
         self.record, self.files, self.ci = record, graph.snapshot.files, ci
         self.tests: list[str] = record["tests"]
         self.known = set(self.tests)
         self.modules = {node.path: node for node in graph.nodes if node.kind == "module"}
+        self.runner = {node.path for node in graph.nodes if _pytest_setup(node)}
         self.scope = tuple(record["scope"])
         self.ancestors = {
             parent for folder in self.scope for parent in PurePosixPath(folder).parents
@@ -245,6 +258,9 @@ class _Selection:
         """Check suite-wide inputs before limiting source analysis to the measured folders."""
         if _shared_setup(path, self.ancestors, self.ci):
             self.everything.append(f"{path}: shared installation or CI setup changed")
+        elif path in self.record.get("unmeasured", ()):
+            # Reading the source as data cannot identify the callers that ran it.
+            self.everything.append(f"{path}: loaded by the recorded run, but not measured")
         elif path.startswith(".github/workflows/"):
             return False  # Another workflow. Its recorded readers were already included.
         # An existence check need not open the file or list its directory. Even an
@@ -259,8 +275,6 @@ class _Selection:
             )
         elif path.startswith(self.scope) or path in self.record["imports"]:
             return True
-        elif path in self.record.get("unmeasured", ()):
-            self.everything.append(f"{path}: loaded by the recorded run, but not measured")
         return False
 
     def change(self, path: str) -> None:
@@ -297,7 +311,13 @@ def _unseen(selection: _Selection, tests: list[str]) -> None:
     that process loaded.
     """
     record, reads = selection.record, selection.reads or {}
-    seen = {index for found in record["executed"].values() for index in found}
+    # Keep the execution edges for edits to pytest setup itself.
+    seen = {
+        index
+        for path, found in record["executed"].items()
+        if path not in selection.runner
+        for index in found
+    }
     for kind in ("opened", "listed"):
         seen |= {index for found in reads.get(kind, {}).values() for index in found}
     selection.add(
