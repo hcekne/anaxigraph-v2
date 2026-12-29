@@ -664,6 +664,46 @@ We investigated the three unexplained passes separately, keeping the scores abov
 - Recreating an unchanged node gave the same visible result. Leave the implementation
   free to reuse it or make a copy.
 
+### What if the developer has already edited a test?
+
+**Try the edited examples first, then keep checking.** Of the 29 saved V2 tasks
+above, eight changed the package itself. Each also changed tests. We froze four
+commands per change. The first two used the task and its starting checkout.
+The [other two](../experiments/real_repository/README.md#what-should-i-run-after-editing-a-test)
+could see the new test code. We ran the updated tests with the revised package
+and again with the previous package in place. Each command had to collect the
+same cases on both and pass with the revised package.
+
+Seven paired replays met those rules. The table shows the [local results](evidence/edited-checks.json)
+for those seven, including every parameter case. A hit means at least one
+case failed against the earlier code.
+
+| Information available | First command | Cases | Hits | Failing cases | Median with previous package | Median with revised package |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Before editing | First file in the brief | 41 | 0/7 | 0 | 5.2 s | 5.5 s |
+| Before editing | First name match | 200 | 1/7 | 2 | 12.3 s | 12.5 s |
+| After editing | All edited examples | 63 | 7/7 | 48 | 9.9 s | 10.2 s |
+| After editing | Their full files | 273 | 7/7 | 48 | 22.3 s | 21.8 s |
+
+The edited examples found exactly the same failures in these files. They finished
+sooner on all seven changes, saving a median 11.4 seconds with the previous package
+and 11.3 seconds with the revised one. The paired savings use individual comparisons.
+Generating both commands took a median 1.3 seconds over eight changes. Cloning and
+installation are separate costs. One campaign test needed an installed runtime in
+each checkout. We repeated both sides with that setup and kept the initial errors
+in the record.
+
+The eighth change moved a helper. Importing it from the new location stopped
+collection against the previous package. That is a compatibility problem. It gives
+no evidence about which assertions catch a fault. In a separate diagnostic run we
+changed that import to use the former helper. Both commands then caught 24 failures.
+
+The [regression fixture](../experiments/real_repository/test_edited_checks.py) also
+demonstrates a miss. The shorter command caught a changed parameter, while an
+untouched consumer in the same file failed only in the wider run. Keep the proposal
+in experiments. Try it during actual edits, measure time to the first useful failure
+and through repair, and keep the full CI obligations.
+
 ### Can earlier edits point to a useful first test?
 
 **History helped find where to add a regression test. We have little evidence it would

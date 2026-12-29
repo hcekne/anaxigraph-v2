@@ -84,8 +84,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    put an edited file in the top three on 13 more of 60 changes. Two files accounted for all the gains.
    In [three other packages](verification-plan.md#does-a-direct-link-pick-a-better-test)
    name search found an edited test first on 30 of 71 changes, versus 10 for the brief
-   and 27 after favoring a link to the leading owner. Distinguish test candidates
-   from helpers and try the suggested checks. Show one public entry point, the behavior at risk,
+   and 27 after favoring a link to the leading owner. Once tests changed,
+   [running edited examples first](verification-plan.md#what-if-the-developer-has-already-edited-a-test)
+   caught the same 48 failures as their files in seven replays. One more stopped
+   during collection. Measure the effect on repairs during fresh tasks.
+   Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial) and
    [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests)

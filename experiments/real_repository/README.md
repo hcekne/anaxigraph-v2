@@ -545,6 +545,37 @@ Match the test identifiers against the clean run. Inspect the failures and undo 
 before continuing. A missing test, collection error or failure already present in the clean run
 cannot demonstrate a useful suggestion. Keep normal CI obligations unchanged.
 
+## What should I run after editing a test?
+
+Give [edited_checks.py](edited_checks.py) the original and edited directories.
+It reads the two checkouts, including untracked inputs, and prints possible
+pytest arguments. It never imports the project or runs a test. For example,
+replay V2's Git inventory edit from two temporary local clones.
+
+```bash
+out=$(mktemp -d)
+git clone -q --no-checkout --local . "$out/before"
+git clone -q --no-checkout --local . "$out/after"
+git -C "$out/before" checkout -q --detach 2cfdeef
+git -C "$out/after" checkout -q --detach c8eb27b
+uv run python -m experiments.real_repository.edited_checks "$out/before" "$out/after" \
+  > "$out/checks.json"
+jq '{edited_pytest, files_pytest, other_test_paths, capture_notes}' "$out/checks.json"
+```
+
+Review the argument lists before running either in the edited project's own
+environment. `edited_pytest` names new or changed test definitions, including all
+parameter cases. `files_pytest` includes the other checks in those files. A null
+command means no candidate. Never treat it as a passing result.
+
+The experiment compares parsed definitions, including function decorators. It
+recognizes `test_` functions and direct methods of `Test` classes in conventional
+`test_*.py` and `*_test.py` files. A shared fixture, a class decorator or external
+data can change behavior without editing any of those definitions. Check the
+supporting paths and capture notes. Custom collection, inherited tests and aliases
+can change what pytest actually runs. Keep the full project and consumer checks.
+See the [paired trials and limitations](../../docs/verification-plan.md#what-if-the-developer-has-already-edited-a-test).
+
 ## Can earlier commits suggest a test?
 
 If you know which source files you intend to change, add their current paths to the

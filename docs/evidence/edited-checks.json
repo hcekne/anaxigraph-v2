@@ -1,0 +1,597 @@
+{
+  "base": "ee0a81753fe701582e6ab6163ec1fabba3628fbc",
+  "trial_script_sha256": "ab684f8095c79237b27abed1574fcfed542e7f0c11a2e7889f0016bfb0e2be89",
+  "commands_sha256": "c27e81db81a25abb4fa72a0821bfdc574444e605c3bd315621a5fa8271b94f63",
+  "method": [
+    "All eight of the 29 verified V2 requests in first-linked.json that modified the product package. Freeze commands before executing any against the earlier package.",
+    "Brief and names use the first file suggested before the change, without the edited tests. Edited and files use the actual test edit, with additional information. All four run the new tests.",
+    "Compare checkouts of parent and revision via python -m experiments.real_repository.edited_checks. Time that command including startup and both inventories. Clone and environment preparation excluded.",
+    "Use a private local clone per run on Python 3.12.15 with locked V2 development tools, offline. Control is the revised tree. Old restores all src/anaxigraph to the parent and keeps the new tests. Verify package trees, module locations and unchanged test file blobs.",
+    "Time python -m pytest -q --tb=short --junitxml=REPORT -- TARGETS until exit. Reuse identical commands within the same change and phase. Alternate the first phase and rotate command order, reversing that order for the earlier package.",
+    "Reconcile exact JUnit class and case names between old and control and all parameter cases for edited functions with the full files. A hit requires a passing control and a failing pytest case on old. No collection errors, skips or missing results accepted.",
+    "No complete CI change or evidence for excluding checks. Results are local on a shared host. The full files are just changed pytest candidates, not the entire suite. New test definitions can closely reflect the implementation."
+  ],
+  "cases": [
+    {
+      "revision": "9b97bccd197c34d113eb1cf7678eef99b97e56b1",
+      "parent": "af57410d5e14a9b2ea4ac0a1c505e26445ddaef9",
+      "cli_seconds": 1.214,
+      "other": {},
+      "results": {
+        "brief": {
+          "targets": "experiments/architecture_quality/test_discovery.py",
+          "cases": 9,
+          "control_s": 34.615,
+          "old_s": 35.528,
+          "old_failures": []
+        },
+        "names": {
+          "targets": "tests/test_workflows.py",
+          "cases": 18,
+          "control_s": 18.724,
+          "old_s": 16.837,
+          "old_failures": []
+        },
+        "edited": {
+          "targets": [
+            "tests/test_architecture_workflows.py::test_positive_scout_is_strongly_corrected_and_reused_without_new_calls",
+            "tests/test_http_mcp.py::test_dashboard_and_stateless_mcp_share_the_same_application",
+            "tests/test_http_mcp.py::test_cli_and_dashboard_reject_a_malformed_provider_without_resetting_settings",
+            "tests/test_workflow_limits.py::test_invalid_settings_preserve_saved_worker_choices",
+            "tests/test_workflow_limits.py::test_invalid_local_model_settings_stop_before_provider_launch",
+            "tests/test_workflow_limits.py::test_explicit_worker_keeps_its_model_even_with_a_broken_local_profile"
+          ],
+          "cases": 15,
+          "control_s": 10.201,
+          "old_s": 10.903,
+          "old_failures": [
+            "tests.test_http_mcp::test_cli_and_dashboard_reject_a_malformed_provider_without_resetting_settings",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[model-length]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[model-type]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[profile-name]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[profile-table]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[profiles]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[empty-list]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[fallback]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[false]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[reviewer]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[stage]"
+          ]
+        },
+        "files": {
+          "targets": [
+            "tests/test_architecture_workflows.py",
+            "tests/test_http_mcp.py",
+            "tests/test_workflow_limits.py"
+          ],
+          "cases": 37,
+          "control_s": 21.461,
+          "old_s": 22.34,
+          "old_failures": [
+            "tests.test_http_mcp::test_cli_and_dashboard_reject_a_malformed_provider_without_resetting_settings",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[model-length]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[model-type]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[profile-name]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[profile-table]",
+            "tests.test_workflow_limits::test_invalid_local_model_settings_stop_before_provider_launch[profiles]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[empty-list]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[fallback]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[false]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[reviewer]",
+            "tests.test_workflow_limits::test_invalid_settings_preserve_saved_worker_choices[stage]"
+          ]
+        }
+      },
+      "additional_failures": []
+    },
+    {
+      "revision": "cef594c5b563f64cb12a2e3e39ec63614291a9c1",
+      "parent": "0868980e1c59edab9bac618d1b3e87c7f2c356e5",
+      "cli_seconds": 1.315,
+      "other": {
+        "src/anaxigraph/analysis/test_selection.py": "no recognized pytest functions"
+      },
+      "results": {
+        "brief": {
+          "targets": "experiments/feature_drift/test_metrics.py",
+          "cases": 5,
+          "control_s": 1.397,
+          "old_s": 0.922,
+          "old_failures": []
+        },
+        "names": {
+          "targets": "tests/test_documentation_consumers.py",
+          "cases": 9,
+          "control_s": 12.499,
+          "old_s": 12.25,
+          "old_failures": []
+        },
+        "edited": {
+          "targets": [
+            "tests/test_test_roles.py::test_test_roles_keep_dynamic_runtime_consumers"
+          ],
+          "cases": 6,
+          "control_s": 15.788,
+          "old_s": 16.143,
+          "old_failures": [
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope3-test_selection-False]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope4-selection_test-True]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope5-test_bill-True]"
+          ]
+        },
+        "files": {
+          "targets": [
+            "tests/test_test_roles.py"
+          ],
+          "cases": 24,
+          "control_s": 21.792,
+          "old_s": 19.912,
+          "old_failures": [
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope3-test_selection-False]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope4-selection_test-True]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope5-test_bill-True]"
+          ]
+        }
+      },
+      "additional_failures": []
+    },
+    {
+      "revision": "0d08800ae84b639c8a48d14476bf4e591917f142",
+      "parent": "cef594c5b563f64cb12a2e3e39ec63614291a9c1",
+      "cli_seconds": 1.384,
+      "other": {
+        "src/anaxigraph/analysis/test_selection.py": "no recognized pytest functions"
+      },
+      "results": {
+        "brief": {
+          "targets": "experiments/feature_drift/test_metrics.py",
+          "cases": 5,
+          "control_s": 1.576,
+          "old_s": 1.075,
+          "old_failures": []
+        },
+        "names": {
+          "targets": "tests/test_test_selection.py",
+          "cases": 86,
+          "control_s": 60.328,
+          "old_s": 60.445,
+          "old_failures": []
+        },
+        "edited": {
+          "targets": [
+            "tests/test_test_roles.py::test_test_roles_keep_dynamic_runtime_consumers"
+          ],
+          "cases": 9,
+          "control_s": 12.993,
+          "old_s": 12.719,
+          "old_failures": [
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope4-tests.support]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope5-tests.settings]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope6-tools.conftest]"
+          ]
+        },
+        "files": {
+          "targets": [
+            "tests/test_test_roles.py"
+          ],
+          "cases": 27,
+          "control_s": 16.655,
+          "old_s": 17.846,
+          "old_failures": [
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope4-tests.support]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope5-tests.settings]",
+            "tests.test_test_roles::test_test_roles_keep_dynamic_runtime_consumers[scope6-tools.conftest]"
+          ]
+        }
+      },
+      "additional_failures": []
+    },
+    {
+      "revision": "a4a511a0539e0d291d83e7c6a157fc97fe3be0ab",
+      "parent": "1d86a4baea9bca06a0e2839ddbcafd6213f831b6",
+      "cli_seconds": 1.435,
+      "other": {},
+      "results": {
+        "brief": {
+          "targets": "experiments/architecture_quality/test_discovery.py",
+          "cases": 9,
+          "control_s": 32.841,
+          "old_s": 35.345,
+          "old_failures": []
+        },
+        "names": {
+          "targets": "experiments/feature_drift/test_preparation.py",
+          "cases": 11,
+          "control_s": 6.327,
+          "old_s": 5.342,
+          "old_failures": []
+        },
+        "edited": {
+          "targets": [
+            "tests/test_workflow_recovery.py::test_restart_reuses_analysis_saved_before_worker_exit",
+            "tests/test_workflow_recovery.py::test_retry_reports_only_its_own_portable_export"
+          ],
+          "cases": 3,
+          "control_s": 6.158,
+          "old_s": 6.118,
+          "old_failures": [
+            "tests.test_workflow_recovery::test_retry_reports_only_its_own_portable_export[False]",
+            "tests.test_workflow_recovery::test_retry_reports_only_its_own_portable_export[True]"
+          ]
+        },
+        "files": {
+          "targets": [
+            "tests/test_workflow_recovery.py"
+          ],
+          "cases": 27,
+          "control_s": 40.977,
+          "old_s": 40.853,
+          "old_failures": [
+            "tests.test_workflow_recovery::test_retry_reports_only_its_own_portable_export[False]",
+            "tests.test_workflow_recovery::test_retry_reports_only_its_own_portable_export[True]"
+          ]
+        }
+      },
+      "additional_failures": []
+    },
+    {
+      "revision": "feafc3a2c1bab8fa15ba284101bc6142bd1b87b6",
+      "parent": "a4a511a0539e0d291d83e7c6a157fc97fe3be0ab",
+      "cli_seconds": 0.915,
+      "other": {},
+      "results": {
+        "brief": {
+          "targets": "experiments/architecture_quality/test_campaign.py",
+          "cases": 5,
+          "control_s": 5.534,
+          "old_s": 5.191,
+          "old_failures": []
+        },
+        "names": {
+          "targets": "experiments/feature_drift/test_preparation.py",
+          "cases": 11,
+          "control_s": 4.839,
+          "old_s": 5.82,
+          "old_failures": []
+        },
+        "edited": {
+          "targets": [
+            "tests/test_workflow_recovery.py::test_final_progress_write_failure_releases_the_worker",
+            "tests/test_workflow_recovery.py::test_worker_start_fails_without_leaving_a_phantom_queue",
+            "tests/test_workflow_recovery.py::test_second_client_cannot_take_over_a_queued_workflow",
+            "tests/test_workflow_recovery.py::test_cannot_reset_an_older_run_while_another_worker_is_busy"
+          ],
+          "cases": 4,
+          "control_s": 4.117,
+          "old_s": 3.57,
+          "old_failures": [
+            "tests.test_workflow_recovery::test_cannot_reset_an_older_run_while_another_worker_is_busy",
+            "tests.test_workflow_recovery::test_final_progress_write_failure_releases_the_worker",
+            "tests.test_workflow_recovery::test_second_client_cannot_take_over_a_queued_workflow",
+            "tests.test_workflow_recovery::test_worker_start_fails_without_leaving_a_phantom_queue"
+          ]
+        },
+        "files": {
+          "targets": [
+            "tests/test_workflow_recovery.py"
+          ],
+          "cases": 31,
+          "control_s": 47.066,
+          "old_s": 44.914,
+          "old_failures": [
+            "tests.test_workflow_recovery::test_cannot_reset_an_older_run_while_another_worker_is_busy",
+            "tests.test_workflow_recovery::test_final_progress_write_failure_releases_the_worker",
+            "tests.test_workflow_recovery::test_second_client_cannot_take_over_a_queued_workflow",
+            "tests.test_workflow_recovery::test_worker_start_fails_without_leaving_a_phantom_queue"
+          ]
+        }
+      },
+      "additional_failures": []
+    },
+    {
+      "revision": "cf0edcfa63a821d8153985f6b66e14dc148c8726",
+      "parent": "c5812959668b19f1cd90847bbc99a3608ef5d4b0",
+      "cli_seconds": 1.384,
+      "other": {
+        "tests/dashboard_loading.test.cjs": "support file or different naming convention"
+      },
+      "results": {
+        "brief": {
+          "targets": "tests/test_http_mcp.py",
+          "cases": 3,
+          "control_s": 5.869,
+          "old_s": 6.828,
+          "old_failures": []
+        },
+        "names": {
+          "targets": "experiments/real_repository/test_ci_starter.py",
+          "cases": 40,
+          "control_s": 16.664,
+          "old_s": 17.829,
+          "old_failures": []
+        },
+        "edited": {
+          "targets": [
+            "tests/test_ci_evidence.py::test_missing_or_redacted_step_inputs_are_partial",
+            "tests/test_ci_evidence.py::test_missing_local_action_is_attributed_to_its_caller",
+            "tests/test_delivery_analysis.py::test_partial_review_points_to_an_input_for_manual_verification",
+            "tests/test_delivery_application.py::test_filtered_ci_review_warns_about_gaps_before_suggestions_on_every_surface",
+            "tests/test_delivery_workflows.py::test_root_ci_review_needs_no_python_or_annotation_and_reuses_saved_result",
+            "tests/test_delivery_workflows.py::test_ci_scope_filters_pipeline_evidence_while_pattern_module_scope_stays_separate"
+          ],
+          "cases": 23,
+          "control_s": 10.302,
+          "old_s": 9.904,
+          "old_failures": [
+            "tests.test_ci_evidence::test_missing_local_action_is_attributed_to_its_caller",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: MODE=hidden123 npm test]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: [npm, test]]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: curl https://example.com/hidden123]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: echo test-credential-hidden123]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: npm test\\n        working-directory: credentials-hidden123]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[uses: ./../outside]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[uses: ./.github/actions/missing]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[uses: [actions/checkout@v4]]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap0-check/action.yaml]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap1-package.json]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap10-policy]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap2-package.json]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap3-scripts]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap4-scripts]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap5-scripts]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap6-workflow]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap7-local action]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap8-component]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap9-component]",
+            "tests.test_delivery_application::test_filtered_ci_review_warns_about_gaps_before_suggestions_on_every_surface",
+            "tests.test_delivery_workflows::test_ci_scope_filters_pipeline_evidence_while_pattern_module_scope_stays_separate",
+            "tests.test_delivery_workflows::test_root_ci_review_needs_no_python_or_annotation_and_reuses_saved_result"
+          ]
+        },
+        "files": {
+          "targets": [
+            "tests/test_ci_evidence.py",
+            "tests/test_delivery_analysis.py",
+            "tests/test_delivery_application.py",
+            "tests/test_delivery_workflows.py"
+          ],
+          "cases": 102,
+          "control_s": 38.461,
+          "old_s": 41.154,
+          "old_failures": [
+            "tests.test_ci_evidence::test_missing_local_action_is_attributed_to_its_caller",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: MODE=hidden123 npm test]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: [npm, test]]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: curl https://example.com/hidden123]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: echo test-credential-hidden123]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[run: npm test\\n        working-directory: credentials-hidden123]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[uses: ./../outside]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[uses: ./.github/actions/missing]",
+            "tests.test_ci_evidence::test_missing_or_redacted_step_inputs_are_partial[uses: [actions/checkout@v4]]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap0-check/action.yaml]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap1-package.json]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap10-policy]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap2-package.json]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap3-scripts]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap4-scripts]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap5-scripts]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap6-workflow]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap7-local action]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap8-component]",
+            "tests.test_delivery_analysis::test_partial_review_points_to_an_input_for_manual_verification[gap9-component]",
+            "tests.test_delivery_application::test_filtered_ci_review_warns_about_gaps_before_suggestions_on_every_surface",
+            "tests.test_delivery_workflows::test_ci_scope_filters_pipeline_evidence_while_pattern_module_scope_stays_separate",
+            "tests.test_delivery_workflows::test_root_ci_review_needs_no_python_or_annotation_and_reuses_saved_result"
+          ]
+        }
+      },
+      "additional_failures": []
+    },
+    {
+      "revision": "c8eb27b814e24da6a4b9a9ae118332236ef69688",
+      "parent": "2cfdeefea024d378e87241bd7c037b1210db310a",
+      "cli_seconds": 1.207,
+      "other": {},
+      "results": {
+        "brief": {
+          "targets": "experiments/feature_drift/test_metrics.py",
+          "cases": 5,
+          "control_s": 1.035,
+          "old_s": 1.128,
+          "old_failures": []
+        },
+        "names": {
+          "targets": "tests/test_indexing.py",
+          "cases": 25,
+          "control_s": 3.112,
+          "old_s": 3.309,
+          "old_failures": [
+            "tests.test_indexing::test_a_plain_directory_can_become_a_repository_between_requests",
+            "tests.test_indexing::test_one_listing_distinguishes_untracked_files_without_changing_unusual_names"
+          ]
+        },
+        "edited": {
+          "targets": [
+            "tests/test_indexing.py::test_one_listing_distinguishes_untracked_files_without_changing_unusual_names",
+            "tests/test_indexing.py::test_a_plain_directory_can_become_a_repository_between_requests",
+            "tests/test_indexing.py::test_failed_inventory_listing_keeps_available_revision_and_change_evidence"
+          ],
+          "cases": 3,
+          "control_s": 2.221,
+          "old_s": 1.689,
+          "old_failures": [
+            "tests.test_indexing::test_a_plain_directory_can_become_a_repository_between_requests",
+            "tests.test_indexing::test_one_listing_distinguishes_untracked_files_without_changing_unusual_names"
+          ]
+        },
+        "files": {
+          "targets": [
+            "tests/test_indexing.py"
+          ],
+          "cases": 25,
+          "control_s": 3.112,
+          "old_s": 3.309,
+          "old_failures": [
+            "tests.test_indexing::test_a_plain_directory_can_become_a_repository_between_requests",
+            "tests.test_indexing::test_one_listing_distinguishes_untracked_files_without_changing_unusual_names"
+          ]
+        }
+      },
+      "additional_failures": []
+    }
+  ],
+  "totals": {
+    "changes": 7,
+    "unique_pytest_invocations": {
+      "scheduled": 60,
+      "installation_retries": 2,
+      "diagnostic_after_import_change": 3,
+      "scored": 54
+    },
+    "median_suggestion_s": 1.315,
+    "brief": {
+      "hits": 0,
+      "failures": 0,
+      "cases": 41,
+      "median_control_s": 5.534,
+      "median_old_s": 5.191
+    },
+    "names": {
+      "hits": 1,
+      "failures": 2,
+      "cases": 200,
+      "median_control_s": 12.499,
+      "median_old_s": 12.25
+    },
+    "edited": {
+      "hits": 7,
+      "failures": 48,
+      "cases": 63,
+      "median_control_s": 10.201,
+      "median_old_s": 9.904
+    },
+    "files": {
+      "hits": 7,
+      "failures": 48,
+      "cases": 273,
+      "median_control_s": 21.792,
+      "median_old_s": 22.34
+    },
+    "saving_control_s": {
+      "pairs": [
+        11.26,
+        6.004,
+        3.662,
+        34.819,
+        42.949,
+        28.159,
+        0.891
+      ],
+      "median": 11.26,
+      "faster": 7
+    },
+    "saving_old_s": {
+      "pairs": [
+        11.437,
+        3.769,
+        5.127,
+        34.735,
+        41.344,
+        31.25,
+        1.62
+      ],
+      "median": 11.437,
+      "faster": 7
+    },
+    "cli_all_median_s": 1.2785,
+    "matched_definitions": 23,
+    "same_failing_cases": 7
+  },
+  "setup_retry": {
+    "revision": "feafc3a2c1bab8fa15ba284101bc6142bd1b87b6",
+    "reason": "The campaign test checks that the clone contains .venv/bin/anaxigraph. The shared interpreter alone failed identically on both versions. Repeat both brief commands after uv sync --locked --offline --extra dev --python 3.12 in each clone. Count only these reruns for the comparison. Setup time excluded.",
+    "discarded": [
+      {
+        "phase": "control",
+        "seconds": 3.284,
+        "exit": 1,
+        "failures": [
+          "experiments.architecture_quality.test_campaign::test_frozen_campaign_refuses_changed_source_or_unplanned_configuration",
+          "experiments.architecture_quality.test_campaign::test_plan_cli_writes_real_identity_once_without_launching_clients"
+        ]
+      },
+      {
+        "phase": "old",
+        "seconds": 2.549,
+        "exit": 1,
+        "failures": [
+          "experiments.architecture_quality.test_campaign::test_frozen_campaign_refuses_changed_source_or_unplanned_configuration",
+          "experiments.architecture_quality.test_campaign::test_plan_cli_writes_real_identity_once_without_launching_clients"
+        ]
+      }
+    ]
+  },
+  "unscored": {
+    "revision": "c5812959668b19f1cd90847bbc99a3608ef5d4b0",
+    "parent": "de4aecb50f50d64d401e82b40bf40729ed6445c6",
+    "cli_seconds": 1.242,
+    "other": {},
+    "reason": "New test code imports anaxigraph.indexing.redaction, absent from the previous package. All commands failed during collection. For diagnosis only, change the one import in test_ci_evidence.py to import _safe as redact from the original ci_evidence module. No changes to assertions or product code. Exclude this pair from hit rates and timings.",
+    "commands": [
+      {
+        "methods": [
+          "edited"
+        ],
+        "targets": [
+          "tests/test_ci_evidence.py::test_local_reusable_workflows_and_composite_actions_are_followed_but_remote_is_opaque",
+          "tests/test_ci_evidence.py::test_local_ci_selectors_are_captured_without_execution",
+          "tests/test_ci_evidence.py::test_missing_or_redacted_step_inputs_are_partial",
+          "tests/test_ci_evidence.py::test_redacted_default_directory_is_partial",
+          "tests/test_ci_evidence.py::test_missing_local_action_is_attributed_to_its_caller",
+          "tests/test_ci_evidence.py::test_incomplete_root_package_scripts_are_distinct_from_no_package",
+          "tests/test_delivery_application.py::test_package_script_limits_survive_the_whole_review_request",
+          "tests/test_delivery_application.py::test_saved_ci_scope_comes_from_matching_inputs_even_with_old_coverage",
+          "tests/test_delivery_application.py::test_transferred_ci_review_rebuilds_coverage_and_repairs_the_record",
+          "tests/test_package_metadata.py::test_declared_python_and_node_metadata_are_compact_and_omit_commands_and_auth_urls"
+        ],
+        "initial_exit": 4,
+        "initial_s": 1.844,
+        "control_s": 7.337,
+        "diagnostic_s": 6.802,
+        "cases": 26,
+        "diagnostic_failures": 24
+      },
+      {
+        "methods": [
+          "files"
+        ],
+        "targets": [
+          "tests/test_ci_evidence.py",
+          "tests/test_delivery_application.py",
+          "tests/test_package_metadata.py"
+        ],
+        "initial_exit": 2,
+        "initial_s": 1.995,
+        "control_s": 18.65,
+        "diagnostic_s": 22.4,
+        "cases": 64,
+        "diagnostic_failures": 24
+      },
+      {
+        "methods": [
+          "names",
+          "brief"
+        ],
+        "targets": [
+          "tests/test_ci_evidence.py"
+        ],
+        "initial_exit": 2,
+        "initial_s": 1.657,
+        "control_s": 3.849,
+        "diagnostic_s": 5.412,
+        "cases": 40,
+        "diagnostic_failures": 18
+      }
+    ]
+  }
+}
