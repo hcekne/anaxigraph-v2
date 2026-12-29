@@ -761,6 +761,44 @@ receipt code from the same checkout. A team that updates both packages together 
 still break a customer running an earlier version. Next, exercise that version during
 an upgrade and a rollback. Neither push published a release.
 
+### Can the packages change in either order?
+
+**Check both directions.** Changing the invoice and receipt together made the new
+pair pass. The old app still expected `cents`, and after a rollback the new one
+expected `amount`. We tried four ways of managing the change. Both the original
+pair and each matching new pair passed.
+
+| Invoice writes | New receipt reads | Old receipt with new invoice | New receipt after invoice rollback |
+| --- | --- | --- | --- |
+| Only `amount` | Only `amount` | Failed | Failed |
+| Both fields | Only `amount` | Passed | Failed |
+| Only `amount` | Either field | Failed | Passed |
+| Both fields | Either field | Passed | Passed |
+
+The [proposed check](../experiments/real_repository/README.md#will-an-earlier-consumer-still-work)
+tests the third column. We pinned the receipt version at `5d3a9a2` in a temporary
+invoice project. A different checkout or occupied destination stopped the local
+trial before the earlier tests. On GitHub the [direct rename](https://github.com/hcekne/anaxigraph-v2/actions/runs/52606760130)
+passed both current suites, then failed the earlier receipt check on `cents`.
+No wheel was retained. With [both fields supported](https://github.com/hcekne/anaxigraph-v2/actions/runs/52606933826)
+the three suites passed and the tested wheel was retained. The waits were 37
+and 24 seconds respectively. Checking out and testing the earlier receipt took
+about three seconds on the passing run.
+
+We [rehearsed rollback locally](evidence/consumer-upgrade.json) for the fourth column.
+We reinstalled the original GitHub-built wheel in each disposable receipt environment.
+The newer app that only understood `amount` failed even when the upgrade had passed.
+For the compatible pair we also used the exact two wheels downloaded from GitHub.
+We installed the old version, upgraded, rolled back and upgraded again in each
+receipt environment. All eight installations passed dependency, installed version
+and receipt checks. Each displayed `5 cents`.
+
+**Decision.** Offer the earlier consumer check when a team can identify the version
+it supports. Keep rollback as a separate obligation. A successful package switch
+leaves open whether stored orders or pending work can survive it. Test interruption,
+replay and duplicate handling before making a recovery claim. These trials used
+isolated installations and made no deployment.
+
 ## Decide whether the sidekick helps
 
 Use the [previous comparison](chronoweave-exploratory-results-2026-11-11.md) as a warning.

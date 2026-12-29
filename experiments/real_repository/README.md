@@ -124,6 +124,36 @@ This supports one named consumer in the same checkout. Other layouts, including 
 workspaces and independently versioned checkouts, need a separate plan. Older clients
 already in use may still depend on the previous interface.
 
+### Will an earlier consumer still work?
+
+Before creating the first workflow, identify a trusted release of the app still
+in use. Supply its full Git commit ID in the same repository. In this example
+`receipt-v1` is the reviewed release tag in the invoice project.
+
+```bash
+prior=$(git -C "$project" rev-parse --verify 'receipt-v1^{commit}')
+uv run python -m experiments.real_repository.ci_starter "$project" \
+  --python 3.12 --version-command invoice-demo --consumer receipt \
+  --consumer-baseline "$prior"
+```
+
+Use the Git root and make sure its history includes that commit. The experiment
+reads the earlier consumer's declarations without switching your checkout. The
+name and folder must match the current consumer. Its development dependencies and
+test paths may differ. Check that the revision can be fetched on the runner.
+
+The proposed job first checks the current pair. It then checks out the pinned
+revision under `.previous`, verifies the commit and runs that receipt's tests
+against the same wheel using its own lockfile. Review the earlier code before
+running it. Keep the pin while that version is supported. Git history alone cannot
+tell you when customers have upgraded.
+
+Check rollback separately. In a disposable copy of the new consumer environment,
+install the exact earlier wheel whose digest you verified. Check the installed
+version, dependencies and visible behavior with the current consumer. The
+[upgrade trial](../../docs/verification-plan.md#can-the-packages-change-in-either-order)
+shows why a passing upgrade can still leave a broken rollback.
+
 ## Can an independent check finish sooner?
 
 The [pipeline trial](../../docs/verification-plan.md#first-experiment) starts with one question.

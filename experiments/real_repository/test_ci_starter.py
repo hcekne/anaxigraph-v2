@@ -12,6 +12,7 @@ import yaml
 from anaxigraph.indexing.ci_evidence import capture_ci_evidence
 
 from .ci_starter import DESTINATION, propose
+from .conftest import git
 
 PROJECT = """[build-system]
 requires = ["setuptools"]
@@ -410,3 +411,85 @@ def test_consumer_needs_its_own_lock_and_unconditional_dependency(root, receipt)
     manifest.write_text(saved)
     (receipt / "uv.lock").unlink()
     assert "receipt" in plan()["reason"]
+
+
+def _commit(root):
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "Save receipt")
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+
+def test_previous_consumer_keeps_its_own_testpaths_lock_and_revision(root, receipt):
+    git(root, "init", "-q")
+    previous = _commit(root)
+    manifest = receipt / "pyproject.toml"
+    manifest.write_text(manifest.read_text().replace('"tests"', '"checks"').replace(', "ruff"', ""))
+    (receipt / "tests").rename(receipt / "checks")
+    current = _commit(root)
+    plan = propose(root, "3.12", "invoice", consumer="receipt", consumer_baseline=previous)
+    assert plan["revision"] == current and plan["consumer_baseline"] == previous
+    assert not (root / ".previous").exists()
+    assert apply(root, plan["patch"]).returncode == 0
+    steps = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]["steps"]
+    new, reserve, checkout, verify, old, upload = steps[-6:]
+    assert checkout["with"] == {"persist-credentials": False, "path": ".previous", "ref": previous}
+    assert upload["uses"].startswith("actions/upload-artifact")
+    assert "expected = ['checks']" in new["run"] and "ruff check" not in new["run"]
+    assert "expected = ['tests']" in old["run"] and "ruff check" in old["run"]
+    assert 'cd ".previous/receipt"' in old["run"] and "previous-consumer.xml" in old["run"]
+    for step in (old, new):
+        assert "uv sync --locked --no-editable --no-install-package invoice" in step["run"]
+        assert step["run"].count("sha256sum") == 2
+        subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
+
+    def run(step):
+        return subprocess.run(["bash", "-eo", "pipefail", "-c", step["run"]], cwd=root).returncode
+
+    assert run(reserve) == 0 and run(verify) != 0
+    git(root, "clone", "-q", "--no-hardlinks", ".", ".previous")
+    assert run(reserve) != 0 and run(verify) != 0
+    git(root / ".previous", "checkout", "--detach", "-q", previous)
+    assert run(verify) == 0
+
+
+def test_consumer_baseline_refuses_an_unknown_or_unreviewed_revision(root, receipt):
+    git(root, "init", "-q")
+    old = _commit(root)
+    (receipt / "change.py").write_text("pending = True\n")
+    later = _commit(root)
+    git(root, "checkout", "--detach", "-q", old)
+
+    def plan(revision, folder="receipt"):
+        return propose(root, "3.12", "invoice", consumer=folder, consumer_baseline=revision)
+
+    for ref in ["", "HEAD", old[:12], "0" * 40, later, old + "\n", "../checkout"]:
+        assert plan(ref)["status"] == "needs_input"
+    assert plan(old, None)["status"] == "needs_input"
+    (root / ".previous").mkdir()
+    assert "already in use" in plan(old)["reason"]
+
+
+@pytest.mark.parametrize("problem", ["lock", "name", "dependency", "manifest", "large", "nested"])
+def test_current_consumer_cannot_supply_missing_or_incompatible_old_inputs(root, receipt, problem):
+    git(root, "init", "-q")
+    good = _commit(root)
+    manifest = receipt / "pyproject.toml"
+    if problem == "lock":
+        (receipt / "uv.lock").unlink()
+    elif problem == "name":
+        manifest.write_text(manifest.read_text().replace("sales_receipt", "other"))
+    elif problem == "dependency":
+        manifest.write_text(manifest.read_text().replace("Invoice>=0.1", "another"))
+    elif problem == "manifest":
+        manifest.rename(receipt / "metadata.toml")
+        manifest.symlink_to("metadata.toml")
+    elif problem == "large":
+        manifest.write_text(manifest.read_text() + "#" * 65536)
+    else:
+        (receipt / "package.json").write_text("{}")
+    bad = _commit(root)
+    git(root, "restore", "--source", good, "--staged", "--worktree", "receipt")
+    _commit(root)
+    for ref, status in [(good, "proposed"), (bad, "needs_input")]:
+        plan = propose(root, "3.12", "invoice", consumer="receipt", consumer_baseline=ref)
+        assert plan["status"] == status

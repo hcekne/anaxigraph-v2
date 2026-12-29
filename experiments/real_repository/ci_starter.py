@@ -11,7 +11,7 @@ from difflib import unified_diff
 from pathlib import Path, PurePosixPath
 
 from anaxigraph.indexing.ci_evidence import capture_ci_evidence
-from anaxigraph.indexing.discovery import capture_sources, discover
+from anaxigraph.indexing.discovery import _git, capture_sources, discover
 from anaxigraph.indexing.package_metadata import MAX_MANIFEST_BYTES
 
 DESTINATION = ".github/workflows/verify.yml"
@@ -31,13 +31,11 @@ class _Package:
     lint: bool
 
 
-def _tests(paths, *, installed=False):
+def _tests(paths, report="tests"):
     command = ".venv/bin/python -m pytest"
-    report = "tests"
-    if installed:
+    if report != "tests":
         # A configured pythonpath can put an unpackaged source tree ahead of the wheel.
         command = ".venv/bin/python -I -m pytest --import-mode=importlib -o pythonpath="
-        report = "consumer"
     return f"""          {command} -o junit_family=xunit1 --junitxml="$RUNNER_TEMP/{report}.xml"
           python -I - "$RUNNER_TEMP/{report}.xml" <<'PY'
           import sys, tomllib
@@ -58,16 +56,35 @@ def _tests(paths, *, installed=False):
           PY"""
 
 
-def _consumer_step(provider, consumer):
+def _consumer_step(provider, consumer, revision=None):
     if consumer is None:
         return ""
+    folder, title, report = consumer.folder, consumer.name, "consumer"
+    checkout = ""
+    if revision:
+        folder = f".previous/{folder}"
+        title += f" at {revision[:12]}"
+        report = "previous-consumer"
+        checkout = f'''
+      - name: Check space for the previous consumer
+        run: test ! -e .previous && test ! -L .previous
+      - name: Check out the reviewed consumer
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: .previous
+          ref: "{revision}"
+      - name: Verify the consumer revision
+        run: |
+          test -d .previous/.git
+          test "$(git -C .previous rev-parse HEAD)" = "{revision}"'''
     lint = "\n          .venv/bin/ruff check ." if consumer.lint else ""
-    return f"""
-      - name: Test the installed wheel with {consumer.name}
+    return f"""{checkout}
+      - name: Test the installed wheel with {title}
         shell: bash
         run: |
           set -euo pipefail
-          cd "{consumer.folder}"
+          cd "{folder}"
           digest=$(cat "$RUNNER_TEMP/wheel.sha256")
           uv sync --locked --no-editable --no-install-package {provider.name} {consumer.dev}{lint}
           {_WHEEL_CHECK}
@@ -81,11 +98,11 @@ def _consumer_step(provider, consumer):
           if not any(canonicalize_name(d.name) == "{provider.name}" and not d.marker for d in dependencies):
               raise SystemExit("Installed consumer lost its required dependency on {provider.name}")
           PY
-{_tests(consumer.paths, installed=True)}
+{_tests(consumer.paths, report)}
           {_WHEEL_CHECK}"""
 
 
-def _workflow(python, script, package, consumer, manifests):
+def _workflow(python, script, package, manifests, consumer_steps):
     fast = (
         """
       - name: Check Python code
@@ -164,7 +181,7 @@ jobs:
           if actual.split()[-1:] != [expected]:
               sys.exit("Installed command reported the wrong version")
           PY
-          {_WHEEL_CHECK}{_consumer_step(package, consumer)}
+          {_WHEEL_CHECK}{consumer_steps}
       - name: Retain the tested wheel
         uses: actions/upload-artifact@v6
         with:
@@ -194,7 +211,46 @@ def _package(root, files, folder):
     if "pyproject.toml" not in files or "uv.lock" not in files:
         raise ValueError(f"Need pyproject.toml and uv.lock in {folder or 'the project root'}")
     raw = capture_sources(root, ["pyproject.toml"], files, maximum=MAX_MANIFEST_BYTES)
-    data = tomllib.loads(raw["pyproject.toml"])
+    return _declarations(tomllib.loads(raw["pyproject.toml"]), files, folder)
+
+
+def _previous(root, folder, revision):
+    """Read the consumer declarations at one immutable ancestor without switching checkouts."""
+    if (
+        not folder
+        or not re.fullmatch(r"[0-9a-f]{40}", revision)
+        or _git(root, "rev-parse", "--show-prefix") != b"\n"
+        or _git(root, "cat-file", "-t", revision) != b"commit\n"
+        or _git(root, "merge-base", "--is-ancestor", revision, "HEAD") is None
+    ):
+        raise ValueError("Use the Git root, a consumer and a full commit ID in its history")
+    if (root / ".previous").exists() or (root / ".previous").is_symlink():
+        raise ValueError("The .previous checkout path is already in use")
+    listing = _git(root, "ls-tree", "-r", "-l", "-z", f"{revision}:{folder}")
+    files = {}
+    for entry in (listing or b"").split(b"\0"):
+        if entry:
+            meta, path = entry.split(b"\t", 1)
+            mode, _, oid, size = meta.split()
+            if mode in (b"100644", b"100755"):
+                files[path.decode()] = (oid.decode(), int(size))
+    if "pyproject.toml" not in files or "uv.lock" not in files:
+        raise ValueError("The previous consumer needs its own pyproject.toml and uv.lock")
+    if any(
+        p != "pyproject.toml" and PurePosixPath(p).name in {"pyproject.toml", "package.json"}
+        for p in files
+    ):
+        raise ValueError("Review the nested packages in the previous consumer")
+    oid, size = files["pyproject.toml"]
+    if size > MAX_MANIFEST_BYTES:
+        raise ValueError("The previous consumer manifest exceeds the input limit")
+    raw = _git(root, "cat-file", "blob", oid)
+    if not raw or len(raw) != size:
+        raise ValueError("Cannot read the previous consumer manifest")
+    return _declarations(tomllib.loads(raw.decode()), files, folder)
+
+
+def _declarations(data, files, folder):
     project = data.get("project", {})
     tool = data.get("tool", {})
     if "workspace" in tool.get("uv", {}):
@@ -235,7 +291,7 @@ def _package(root, files, folder):
     return _Package(folder, _name(name), project, paths, dev, "ruff" in groups | extra)
 
 
-def _plan(root, files, python, script, folder):
+def _plan(root, files, python, script, folder, revision):
     if folder is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", folder):
         raise ValueError("Choose a consumer folder directly below the project root")
     manifests = {"pyproject.toml"}
@@ -254,15 +310,22 @@ def _plan(root, files, python, script, folder):
         raise ValueError(
             "Select a declared console command that reports its version with --version"
         )
+    previous = _previous(root, folder, revision) if revision is not None else None
     consumer = None
     if folder:
         nested = {
             k.removeprefix(folder + "/"): v for k, v in files.items() if k.startswith(folder + "/")
         }
         consumer = _package(root / folder, nested, folder)
-        dependencies = _deps(consumer.project.get("dependencies", []), unconditional=True)
-        if consumer.name == package.name or package.name not in dependencies:
-            raise ValueError("A separate consumer must always depend directly on the CLI package")
+        if previous and previous.name != consumer.name:
+            raise ValueError("The previous checkout must declare the same consumer")
+        for client in (consumer, previous):
+            if client:
+                dependencies = _deps(client.project.get("dependencies", []), unconditional=True)
+                if client.name == package.name or package.name not in dependencies:
+                    raise ValueError(
+                        "A separate consumer must always depend directly on the CLI package"
+                    )
         if any(
             PurePosixPath(p).is_relative_to(folder) or PurePosixPath(folder).is_relative_to(p)
             for p in package.paths
@@ -271,11 +334,17 @@ def _plan(root, files, python, script, folder):
     names = {"pyproject.toml": package.project["name"]}
     if consumer:
         names[consumer.folder + "/pyproject.toml"] = consumer.project["name"]
-    return _workflow(python, script, package, consumer, names), manifests
+    steps = _consumer_step(package, consumer) + _consumer_step(package, previous, revision)
+    return _workflow(python, script, package, names, steps), manifests
 
 
 def propose(
-    root: Path, python: str | None, script: str | None, *, consumer: str | None = None
+    root: Path,
+    python: str | None,
+    script: str | None,
+    *,
+    consumer: str | None = None,
+    consumer_baseline: str | None = None,
 ) -> dict:
     """Inspect inputs without invoking uv, importing the package or writing to the project."""
     try:
@@ -289,21 +358,27 @@ def propose(
             p.suffix.lower() in (".yml", ".yaml") for p in directory.glob("*")
         ):
             return {"status": "existing", "reason": "Review existing CI before adding checks"}
-        workflow, manifests = _plan(root, snapshot.files, python, script, consumer)
+        workflow, manifests = _plan(
+            root, snapshot.files, python, script, consumer, consumer_baseline
+        )
     except (ValueError, OSError) as error:
         return {"status": "needs_input", "reason": str(error)}
     except (AttributeError, TypeError):
         return {"status": "needs_input", "reason": "Check the project metadata structure"}
+    review = "Confirm the Python version, required checks and installed --version command."
+    if consumer_baseline:
+        review += " Check that the pinned commit is trusted and still in use. Rehearse rollback separately."
     return {
         "status": "proposed",
         "workflow": DESTINATION,
         "revision": snapshot.revision,
+        "consumer_baseline": consumer_baseline,
         "inputs": {
             key: snapshot.files[key]
             for path in sorted(manifests)
             for key in (path, str(PurePosixPath(path).with_name("uv.lock")))
         },
-        "review": "Confirm the Python version, required checks and installed --version command before applying. No deployment configured.",
+        "review": review + " No deployment configured.",
         "patch": "".join(
             unified_diff([], workflow.splitlines(True), "/dev/null", "b/" + DESTINATION)
         ),
@@ -316,10 +391,15 @@ def main():
     parser.add_argument("--python")
     parser.add_argument("--version-command")
     parser.add_argument("--consumer", help="Folder of a separately locked Python consumer")
+    parser.add_argument("--consumer-baseline", help="Full Git commit ID of a consumer still in use")
     parser.add_argument("--patch", action="store_true")
     args = parser.parse_args()
     result = propose(
-        args.checkout.resolve(), args.python, args.version_command, consumer=args.consumer
+        args.checkout.resolve(),
+        args.python,
+        args.version_command,
+        consumer=args.consumer,
+        consumer_baseline=args.consumer_baseline,
     )
     if args.patch and "patch" not in result:
         parser.error(result["reason"])

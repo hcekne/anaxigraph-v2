@@ -1,0 +1,294 @@
+{
+  "baseline": "5d3a9a27251140ccdca2d3c6661f2b29541baf23",
+  "workflow_sha256": "65b31ad4dfe34f6909b878c2cb3d38dfd2e52f71538cdbb7400c32fffd073f2f",
+  "workflow_patch_sha256": "b0b1aa28da598ff5a754d2fad96f3490f090289ab645bd70c5fb683116c32683",
+  "question": "Will an installed receipt still work if the invoice changes first, or if invoices roll back before receipts?",
+  "fixture": "An invoice totals 8 and -3. Receipt 1.0.0 reads cents. Receipt 1.1.0 reads amount. Receipt 1.2.0 can read either. Invoice 0.1.0 produces cents, 0.1.1 produces amount and 0.1.2 produces both fields.",
+  "without_baseline": "The two current suites passed with 0.1.1 and 1.1.0, retaining no information about the earlier receipt.",
+  "local": "Fresh disposable clones with uv 0.13.5, Python 3.12.15 and cached dependencies. Applied the same workflow patch in each. Git clones at the supplied commit stood in for the checkout action. Ran all shell steps up to the first failure. Each suite ran one test. Then reinstalled the unmodified 0.1.0 wheel from run 52604700173 in both environments, verified the installed version and dependencies and ran the same receipt tests. Also rehearsed failed candidates in these isolated environments without releasing them.",
+  "cases": [
+    {
+      "invoice": "0.1.1",
+      "receipt": "1.1.0",
+      "local_wheel_sha256": "3e95d5ac3fed03395adb3c1be8fe7b4eefd1c8954d6b5eed89dd61f4f90b433b",
+      "current_failed": false,
+      "previous_failure": "KeyError: 'cents'",
+      "previous_step_seconds": 4.119,
+      "rollback": [
+        {
+          "name": "current",
+          "exit": 1,
+          "seconds": 1.197,
+          "case": "test_receipt",
+          "failure": "KeyError: 'amount'"
+        },
+        {
+          "name": "previous",
+          "exit": 0,
+          "seconds": 1.827,
+          "case": "test_receipt",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "invoice": "0.1.2",
+      "receipt": "1.1.0",
+      "local_wheel_sha256": "3ab99edd9e9d65d7f4d077879fad67bee5a68b94e94d3eb4220a82a22014490f",
+      "current_failed": false,
+      "previous_failure": null,
+      "previous_step_seconds": 3.744,
+      "rollback": [
+        {
+          "name": "current",
+          "exit": 1,
+          "seconds": 1.201,
+          "case": "test_receipt",
+          "failure": "KeyError: 'amount'"
+        },
+        {
+          "name": "previous",
+          "exit": 0,
+          "seconds": 1.53,
+          "case": "test_receipt",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "invoice": "0.1.1",
+      "receipt": "1.2.0",
+      "local_wheel_sha256": "9a26bfc7fc460f88f65682fdbe492403bb24fd15f9e25096fe81ecfed9f72c04",
+      "current_failed": false,
+      "previous_failure": "KeyError: 'cents'",
+      "previous_step_seconds": 4.894,
+      "rollback": [
+        {
+          "name": "current",
+          "exit": 0,
+          "seconds": 1.215,
+          "case": "test_receipt",
+          "failure": null
+        },
+        {
+          "name": "previous",
+          "exit": 0,
+          "seconds": 1.172,
+          "case": "test_receipt",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "invoice": "0.1.2",
+      "receipt": "1.2.0",
+      "local_wheel_sha256": "e990200a59db7cd62d682a1c2fd29695ec096c02f45cc6d920ccce5871d2619a",
+      "current_failed": false,
+      "previous_failure": null,
+      "previous_step_seconds": 3.8,
+      "rollback": [
+        {
+          "name": "current",
+          "exit": 0,
+          "seconds": 1.295,
+          "case": "test_receipt",
+          "failure": null
+        },
+        {
+          "name": "previous",
+          "exit": 0,
+          "seconds": 1.347,
+          "case": "test_receipt",
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "mismatch": {
+    "name": "Verify the consumer revision",
+    "exit": 1,
+    "seconds": 0.023
+  },
+  "occupied": {
+    "name": "Check space for the previous consumer",
+    "exit": 1,
+    "seconds": 0.014
+  },
+  "method": "Wait from push workflow creation through job completion. Stage durations are rounded to whole seconds. The hosted workflow exercises upgrades only. Verified archive and wheel hashes against runner output. Rehearsal uses those exact two hosted wheels locally in the same two receipt environments, through the public commands and receipt tests. Times exclude fetching the artifacts. Distinct local builds have their own digests.",
+  "hosted": {
+    "reference": {
+      "run": 52604700173,
+      "revision": "d78576a2bf3bff7ef7a0cbed8ab71ce5bdd36589",
+      "wait_seconds": 21.0,
+      "conclusion": "success",
+      "shell_and_upload": {
+        "Install locked dependencies": "success",
+        "Check Python code": "success",
+        "Run all configured tests": "success",
+        "Build one wheel": "success",
+        "Exercise the installed wheel outside the checkout": "success",
+        "Test the installed wheel with invoice-receipt": "success",
+        "Retain the tested wheel": "success"
+      },
+      "artifacts": 1,
+      "wheel": "invoice_demo-0.1.0-py3-none-any.whl",
+      "sha256": "57a6563a35b18b7045b7c1be3f6e7bb1d2c39289e2351c615ddc887b8a072b39",
+      "archive_sha256": "4d4459efe0bedabf482f8404d4750f2be9f41899ed68de8801f44277db53d12b"
+    },
+    "broken": {
+      "run": 52606760130,
+      "revision": "f585474200ee312e12eb00628c7ab8421e52129d",
+      "wait_seconds": 37.0,
+      "conclusion": "failure",
+      "shell_and_upload": {
+        "Install locked dependencies": "success",
+        "Check Python code": "success",
+        "Run all configured tests": "success",
+        "Build one wheel": "success",
+        "Exercise the installed wheel outside the checkout": "success",
+        "Test the installed wheel with invoice-receipt": "success",
+        "Check space for the previous consumer": "success",
+        "Check out the reviewed consumer": "success",
+        "Verify the consumer revision": "success",
+        "Test the installed wheel with invoice-receipt at 5d3a9a272511": "failure",
+        "Retain the tested wheel": "skipped"
+      },
+      "artifacts": 0,
+      "stage_seconds": {
+        "Install locked dependencies": 6.0,
+        "Check Python code": 0.0,
+        "Run all configured tests": 1.0,
+        "Build one wheel": 1.0,
+        "Exercise the installed wheel outside the checkout": 0.0,
+        "Test the installed wheel with invoice-receipt": 1.0,
+        "Check space for the previous consumer": 0.0,
+        "Check out the reviewed consumer": 0.0,
+        "Verify the consumer revision": 0.0,
+        "Test the installed wheel with invoice-receipt at 5d3a9a272511": 1.0
+      }
+    },
+    "fixed": {
+      "run": 52606933826,
+      "revision": "f3a03409dcee663e8cbb64d1df5ba947a0a16f95",
+      "wait_seconds": 24.0,
+      "conclusion": "success",
+      "shell_and_upload": {
+        "Install locked dependencies": "success",
+        "Check Python code": "success",
+        "Run all configured tests": "success",
+        "Build one wheel": "success",
+        "Exercise the installed wheel outside the checkout": "success",
+        "Test the installed wheel with invoice-receipt": "success",
+        "Check space for the previous consumer": "success",
+        "Check out the reviewed consumer": "success",
+        "Verify the consumer revision": "success",
+        "Test the installed wheel with invoice-receipt at 5d3a9a272511": "success",
+        "Retain the tested wheel": "success"
+      },
+      "artifacts": 1,
+      "wheel": "invoice_demo-0.1.2-py3-none-any.whl",
+      "sha256": "b7b3f7368683b2fa3043e2bda9094c1b6136f9a1103e9c0b4a1cd555e80af1c9",
+      "archive_sha256": "32144d05294ec9eed20ceed5a9ca6fa798b67717b0c0f65a915aa2076816e65b",
+      "stage_seconds": {
+        "Install locked dependencies": 3.0,
+        "Check Python code": 0.0,
+        "Run all configured tests": 1.0,
+        "Build one wheel": 1.0,
+        "Exercise the installed wheel outside the checkout": 0.0,
+        "Test the installed wheel with invoice-receipt": 1.0,
+        "Check space for the previous consumer": 0.0,
+        "Check out the reviewed consumer": 1.0,
+        "Verify the consumer revision": 0.0,
+        "Test the installed wheel with invoice-receipt at 5d3a9a272511": 2.0,
+        "Retain the tested wheel": 1.0
+      }
+    },
+    "rehearsal": [
+      {
+        "receipt": "1.0.0",
+        "phase": "start",
+        "invoice": "0.1.0",
+        "elapsed_seconds": 1.381,
+        "display": "5 cents",
+        "keys": [
+          "cents"
+        ]
+      },
+      {
+        "receipt": "1.0.0",
+        "phase": "upgrade",
+        "invoice": "0.1.2",
+        "elapsed_seconds": 0.995,
+        "display": "5 cents",
+        "keys": [
+          "amount",
+          "cents"
+        ]
+      },
+      {
+        "receipt": "1.0.0",
+        "phase": "rollback",
+        "invoice": "0.1.0",
+        "elapsed_seconds": 1.174,
+        "display": "5 cents",
+        "keys": [
+          "cents"
+        ]
+      },
+      {
+        "receipt": "1.0.0",
+        "phase": "retry",
+        "invoice": "0.1.2",
+        "elapsed_seconds": 1.216,
+        "display": "5 cents",
+        "keys": [
+          "amount",
+          "cents"
+        ]
+      },
+      {
+        "receipt": "1.2.0",
+        "phase": "start",
+        "invoice": "0.1.0",
+        "elapsed_seconds": 1.152,
+        "display": "5 cents",
+        "keys": [
+          "cents"
+        ]
+      },
+      {
+        "receipt": "1.2.0",
+        "phase": "upgrade",
+        "invoice": "0.1.2",
+        "elapsed_seconds": 1.378,
+        "display": "5 cents",
+        "keys": [
+          "amount",
+          "cents"
+        ]
+      },
+      {
+        "receipt": "1.2.0",
+        "phase": "rollback",
+        "invoice": "0.1.0",
+        "elapsed_seconds": 1.261,
+        "display": "5 cents",
+        "keys": [
+          "cents"
+        ]
+      },
+      {
+        "receipt": "1.2.0",
+        "phase": "retry",
+        "invoice": "0.1.2",
+        "elapsed_seconds": 1.668,
+        "display": "5 cents",
+        "keys": [
+          "amount",
+          "cents"
+        ]
+      }
+    ]
+  },
+  "limits": "One synthetic project and one supported previous revision. Does not verify stored records, queues, live service rollback or deployments. An ancestor commit alone cannot establish the deployed version."
+}

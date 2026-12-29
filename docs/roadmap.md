@@ -85,8 +85,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    retained the tested wheel and blocked the build on a broken assertion.
    [Checking each component](verification-plan.md#did-both-components-run) caught a
    missing consumer even when the other passed. [Testing an installed consumer](verification-plan.md#will-the-installed-wheel-work-for-a-separate-consumer)
-   stopped a broken invoice package after its own checks passed. Test upgrades and
-   rollback with older consumers that are still in use.
+   stopped a broken invoice package after its own checks passed.
+   [Checking an earlier consumer](verification-plan.md#can-the-packages-change-in-either-order)
+   exposed a second failure when both packages changed together. Test whether
+   persisted data and pending work survive an interrupted upgrade and rollback.
    Build once, test the exact artifact, verify delivery and rehearse recovery.
    Test safe reuse, cancellation and balanced
    parallel jobs one at a time. Recheck after the project changes.
