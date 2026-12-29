@@ -143,6 +143,32 @@ def test_parse_failure_encoding_and_unsupported_language_coverage(tmp_path):
     assert any(n.path == "latin.py" for n in graph.nodes)
 
 
+def test_binary_script_stays_an_input_without_supplying_symbols_or_calls(tmp_path):
+    costs = tmp_path / "costs.js"
+    code = b"export function tax(amount) { return amount / 5; }"
+    costs.write_bytes(code)
+    write(
+        tmp_path,
+        "pay.js",
+        'import { tax } from "./costs.js"; export function pay(x) { return tax(x); }',
+    )
+    session = IndexSession(tmp_path)
+    target = "symbol:costs.js#tax"
+
+    def calls_tax(graph):
+        return any(edge.kind == "calls" and edge.target == target for edge in graph.edges)
+
+    assert calls_tax(session.scan())
+    for data in (b"\x00" + code, b"\x01\x00" + code):
+        costs.write_bytes(data)
+        graph = session.scan()
+        assert graph.snapshot.files["costs.js"] == hashlib.sha256(data).hexdigest()
+        assert not any(node.path == "costs.js" for node in graph.nodes)
+        assert not calls_tax(graph)
+    costs.write_bytes(code)
+    assert calls_tax(session.scan())
+
+
 def test_source_is_never_executed_and_large_inputs_are_explicit(tmp_path):
     marker = tmp_path / "executed"
     write(

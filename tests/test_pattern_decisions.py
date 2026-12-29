@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 
 import pytest
@@ -82,6 +83,19 @@ def test_unknown_zero_and_optional_opportunities_do_not_require_decisions(applic
     assert plan["status"] == "advisory"
 
 
+@pytest.mark.parametrize("score", [-1, 4, True, 2.0])
+def test_invalid_rating_cannot_replace_a_valid_decision_requirement(application, score):
+    request, result = review(application, (2,))
+    result["evaluations"][0]["opportunity"] = score
+    with pytest.raises(ValueError, match="Opportunity"):
+        application.submit_analysis(request["request_id"], result)
+    [shown] = application.reviews("patterns")["opportunities"]
+    assert shown["opportunity"] == 2
+    plan = application.assess_plan("change delivery", ["delivery.py"])
+    [required] = plan["architecture"]["requirements"]
+    assert required["opportunity"] == 2
+
+
 def test_stale_and_unrelated_pattern_findings_cannot_block_the_plan(application):
     review(application)
     review(application, path="unrelated.py")
@@ -104,9 +118,8 @@ def test_pair_identity_does_not_depend_on_model_result_order(application):
     }
 
 
-def test_clone_reuses_existing_pattern_result_and_delivers_its_material_action(
-    application, tmp_path
-):
+@pytest.fixture
+def review_clone(application, tmp_path):
     review(application)
     application.export_record()
     clone = tmp_path / "clone"
@@ -114,11 +127,32 @@ def test_clone_reuses_existing_pattern_result_and_delivers_its_material_action(
     for path in ("delivery.py", "unrelated.py"):
         shutil.copy2(application.root / path, clone / path)
     shutil.copytree(application.root / "anaxigraph", clone / "anaxigraph")
-    target = Application(clone)
-    target.scan()
+    return clone
+
+
+def test_clone_reuses_existing_pattern_result_and_delivers_its_material_action(review_clone):
+    target = Application(review_clone)
+    assert target.scan()["portable_import"]["analyses_imported"] == 1
     plan = target.assess_plan("change delivery", ["delivery.py"])
     assert plan["status"] == "decision_required"
     assert len(plan["architecture"]["requirements"]) == 1
+
+
+def test_invalid_portable_rating_cannot_create_a_decision_requirement(review_clone):
+    path = review_clone / "anaxigraph" / "record.json"
+    record = json.loads(path.read_text())
+    [analysis] = record["analyses"]
+    analysis["body"]["result"]["evaluations"][0]["opportunity"] = 4
+    path.write_text(json.dumps(record))
+
+    target = Application(review_clone)
+    imported = target.scan()["portable_import"]
+    assert imported["analyses_imported"] == 0
+    assert "Opportunity" in imported["skipped"][0]["reason"]
+    assert target.reviews("patterns")["total"] == 0
+    plan = target.assess_plan("change delivery", ["delivery.py"])
+    assert plan["status"] == "advisory"
+    assert not plan["architecture"]["requirements"]
 
 
 def test_pattern_cannot_be_silently_displaced_by_lower_priority_architecture_advice(application):

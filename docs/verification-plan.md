@@ -306,10 +306,21 @@ versus 15.31 seconds including full graph construction. All three paired runs re
 the frozen suggestions. Timing excludes the initial recording and interpreting failures.
 
 **Decision.** Keep the [line query](../experiments/real_repository/README.md#which-test-reached-the-line-i-plan-to-edit)
-in experiments. One extra failure gives little reason to change the default. Check the
-unexplained passes for missing behavior tests. On fresh work, try using only history
-available before the request to identify tests written for the same behavior. Retain
-the wider file and every consumer obligation.
+in experiments. One extra failure gives little reason to change the default. On fresh
+work, use earlier changes to find tests written for the same behavior. Only use history
+available before the request. Retain the wider file and every consumer obligation.
+
+We investigated the three unexplained passes separately, keeping the scores above frozen.
+
+- A [new indexing test](../tests/test_indexing.py) replaces JavaScript with binary data
+  containing the same function text. It caught the original reversion. The file must
+  retain a fingerprint, lose its symbols and incoming calls, and recover them when restored.
+- [Pattern tests](../tests/test_pattern_decisions.py) caught deliberate changes accepting
+  negative, oversized or non-integer ratings. A rating of four also slipped through a
+  portable import when we relaxed the upper bound. Restoring only the historical rule
+  for listing opportunities still passed because validation rejects the rating first.
+- Recreating an unchanged node gave the same visible result. Leave the implementation
+  free to reuse it or make a copy.
 
 ### When tests may be skipped
 
