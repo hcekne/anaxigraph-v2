@@ -1,0 +1,72 @@
+[
+  {
+    "name": "request-path",
+    "task": "When I give a full file path in a request, show that file ahead of things that just mention it.",
+    "path": "src/anaxigraph/analysis/retrieval.py",
+    "old": "path_match = _mentioned(task, module.path) or _mentioned(task, module.path.rsplit(\"/\", 1)[-1])",
+    "new": "path_match = False"
+  },
+  {
+    "name": "public-signature",
+    "task": "If I change the parameters of a public Python function, flag the interface change for callers.",
+    "path": "src/anaxigraph/indexing/python.py",
+    "old": "ast.dump(item.args),",
+    "new": "None,"
+  },
+  {
+    "name": "new-project",
+    "task": "Offer a delivery review even if this project has no CI workflow yet.",
+    "path": "src/anaxigraph/indexing/ci_evidence.py",
+    "old": "pipelines or [{\"id\": PROJECT_ID, \"status\": \"missing\", \"jobs\": []}]",
+    "new": "pipelines"
+  },
+  {
+    "name": "distinct-designs",
+    "task": "Fresh Eyes should reject duplicate designs even if they have different names.",
+    "path": "src/anaxigraph/analysis/validation.py",
+    "old": "if len(names) != 3 or len(designs) != 3:",
+    "new": "if len(names) != 3:"
+  },
+  {
+    "name": "js-import",
+    "task": "Follow a JavaScript function when a caller imports it under a different name.",
+    "path": "src/anaxigraph/indexing/javascript.py",
+    "old": "self._bind(alias, spec, imported, _line(node))",
+    "new": "self._bind(imported, spec, imported, _line(node))"
+  },
+  {
+    "name": "cached-input",
+    "task": "An edited data file should also select tests that get its value from a cached helper.",
+    "path": "src/anaxigraph/analysis/test_selection.py",
+    "old": "for reader in self.reads[\"through\"][kind].get(key, ()):",
+    "new": "for reader in ():"
+  },
+  {
+    "name": "retry-count",
+    "task": "When a worker succeeds on retry, keep the earlier failure in the progress totals.",
+    "path": "src/anaxigraph/workflows/progress.py",
+    "old": "\"failed_attempts\": count,",
+    "new": "\"failed_attempts\": 0,"
+  },
+  {
+    "name": "token-count",
+    "task": "Count the tokens from all completed Codex turns in a session, including the earlier ones.",
+    "path": "src/anaxigraph/evidence/usage.py",
+    "old": "result[key] = sum(value for value in values if value is not None)",
+    "new": "result[key] = values[-1]"
+  },
+  {
+    "name": "size-limit",
+    "task": "Report a single oversized source file even if the project still fits the total budget.",
+    "path": "scripts/quality.py",
+    "old": "if actual > limits[\"file_physical_lines\"]:",
+    "new": "if actual > limits[\"production_physical_lines\"]:"
+  },
+  {
+    "name": "indirect-import",
+    "task": "Show where a Python call goes even when the package re-exports the function.",
+    "path": "src/anaxigraph/indexing/resolution.py",
+    "old": "_REEXPORT_HOPS = 4",
+    "new": "_REEXPORT_HOPS = 0"
+  }
+]

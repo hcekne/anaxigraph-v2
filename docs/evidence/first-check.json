@@ -1,0 +1,707 @@
+{
+  "date": "2026-12-29",
+  "revision": "cab796071ec69895f8476890ebd371b582a84e89",
+  "unit_record": {
+    "run": 52569407920,
+    "name": "unit-test-record-3.12",
+    "python": "3.12.16",
+    "files": 73
+  },
+  "inputs": "experiments/real_repository/first-check-cases.json",
+  "inputs_sha256": "949f4d1b19fdaa035affa9ebc13cb3d9a80aca18473e152b89e3a878253b3b50",
+  "design": "Ten authored requests and faults fixed before ranking. The three methods received the task and unmodified checkout. Only the combined ranking used the supplied record. No model reviews. Repeated the predictions on another checkout.",
+  "methods": {
+    "brief": "First three files in Application.prepare_change.",
+    "names": "BM25 over test_*.py paths and test function names using the navigation replay tokenizer.",
+    "combined": "Move the highest ranked positive name match that executed or directly read one of the three likely owners to first. Leave the remaining search order intact."
+  },
+  "control": {
+    "python": "3.12.15",
+    "command": "uv run pytest -q -n 3 --dist loadfile tests experiments --junitxml=<report>",
+    "passed": 1605,
+    "failed": 0
+  },
+  "comparison": "Each fault separately. Run the union of recommendations and the additional test files listed per case. Compare every collected test identity with the clean run. Count only observed failures at the same revision with a single fault. Include misses and cases with no failure.",
+  "standalone": "Run each distinct first suggestion separately on the faulty checkout. Rotate method order by case, using a single observation for shared suggestions. The 23 commands ran uv run python -m pytest -q --junitxml=<report> -- <file>. Seconds measure local wall time to command exit. The shared machine was busy.",
+  "limits": "These are constructed examples with tests chosen for this study. Additional checks are a sample. An undetected fault may be caught elsewhere. This cannot qualify test omission or estimate human time to diagnosis, repairs or delivery.",
+  "summary": {
+    "cases": 10,
+    "no_observed_failure": [
+      "distinct-designs",
+      "js-import",
+      "size-limit"
+    ],
+    "missed_by_all_three": [
+      "token-count"
+    ],
+    "brief": {
+      "first": 0,
+      "first_three": 1,
+      "median_first_file_seconds": 2.201,
+      "slowest_first_file_seconds": 2.824,
+      "first_command_seconds_when_it_detected_the_fault": [],
+      "direct_first": 0
+    },
+    "names": {
+      "first": 3,
+      "first_three": 6,
+      "median_first_file_seconds": 3.1365,
+      "slowest_first_file_seconds": 69.421,
+      "first_command_seconds_when_it_detected_the_fault": [
+        3.086,
+        39.125,
+        69.421
+      ],
+      "direct_first": 3
+    },
+    "combined": {
+      "first": 5,
+      "first_three": 6,
+      "median_first_file_seconds": 8.9335,
+      "slowest_first_file_seconds": 69.421,
+      "first_command_seconds_when_it_detected_the_fault": [
+        3.086,
+        39.125,
+        16.777,
+        69.421,
+        11.035
+      ],
+      "direct_first": 4
+    },
+    "single_function": {
+      "caught": 2,
+      "median_seconds": 1.7275,
+      "lost": [
+        "request-path",
+        "new-project",
+        "cached-input"
+      ]
+    }
+  },
+  "results": [
+    {
+      "case": "request-path",
+      "owners": [
+        "src/anaxigraph/storage/portable.py",
+        "src/anaxigraph/analysis/packets.py",
+        "experiments/feature_drift/metrics.py"
+      ],
+      "brief": [
+        "experiments/feature_drift/test_metrics.py",
+        "tests/test_portable.py",
+        "tests/test_portable_context.py"
+      ],
+      "names": [
+        "tests/test_owner_retrieval.py",
+        "tests/test_test_selection.py",
+        "tests/test_boundary_scope.py"
+      ],
+      "combined": [
+        "tests/test_owner_retrieval.py",
+        "tests/test_test_selection.py",
+        "tests/test_boundary_scope.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/storage/portable.py"
+      ],
+      "also_tested": [],
+      "tested_cases": 153,
+      "failures": 2,
+      "caught_by": [
+        "tests/test_owner_retrieval.py"
+      ],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": 1,
+        "combined": 1
+      },
+      "first_commands": {
+        "tests/test_owner_retrieval.py": {
+          "seconds": 3.086,
+          "total": 19,
+          "failures": 2,
+          "first": "test_exact_symbol_and_path_outweigh_lexical_noise_and_include_witness"
+        },
+        "experiments/feature_drift/test_metrics.py": {
+          "seconds": 2.309,
+          "total": 5,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_owner_retrieval.py::test_real_brief_keeps_the_explicit_owner_ahead_of_common_word_decoys",
+        "seconds": 1.197,
+        "tests": 1,
+        "failed": 0
+      }
+    },
+    {
+      "case": "public-signature",
+      "owners": [
+        "src/anaxigraph/indexing/python.py",
+        "experiments/real_repository/interface_picking.py",
+        "src/anaxigraph/indexing/javascript.py"
+      ],
+      "brief": [
+        "tests/test_python_dependency_facts.py",
+        "experiments/declared_ci/test_ci_obligations.py",
+        "experiments/declared_ci/test_ci_validation_gate.py"
+      ],
+      "names": [
+        "tests/test_pattern_screening.py",
+        "tests/test_python_dependency_facts.py",
+        "tests/test_task_freshness.py"
+      ],
+      "combined": [
+        "tests/test_pattern_screening.py",
+        "tests/test_python_dependency_facts.py",
+        "tests/test_task_freshness.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/indexing/python.py"
+      ],
+      "also_tested": [
+        "tests/test_incremental_map.py",
+        "tests/test_incremental_review_reuse.py",
+        "tests/test_review_applicability.py"
+      ],
+      "tested_cases": 141,
+      "failures": 4,
+      "caught_by": [
+        "tests/test_pattern_screening.py",
+        "tests/test_task_freshness.py"
+      ],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": 1,
+        "combined": 1
+      },
+      "first_commands": {
+        "tests/test_pattern_screening.py": {
+          "seconds": 39.125,
+          "total": 28,
+          "failures": 3,
+          "first": "test_screen_reuses_after_unrelated_edits_but_changes_for_dependency_public_interface"
+        },
+        "tests/test_python_dependency_facts.py": {
+          "seconds": 1.547,
+          "total": 9,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_pattern_screening.py::test_declared_neighbor_contract_and_public_interface_changes_invalidate",
+        "seconds": 9.331,
+        "tests": 6,
+        "failed": 2
+      }
+    },
+    {
+      "case": "new-project",
+      "owners": [
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/interfaces/assets/app.js",
+        "src/anaxigraph/workflows/scouts.py"
+      ],
+      "brief": [
+        "experiments/architecture_quality/test_implementation.py",
+        "experiments/declared_ci/test_ci_obligations.py",
+        "experiments/declared_ci/test_ci_validation_gate.py"
+      ],
+      "names": [
+        "experiments/snow_rankings/test_build.py",
+        "tests/test_delivery_analysis.py",
+        "tests/test_architecture_workflows.py"
+      ],
+      "combined": [
+        "tests/test_architecture_workflows.py",
+        "experiments/snow_rankings/test_build.py",
+        "tests/test_delivery_analysis.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/application/core.py",
+        "src/anaxigraph/workflows/scouts.py"
+      ],
+      "also_tested": [
+        "tests/test_ci_evidence.py",
+        "tests/test_delivery_application.py"
+      ],
+      "tested_cases": 132,
+      "failures": 4,
+      "caught_by": [
+        "experiments/declared_ci/test_ci_obligations.py",
+        "tests/test_architecture_workflows.py",
+        "tests/test_ci_evidence.py",
+        "tests/test_delivery_analysis.py"
+      ],
+      "first_relevant_rank": {
+        "brief": 2,
+        "names": 2,
+        "combined": 1
+      },
+      "first_commands": {
+        "tests/test_architecture_workflows.py": {
+          "seconds": 16.777,
+          "total": 9,
+          "failures": 1,
+          "first": "test_pattern_screens_and_architecture_scouts_share_the_worker_pool"
+        },
+        "experiments/architecture_quality/test_implementation.py": {
+          "seconds": 2.207,
+          "total": 2,
+          "failures": 0,
+          "first": null
+        },
+        "experiments/snow_rankings/test_build.py": {
+          "seconds": 3.187,
+          "total": 13,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_architecture_workflows.py::test_finding_review_is_a_configurable_internal_stage_not_a_workflow",
+        "seconds": 3.178,
+        "tests": 1,
+        "failed": 0
+      }
+    },
+    {
+      "case": "distinct-designs",
+      "owners": [
+        "src/anaxigraph/analysis/validation.py",
+        "src/anaxigraph/analysis/packets.py",
+        "experiments/drift/fixture.py"
+      ],
+      "brief": [
+        "experiments/architecture_quality/test_implementation.py",
+        "experiments/google_transfer/test_hypotheses.py",
+        "tests/test_analysis_scaling.py"
+      ],
+      "names": [
+        "tests/test_analysis_scaling.py",
+        "experiments/real_repository/test_interface_picking.py",
+        "tests/test_review_implementation.py"
+      ],
+      "combined": [
+        "tests/test_analysis_scaling.py",
+        "experiments/real_repository/test_interface_picking.py",
+        "tests/test_review_implementation.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/analysis/validation.py",
+        "src/anaxigraph/analysis/packets.py"
+      ],
+      "also_tested": [
+        "tests/test_application.py",
+        "tests/test_behavior_contracts.py",
+        "tests/test_behavior_index.py",
+        "tests/test_mapping_reliability.py"
+      ],
+      "tested_cases": 129,
+      "failures": 0,
+      "caught_by": [],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": null,
+        "combined": null
+      },
+      "first_commands": {
+        "tests/test_analysis_scaling.py": {
+          "seconds": 1.631,
+          "total": 14,
+          "failures": 0,
+          "first": null
+        },
+        "experiments/architecture_quality/test_implementation.py": {
+          "seconds": 2.195,
+          "total": 2,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_analysis_scaling.py::test_large_repository_fresh_eyes_hierarchy_has_bounded_behavior_only_packets",
+        "seconds": 1.291,
+        "tests": 1,
+        "failed": 0
+      }
+    },
+    {
+      "case": "js-import",
+      "owners": [
+        "experiments/feature_drift/metrics.py",
+        "src/anaxigraph/indexing/resolution.py",
+        "src/anaxigraph/indexing/javascript.py"
+      ],
+      "brief": [
+        "experiments/feature_drift/test_metrics.py",
+        "experiments/feature_drift/test_ci_feedback.py",
+        "experiments/feature_drift/test_collect_evidence.py"
+      ],
+      "names": [
+        "tests/test_real_layouts.py",
+        "experiments/architecture_quality/test_discovery.py",
+        "tests/test_incremental_map.py"
+      ],
+      "combined": [
+        "tests/test_real_layouts.py",
+        "experiments/architecture_quality/test_discovery.py",
+        "tests/test_incremental_map.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/indexing/resolution.py",
+        "src/anaxigraph/indexing/javascript.py"
+      ],
+      "also_tested": [
+        "tests/test_indexing.py"
+      ],
+      "tested_cases": 98,
+      "failures": 0,
+      "caught_by": [],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": null,
+        "combined": null
+      },
+      "first_commands": {
+        "tests/test_real_layouts.py": {
+          "seconds": 1.843,
+          "total": 11,
+          "failures": 0,
+          "first": null
+        },
+        "experiments/feature_drift/test_metrics.py": {
+          "seconds": 1.758,
+          "total": 5,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_real_layouts.py::test_each_project_resolves_imports_from_its_own_root",
+        "seconds": 1.126,
+        "tests": 1,
+        "failed": 0
+      }
+    },
+    {
+      "case": "cached-input",
+      "owners": [
+        "experiments/feature_drift/metrics.py",
+        "src/anaxigraph/analysis/extension.py",
+        "experiments/real_repository/interface_picking.py"
+      ],
+      "brief": [
+        "experiments/feature_drift/test_metrics.py",
+        "tests/test_extension_points.py",
+        "experiments/declared_ci/test_ci_obligations.py"
+      ],
+      "names": [
+        "tests/test_test_selection.py",
+        "tests/test_incremental_map.py",
+        "tests/test_child_recording.py"
+      ],
+      "combined": [
+        "tests/test_test_selection.py",
+        "tests/test_incremental_map.py",
+        "tests/test_child_recording.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/analysis/extension.py"
+      ],
+      "also_tested": [
+        "tests/test_documentation_consumers.py"
+      ],
+      "tested_cases": 180,
+      "failures": 9,
+      "caught_by": [
+        "tests/test_child_recording.py",
+        "tests/test_test_selection.py"
+      ],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": 1,
+        "combined": 1
+      },
+      "first_commands": {
+        "experiments/feature_drift/test_metrics.py": {
+          "seconds": 2.596,
+          "total": 5,
+          "failures": 0,
+          "first": null
+        },
+        "tests/test_test_selection.py": {
+          "seconds": 69.421,
+          "total": 86,
+          "failures": 1,
+          "first": "test_data_kept_after_one_read_reaches_every_test_that_ran_the_reader"
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_test_selection.py::test_a_changed_module_level_value_also_picks_the_tests_of_its_importers",
+        "seconds": 3.766,
+        "tests": 1,
+        "failed": 0
+      }
+    },
+    {
+      "case": "retry-count",
+      "owners": [
+        "experiments/drift/oracle.py",
+        "src/anaxigraph/interfaces/assets/app.js",
+        "src/anaxigraph/workflows/engine.py"
+      ],
+      "brief": [
+        "experiments/architecture_quality/test_implementation.py",
+        "experiments/declared_ci/test_ci_obligations.py",
+        "experiments/declared_ci/test_ci_validation_gate.py"
+      ],
+      "names": [
+        "experiments/snow_rankings/test_build.py",
+        "experiments/real_repository/test_ci_timing.py",
+        "tests/test_workflow_observability.py"
+      ],
+      "combined": [
+        "tests/test_workflow_observability.py",
+        "experiments/snow_rankings/test_build.py",
+        "experiments/real_repository/test_ci_timing.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/workflows/engine.py"
+      ],
+      "also_tested": [],
+      "tested_cases": 84,
+      "failures": 4,
+      "caught_by": [
+        "tests/test_workflow_observability.py"
+      ],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": 3,
+        "combined": 1
+      },
+      "first_commands": {
+        "experiments/architecture_quality/test_implementation.py": {
+          "seconds": 2.469,
+          "total": 2,
+          "failures": 0,
+          "first": null
+        },
+        "tests/test_workflow_observability.py": {
+          "seconds": 11.035,
+          "total": 5,
+          "failures": 4,
+          "first": "test_validation_rejection_is_retained_while_retry_runs_and_after_success"
+        },
+        "experiments/snow_rankings/test_build.py": {
+          "seconds": 3.295,
+          "total": 13,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_workflow_observability.py::test_validation_rejection_is_retained_while_retry_runs_and_after_success",
+        "seconds": 2.351,
+        "tests": 1,
+        "failed": 1
+      }
+    },
+    {
+      "case": "token-count",
+      "owners": [
+        "experiments/feature_drift/runner.py",
+        "experiments/architecture_quality/run.py",
+        "experiments/feature_drift/continuation.py"
+      ],
+      "brief": [
+        "experiments/feature_drift/test_continuation.py",
+        "experiments/architecture_quality/test_campaign.py",
+        "experiments/architecture_quality/test_outcomes.py"
+      ],
+      "names": [
+        "experiments/feature_drift/test_executor_policy.py",
+        "experiments/feature_drift/test_session_logging.py",
+        "experiments/real_repository/test_walls.py"
+      ],
+      "combined": [
+        "tests/test_drift_benchmark.py",
+        "experiments/feature_drift/test_executor_policy.py",
+        "experiments/feature_drift/test_session_logging.py"
+      ],
+      "observed_owners_for_first": [
+        "experiments/feature_drift/runner.py",
+        "experiments/architecture_quality/run.py",
+        "experiments/feature_drift/continuation.py"
+      ],
+      "also_tested": [
+        "tests/test_evidence.py"
+      ],
+      "tested_cases": 113,
+      "failures": 1,
+      "caught_by": [
+        "tests/test_evidence.py"
+      ],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": null,
+        "combined": null
+      },
+      "first_commands": {
+        "experiments/feature_drift/test_executor_policy.py": {
+          "seconds": 1.642,
+          "total": 11,
+          "failures": 0,
+          "first": null
+        },
+        "experiments/feature_drift/test_continuation.py": {
+          "seconds": 1.941,
+          "total": 18,
+          "failures": 0,
+          "first": null
+        },
+        "tests/test_drift_benchmark.py": {
+          "seconds": 47.965,
+          "total": 20,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_drift_benchmark.py::test_external_session_rejects_planner_runtime_drift",
+        "seconds": 1.299,
+        "tests": 1,
+        "failed": 0
+      }
+    },
+    {
+      "case": "size-limit",
+      "owners": [
+        "src/anaxigraph/indexing/discovery.py",
+        "experiments/real_repository/reach_report.py",
+        "experiments/feature_drift/report.py"
+      ],
+      "brief": [
+        "experiments/declared_ci/test_ci_obligations.py",
+        "experiments/declared_ci/test_ci_validation_gate.py",
+        "experiments/feature_drift/test_ci_feedback.py"
+      ],
+      "names": [
+        "tests/test_review_implementation.py",
+        "tests/test_indexing.py",
+        "tests/test_real_layouts.py"
+      ],
+      "combined": [
+        "tests/test_review_implementation.py",
+        "tests/test_indexing.py",
+        "tests/test_real_layouts.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/indexing/discovery.py"
+      ],
+      "also_tested": [
+        "tests/test_quality.py"
+      ],
+      "tested_cases": 122,
+      "failures": 0,
+      "caught_by": [],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": null,
+        "combined": null
+      },
+      "first_commands": {
+        "experiments/declared_ci/test_ci_obligations.py": {
+          "seconds": 2.824,
+          "total": 29,
+          "failures": 0,
+          "first": null
+        },
+        "tests/test_review_implementation.py": {
+          "seconds": 6.832,
+          "total": 8,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_review_implementation.py::test_source_counts_against_the_input_budget_before_saving_a_request",
+        "seconds": 2.156,
+        "tests": 1,
+        "failed": 0
+      }
+    },
+    {
+      "case": "indirect-import",
+      "owners": [
+        "src/anaxigraph/indexing/python.py",
+        "experiments/real_repository/reach_report.py",
+        "experiments/architecture_quality/run.py"
+      ],
+      "brief": [
+        "tests/test_python_dependency_facts.py",
+        "experiments/architecture_quality/test_campaign.py",
+        "experiments/architecture_quality/test_outcomes.py"
+      ],
+      "names": [
+        "tests/test_package_metadata.py",
+        "tests/test_real_layouts.py",
+        "tests/test_python_dependency_facts.py"
+      ],
+      "combined": [
+        "tests/test_package_metadata.py",
+        "tests/test_real_layouts.py",
+        "tests/test_python_dependency_facts.py"
+      ],
+      "observed_owners_for_first": [
+        "src/anaxigraph/indexing/python.py"
+      ],
+      "also_tested": [],
+      "tested_cases": 63,
+      "failures": 4,
+      "caught_by": [
+        "tests/test_real_layouts.py"
+      ],
+      "first_relevant_rank": {
+        "brief": null,
+        "names": 2,
+        "combined": 2
+      },
+      "first_commands": {
+        "tests/test_python_dependency_facts.py": {
+          "seconds": 1.892,
+          "total": 9,
+          "failures": 0,
+          "first": null
+        },
+        "tests/test_package_metadata.py": {
+          "seconds": 1.202,
+          "total": 4,
+          "failures": 0,
+          "first": null
+        }
+      },
+      "single_function": {
+        "pick": "tests/test_package_metadata.py::test_package_context_cannot_enter_a_blind_or_other_nonarchitecture_packet",
+        "seconds": 1.119,
+        "tests": 1,
+        "failed": 0
+      }
+    }
+  ],
+  "diagnostic_review": "Inspected the failure messages after the comparison. Count a direct first result only when the failing test checks the requested property. The worker-pool test exposed the missing-pipeline fault indirectly as a generic failed status. A separate delivery test showed the pipeline error. This judgment was made after seeing the results.",
+  "follow_up": "Exploratory comparison on the same ten cases. Within the combined method's first file, use BM25 on collected class and function names, grouping all parameter variants under their function. Run exactly that pytest node. Use only the clean JUnit identities to choose it. No test failures or durations went into the ranking.",
+  "regressions": {
+    "commit": "1109870",
+    "added_checks": [
+      "distinct-designs",
+      "js-import",
+      "size-limit"
+    ],
+    "extra_control": "distinct-names",
+    "method": "Each new test passed on the original implementation, failed on the individual faulty implementation and passed after restoring the original code. These tests do not contribute to the original ranking scores."
+  }
+}

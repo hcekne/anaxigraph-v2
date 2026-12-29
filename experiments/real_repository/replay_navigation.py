@@ -13,7 +13,6 @@ requests are recognised by GitHub merge commits from fix/, feat/ or feature/ bra
 """
 
 import json
-import math
 import os
 import re
 import subprocess
@@ -32,6 +31,8 @@ from anaxigraph.indexing.facts import is_test
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from cochange import capture_history  # noqa: E402
+from keyword_search import bm25 as rank_text  # noqa: E402
+from keyword_search import toks  # noqa: E402
 
 repo, SC = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 LIMIT = int(sys.argv[3]) if len(sys.argv) > 3 else 200
@@ -75,19 +76,6 @@ print(
     flush=True,
 )
 
-TOK = re.compile(r"[a-z][a-z0-9]{2,}")
-STOP = set(
-    "the and for with from into that this when only keep verify add use support make after before then "
-    "their its are not all change improve implement should existing".split()
-)
-
-
-def toks(text):
-    return [
-        w for w in TOK.findall(re.sub(r"([a-z])([A-Z])", r"\1 \2", text).lower()) if w not in STOP
-    ]
-
-
 bm_cache = {}
 
 
@@ -100,25 +88,7 @@ def bm25(sources, fingerprints, task, k1=1.5, b=0.75):
         if key not in bm_cache:
             bm_cache[key] = Counter(toks(p + " " + t))
         docs[p] = bm_cache[key]
-    n = len(docs)
-    avg = sum(sum(c.values()) for c in docs.values()) / max(n, 1)
-    q = set(toks(task))
-    df = {w: sum(1 for c in docs.values() if w in c) for w in q}
-    scores = {}
-    for p, c in docs.items():
-        length = sum(c.values())
-        s = 0.0
-        for w in q:
-            if c.get(w):
-                s += (
-                    math.log(1 + (n - df[w] + 0.5) / (df[w] + 0.5))
-                    * c[w]
-                    * (k1 + 1)
-                    / (c[w] + k1 * (1 - b + b * length / avg))
-                )
-        if s:
-            scores[p] = s
-    return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:100]
+    return rank_text(docs, task, k1, b)
 
 
 app = Application(repo, SC / "navigation.sqlite")

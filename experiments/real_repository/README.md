@@ -151,3 +151,40 @@ diff -u <(jq -S '.result' "$e") <(jq -S . "$out/result.json")
 For a new trial, record fresh observations for each attempt. Never copy the expected values
 from this example into another study's measurements. Investigate any discrepancy and test a
 deliberate failure before acting on a recommendation.
+
+## Which check would actually catch a bug?
+
+The [first-check trial](../../docs/verification-plan.md#first-check-results) compares the
+current brief with search over pytest file and function names. A third ordering moves one
+search result to the front if the recorded test ran a likely owner or read it directly.
+The record must be verified, passing and match the revision and captured files. Leave out
+`--record` to try search alone. The experiment proposes a pytest argument list. It never
+runs that command. Check the project's test environment and working directory before using it.
+
+Replay the retry example while GitHub retains the record. The final command in the disposable
+checkout runs the suggested test on the good implementation.
+
+```bash
+set -eu
+out=$(mktemp -d)
+gh run download 52569407920 -R hcekne/anaxigraph-v2 \
+  -n unit-test-record-3.12 -D "$out"
+git worktree add --detach "$out/source" cab7960
+task=$(jq -r '.[] | select(.name == "retry-count") | .task' \
+  experiments/real_repository/first-check-cases.json)
+uv run python -m experiments.real_repository.first_check "$out/source" "$task" \
+  --record "$out/unit.json" > "$out/ranking.json"
+jq '{brief, names, combined, observed_owners_for_first, first_pytest}' "$out/ranking.json"
+(cd "$out/source" && uv run --locked --extra dev python -m pytest -q -- tests/test_workflow_observability.py)
+git worktree remove "$out/source"
+```
+
+To repeat the measurements, pin a clean revision and freeze the requests before checking the
+answers. The [ten examples](first-check-cases.json) also describe the substitutions used to
+simulate defects. Pass only the task text to the ranking methods. Record a full clean run and
+keep its JUnit test identifiers. On a disposable checkout introduce one substitution, run each
+distinct first suggestion separately, then run the union of all three shortlists plus the
+additional tests listed under `also_tested` in [the results](../../docs/evidence/first-check.json).
+Match the test identifiers against the clean run. Inspect the failures and undo the substitution
+before continuing. A missing test, collection error or failure already present in the clean run
+cannot demonstrate a useful suggestion. Keep normal CI obligations unchanged.

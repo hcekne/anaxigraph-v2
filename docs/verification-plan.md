@@ -155,6 +155,41 @@ combined answer and 19 for name search. An edited file is only a clue to usefuln
   Keep a more complex ranking only if it beats simple search on fresh tasks without more
   incorrect answers. Ordering local checks leaves the full CI obligations intact.
 
+### First check results
+
+We [planted ten faults](../experiments/real_repository/first-check-cases.json) at `cab7960`.
+The unmodified checkout passed all 1,605 tests. We froze the three rankings before planting
+the faults and ran all 23 distinct first suggestions separately. A hit means a test failed
+on the faulty code. A direct hit means it checked the requested behavior, judged by reading
+the failures afterwards.
+
+| First file suggested by | Hits | Direct hits | Hits within three files | Median time to run first file |
+| --- | ---: | ---: | ---: | ---: |
+| Current brief | 0/10 | 0/10 | 1/10 | 2.2 s |
+| Test name search | 3/10 | 3/10 | 6/10 | 3.1 s |
+| Search with observed test execution and reads | 5/10 | 4/10 | 6/10 | 8.9 s |
+
+For a retry-counting bug, search led to a snow-ranking test. Observations moved the
+workflow test from third to first. Four checks in that file failed for the expected reason.
+For a missing pipeline, the first combined result reported only that a worker failed.
+None of the shortlists found the test that detected incorrect token accounting.
+
+Three faults escaped every file we tried. We then added tests for duplicate design descriptions,
+a JavaScript call through a renamed import and the separate limit on a single file. Each
+failed with its fault and passed after restoration. We checked duplicate design names
+independently too. These new tests never contributed to the table.
+
+**Decision.** Keep the [comparison in experiments](../experiments/real_repository/README.md#which-check-would-actually-catch-a-bug).
+The recorded evidence helped choose a first file but the useful checks often took longer.
+A follow-up that ran just the closest matching function in that file took a median 1.7 seconds
+and caught only two faults. Drop that shortcut. Try showing a single behavior-specific check
+alongside the wider file, and measure time to a correct diagnosis on new tasks.
+
+The [per-case results](evidence/first-check.json) include the commands' local elapsed times
+on a busy machine. We tested all suggested files and additional controls for each fault.
+Other tests could also catch a fault. These authored examples do not establish human or
+agent repair times, general ranking quality or permission to skip checks.
+
 ### When tests may be skipped
 
 First reproduce the [missing guide failure](agent-workflows-and-ci-2026-12-28.md#reproduce-the-missed-test).

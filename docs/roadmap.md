@@ -52,9 +52,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    simulation to a separate job. Next, try reducing the longer wait for tests on both
    Python versions. Repeat the process on a different pipeline with its own history.
    Require a measured improvement and a working failure case before adopting each change.
-2. **Make the first check both fast and useful.** Compare the current task brief with plain
-   search and a combined answer on new tasks. Show one public entry point, the behavior at
-   risk, a runnable check and the wider checks still owed. Test with people and coding agents.
+2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
+   recorded execution helped order the first checks. Some took over a minute and one
+   failure was hard to interpret. Compare the brief, search and the combined answer on fresh
+   tasks with people and coding agents. Show one public entry point, the behavior at risk,
+   a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#when-tests-may-be-skipped)
    passing before trying any narrower selection.
 3. **Help teams design for the next change.** Find costly areas that change often, propose a
