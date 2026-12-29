@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-29",
+  "environment": "Local Linux, Python 3.12.15, uv 0.13.5, Bash with -eo pipefail, disposable clones of the invoice-demo fixture",
+  "hosted": false,
+  "published": false,
+  "inputs": {
+    "pyproject.toml": "fbf6d537b0e421bf249da312ea20b08025646a4346b06fa356954c81c9ca707c",
+    "uv.lock": "ad5868f511af07130b90dcaf5efe9e6bfcacf001ddee2530ccabaada22f47530",
+    "src/invoice_demo/__init__.py": "47730ed7d2b67baf019c47e557f037bc318260097e74e23a75e564b9e453643f",
+    "tests/test_bill.py": "f78a34b420423c40c5d56bb60002f2937a1ce51516ba259e5a63befe974eed86"
+  },
+  "workflow_sha256": "4de51d7cd81b5747afbaef5b8c753a03c0df109559a732b345c694fe012fc78a",
+  "shell_steps": [
+    "Install locked dependencies",
+    "Check Python code",
+    "Run all configured tests",
+    "Build one wheel",
+    "Exercise the installed wheel outside the checkout"
+  ],
+  "passing_wheel": {
+    "filename": "invoice_demo-0.1.0-py3-none-any.whl",
+    "sha256": "670e7d48a8cc327a5b6ca0cf0715a475a091a609f65b1767bcb37509a9b8d0e8"
+  },
+  "runs": [
+    {
+      "case": "positive",
+      "last_step": 5,
+      "exit_code": 0
+    },
+    {
+      "case": "stale-lock",
+      "last_step": 1,
+      "exit_code": 1
+    },
+    {
+      "case": "bad-style",
+      "last_step": 2,
+      "exit_code": 1
+    },
+    {
+      "case": "failing",
+      "last_step": 3,
+      "exit_code": 1
+    },
+    {
+      "case": "empty",
+      "last_step": 3,
+      "exit_code": 5
+    },
+    {
+      "case": "missing",
+      "last_step": 3,
+      "exit_code": 5
+    },
+    {
+      "case": "skip",
+      "last_step": 3,
+      "exit_code": 1
+    },
+    {
+      "case": "bad-build",
+      "last_step": 4,
+      "exit_code": 2
+    },
+    {
+      "case": "extra-wheel",
+      "last_step": 5,
+      "exit_code": 1
+    },
+    {
+      "case": "stale-cli",
+      "last_step": 5,
+      "exit_code": 1
+    },
+    {
+      "case": "changed-wheel",
+      "last_step": 5,
+      "exit_code": 1
+    },
+    {
+      "case": "no-entry",
+      "last_step": 5,
+      "exit_code": 1
+    }
+  ],
+  "initial_setup_errors": [
+    "bad-build and stale-cli first failed lint. Corrected fixture formatting and reran both through their intended steps."
+  ]
+}

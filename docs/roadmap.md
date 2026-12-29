@@ -74,10 +74,12 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Separating worker settings](verification-plan.md#can-one-settings-change-stay-local)
    reduced predicted work for 11 of 64 edits. The next trial needs an independent
    developer and a new requirement. Check whether the design saves time on that change.
-4. **Design pipelines from scratch and improve delivery.** Derive a minimal workflow from
-   the project's actual commands and dependencies. Build once, test the exact artifact,
-   verify its installation or deployment and rehearse recovery. Test safe reuse, cancellation
-   and balanced parallel jobs one at a time. Recheck after the project changes.
+4. **Design pipelines from scratch and improve delivery.** The [first pipeline trial](verification-plan.md#first-pipeline-trial)
+   now proposes a GitHub Actions check for a Python CLI package using uv. The generated
+   commands caught eleven failures in disposable local clones. Verify the whole workflow
+   on a runner and try two components sharing a schema. Build once, test the exact artifact,
+   verify delivery and rehearse recovery. Test safe reuse, cancellation and balanced
+   parallel jobs one at a time. Recheck after the project changes.
 5. **Prove the sidekick earns its place.** Compare equivalent work with and without V2.
    Include setup, repair, review and delivery costs. Promote only the pieces that help on
    fresh tasks, through the [shared Application](architecture.md). Retain useful evidence

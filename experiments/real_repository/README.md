@@ -31,6 +31,46 @@ rule belongs there only when the replay leaves out no test that executed or read
 file, and the planted faults show no failing test file left out. Results are in
 [the real-repository plan](../../docs/real-repository-plan.md).
 
+## How can I add a first pipeline?
+
+For a single Python CLI package using uv, [ci_starter.py](ci_starter.py) proposes a GitHub
+Actions workflow. It reads the checkout and prints a patch. It has no project execution,
+write or publication step. The command below assumes a Python 3.12 project with a console
+command called `invoice` whose `--version` output ends with its package version.
+
+```bash
+project=/path/to/invoice
+uv run python -m experiments.real_repository.ci_starter "$project" \
+  --python 3.12 --version-command invoice
+```
+
+The project needs `uv.lock`, a static name and version, a build backend and a console script
+in `pyproject.toml`. Declare `pytest` in the dev group or dev extra and set `testpaths`
+under `[tool.pytest.ini_options]`. The proposal includes a Ruff check when declared there.
+Review any additional checks, runtime versions and branch protection requirements.
+Run the commands below only on a trusted disposable checkout after reviewing the proposal.
+
+```bash
+set -eu
+patch=$(mktemp)
+uv run python -m experiments.real_repository.ci_starter "$project" \
+  --python 3.12 --version-command invoice --patch > "$patch"
+git -C "$project" apply --check "$patch"
+git -C "$project" apply "$patch"
+cat "$project/.github/workflows/verify.yml"
+```
+
+The proposed job installs locked dependencies, runs the full configured pytest suite,
+builds one wheel and installs it into a second environment outside the checkout.
+It checks the installed version, console entry point, command output and wheel digest
+before retaining the wheel. Build tools may still need downloads. The proposal makes
+no assertion about release readiness. It supplies no publisher or deployment.
+
+Existing CI, multiple package roots or missing inputs require review. Running the proposal
+again leaves local edits alone. To remove the unchanged trial file, use
+`git -C "$project" apply -R "$patch"`. See the [local checks](../../docs/verification-plan.md#first-pipeline-trial)
+for the failure cases and remaining limits.
+
 ## Can an independent check finish sooner?
 
 The [pipeline trial](../../docs/verification-plan.md#first-experiment) starts with one question.

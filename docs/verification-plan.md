@@ -450,6 +450,13 @@ a settings check execute code in the process launcher. These estimates concern u
 test selection. CI still runs every check. The trial used one developer, and gives no
 measure of an independent developer’s time to implement a new requirement.
 
+We rechecked the [final hosted recording](https://github.com/hcekne/anaxigraph-v2/actions/runs/52590519204)
+against the [earlier hosted recording](https://github.com/hcekne/anaxigraph-v2/actions/runs/52585208724)
+using the same 64 edits and time weights. The final code includes additional regression
+tests. The dashboard test now reads worker settings too. Nine edits selected less work,
+55 stayed the same and none selected more. The mean fell from 97.0% to 92.6%. The
+median was still 100%, with the same 13 files selected on every edit in the new layout.
+
 ## Design CI/CD for new projects and verify delivery
 
 Start with a repository that has tests and a build but no workflow. Then try a project with
@@ -468,6 +475,38 @@ Build on the [artifact tests](../tests/test_release_artifacts.py), [delivery sim
 and [failure cases](../tests/test_drift_adversarial.py). Exercise generated files end to end.
 Test publication with a temporary destination. A simulated deployment qualifies the test
 harness. Report real publication and live behavior separately.
+
+### First pipeline trial
+
+The [starter](../experiments/real_repository/README.md#how-can-i-add-a-first-pipeline)
+takes a Python version and an installed command to exercise. It reads package, test and
+workflow declarations and returns a proposed patch. If the project lacks a build, a
+declared pytest suite or the selected command, it asks for the missing input.
+An existing workflow stays untouched. A new job uses read-only repository permissions,
+turns off checkout credential persistence and has no publishing step.
+
+We tried the patch in fresh local clones of a small invoice CLI. On Linux with Python
+3.12.15 and uv 0.13.5, all five shell steps passed. The last step installed the wheel in
+a separate environment, checked its distribution and command from outside the repository
+and checked that its bytes stayed the same. Applying the patch again after a local edit
+failed without overwriting the edit. Reversing the unchanged patch removed the file.
+
+| Step that stopped the job | What we deliberately broke |
+| --- | --- |
+| Install | The lockfile was stale. |
+| Lint | A Python file had an unused import. |
+| Test | One assertion failed, no tests were collected, the test file was missing, or the only test was skipped. |
+| Build | The backend refused to build the wheel. |
+| Install and exercise the wheel | Two wheels were present, the package lacked the selected command, the command printed an old version, or the wheel changed during that check. |
+
+All [eleven failure cases](evidence/first-pipeline.json) stopped before the artifact
+upload. Two initial attempts stopped at lint because of fixture formatting. After
+correcting those fixtures, we verified the intended packaging and version failures.
+
+**Decision.** Keep this in experiments. The local runs exercised the generated shell.
+They did not exercise GitHub checkout, Python setup, artifact upload, required branch
+checks or a deployment. Try a hosted repository and a second project with two consumers
+of one schema. Confirm required runtime versions and triggers before adopting a patch.
 
 ## Decide whether the sidekick helps
 
