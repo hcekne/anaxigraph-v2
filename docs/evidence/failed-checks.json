@@ -1,0 +1,350 @@
+{
+  "base": "2cf922d7ee5494f98e6a59145ea0be964e0b6596",
+  "files": {
+    "failed_checks.py": "bda4856368a96bfb69747818695c1d716e4f854669a44f88f6ceab5168f66bac",
+    "edited_checks.py": "679dcffd0ff0b3b567fe47dfbadb99a252c5446d340b63fe7fbd04d2387c1474"
+  },
+  "method": [
+    "Use the first failed job from each of the eleven failed first attempts in early-feedback-2026-12-29.json and the reviewed edits in ci-recovery.json. Do not use repair code to suggest commands.",
+    "Generate from saved job metadata and logs in a clean local checkout of the failed revision. Fix targets before timing pytest. Recheck each job from GitHub and compare the complete answer including log digest. CLI timings include startup and inventory, exclude clone and environment setup. Same answers after helper renaming.",
+    "In disposable clones install locked dev dependencies offline. Python 3.11.17 matches the job minor version. Run the function and whole file twice each, reversing order. Use the same targets on the reviewed repair when one exists. Add --junitxml for case comparisons. Suppress bytecode. No CI coverage or reads recording during local tests.",
+    "Require identical failed names and diagnostic reason in both commands and CI for the three repaired cases. Require all parameters in the corresponding file. Check the retry separately. No repair credited for a pass on unchanged source.",
+    "For the eight separate trial jobs from early-test-feedback.json take a prefix of the downloaded log through the first matching line with simulated in-progress metadata. Check the full log produces the same target. This does not test live API availability or developer response."
+  ],
+  "summary": {
+    "cli_saved_median_s": 0.55,
+    "cli_github_median_s": 2.284,
+    "broken_revision_test_savings_median_s": 4.3635,
+    "repair_test_savings_median_s": 4.025,
+    "broken_revision_wins_after_github_cost_vs_known_file": 5,
+    "broken_revision_pairs": 6
+  },
+  "jobs": [
+    {
+      "run": 42615536075,
+      "revision": "a669e17d4f5325f83a295ebc510bfeb35c2aec95",
+      "job": 129154348340,
+      "log_sha256": "dd6cdeee0e0d4d9abf7f03e8fc12bdc50239d3a7aaea9f6bf6cecbcf42ca20ce",
+      "failing_check": "experiment",
+      "saved_log_cli_s": 0.776,
+      "github_cli_s": 2.284,
+      "targets": [
+        "experiments/feature_drift/test_scenarios.py::test_resume_requires_exact_frozen_scenario_and_runtime_inputs"
+      ],
+      "repair": "35c996abca49de4d418b34a9e76dbf0792fce206",
+      "failed_cases_in_ci": 4,
+      "pairs": [
+        {
+          "phase": "revision",
+          "first": "cases",
+          "function_cases": 4,
+          "file_cases": 27,
+          "same_failures": 4,
+          "function_s": 2.301,
+          "file_s": 6.921
+        },
+        {
+          "phase": "revision",
+          "first": "files",
+          "function_cases": 4,
+          "file_cases": 27,
+          "same_failures": 4,
+          "function_s": 2.288,
+          "file_s": 6.745
+        },
+        {
+          "phase": "repaired",
+          "first": "files",
+          "function_cases": 5,
+          "file_cases": 28,
+          "same_failures": 0,
+          "function_s": 1.94,
+          "file_s": 6.908
+        },
+        {
+          "phase": "repaired",
+          "first": "cases",
+          "function_cases": 5,
+          "file_cases": 28,
+          "same_failures": 0,
+          "function_s": 2.432,
+          "file_s": 6.371
+        }
+      ]
+    },
+    {
+      "run": 42769031788,
+      "revision": "2eae228bf794377400bd64553c3aab8e6e04308c",
+      "job": 129672217998,
+      "log_sha256": "5e3ee359dc1a01f983a6fb93fe6c2dd1e9b4fcf9682214add40a73fa18e8eca8",
+      "failing_check": "format",
+      "saved_log_cli_s": 0.462,
+      "github_cli_s": 2.248,
+      "targets": []
+    },
+    {
+      "run": 42958526171,
+      "revision": "6dbd18521e81b55a1bc161c2d8b40db2db8e4adb",
+      "job": 130319288562,
+      "log_sha256": "3d455afc49b0f0db9648ca395ce45be9b321384fce3bba90d3e017f52d41b53a",
+      "failing_check": "unit",
+      "saved_log_cli_s": 0.895,
+      "github_cli_s": 2.212,
+      "targets": [
+        "tests/test_selective_refresh.py::test_benchmark_refresh_uses_real_runner_cache_and_configured_review_cadence"
+      ],
+      "repair": "88c21984101c484c85c5b890da5bb04a985e4462",
+      "failed_cases_in_ci": 1,
+      "pairs": [
+        {
+          "phase": "revision",
+          "first": "files",
+          "function_cases": 1,
+          "file_cases": 7,
+          "same_failures": 1,
+          "function_s": 2.208,
+          "file_s": 6.989
+        },
+        {
+          "phase": "revision",
+          "first": "cases",
+          "function_cases": 1,
+          "file_cases": 7,
+          "same_failures": 1,
+          "function_s": 2.466,
+          "file_s": 6.736
+        },
+        {
+          "phase": "repaired",
+          "first": "cases",
+          "function_cases": 1,
+          "file_cases": 7,
+          "same_failures": 0,
+          "function_s": 5.497,
+          "file_s": 9.608
+        },
+        {
+          "phase": "repaired",
+          "first": "files",
+          "function_cases": 1,
+          "file_cases": 7,
+          "same_failures": 0,
+          "function_s": 5.809,
+          "file_s": 10.292
+        }
+      ]
+    },
+    {
+      "run": 43363245668,
+      "revision": "103f264619d0a8d54a92762ccde31f69864f8f16",
+      "job": 131681455469,
+      "log_sha256": "618e069c312eef298df9d5026077f1a01743620bfc73beeb4ab9157fe5b5e404",
+      "failing_check": "quality",
+      "saved_log_cli_s": 0.507,
+      "github_cli_s": 2.388,
+      "targets": []
+    },
+    {
+      "run": 43363514909,
+      "revision": "5e804ba6cc714ec75e4436e3b74af250c6254f16",
+      "job": 131682354129,
+      "log_sha256": "a2243ec25171db7f7d6eb907c8079411eb377c402a945049045c6b2f76557de2",
+      "failing_check": "quality",
+      "saved_log_cli_s": 0.56,
+      "github_cli_s": 2.412,
+      "targets": []
+    },
+    {
+      "run": 43374630355,
+      "revision": "adbe1c267486ddb526ba7bab0f877b9a26fc63be",
+      "job": 131718118703,
+      "log_sha256": "caf58fa133e23311a8c7792a5b17bdf932fc6c4c530d723275af5427f8fe4f23",
+      "failing_check": "quality",
+      "saved_log_cli_s": 0.537,
+      "github_cli_s": 2.528,
+      "targets": []
+    },
+    {
+      "run": 43385430490,
+      "revision": "2192d542ce0ad4aabcbe02696f3f61421f45db38",
+      "job": 131752656043,
+      "log_sha256": "5de014d51dfbff9dba4d2706506adc1fa74430c1566133c04c5c817c5097a5a2",
+      "failing_check": "quality",
+      "saved_log_cli_s": 0.411,
+      "github_cli_s": 2.196,
+      "targets": []
+    },
+    {
+      "run": 43415151595,
+      "revision": "2afdf7ad06f631ee5eaa6738cb161654cae52737",
+      "job": 131851056454,
+      "log_sha256": "38fdc7376638fe40edb76131353048b6c2fc3cde8400000d4d29686dc73ec9cc",
+      "failing_check": "quality",
+      "saved_log_cli_s": 0.752,
+      "github_cli_s": 2.268,
+      "targets": []
+    },
+    {
+      "run": 43772730125,
+      "revision": "8b8e6c033fddad473dd96225ebfe12134b5a0409",
+      "job": 132992037117,
+      "log_sha256": "452bc32de6ad97ed897ab5fed856735516735fa9fdab065d6c3f5b3a05448325",
+      "failing_check": "experiment",
+      "saved_log_cli_s": 0.609,
+      "github_cli_s": 2.137,
+      "targets": [
+        "experiments/feature_drift/test_process_guard.py::test_memory_limit_measures_resident_children_without_limiting_virtual_addresses"
+      ],
+      "repair": null,
+      "failed_cases_in_ci": 1,
+      "pairs": [
+        {
+          "phase": "revision",
+          "first": "cases",
+          "function_cases": 1,
+          "file_cases": 11,
+          "same_failures": 0,
+          "function_s": 2.063,
+          "file_s": 5.492
+        },
+        {
+          "phase": "revision",
+          "first": "files",
+          "function_cases": 1,
+          "file_cases": 11,
+          "same_failures": 0,
+          "function_s": 2.409,
+          "file_s": 4.969
+        }
+      ]
+    },
+    {
+      "run": 43983794095,
+      "revision": "e7f494b48de52820cb728b6ea65711e022876e39",
+      "job": 133706655154,
+      "log_sha256": "06dbcd15561bb607cc4dc512325a343ab04fbfbb971e9d3eff9df5e47218a47e",
+      "failing_check": "coverage",
+      "saved_log_cli_s": 0.54,
+      "github_cli_s": 2.364,
+      "targets": []
+    },
+    {
+      "run": 44014226172,
+      "revision": "187de1332de6cb24b697729cf74f6c11f63b03a1",
+      "job": 133808158383,
+      "log_sha256": "55a2fe751c5e299fde2e3bd8916c0391a607a05156d88230ac3f9cbed8af69ce",
+      "failing_check": "unit",
+      "saved_log_cli_s": 0.55,
+      "github_cli_s": 2.434,
+      "targets": [
+        "tests/test_boundaries.py::test_internal_dependencies_follow_component_contracts"
+      ],
+      "repair": "34e5ff038b405abcc970e176a3626c11b191681f",
+      "failed_cases_in_ci": 1,
+      "pairs": [
+        {
+          "phase": "revision",
+          "first": "files",
+          "function_cases": 67,
+          "file_cases": 72,
+          "same_failures": 1,
+          "function_s": 3.882,
+          "file_s": 5.146
+        },
+        {
+          "phase": "revision",
+          "first": "cases",
+          "function_cases": 67,
+          "file_cases": 72,
+          "same_failures": 1,
+          "function_s": 2.707,
+          "file_s": 5.289
+        },
+        {
+          "phase": "repaired",
+          "first": "cases",
+          "function_cases": 67,
+          "file_cases": 72,
+          "same_failures": 0,
+          "function_s": 2.868,
+          "file_s": 4.696
+        },
+        {
+          "phase": "repaired",
+          "first": "files",
+          "function_cases": 67,
+          "file_cases": 72,
+          "same_failures": 0,
+          "function_s": 2.954,
+          "file_s": 4.825
+        }
+      ]
+    }
+  ],
+  "log_prefix_replays": [
+    {
+      "run": 52632706114,
+      "job": 162874813834,
+      "python": "3.12",
+      "first_line": "summary",
+      "first_target": "experiments/architecture_quality/test_000_trial_experiment.py::test_payment_matches_receipt",
+      "same_target_in_full_log": true
+    },
+    {
+      "run": 52632706114,
+      "job": 162874814155,
+      "python": "3.11",
+      "first_line": "summary",
+      "first_target": "tests/test_000_trial_unit.py::test_invoice_total_matches_lines",
+      "same_target_in_full_log": true
+    },
+    {
+      "run": 52632716479,
+      "job": 162874845965,
+      "python": "3.11",
+      "first_line": "notice",
+      "first_target": "tests/test_000_trial_unit.py::test_invoice_total_matches_lines",
+      "same_target_in_full_log": true
+    },
+    {
+      "run": 52632716479,
+      "job": 162874846454,
+      "python": "3.12",
+      "first_line": "notice",
+      "first_target": "experiments/architecture_quality/test_000_trial_experiment.py::test_payment_matches_receipt",
+      "same_target_in_full_log": true
+    },
+    {
+      "run": 52633919482,
+      "job": 162878856563,
+      "python": "3.11",
+      "first_line": "notice",
+      "first_target": "tests/test_000_trial_unit.py::test_invoice_total_matches_lines",
+      "same_target_in_full_log": true
+    },
+    {
+      "run": 52633919482,
+      "job": 162878857182,
+      "python": "3.12",
+      "first_line": "notice",
+      "first_target": "experiments/architecture_quality/test_000_trial_experiment.py::test_payment_matches_receipt",
+      "same_target_in_full_log": true
+    },
+    {
+      "run": 52633928558,
+      "job": 162878889444,
+      "python": "3.11",
+      "first_line": "summary",
+      "first_target": "tests/test_000_trial_unit.py::test_invoice_total_matches_lines",
+      "same_target_in_full_log": true
+    },
+    {
+      "run": 52633928558,
+      "job": 162878889951,
+      "python": "3.12",
+      "first_line": "summary",
+      "first_target": "experiments/architecture_quality/test_000_trial_experiment.py::test_payment_matches_receipt",
+      "same_target_in_full_log": true
+    }
+  ]
+}

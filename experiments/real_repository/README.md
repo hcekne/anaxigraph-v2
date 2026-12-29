@@ -576,6 +576,41 @@ supporting paths and capture notes. Custom collection, inherited tests and alias
 can change what pytest actually runs. Keep the full project and consumer checks.
 See the [paired trials and limitations](../../docs/verification-plan.md#what-if-the-developer-has-already-edited-a-test).
 
+## Can I reproduce a failed pytest job locally?
+
+Use [failed_checks.py](failed_checks.py) from V2. Give it a clean checkout of the
+failing commit and the **job** number from GitHub Actions. For example, while
+the [job log](https://github.com/hcekne/anaxigraph-v2/actions/runs/42958526171/job/130319288562)
+is available, run this from V2 with a signed-in `gh` CLI.
+
+```bash
+out=$(mktemp -d)
+git clone -q --no-checkout --local . "$out/failed"
+git -C "$out/failed" checkout -q --detach 6dbd18521
+uv run python -m experiments.real_repository.failed_checks "$out/failed" \
+  --github hcekne/anaxigraph-v2 130319288562
+```
+
+To replay saved evidence, replace the last line with
+`--local /path/to/job.json /path/to/job.log`. Supply the job metadata and raw
+timestamped log for that job. Keep them outside the checkout. A partial log with
+in-progress metadata gives a preview. A completed job must have failed.
+
+Review the output before running anything in the failing project's own environment.
+`cases_pytest` suggests functions with all parameter cases. `files_pytest` covers
+the other cases in those files and can help diagnose a collection error.
+The reader recognizes V2's early notice and the pytest short summary. It checks
+the job times, one logged Git checkout hash and the local revision. Logs can
+contain misleading output, and two simultaneous jobs can use the same source.
+These checks cannot authenticate a supplied log or reproduce the runner environment.
+
+The experiment requires the `git log -1 --format=%H` line and its result, a log
+of at most 16 MB, conventional paths relative to the repository root and the
+same pytest naming conventions as the edited-test experiment. Inspect the job
+directly for other formats, missing commands, unmatched reports or a different
+revision such as a merge commit. Keep all consumer and delivery checks.
+See the [replays and costs](../../docs/verification-plan.md#can-we-reproduce-the-failure-locally).
+
 ## Can earlier commits suggest a test?
 
 If you know which source files you intend to change, add their current paths to the

@@ -57,7 +57,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    exposed five planted errors within 25 seconds on both runners.
    [Early pytest notices](verification-plan.md#when-can-someone-name-the-failing-test)
    named two failing tests 94 and 190 seconds before the final reports.
-   Measure how soon a developer can reproduce a failure, the edits to fix it
+   [Replaying failed jobs](verification-plan.md#can-we-reproduce-the-failure-locally)
+   reproduced three failures locally. A fourth passed on unchanged code.
+   Measure how soon a developer can use the result, the edits to fix the problem
    and the extra checks run after a single error.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
    simulation to a separate job. Running the suites together on each existing runner

@@ -741,6 +741,47 @@ untouched consumer in the same file failed only in the wider run. Keep the propo
 in experiments. Try it during actual edits, measure time to the first useful failure
 and through repair, and keep the full CI obligations.
 
+### Can we reproduce the failure locally?
+
+We used [the first failed job](evidence/failed-checks.json) from each of the
+11 failed first attempts in the 100-push review. The [experiment](../experiments/real_repository/README.md#can-i-reproduce-a-failed-pytest-job-locally)
+matched four pytest functions to their definitions at the failing commit.
+It offered no pytest command for the five source budget failures, one formatting
+failure or one coverage database error. Reading the jobs from GitHub gave the
+same answers as the saved logs, including the run and attempt numbers.
+
+We ran each function and its whole file twice, reversing order, in local clones
+with Python 3.11 and the locked development dependencies. We repeated both
+commands after each reviewed repair. The table counts cases per run on the
+original commit. The last column compares local times for the two orders.
+
+| Reported failure | Function cases | File cases | Same failing cases | Seconds saved by function |
+| --- | ---: | ---: | ---: | ---: |
+| Missing resource policy in a saved scenario | 4 | 27 | 4 | 4.62, 4.46 |
+| Missing directory argument | 1 | 7 | 1 | 4.78, 4.27 |
+| Dependency across a component boundary | 67 | 72 | 1 | 1.26, 2.58 |
+| Process memory limit | 1 | 11 | 0 | 3.43, 2.56 |
+
+The first three reproduced the CI failure names and reasons. Both commands
+passed after each repair. The fourth job passed on retry in CI and passed
+locally on unchanged source. The 28 local runs include that unresolved case.
+They exclude CI instrumentation and environment setup.
+
+For the three reproduced problems the shorter checks saved a median 4.36 seconds
+before repair and 4.03 seconds afterwards. Generating both commands across all
+11 jobs took a median 0.55 seconds locally or 2.28 seconds including GitHub.
+If the developer already knew the file, adding the measured GitHub lookup cost
+to the function run still came out ahead on five of six comparisons before repair.
+
+We also cut the [eight trial logs](#when-can-someone-name-the-failing-test)
+at the first recognized name. Each prefix produced the same command as the
+complete log. This was an offline replay. We have yet to measure arrival during
+a live job or how quickly a developer can fix the problem.
+
+**Keep the command in experiments.** A [separate fixture](../experiments/real_repository/test_failed_checks.py)
+fails in a second function unseen in the supplied report. Run the wider checks
+even when the reported example passes. A local pass alone cannot explain a retry.
+
 ### Can earlier edits point to a useful first test?
 
 **History helped find where to add a regression test. We have little evidence it would
