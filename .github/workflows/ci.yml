@@ -31,6 +31,7 @@ jobs:
           python -m pip install uv
           uv sync --locked --extra dev --python ${{ matrix.python }}
       - name: Check style, types, source budget and JavaScript
+        id: static
         run: |
           uv run ruff check src tests scripts experiments
           uv run ruff format --check src tests scripts experiments
@@ -44,6 +45,8 @@ jobs:
       - name: Run unit and experiment suites
         id: suites
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          QUALIFY_DRIFT: ${{ matrix.python == '3.12' && steps.static.outcome == 'success' }}
         run: |
           set -eo pipefail
           report() {
@@ -70,7 +73,6 @@ jobs:
             uv run anaxigraph record-tests --suite unit --scope src tests scripts experiments \
               --coverage "${RUNNER_TEMP}/unit.coverage" --reads "$ANAXIGRAPH_READS" \
               --junit "${RUNNER_TEMP}/unit.xml"
-            echo 'recorded=true' >> "$GITHUB_OUTPUT"
           ) &
           unit_pid=$!
           (
@@ -80,10 +82,24 @@ jobs:
           ) &
           experiments_pid=$!
 
-          # Wait for both reports even if one suite fails.
+          # Reuse the experiment slot while the unit recording finishes.
           failed=0
-          wait "$unit_pid" || failed=1
           wait "$experiments_pid" || failed=1
+          if (( failed == 0 )) && [[ "$QUALIFY_DRIFT" == true ]]; then
+            echo 'drift_started=true' >> "$GITHUB_OUTPUT"
+            drift_status=0
+            uv run python -m experiments.drift.campaign qualify \
+              --state "${RUNNER_TEMP}/drift-qualification" \
+              2>&1 | sed -u 's/^/[drift] /' || drift_status=$?
+            report drift "$drift_status"
+            if (( drift_status != 0 )); then failed=1; fi
+          fi
+          # Retain successful unit evidence even if another check failed.
+          if wait "$unit_pid"; then
+            echo 'recorded=true' >> "$GITHUB_OUTPUT"
+          else
+            failed=1
+          fi
           exit "$failed"
       - name: Retain source-bound unit-test evidence
         if: ${{ !cancelled() && steps.suites.outputs.recorded == 'true' }}
@@ -93,14 +109,8 @@ jobs:
           path: .anaxigraph-v2/test-records/unit.json
           include-hidden-files: true
           if-no-files-found: error
-      - name: Qualify sequential drift behavior and verification selection
-        id: drift
-        if: matrix.python == '3.12'
-        run: |
-          uv run python -m experiments.drift.campaign qualify \
-            --state "${RUNNER_TEMP}/drift-qualification"
       - name: Retain drift qualification evidence
-        if: always() && matrix.python == '3.12' && steps.drift.outcome != 'skipped'
+        if: always() && steps.suites.outputs.drift_started == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: drift-qualification

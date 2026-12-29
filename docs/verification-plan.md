@@ -127,6 +127,48 @@ escape or competition for the machine outweighs the gain. The serial workflow is
 [first main push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52578327340)
 with the change took 393 seconds to the last job and used 686 runner seconds.
 
+### Starting drift checks during the unit run
+
+Python 3.12 finished last in [seven main pushes](evidence/drift-overlap.json) with
+concurrent suites. The median wait was 365 seconds, with 545 runner seconds across both
+jobs. The 26-stage simulation added a median 79 seconds after both suites finished.
+The experiment suite typically finished well before the unit recording. Could the
+simulation use that time on the same machine?
+
+Two Python 3.12 runners each tried both schedules on one checkout and installation.
+One started with the original schedule and the other with the proposed change. We
+measured from the start of testing until both suites, the recording and the simulation
+finished. The clock excludes setup, uploads, packaging and the other Python job.
+
+The [initial comparison](https://github.com/hcekne/anaxigraph-v2/actions/runs/52591437491)
+failed on both runners. We had asked for identical elapsed times at every stage.
+The retained reports differed only in those 26 durations per pair. We set those results
+aside. The [new comparison](https://github.com/hcekne/anaxigraph-v2/actions/runs/52593271856)
+checks that each stage duration is positive and fits within the measured run, then
+compares everything else in the drift report.
+
+| First schedule on runner | Wait for both suites | Start after experiments | Time saved |
+| --- | ---: | ---: | ---: |
+| Wait for both | 356.94 s | 263.91 s | 93.03 s |
+| Start after experiments | 283.03 s | 224.57 s | 58.46 s |
+
+Both pairs on `17dc87d` agreed on all 1,163 unit and 564 experiment test identities,
+nine fields in each verified unit record and all 26 stages. Sharing the machine added
+15.7 seconds to the unit recording on the second runner. It still finished sooner
+overall because most of the simulation ran at the same time.
+
+In the [failure trial](https://github.com/hcekne/anaxigraph-v2/actions/runs/52593601440)
+we omitted every required check in the final simulation stage. GitHub reported the failure
+after 210 seconds. The unit record finished at 260 seconds. Both reports were retained
+and packaging was skipped. [Local shell tests](../experiments/real_repository/test_suite_overlap.py)
+also cover failing experiments and errors starting, running and saving the unit suite.
+
+**Decision.** Start the sequential simulation on 3.12 once static checks and experiments
+pass. Keep the unit recording isolated and wait for every started check. A unit failure
+can now coincide with a running simulation. Keep both results for diagnosis. Track full
+waits and runner cost on subsequent pushes. Revert to the schedule at `17dc87d` if
+checks diverge, a failure escapes or the slower runner outweighs the gain.
+
 ### How quickly do developers see mistakes?
 
 The [100-push review and trials](evidence/early-feedback-2026-12-29.json) found 89 first
@@ -503,10 +545,17 @@ All [eleven failure cases](evidence/first-pipeline.json) stopped before the arti
 upload. Two initial attempts stopped at lint because of fixture formatting. After
 correcting those fixtures, we verified the intended packaging and version failures.
 
-**Decision.** Keep this in experiments. The local runs exercised the generated shell.
-They did not exercise GitHub checkout, Python setup, artifact upload, required branch
-checks or a deployment. Try a hosted repository and a second project with two consumers
-of one schema. Confirm required runtime versions and triggers before adopting a patch.
+The identical workflow then ran on a temporary branch containing only the invoice
+project. The [passing push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52592407344)
+took 19 seconds from run creation to job completion. The downloaded archive matched
+GitHub's digest and contained one wheel. Its SHA-256 matched the runner's value before
+and after the installed command ran. Changing only the expected invoice total from 5 to 6
+[failed the job](https://github.com/hcekne/anaxigraph-v2/actions/runs/52592534489) in
+20 seconds. GitHub skipped the build, installation and upload. No artifact was retained.
+
+**Decision.** Keep this in experiments. The hosted trial covers a push to one tiny
+project. Required branch checks, pull requests and deployment remain untested.
+Try two consumers of one schema. Confirm runtime versions and triggers before adoption.
 
 ## Decide whether the sidekick helps
 

@@ -1,7 +1,6 @@
 {
   "date": "2026-12-29",
   "environment": "Local Linux, Python 3.12.15, uv 0.13.5, Bash with -eo pipefail, disposable clones of the invoice-demo fixture",
-  "hosted": false,
   "published": false,
   "inputs": {
     "pyproject.toml": "fbf6d537b0e421bf249da312ea20b08025646a4346b06fa356954c81c9ca707c",
@@ -85,5 +84,44 @@
   ],
   "initial_setup_errors": [
     "bad-build and stale-cli first failed lint. Corrected fixture formatting and reran both through their intended steps."
-  ]
+  ],
+  "hosted": {
+    "environment": "GitHub Actions, ubuntu-latest, Python 3.12, uv 0.13.5, push to a temporary invoice-demo branch",
+    "workflow_source": "17dc87dc2e60d106610a2cd9f059e10689bef5fd",
+    "clock": "Run creation to job completion on attempt 1",
+    "positive": {
+      "run": 52592407344,
+      "revision": "77bdfde2a4969a8a21b26f841106d19a7654ccda",
+      "wait_seconds": 19.0,
+      "conclusion": "success",
+      "shell_and_upload": {
+        "Install locked dependencies": "success",
+        "Check Python code": "success",
+        "Run all configured tests": "success",
+        "Build one wheel": "success",
+        "Exercise the installed wheel outside the checkout": "success",
+        "Retain the tested wheel": "success"
+      },
+      "artifacts": 1,
+      "wheel": "invoice_demo-0.1.0-py3-none-any.whl",
+      "sha256": "25ce31df1633f328f29d1362e008e42ef0c7d13674b372e47337f12a8ae2351f",
+      "archive_sha256": "338e914ed1a3ff395864294f5638962371d4df39ec253a91d425b28dae21304b"
+    },
+    "fault": "Expect 6 for 8 minus 3. The only invoice test fails with 5 == 6.",
+    "negative": {
+      "run": 52592534489,
+      "revision": "d2e39da129946765ebac3bee2a87890893b991e4",
+      "wait_seconds": 20.0,
+      "conclusion": "failure",
+      "shell_and_upload": {
+        "Install locked dependencies": "success",
+        "Check Python code": "success",
+        "Run all configured tests": "failure",
+        "Build one wheel": "skipped",
+        "Exercise the installed wheel outside the checkout": "skipped",
+        "Retain the tested wheel": "skipped"
+      },
+      "artifacts": 0
+    }
+  }
 }

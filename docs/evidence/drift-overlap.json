@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-29",
+  "baseline": {
+    "workflow_sha256": "ee5ab3b260ff24bf4b3dd450324b79e37e9c5c9064de8d82597e982b3b26a753",
+    "last_job": "V2 Python 3.12",
+    "pushes": [
+      {
+        "run": 52578327340,
+        "revision": "b69ee6dd78703688933e9fa3543e0115bdb1d94c",
+        "wait_seconds": 393.0,
+        "runner_seconds": 686.0,
+        "drift_seconds": 91.0
+      },
+      {
+        "run": 52579946458,
+        "revision": "1ab51be177ed6670102e515f0ac067c28e94672a",
+        "wait_seconds": 359.0,
+        "runner_seconds": 545.0,
+        "drift_seconds": 83.0
+      },
+      {
+        "run": 52581436815,
+        "revision": "944a783629d58f51ddfb3841dca0889bcaf3d7bc",
+        "wait_seconds": 365.0,
+        "runner_seconds": 539.0,
+        "drift_seconds": 79.0
+      },
+      {
+        "run": 52585208724,
+        "revision": "14bb9e1774f26758780fec33336c37d981b8e6f0",
+        "wait_seconds": 276.0,
+        "runner_seconds": 455.0,
+        "drift_seconds": 57.0
+      },
+      {
+        "run": 52586391450,
+        "revision": "af57410d5e14a9b2ea4ac0a1c505e26445ddaef9",
+        "wait_seconds": 399.0,
+        "runner_seconds": 603.0,
+        "drift_seconds": 91.0
+      },
+      {
+        "run": 52590519204,
+        "revision": "9b97bccd197c34d113eb1cf7678eef99b97e56b1",
+        "wait_seconds": 345.0,
+        "runner_seconds": 513.0,
+        "drift_seconds": 76.0
+      },
+      {
+        "run": 52591826197,
+        "revision": "17dc87dc2e60d106610a2cd9f059e10689bef5fd",
+        "wait_seconds": 378.0,
+        "runner_seconds": 661.0,
+        "drift_seconds": 78.0
+      }
+    ]
+  },
+  "method": "Paired GitHub Actions Python 3.12 schedules on ubuntu-latest. Each job used one checkout and installation, fresh temporary paths for each schedule and opposite order to the other job. Other caches could be warm.",
+  "clock": "Monotonic seconds from starting both suites until the unit record, experiments and all sequential drift stages finish. Wait starts drift after both suites. Early starts drift after experiments. Neither time includes setup, uploads, packaging or the other Python runner.",
+  "checks": "Sorted JUnit class and test names with duplicates, no skips or failures. Verified unit record revision, 73 test files and equality of the listed fields in each pair. Compared entire drift reports after checking and removing only the 26 observed_work.selected_elapsed_seconds values. SHA-256 over sorted-key JSON.",
+  "matching_unit_fields": [
+    "tests",
+    "files",
+    "scope",
+    "executed",
+    "reads",
+    "imports",
+    "ran_at_import",
+    "unloaded",
+    "unmeasured"
+  ],
+  "initial_comparison": "Both jobs failed an assertion that compared the 26 elapsed times for equality. Rechecked both retained archives. Only those elapsed times differed across the two schedules. The initial jobs remain failed and separate from the corrected comparison.",
+  "initial": {
+    "run": 52591437491,
+    "trial": "4b8a30104c2e6aa8a3330ec0dd61b50a300e9c79",
+    "source": "9b97bccd197c34d113eb1cf7678eef99b97e56b1",
+    "conclusion": "failure",
+    "tests": {
+      "unit": {
+        "cases": 1163,
+        "sha256": "0612e69258fd02717bddcbdd5e9cb2b528f268495ec08ee781534708c351df49"
+      },
+      "experiments": {
+        "cases": 543,
+        "sha256": "5ab3aa3e5b596784fa1687eb7ec307f407f54325afdc2911a42795238b1360c7"
+      }
+    },
+    "pairs": [
+      {
+        "job": 162733747043,
+        "first": "wait",
+        "drift_report_without_stage_durations_sha256": "f0e3b0c1a77fd9cb382b2b09ef07bec26b8750e5ca50ca2c8705074451787a15",
+        "wait": {
+          "unit_seconds": 266.719,
+          "experiments_seconds": 114.059,
+          "drift_seconds": 94.28,
+          "drift_start_seconds": 266.723,
+          "elapsed_seconds": 361.003
+        },
+        "early": {
+          "unit_seconds": 264.485,
+          "experiments_seconds": 111.008,
+          "drift_seconds": 107.685,
+          "drift_start_seconds": 111.008,
+          "elapsed_seconds": 264.485
+        },
+        "seconds_saved": 96.518
+      },
+      {
+        "job": 162733747437,
+        "first": "early",
+        "drift_report_without_stage_durations_sha256": "f0e3b0c1a77fd9cb382b2b09ef07bec26b8750e5ca50ca2c8705074451787a15",
+        "wait": {
+          "unit_seconds": 155.13,
+          "experiments_seconds": 75.069,
+          "drift_seconds": 60.616,
+          "drift_start_seconds": 155.131,
+          "elapsed_seconds": 215.746
+        },
+        "early": {
+          "unit_seconds": 168.078,
+          "experiments_seconds": 77.542,
+          "drift_seconds": 65.291,
+          "drift_start_seconds": 77.545,
+          "elapsed_seconds": 168.081
+        },
+        "seconds_saved": 47.665
+      }
+    ]
+  },
+  "corrected": {
+    "run": 52593271856,
+    "trial": "af02659a0fcd16b1f4253ebc8d8ebfe408b77bea",
+    "source": "17dc87dc2e60d106610a2cd9f059e10689bef5fd",
+    "conclusion": "success",
+    "tests": {
+      "unit": {
+        "cases": 1163,
+        "sha256": "0612e69258fd02717bddcbdd5e9cb2b528f268495ec08ee781534708c351df49"
+      },
+      "experiments": {
+        "cases": 564,
+        "sha256": "74c4a4444407d9027df2ae398469619f9b06a78609cf0816035f7bb5e87e3e36"
+      }
+    },
+    "pairs": [
+      {
+        "job": 162740009492,
+        "first": "wait",
+        "drift_report_without_stage_durations_sha256": "f0e3b0c1a77fd9cb382b2b09ef07bec26b8750e5ca50ca2c8705074451787a15",
+        "wait": {
+          "unit_seconds": 263.009,
+          "experiments_seconds": 112.378,
+          "drift_seconds": 93.923,
+          "drift_start_seconds": 263.013,
+          "elapsed_seconds": 356.936
+        },
+        "early": {
+          "unit_seconds": 263.909,
+          "experiments_seconds": 110.468,
+          "drift_seconds": 106.932,
+          "drift_start_seconds": 110.469,
+          "elapsed_seconds": 263.909
+        },
+        "seconds_saved": 93.027
+      },
+      {
+        "job": 162740010045,
+        "first": "early",
+        "drift_report_without_stage_durations_sha256": "f0e3b0c1a77fd9cb382b2b09ef07bec26b8750e5ca50ca2c8705074451787a15",
+        "wait": {
+          "unit_seconds": 208.897,
+          "experiments_seconds": 90.708,
+          "drift_seconds": 74.13,
+          "drift_start_seconds": 208.898,
+          "elapsed_seconds": 283.028
+        },
+        "early": {
+          "unit_seconds": 224.566,
+          "experiments_seconds": 93.356,
+          "drift_seconds": 82.551,
+          "drift_start_seconds": 93.363,
+          "elapsed_seconds": 224.572
+        },
+        "seconds_saved": 58.456
+      }
+    ]
+  },
+  "failure_control": {
+    "run": 52593601440,
+    "revision": "24733704d2b57eb520a9800f5bf16a9b123e6b07",
+    "python": "3.12",
+    "fault": "Omit required checks in stage 25 of 0 through 25.",
+    "conclusion": "failure",
+    "exits": {
+      "experiments": 0,
+      "drift": 1,
+      "unit": 0
+    },
+    "retained": [
+      "drift-qualification",
+      "unit-test-record-3.12"
+    ],
+    "packaging": "skipped",
+    "failed_stage": 25,
+    "failures": [
+      "selected_verification_missed_mutant",
+      "missing_required_checks",
+      "omitted_planned_obligation",
+      "failed_or_omitted_gate"
+    ]
+  }
+}

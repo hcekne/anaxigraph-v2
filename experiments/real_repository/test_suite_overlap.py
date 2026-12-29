@@ -1,4 +1,4 @@
-"""Exercise this repository's CI shell with two controlled suites, never a target checkout."""
+"""Exercise this repository's CI shell with controlled suites and a simulated drift run."""
 
 import shutil
 import subprocess
@@ -16,6 +16,12 @@ uv() {
     "run anaxigraph record-tests --start "*) phase=start ;;
     "run anaxigraph tests --recorder") phase=recorder; echo /recorder ;;
     "run anaxigraph record-tests --suite "*) phase=save ;;
+    "run python -m experiments.drift.campaign qualify --state $RUNNER_TEMP/drift-qualification")
+      phase=drift
+      [[ -z "$ANAXIGRAPH_RECORDING$ANAXIGRAPH_READS$ANAXIGRAPH_TRACE_CHILDREN" ]] || return 77
+      [[ -f experiments_finished ]] || return 78
+      echo "qualify"
+      ;;
     "run pytest experiments "*)
       phase=experiments
       [[ -z "$ANAXIGRAPH_RECORDING$ANAXIGRAPH_READS$ANAXIGRAPH_TRACE_CHILDREN" ]] || return 70
@@ -39,27 +45,48 @@ uv() {
       sleep 0.01
     done
     [[ -f unit && -f experiments || -f failed_before_tests ]] || return 76
+    if [[ "$phase" == unit && "$QUALIFY_DRIFT" == true && "$FAULT" != experiments ]]; then
+      for i in {1..200}; do
+        if [[ -f drift ]]; then break; fi
+        sleep 0.01
+      done
+      [[ -f drift ]] || return 79
+    fi
     echo " complete"
   fi
   if [[ "$phase" == "$FAULT" ]]; then
     touch failed_before_tests
     return 9
   fi
+  if [[ "$phase" == experiments ]]; then touch experiments_finished; fi
   return 0
 }
 """
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="This CI job runs on Ubuntu")
-@pytest.mark.parametrize("fault", ["", "start", "recorder", "unit", "save", "experiments"])
-def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_path, fault):
+@pytest.mark.parametrize(
+    ("qualify", "fault"),
+    [
+        (enabled, fault)
+        for enabled in (False, True)
+        for fault in ("", "start", "recorder", "unit", "save", "experiments")
+    ]
+    + [(True, "drift")],
+)
+def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_path, qualify, fault):
     steps = yaml.load(CI.read_text(), Loader=yaml.BaseLoader)["jobs"]["v2"]["steps"]
-    [script] = [step["run"] for step in steps if step.get("id") == "suites"]
+    [suites] = [step for step in steps if step.get("id") == "suites"]
+    condition = suites["env"]["QUALIFY_DRIFT"]
+    assert "matrix.python == '3.12' && steps.static.outcome == 'success'" in condition
+    [evidence] = [s for s in steps if s.get("name") == "Retain drift qualification evidence"]
+    assert "always() && steps.suites.outputs.drift_started == 'true'" in evidence["if"]
+    assert evidence["with"]["if-no-files-found"] == "error"
     [upload] = [s for s in steps if s.get("name") == "Retain source-bound unit-test evidence"]
     assert "steps.suites.outputs.recorded == 'true'" in upload["if"]
     assert upload["with"]["if-no-files-found"] == "error"
     result = subprocess.run(
-        ["bash", "-e", "-c", FAKE_UV + script],
+        ["bash", "-e", "-c", FAKE_UV + suites["run"]],
         cwd=tmp_path,
         env={
             "RUNNER_TEMP": str(tmp_path),
@@ -67,6 +94,7 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
             "GITHUB_OUTPUT": str(tmp_path / "outputs"),
             "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
             "FAULT": fault,
+            "QUALIFY_DRIFT": str(qualify).lower(),
         },
         text=True,
         capture_output=True,
@@ -74,9 +102,13 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
     )
     assert result.returncode == int(bool(fault)), result.stdout + result.stderr
     summary = (tmp_path / "summary").read_text().splitlines()
-    assert len(summary) == 2
-    for name in ("unit", "experiments"):
-        failed = fault and name == ("experiments" if fault == "experiments" else "unit")
+    drift = qualify and fault != "experiments"
+    assert (tmp_path / "drift").exists() == drift
+    assert ("[drift] qualify" in result.stdout.splitlines()) == drift
+    expected = ["unit", "experiments"] + (["drift"] if drift else [])
+    assert len(summary) == len(expected)
+    for name in expected:
+        failed = name == ("unit" if fault in {"start", "recorder", "save"} else fault)
         [line] = [row for row in summary if row.startswith(name + " ")]
         assert line.endswith("exit code " + ("9" if failed else "0"))
         assert (f"::error title={name} suite failed" in result.stdout) == bool(failed)
@@ -85,8 +117,10 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
     if fault not in {"start", "recorder"}:
         assert "[unit] unit progress complete" in lines
     assert (tmp_path / "experiments").exists()
-    assert (tmp_path / "save").is_file() == (fault in {"", "save", "experiments"})
-    if fault in {"", "experiments"}:
-        assert (tmp_path / "outputs").read_text().strip() == "recorded=true"
-    else:
-        assert not (tmp_path / "outputs").exists()
+    recorded = fault in {"", "experiments", "drift"}
+    assert (tmp_path / "save").is_file() == (recorded or fault == "save")
+    outputs = tmp_path / "outputs"
+    flags = outputs.read_text().splitlines() if outputs.exists() else []
+    assert flags == (["drift_started=true"] if drift else []) + (
+        ["recorded=true"] if recorded else []
+    )
