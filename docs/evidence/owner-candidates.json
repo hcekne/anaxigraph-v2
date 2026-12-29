@@ -1,0 +1,1147 @@
+{
+  "through": "be313d8ad4cd8aecaa393098db340d34a05da4ca",
+  "command": "uv run python -m experiments.real_repository.owner_candidates . src/anaxigraph --through be313d8 --count 60",
+  "method": "Rank on each parent against the subject of the following first-parent commit. Labels are its modified existing Python paths under src/anaxigraph, including test-prefixed files. Any one match counts. Gains and losses are relative to the current brief at the same cutoff.",
+  "variants": {
+    "brief": "Current product ranker and owner filter",
+    "any_import": "Also allow test-like modules with a resolved import from a non-test module",
+    "library": "Limit that exception to test_*.py outside tests and __tests__ without test definitions recognized by the first-check experiment",
+    "search": "BM25 over paths and text of modules without a test role",
+    "library_search": "Same BM25, adding the same files as library"
+  },
+  "groups": {
+    "titles": {
+      "changes": 60,
+      "results": {
+        "brief": {
+          "first": {
+            "hits": 5,
+            "gained": 0,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 17,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "any_import": {
+          "first": {
+            "hits": 14,
+            "gained": 9,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 28,
+            "gained": 13,
+            "lost": 2
+          }
+        },
+        "library": {
+          "first": {
+            "hits": 14,
+            "gained": 9,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 30,
+            "gained": 13,
+            "lost": 0
+          }
+        },
+        "search": {
+          "first": {
+            "hits": 6,
+            "gained": 3,
+            "lost": 2
+          },
+          "within_three": {
+            "hits": 20,
+            "gained": 8,
+            "lost": 5
+          }
+        },
+        "library_search": {
+          "first": {
+            "hits": 13,
+            "gained": 10,
+            "lost": 2
+          },
+          "within_three": {
+            "hits": 29,
+            "gained": 17,
+            "lost": 5
+          }
+        }
+      }
+    },
+    "named": {
+      "changes": 21,
+      "results": {
+        "brief": {
+          "first": {
+            "hits": 0,
+            "gained": 0,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 3,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "any_import": {
+          "first": {
+            "hits": 9,
+            "gained": 9,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 16,
+            "gained": 13,
+            "lost": 0
+          }
+        },
+        "library": {
+          "first": {
+            "hits": 9,
+            "gained": 9,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 16,
+            "gained": 13,
+            "lost": 0
+          }
+        },
+        "search": {
+          "first": {
+            "hits": 1,
+            "gained": 1,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 5,
+            "gained": 2,
+            "lost": 0
+          }
+        },
+        "library_search": {
+          "first": {
+            "hits": 8,
+            "gained": 8,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 14,
+            "gained": 11,
+            "lost": 0
+          }
+        }
+      }
+    },
+    "other": {
+      "changes": 39,
+      "results": {
+        "brief": {
+          "first": {
+            "hits": 5,
+            "gained": 0,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 14,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "any_import": {
+          "first": {
+            "hits": 5,
+            "gained": 0,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 12,
+            "gained": 0,
+            "lost": 2
+          }
+        },
+        "library": {
+          "first": {
+            "hits": 5,
+            "gained": 0,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 14,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "search": {
+          "first": {
+            "hits": 5,
+            "gained": 2,
+            "lost": 2
+          },
+          "within_three": {
+            "hits": 15,
+            "gained": 6,
+            "lost": 5
+          }
+        },
+        "library_search": {
+          "first": {
+            "hits": 5,
+            "gained": 2,
+            "lost": 2
+          },
+          "within_three": {
+            "hits": 15,
+            "gained": 6,
+            "lost": 5
+          }
+        }
+      }
+    },
+    "prepared": {
+      "changes": 16,
+      "results": {
+        "brief": {
+          "first": {
+            "hits": 3,
+            "gained": 0,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 6,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "any_import": {
+          "first": {
+            "hits": 3,
+            "gained": 1,
+            "lost": 1
+          },
+          "within_three": {
+            "hits": 7,
+            "gained": 1,
+            "lost": 0
+          }
+        },
+        "library": {
+          "first": {
+            "hits": 4,
+            "gained": 1,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 8,
+            "gained": 2,
+            "lost": 0
+          }
+        },
+        "search": {
+          "first": {
+            "hits": 4,
+            "gained": 1,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 6,
+            "gained": 0,
+            "lost": 0
+          }
+        },
+        "library_search": {
+          "first": {
+            "hits": 5,
+            "gained": 2,
+            "lost": 0
+          },
+          "within_three": {
+            "hits": 8,
+            "gained": 2,
+            "lost": 0
+          }
+        }
+      }
+    }
+  },
+  "strata": "Named means at least one target has basename test_*.py. Other means none do.",
+  "columns": [
+    "revision_prefix",
+    "brief",
+    "any_import",
+    "library",
+    "search",
+    "library_search"
+  ],
+  "values": "Rank of the first eligible edit in the first three results. Null means no hit.",
+  "titles": [
+    [
+      "feafc3a2c1ba",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "a4a511a0539e",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "0d08800ae84b",
+      null,
+      2,
+      2,
+      null,
+      null
+    ],
+    [
+      "cef594c5b563",
+      null,
+      1,
+      1,
+      null,
+      1
+    ],
+    [
+      "9b97bccd197c",
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      "931cf7ae1e94",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "1115aba1a4b2",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "bdb0ed4557c6",
+      null,
+      1,
+      1,
+      null,
+      1
+    ],
+    [
+      "d7cbdb2f69dc",
+      null,
+      3,
+      3,
+      null,
+      1
+    ],
+    [
+      "f61366c860a6",
+      null,
+      3,
+      3,
+      null,
+      1
+    ],
+    [
+      "c6b0846ab680",
+      null,
+      3,
+      3,
+      null,
+      3
+    ],
+    [
+      "a777587f5a23",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "15225470f1a3",
+      2,
+      null,
+      3,
+      2,
+      2
+    ],
+    [
+      "6ba0f8c45e0f",
+      null,
+      1,
+      1,
+      null,
+      2
+    ],
+    [
+      "62598e7a188e",
+      null,
+      null,
+      null,
+      2,
+      2
+    ],
+    [
+      "ad4497edf6ed",
+      3,
+      null,
+      3,
+      null,
+      null
+    ],
+    [
+      "4f59124a3eb1",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "fd3aa32266b3",
+      null,
+      null,
+      null,
+      3,
+      3
+    ],
+    [
+      "f9c5be491b0b",
+      null,
+      null,
+      null,
+      2,
+      2
+    ],
+    [
+      "efb92981f0dd",
+      null,
+      null,
+      null,
+      3,
+      3
+    ],
+    [
+      "b4d4b82ebdb2",
+      2,
+      2,
+      2,
+      null,
+      null
+    ],
+    [
+      "cfdadf109113",
+      2,
+      1,
+      1,
+      2,
+      2
+    ],
+    [
+      "c2dcd2315c54",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "f0dc4cd261ba",
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    [
+      "5c8933df5086",
+      1,
+      1,
+      1,
+      3,
+      3
+    ],
+    [
+      "969a72020b56",
+      null,
+      1,
+      1,
+      null,
+      1
+    ],
+    [
+      "e6aa01a88f12",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "a58a5fec6d88",
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    [
+      "34e5ff038b40",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "187de1332de6",
+      2,
+      2,
+      2,
+      3,
+      3
+    ],
+    [
+      "d3f9c5ad1b57",
+      null,
+      3,
+      3,
+      null,
+      null
+    ],
+    [
+      "640f76f3ef74",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "a7fa7f0df314",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "6a25fe663c28",
+      null,
+      1,
+      1,
+      null,
+      null
+    ],
+    [
+      "988b42592da1",
+      2,
+      2,
+      2,
+      2,
+      3
+    ],
+    [
+      "6e6a0157c134",
+      null,
+      null,
+      null,
+      2,
+      2
+    ],
+    [
+      "21f8fc94ed28",
+      null,
+      1,
+      1,
+      null,
+      1
+    ],
+    [
+      "e7f494b48de5",
+      null,
+      1,
+      1,
+      null,
+      2
+    ],
+    [
+      "e4e059b22ed3",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "e2ae5224c058",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "b5ddb61f1257",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "26a86497681e",
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    [
+      "072e50cd665e",
+      null,
+      1,
+      1,
+      3,
+      1
+    ],
+    [
+      "746037a7219a",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "d75e1588de24",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "babebd859474",
+      3,
+      3,
+      3,
+      1,
+      1
+    ],
+    [
+      "efcd6ed6f951",
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      "8b8e6c033fdd",
+      2,
+      2,
+      2,
+      null,
+      null
+    ],
+    [
+      "a89ea3ac8419",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "21035f9e41f2",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "2192d542ce0a",
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      "adbe1c267486",
+      3,
+      3,
+      3,
+      null,
+      null
+    ],
+    [
+      "103f264619d0",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "f4609aa7ff99",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "856646b82a42",
+      null,
+      null,
+      null,
+      3,
+      3
+    ],
+    [
+      "c0f6522a1d96",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "7f9c688c6915",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "6918fa1a18b8",
+      null,
+      null,
+      null,
+      1,
+      1
+    ],
+    [
+      "35bb47c60f61",
+      3,
+      3,
+      3,
+      null,
+      null
+    ],
+    [
+      "90ba360850d8",
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "prepared_method": "Twenty prior coding tasks matched by task fingerprint and Git parent to the local prepared baseline. For these, score any modified existing Python, JS or TS file, including experiments and tests. Exclude four with no such modification. Five package revisions also occur in the title replay. The original and replayed briefs agreed on 20 first files and all top-three sets. The last two suggestions changed places once.",
+  "prepared": [
+    [
+      "be313d8ad4cd",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "275d83f1aa35",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "feafc3a2c1ba",
+      1,
+      2,
+      1,
+      1,
+      1
+    ],
+    [
+      "a4a511a0539e",
+      2,
+      3,
+      2,
+      3,
+      3
+    ],
+    [
+      "1d86a4baea9b",
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      "6bdc1ac5fdb0",
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      "96c4a73a78c7",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "ca058929d0a8",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "0d08800ae84b",
+      null,
+      1,
+      1,
+      null,
+      1
+    ],
+    [
+      "cef594c5b563",
+      null,
+      null,
+      3,
+      null,
+      3
+    ],
+    [
+      "0868980e1c59",
+      3,
+      3,
+      3,
+      1,
+      1
+    ],
+    [
+      "82b20b14321a",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "9b97bccd197c",
+      2,
+      3,
+      2,
+      3,
+      3
+    ],
+    [
+      "af57410d5e14",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "1ab51be177ed",
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    [
+      "c1bc58b87fc8",
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  ],
+  "tasks": [
+    {
+      "head": "be313d8ad4cd8aecaa393098db340d34a05da4ca",
+      "task": "Make the drift CI simulation reject a check that rewrites its own candidate, loses a result, or fails without proving it detected the planted fault. Keep separate observable checks for the working build, the broken copy, independent adapters and rollback. Measure repeated interpreter setup for the standard-library-only product.",
+      "targets": [
+        "experiments/drift/oracle.py",
+        "tests/test_drift_adversarial.py"
+      ],
+      "original": [
+        "experiments/feature_drift/runner.py",
+        "experiments/drift/fixture.py",
+        "experiments/feature_drift/metrics.py"
+      ]
+    },
+    {
+      "head": "275d83f1aa355dc3c9450eb185adcdfe7305216c",
+      "task": "Replay supplied CI timings against tracked Git inputs to show when reusing a prior passing run would hide a failure or count a result that was still running. Compare the full tree and reviewed subsets, report runner time, preserve later failures, and keep every required check.",
+      "targets": [
+        "experiments/real_repository/ci_timing.py"
+      ],
+      "original": [
+        "experiments/feature_drift/runner.py",
+        "experiments/feature_drift/metrics.py",
+        "experiments/owner_replay/replay.py"
+      ]
+    },
+    {
+      "head": "feafc3a2c1bab8fa15ba284101bc6142bd1b87b6",
+      "task": "Keep one workflow worker per checkout when applications start or resume concurrently. A rejected attempt must leave prior progress intact. Make interrupted work resumable after a final progress write or launch fails, preserving accepted analyses without duplicate provider calls.",
+      "targets": [
+        "src/anaxigraph/workflows/engine.py",
+        "tests/test_workflow_recovery.py"
+      ],
+      "original": [
+        "src/anaxigraph/workflows/engine.py",
+        "experiments/architecture_quality/run.py",
+        "experiments/feature_drift/runner.py"
+      ]
+    },
+    {
+      "head": "a4a511a0539e0d291d83e7c6a157fc97fe3be0ab",
+      "task": "Resume an interrupted local mapping workflow across V2 builds. Keep accepted work and complete pending work without duplicate provider calls for saved results. Make the portable export status accurate after a failed write and a later retry. Use disposable projects and synthetic providers only.",
+      "targets": [
+        "src/anaxigraph/workflows/engine.py",
+        "tests/test_workflow_recovery.py"
+      ],
+      "original": [
+        "experiments/architecture_quality/run.py",
+        "src/anaxigraph/workflows/engine.py",
+        "experiments/architecture_quality/discovery.py"
+      ]
+    },
+    {
+      "head": "1d86a4baea9bca06a0e2839ddbcafd6213f831b6",
+      "task": "Before retaining an invoice package test it with the consumer still in use as well as the proposed consumer. Pin a reviewed previous checkout and keep both sets of checks. Compare upgrades and rollback with real installed packages. Never publish or run project code while planning.",
+      "targets": [
+        "experiments/real_repository/ci_starter.py",
+        "experiments/real_repository/test_ci_starter.py"
+      ],
+      "original": [
+        "experiments/real_repository/ci_starter.py",
+        "experiments/architecture_quality/run.py",
+        "experiments/snow_rankings/run_build.py"
+      ]
+    },
+    {
+      "head": "6bdc1ac5fdb0c7f73b48416cc1972ce254b2ec36",
+      "task": "Propose an optional first Python pipeline for an explicitly identified separately packaged consumer. Run its locked tests against exactly the installed provider wheel before retaining it. Demonstrate a case where provider checks pass and a consumer would break, preserve every declared test, refuse other package layouts and do not deploy anything.",
+      "targets": [
+        "experiments/real_repository/ci_starter.py",
+        "experiments/real_repository/test_ci_starter.py"
+      ],
+      "original": [
+        "experiments/real_repository/ci_starter.py",
+        "experiments/architecture_quality/run.py",
+        "experiments/drift/oracle.py"
+      ]
+    },
+    {
+      "head": "96c4a73a78c7c495910135abe0c06d9ab9ad55d2",
+      "task": "Cut the wait for the frequently suggested test selection checks by recording the same clean shop run once per input mode. Give every case its own copy and exercise real recording for changed inputs. Preserve all cases and check that they still catch missed consumers.",
+      "targets": [
+        "tests/test_test_selection.py"
+      ],
+      "original": [
+        "experiments/feature_drift/runner.py",
+        "src/anaxigraph/application/selection.py",
+        "experiments/real_repository/reach_report.py"
+      ]
+    },
+    {
+      "head": "ca058929d0a836184ee611da5ccd11d0c9b2eb2a",
+      "task": "At the parent of each of 40 past edits, compare the first test in the brief and test-name search with prior commits changing the same source. Use only the requested task and known source paths. Never let the later fix or tests affect ranking and preserve all wider checks.",
+      "targets": [
+        "experiments/real_repository/first_check.py",
+        "experiments/real_repository/test_first_check.py"
+      ],
+      "original": [
+        "experiments/architecture_quality/run.py",
+        "experiments/architecture_quality/discovery.py",
+        "experiments/owner_replay/replay.py"
+      ]
+    },
+    {
+      "head": "0d08800ae84b639c8a48d14476bf4e591917f142",
+      "task": "Check whether a shared helper in a tests folder and a conftest module preserve their measured dynamic callers when a value or the helper changes. Cover cached reads and ensure static consumers still widen when execution is unknown. Preserve direct and import-time evidence with the full pytest campaign. Preserve independent checks for each planted fault, measure the cost of the extra cases and keep setup small.",
+      "targets": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "tests/test_test_roles.py"
+      ],
+      "original": [
+        "experiments/feature_drift/metrics.py",
+        "experiments/feature_drift/runner.py",
+        "src/anaxigraph/analysis/charter.py"
+      ]
+    },
+    {
+      "head": "cef594c5b563f64cb12a2e3e39ec63614291a9c1",
+      "task": "Preserve all recorded runtime consumers when a file named test_*.py or *_test.py supplies production behavior, including dynamic imports, direct edits and changes in an imported value. Reproduce the miss using verified pytest coverage and compare with a full run. Keep real tests, new tests and unmeasured fallback obligations.",
+      "targets": [
+        "src/anaxigraph/analysis/test_selection.py",
+        "tests/test_test_roles.py"
+      ],
+      "original": [
+        "experiments/feature_drift/metrics.py",
+        "experiments/feature_drift/runner.py",
+        "experiments/architecture_quality/run.py"
+      ]
+    },
+    {
+      "head": "0868980e1c59edab9bac618d1b3e87c7f2c356e5",
+      "task": "Generate a first workflow for one locked Python distribution with two components consuming a shared invoice schema. Prove each declared pytest root really ran a passing test, with one pytest invocation, including changes to the declared roots, missing, skipped or broken consumers and earlier single package cases. Preserve patch review, safe metadata handling, clean wheel checks and no release.",
+      "targets": [
+        "experiments/real_repository/ci_starter.py",
+        "experiments/real_repository/test_ci_starter.py"
+      ],
+      "original": [
+        "experiments/architecture_quality/run.py",
+        "experiments/feature_drift/runner.py",
+        "experiments/real_repository/ci_starter.py"
+      ]
+    },
+    {
+      "head": "82b20b14321a311a8a593fa8068cc2fffb204c89",
+      "task": "Compare starting all 26 sequential drift qualification stages after the experiment suite finishes, while the existing Python 3.12 unit recording is still running, against waiting for both suites. Preserve required checks, exact test identities, unit evidence, drift stages, failure handling and artifact gates. Use paired schedules with opposite orders and no release. Record hosted proof that a generated first pipeline retained exactly the tested package and blocked packaging on failure.",
+      "targets": [
+        "experiments/real_repository/test_suite_overlap.py"
+      ],
+      "original": [
+        "experiments/drift/fixture.py",
+        "experiments/architecture_quality/run.py",
+        "experiments/feature_drift/runner.py"
+      ]
+    },
+    {
+      "head": "17dc87dc2e60d106610a2cd9f059e10689bef5fd",
+      "task": "Propose a reviewable first GitHub Actions workflow for a single Python CLI project with declared pytest, build and uv lock inputs. Require explicit choices for the runtime and installed command. Exercise the actual new wheel, reject missing checks and leave existing workflows or edited files intact. Never run target code while preparing a proposal or configure a deployment.",
+      "targets": [],
+      "original": [
+        "experiments/architecture_quality/run.py",
+        "experiments/feature_drift/runner.py",
+        "experiments/snow_rankings/run_build.py"
+      ]
+    },
+    {
+      "head": "9b97bccd197c34d113eb1cf7678eef99b97e56b1",
+      "task": "Separate reading and checking worker settings from launching external providers. Compare valid workflows, failures, saving and retry effects before and after the move on disposable checkouts. Reproduce malformed provider and local profile inputs, then reject invalid worker shapes before any CLI launch without changing the model defaults, effort choices or portable identities.",
+      "targets": [
+        "src/anaxigraph/workflows/engine.py",
+        "src/anaxigraph/workflows/providers.py",
+        "tests/test_architecture_workflows.py",
+        "tests/test_http_mcp.py",
+        "tests/test_workflow_limits.py"
+      ],
+      "original": [
+        "experiments/architecture_quality/discovery.py",
+        "src/anaxigraph/workflows/engine.py",
+        "experiments/drift/fixture.py"
+      ]
+    },
+    {
+      "head": "af57410d5e14a9b2ea4ac0a1c505e26445ddaef9",
+      "task": "Check two unexplained passes from the 15 historical reversions. Protect the behavior of script indexing when binary contents replace source, and verify that invalid Pattern ratings cannot become review or decision requirements through submission and portable import. Do not lock internal copy strategies or narrow checks.",
+      "targets": [
+        "tests/test_indexing.py",
+        "tests/test_pattern_decisions.py"
+      ],
+      "original": [
+        "experiments/architecture_quality/discovery.py",
+        "src/anaxigraph/indexing/discovery.py",
+        "src/anaxigraph/interfaces/assets/app.js"
+      ]
+    },
+    {
+      "head": "14bb9e1774f26758780fec33336c37d981b8e6f0",
+      "task": "Given the exact line a developer plans to edit, use recorded pytest coverage for that line to recommend one fast behavior check and a wider file. Compare with file-level history and search on new single-line reversions from V2 history. Reject mismatched reports and never narrow required CI.",
+      "targets": [],
+      "original": [
+        "experiments/feature_drift/metrics.py",
+        "experiments/architecture_quality/discovery.py",
+        "experiments/architecture_quality/run.py"
+      ]
+    },
+    {
+      "head": "944a783629d58f51ddfb3841dca0889bcaf3d7bc",
+      "task": "Test recovery when a public package listing is stale after upload. Propose only bounded read-only retries before a single verification of exact downloaded archives and installed behavior. Rehearse with an isolated local package index and a real wheel, preserving failures without repeating publication.",
+      "targets": [],
+      "original": [
+        "experiments/architecture_quality/discovery.py",
+        "experiments/architecture_quality/run.py",
+        "experiments/real_repository/ci_proposal.py"
+      ]
+    },
+    {
+      "head": "1ab51be177ed6670102e515f0ac067c28e94672a",
+      "task": "Explain how long a multi-job delivery pipeline took to verify after a partial retry. Attribute previous work once, preserve the first failure, keep missing required results visible and identify time waiting between checks. Replay the two V2 release histories without uploading anything.",
+      "targets": [
+        "experiments/real_repository/ci_timing.py",
+        "experiments/real_repository/test_ci_timing.py"
+      ],
+      "original": [
+        "experiments/architecture_quality/discovery.py",
+        "src/anaxigraph/analysis/delivery.py",
+        "experiments/feature_drift/runner.py"
+      ]
+    },
+    {
+      "head": "b69ee6dd78703688933e9fa3543e0115bdb1d94c",
+      "task": "Reduce time to full CI by running the unit and experiment suites together within each job, isolating recorder state and pytest caches. Keep the earlier static feedback, both Python versions, drift qualification, builds, wheel exercises, valid reports and fail the workflow on either suite failure.",
+      "targets": [],
+      "original": [
+        "experiments/feature_drift/runner.py",
+        "experiments/feature_drift/report.py",
+        "experiments/feature_drift/metrics.py"
+      ]
+    },
+    {
+      "head": "c1bc58b87fc8aaa49ff961b3d93a2815d3e1f941",
+      "task": "Find a first test that actually catches a regression. Compare current preparation and simple test-name search with a candidate using tests observed to execute likely owners. Keep full verification unchanged and test on unseen requests with planted failures.",
+      "targets": [
+        "experiments/real_repository/replay_navigation.py"
+      ],
+      "original": [
+        "experiments/feature_drift/metrics.py",
+        "experiments/feature_drift/runner.py",
+        "experiments/architecture_quality/run.py"
+      ]
+    }
+  ],
+  "limits": "The narrower exception was developed after inspecting these results. Files often recur, titles can mention the solution, and pre-edit tasks came from one coding session. No human speed, successful fix or independent test coverage was measured."
+}

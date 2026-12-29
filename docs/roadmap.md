@@ -65,9 +65,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    failure was hard to interpret. [Knowing the line](verification-plan.md#does-knowing-the-line-help)
    caught one extra reversion in 15 tries. [Earlier edits](verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
    often pointed to one slow test file. [Reusing its initial setup](verification-plan.md#can-we-make-that-file-faster)
-   saved a median 9.7 seconds locally with the same 86 cases. Compare the brief,
-   search and the combined answer on fresh
-   tasks with people and coding agents. Show one public entry point, the behavior at risk,
+   saved a median 9.7 seconds locally with the same 86 cases.
+   [Including imported libraries with test filenames](verification-plan.md#can-an-owner-have-a-test-filename)
+   put an edited file in the top three on 13 more of 60 changes. Two files accounted for all the gains.
+   Compare the brief, search and the combined answer on fresh tasks in other packages
+   with people and coding agents. Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial) and
    [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests)

@@ -332,6 +332,45 @@ combined answer and 19 for name search. An edited file is only a clue to usefuln
   Keep a more complex ranking only if it beats simple search on fresh tasks without more
   incorrect answers. Ordering local checks leaves the full CI obligations intact.
 
+### Can an owner have a test filename?
+
+The application imports `test_selection.py` to decide which tests a change needs.
+The brief usually leaves it out of the suggested owners because its name looks
+like a test. An explicit filename or symbol can still bring it back.
+
+We [replayed 60 changes](evidence/owner-candidates.json) through `be313d8`.
+Each search saw the parent checkout and the next commit's subject. A hit meant
+an existing Python file in the shipped package that the commit then edited.
+We counted all such edits, including files with test names. The
+[experiment](../experiments/real_repository/README.md#can-an-owner-have-a-test-filename)
+also reranked 20 tasks recorded before editing. Sixteen changed an existing
+Python or script file, including experiments and tests. The other four had
+no eligible answer. All 20 original briefs agreed with the replay on the
+first file and the set of three. The last two suggestions traded places once.
+
+| Candidate rule | First of 60 | Within three of 60 | First of 16 tasks | Within three of 16 tasks |
+| --- | ---: | ---: | ---: | ---: |
+| Current brief | 5 | 17 | 3 | 6 |
+| Also allow any test file imported by ordinary code | 14 | 28 | 3 | 7 |
+| Limit that exception to likely libraries | 14 | 30 | 4 | 8 |
+| Keyword search | 6 | 20 | 4 | 6 |
+| Keyword search with the same likely libraries | 13 | 29 | 5 | 8 |
+
+An experiment imports a real test file for its sample answers. Allowing every
+import lost two previous top-three hits. Excluding test directories and files
+with recognised pytest definitions recovered both. The narrower rule gained
+13 hits on the 21 edits involving test-prefixed modules. Eleven gains came from
+`test_selection.py` and two from `test_record.py`. On the other 39 edits it
+matched the brief's 14 hits. Both gains on the earlier task requests came from
+`test_selection.py` and overlap the title replay.
+
+**Decision.** Keep this in experiments. With the same extra files, the brief
+beat keyword search on eight titles and lost on seven. Search put a useful
+file first on one more of the 16 requests. We developed the narrower rule on
+these examples. Try it next on other packages with different responsibilities,
+and check whether an agent reaches a useful failing test sooner. Keep potential
+test obligations, explicit requests and review scopes intact.
+
 ### First check results
 
 We [planted ten faults](../experiments/real_repository/first-check-cases.json) at `cab7960`.
@@ -524,6 +563,8 @@ now checks the exact reuse count and fails on any new provider call.
 earlier pushes its recorded time was a median 9.8 seconds on Python 3.11
 and 12.4 seconds on 3.12. Those times exclude pytest startup. The local
 speedup cannot predict how much sooner the entire pipeline will finish.
+The [first hosted run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52615815058)
+recorded 3.9 and 7.3 seconds respectively, with 1,186 unit tests on each version.
 
 ### When tests may be skipped
 

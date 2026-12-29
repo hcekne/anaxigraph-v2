@@ -31,6 +31,30 @@ rule belongs there only when the replay leaves out no test that executed or read
 file, and the planted faults show no failing test file left out. Results are in
 [the real-repository plan](../../docs/real-repository-plan.md).
 
+## Can an owner have a test filename?
+
+Use [owner_candidates.py](owner_candidates.py) to compare the current owner suggestions
+with two ways of including imported files and with keyword search. For V2, run
+
+```bash
+uv run python -m experiments.real_repository.owner_candidates . src/anaxigraph \
+  --through be313d8 --count 60 > /tmp/owner-candidates.jsonl
+```
+
+The command makes a temporary local clone. It looks back up to 1,000 first-parent
+commits for changes to 1–25 existing Python files under the directory you give it.
+Choose the directory that ships in the package. Names like `test_record.py` still
+count as possible answers. The package directory is used for scoring only.
+The search sees the whole parent checkout and the commit subject. Each output line
+contains one commit, its targets and the rankings. Count a hit when any target
+appears first or anywhere in the first three. Keep private paths and subjects local.
+
+`any_import` tries every module marked as a test that has a resolved import from
+an ordinary module. `library` narrows that exception to `test_*.py` files outside
+`tests` and `__tests__` without [recognised pytest definitions](first_check.py).
+`library_search` gives keyword search the same additional files. These views have
+no effect on test selection or review scope. See [the results and limits](../../docs/verification-plan.md#can-an-owner-have-a-test-filename).
+
 ## How can I add a first pipeline?
 
 For a Python CLI package using uv, [ci_starter.py](ci_starter.py) proposes a GitHub
