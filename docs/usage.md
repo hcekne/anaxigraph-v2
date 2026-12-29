@@ -193,6 +193,12 @@ Even a failed run can export partial work. If a retry fails to replace the file,
 problem and resume the same run. A successful retry clears the error. Commit and push
 the updated record separately if you want another checkout to receive it.
 
+One workflow at a time can own a checkout. If a second client tries to start or
+resume work while the first is queued or running, check the active run's status.
+The rejected request leaves progress alone. A worker that exits or cannot save
+its final status can leave an `interrupted` run. Fix any storage problem and
+resume it from the same checkout. Separate clones have separate locks.
+
 Default semantic Mapping covers executable production modules. Tests and inert namespace markers
 remain in the structural map; use explicit module scopes or configuration `include_tests: true`
 to annotate them too. Progress reports needed/reused/excluded module counts. Unchanged compatible

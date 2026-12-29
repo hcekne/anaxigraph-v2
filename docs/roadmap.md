@@ -90,7 +90,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    exposed a second failure when both packages changed together.
    [Restarting V2 across builds](verification-plan.md#what-survives-an-interrupted-mapping-run)
    preserved saved work in 35 trials and exposed stale export status on retry.
-   Check failed progress writes and concurrent attempts to resume pending work.
+   [Reserving a checkout before queueing](verification-plan.md#can-two-clients-resume-the-same-job)
+   kept competing requests from changing progress. Next measure the cost of repeated
+   CI work and check which results can safely be reused.
    Build once, test the exact artifact, verify delivery and rehearse recovery.
    Test safe reuse, cancellation and balanced
    parallel jobs one at a time. Recheck after the project changes.

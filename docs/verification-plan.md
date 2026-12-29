@@ -831,6 +831,33 @@ This covers a local worker on unchanged source. Check what happens if the worker
 cannot save its own progress or another worker tries to resume at the same time.
 Remote queues, schema migrations and live provider charges remain untested here.
 
+### Can two clients resume the same job?
+
+We paused a local worker at two points, just before its thread started and during
+a synthetic provider call. In each case two other Python processes tried to resume
+the same run and start a new one, in that order. We repeated each case twice,
+letting the owner finish once and terminating it once. We compared the progress
+file byte for byte before and after both requests.
+
+| Owner paused | Requests refused at `a4a511a` | Requests refused with earlier lock | Progress unchanged with earlier lock |
+| --- | ---: | ---: | ---: |
+| Queued | 0 of 4 | 4 of 4 | 2 of 2 |
+| In the provider | 4 of 4 | 4 of 4 | 2 of 2 |
+
+In the original queued cases a second process completed the job before the owner
+could start. With the fix the owner finished both uninterrupted runs. Both terminated
+runs showed `interrupted` and resumed successfully. Terminating an in-flight call
+still required a fresh call.
+
+The [local regression tests](../tests/test_workflow_recovery.py) also cover a failed
+thread start, a retry of an older failed job while another is running, and a failed
+final progress write. That last fault used to make the service report a dead worker
+as running indefinitely. Retrying now reused the saved analysis with no extra call.
+
+**Decision.** Hold the checkout lock from before saving the queue entry through the
+last progress write. Release it on failure. This protects cooperating local clients
+using the updated code. It does not coordinate different clones or remote workers.
+
 ## Decide whether the sidekick helps
 
 Use the [previous comparison](chronoweave-exploratory-results-2026-11-11.md) as a warning.

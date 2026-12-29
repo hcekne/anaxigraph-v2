@@ -8,6 +8,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,102 @@ from anaxigraph.workflows.engine import WorkflowRunner
 
 BRIEF = ("functional_summary", "functional_requirements", "functional_coverage")
 MAPPING = {"workers": 1, "stages": {"annotate": {"provider": "codex", "model": "fixture"}}}
+
+
+def test_final_progress_write_failure_releases_the_worker(tmp_path, monkeypatch):
+    calls = []
+
+    def provider(request, *_args, **_kwargs):
+        calls.append(request["packet"]["modules"][0]["id"])
+        return answer(request)
+
+    runner = WorkflowRunner(app(tmp_path, count=1), provider)
+    replace = Path.replace
+
+    def lose_final_write(source, target):
+        if source.parent == runner.directory and "finished_at" in json.loads(source.read_bytes()):
+            raise OSError("Synthetic progress write failure")
+        return replace(source, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "replace", lose_final_write)
+        with pytest.raises(OSError, match="Synthetic progress write failure"):
+            runner.start("mapping", MAPPING, background=False)
+    assert not list(runner.directory.glob("*.tmp"))
+    fresh = WorkflowRunner(Application(tmp_path), provider)
+    (stopped,) = fresh.status()["items"]
+    assert stopped["status"] == "interrupted"
+    assert stopped["completed_batches"] == 1
+    assert fresh.resume(stopped["run_id"], background=False)["status"] == "completed"
+    assert calls == ["module:unit0.py"]
+
+
+def test_worker_start_fails_without_leaving_a_phantom_queue(tmp_path, monkeypatch):
+    runner = WorkflowRunner(app(tmp_path, count=1), lambda request, *_a, **_k: answer(request))
+
+    def unavailable(_thread):
+        raise RuntimeError("Cannot start another thread")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(threading.Thread, "start", unavailable)
+        with pytest.raises(RuntimeError, match="Cannot start another thread"):
+            runner.start("mapping", MAPPING)
+    (stopped,) = runner.status()["items"]
+    assert stopped["status"] == "interrupted"
+    result = runner.resume(stopped["run_id"], background=False)
+    assert result["status"] == "completed" and result["completed_batches"] == 1
+
+
+def test_second_client_cannot_take_over_a_queued_workflow(tmp_path, monkeypatch):
+    runner = WorkflowRunner(app(tmp_path, count=1), lambda request, *_a, **_k: answer(request))
+    queued = []
+    with monkeypatch.context() as patch:
+        patch.setattr(threading.Thread, "start", lambda thread: queued.append(thread))
+        first = runner.start("mapping", MAPPING)
+        assert first["status"] == "queued" and len(queued) == 1
+        run_id = first["run_id"]
+        progress = runner._path(run_id)
+        before = progress.read_bytes()
+        other = WorkflowRunner(Application(tmp_path), runner.provider)
+        with pytest.raises(ValueError, match="already running"):
+            other.resume(run_id)
+        with pytest.raises(ValueError, match="already running"):
+            other.start("mapping", MAPPING)
+        assert progress.read_bytes() == before and len(queued) == 1
+    queued[0].run()
+    assert other.status(run_id)["status"] == "completed"
+
+
+def test_cannot_reset_an_older_run_while_another_worker_is_busy(tmp_path):
+    started, release = threading.Event(), threading.Event()
+    calls = []
+
+    def provider(request, *_args, **_kwargs):
+        calls.append(request["packet"]["modules"][0]["id"])
+        if len(calls) == 1:
+            raise ValueError("Synthetic failure")
+        started.set()
+        assert release.wait(15)
+        return answer(request)
+
+    runner = WorkflowRunner(app(tmp_path, count=1), provider)
+    first = runner.start("mapping", MAPPING, background=False)
+    assert first["status"] == "failed"
+    old = runner._path(first["run_id"])
+    before = old.read_bytes()
+    second = runner.start("mapping", MAPPING)
+    worker = engine._RUNNING[(str(tmp_path), second["run_id"])]
+    try:
+        assert started.wait(10)
+        other = WorkflowRunner(Application(tmp_path), provider)
+        with pytest.raises(ValueError, match="already running"):
+            other.resume(first["run_id"], background=False)
+        assert old.read_bytes() == before
+    finally:
+        release.set()
+        worker.join(15)
+    assert runner.status(second["run_id"])["status"] == "completed"
+    assert len(calls) == 2
 
 
 def _interrupt_after_save(root):

@@ -11,6 +11,7 @@ import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable
@@ -39,7 +40,6 @@ from anaxigraph.workflows.worker_config import selected_worker, worker_settings
 
 _MUTEX = threading.RLock()
 _RUNNING: dict[tuple[str, str], threading.Thread] = {}
-_ACTIVE: set[tuple[str, str]] = set()
 
 
 class ProviderFailure(RuntimeError):
@@ -251,13 +251,7 @@ class WorkflowRunner:
         batches = run["batches"]
         active = sum(batch["status"] == "running" for batch in batches)
         status = run["status"]
-        if status == "running" and not self._process_alive(run):
-            status, active = "interrupted", 0
-        if (
-            status == "queued"
-            and time.time() - run["updated_at"] > 5
-            and not self._process_alive(run)
-        ):
+        if status in {"queued", "running"} and not self._process_alive(run):
             status, active = "interrupted", 0
         elapsed = max(0, (run.get("finished_at") or time.time()) - run["started_at"])
         return {
@@ -295,7 +289,7 @@ class WorkflowRunner:
 
     def _process_alive(self, run: dict[str, Any]) -> bool:
         if run.get("pid") == os.getpid():
-            return (str(self.application.root), run["id"]) in _ACTIVE
+            return (str(self.application.root), run["id"]) in _RUNNING
         try:
             pid = run.get("pid", 0)
             if pid <= 0:
@@ -343,11 +337,6 @@ class WorkflowRunner:
                 "Workflow must be mapping, patterns, architecture, ci, delivery, or fresh-eyes"
             )
         with _MUTEX:
-            active = [x for x in self.status()["items"] if x["status"] in {"running", "queued"}]
-            if active:
-                raise ValueError(f"Workflow {active[0]['run_id']} is already running")
-            for old in self._paths()[11:]:
-                old.unlink()
             run: dict[str, Any] = {
                 "id": uuid.uuid4().hex,
                 "kind": KINDS[kind],
@@ -366,94 +355,94 @@ class WorkflowRunner:
                 "delivery_review_version": 1,
                 "pid": os.getpid(),
             }
-            self._save(run)
-        return self._launch(run["id"], background)
+        return self._launch(run["id"], background, run)
 
     def resume(self, run_id: str, *, background: bool = True) -> dict[str, Any]:
-        with _MUTEX:
-            run = self._load(run_id)
-            if self._summary(run)["status"] == "completed":
-                return self._summary(run)
-            if self._summary(run)["status"] == "running":
-                raise ValueError("This workflow is already running")
-            for key in ("finished_at", "error", "record_exported", "export_error"):
-                run.pop(key, None)
-            run["status"], run["pid"] = "queued", os.getpid()
-            for batch in run["batches"]:
-                if batch["status"] != "completed":
-                    batch["status"] = "pending"
-            self._save(run)
         return self._launch(run_id, background)
 
-    def _launch(self, run_id: str, background: bool) -> dict[str, Any]:
-        if not background:
-            self._execute(run_id)
-            return self.status(run_id)
-        thread = threading.Thread(target=self._execute, args=(run_id,), daemon=True)
-        with _MUTEX:
-            _RUNNING[(str(self.application.root), run_id)] = thread
-        thread.start()
-        return self.status(run_id)
-
-    def _execute(self, run_id: str) -> None:
-        with (self.directory / "worker.lock").open("a") as lock:
+    def _launch(self, run_id: str, background: bool, new=None) -> dict[str, Any]:
+        key = (str(self.application.root), run_id)
+        with _MUTEX, ExitStack() as setup:
+            # Reserve the checkout before reading retry state or writing progress.
+            lock = setup.enter_context((self.directory / "worker.lock").open("a"))
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                busy = False
             except BlockingIOError:
+                busy = True
+            run = new if new is not None else self._load(run_id)
+            if run["status"] == "completed":
+                return self._summary(run)
+            if busy:
+                raise ValueError("A workflow is already running in this checkout")
+            if new is not None:
+                for old in self._paths()[11:]:
+                    old.unlink()
+            else:
+                for field in ("finished_at", "error", "record_exported", "export_error"):
+                    run.pop(field, None)
+                run["status"], run["pid"] = "queued", os.getpid()
+                for batch in run["batches"]:
+                    if batch["status"] != "completed":
+                        batch["status"] = "pending"
+            self._save(run)
+            worker = threading.current_thread()
+            if background:
+                worker = threading.Thread(target=self._execute, args=(run, lock), daemon=True)
+                worker.start()
+            _RUNNING[key] = worker
+            setup.pop_all()  # The worker now owns the lock, even while queued.
+        if not background:
+            self._execute(run, lock)
+        return self.status(run_id)
+
+    def _execute(self, run, lock):
+        with lock:
+            try:
+                self._work(run)
+            finally:
                 with _MUTEX:
-                    run = self._load(run_id)
+                    _RUNNING.pop((str(self.application.root), run["id"]), None)
+
+    def _work(self, run):
+        try:
+            run["status"] = "running"
+            self._save(run)
+            scanned = self.application.scan()
+            snapshot = scanned["snapshot"]["id"]
+            if run.get("snapshot_id") and run["snapshot_id"] != snapshot:
+                raise ValueError("Checkout changed; start a new workflow for its current snapshot")
+            run["snapshot_id"] = snapshot
+            if (
+                run["kind"] == "patterns"
+                and "pattern_mode" not in run["config"]
+                and run["scope"] is None
+            ):
+                # Old runs declared every module before production-only screening existed.
+                run["scope"] = [
+                    node.id for node in self.application._current().nodes if node.kind == "module"
+                ]
+            review_workflow(self, run)
+            self.application._require_live(self.application._current(), snapshot)
+            run["status"] = "completed"
+        except Exception as error:
+            run["status"], run["error"] = "failed", str(error)[:600]
+        finally:
+            # Accepted partial work is useful on another clone too. This runs
+            # once per attempt, never once per annotation (which would be quadratic).
+            try:
+                run["record_exported"] = bool(
+                    self.application.export_record().get("record_exported")
+                )
+            except Exception as error:
+                run["export_error"] = str(error)[:500]
+                if run["status"] == "completed":
                     run["status"], run["error"] = (
                         "failed",
-                        "Another workflow worker owns this checkout",
+                        "Analysis saved locally; portable export failed",
                     )
-                    self._save(run)
-                return
-            run = self._load(run_id)
-            try:
-                _ACTIVE.add((str(self.application.root), run_id))
-                run["status"], run["pid"] = "running", os.getpid()
-                self._save(run)
-                scanned = self.application.scan()
-                snapshot = scanned["snapshot"]["id"]
-                if run.get("snapshot_id") and run["snapshot_id"] != snapshot:
-                    raise ValueError(
-                        "Checkout changed; start a new workflow for its current snapshot"
-                    )
-                run["snapshot_id"] = snapshot
-                if (
-                    run["kind"] == "patterns"
-                    and "pattern_mode" not in run["config"]
-                    and run["scope"] is None
-                ):
-                    # Old runs declared every module before production-only screening existed.
-                    run["scope"] = [
-                        node.id
-                        for node in self.application._current().nodes
-                        if node.kind == "module"
-                    ]
-                review_workflow(self, run)
-                self.application._require_live(self.application._current(), snapshot)
-                run["status"] = "completed"
-            except Exception as error:
-                run["status"], run["error"] = "failed", str(error)[:600]
-            finally:
-                # Accepted partial work is useful on another clone too. This runs
-                # once per attempt, never once per annotation (which would be quadratic).
-                try:
-                    run["record_exported"] = bool(
-                        self.application.export_record().get("record_exported")
-                    )
-                except Exception as error:
-                    run["export_error"] = str(error)[:500]
-                    if run["status"] == "completed":
-                        run["status"], run["error"] = (
-                            "failed",
-                            "Analysis saved locally; portable export failed",
-                        )
-                run["finished_at"] = time.time()
-                self._save(run)
-                _RUNNING.pop((str(self.application.root), run_id), None)
-                _ACTIVE.discard((str(self.application.root), run_id))
+            run["finished_at"] = time.time()
+            self._save(run)
 
     def _stage(self, run: dict[str, Any], kind: str | tuple[str, ...]) -> None:
         kinds = (kind,) if isinstance(kind, str) else kind
