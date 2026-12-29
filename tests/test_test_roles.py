@@ -210,29 +210,43 @@ def test_fact_upgrade_preserves_an_explicitly_saved_annotation(tmp_path, monkeyp
     assert restored.data["annotation"] == saved
 
 
-@pytest.mark.parametrize("scope", [["."], [".", "checks", "tests"], ["./", "./checks", "./tests"]])
-def test_inferred_test_role_keeps_dynamic_runtime_consumers_of_retained_values(tmp_path, scope):
+@pytest.mark.parametrize(
+    ("scope", "name", "direct_edit"),
+    [
+        (["."], "case", False),
+        ([".", "checks", "tests"], "case", False),
+        (["./", "./checks", "./tests"], "case", False),
+        (["."], "test_selection", False),
+        (["."], "selection_test", True),
+        (["."], "test_bill", True),
+    ],
+)
+def test_test_roles_keep_dynamic_runtime_consumers(tmp_path, scope, name, direct_edit):
     root = tmp_path / "project"
     root.mkdir()
     write(root, "billing.py", "LIMIT = 1\n")
     write(root, "conftest.py", "def account():\n    return 1\n")
+    path = f"checks/{name}.py"
+    source = "from billing import LIMIT\ndef helper():\n    return LIMIT\n"
+    collected = name == "test_bill"
+    if name == "case" or collected:
+        source = "from conftest import account\n" + source
+        source += "def test_charge_once():\n    assert helper() == 1\n"
+    write(root, path, source)
+    write(root, "checks/other.py", "def ok(): return True\n")
     write(
-        root,
-        "checks/case.py",
-        "from conftest import account\nfrom billing import LIMIT\n"
-        "def helper():\n    return LIMIT\n"
-        "def test_charge_once():\n    assert helper() == 1\n",
+        root, "tests/test_other.py", "from checks.other import ok\ndef test_other(): assert ok()\n"
     )
     write(
         root,
         "tests/test_direct.py",
-        "from checks.case import helper\ndef test_direct():\n    assert helper() == 1\n",
+        f"from checks.{name} import helper\ndef test_direct():\n    assert helper() == 1\n",
     )
     write(
         root,
         "tests/test_dynamic.py",
         "import importlib\ndef test_dynamic():\n"
-        "    assert importlib.import_module('checks.case').helper() == 1\n",
+        f"    assert importlib.import_module('checks.{name}').helper() == 1\n",
     )
     app = Application(root)
     manifest = app.start_recording("unit")["manifest"]
@@ -250,6 +264,8 @@ def test_inferred_test_role_keeps_dynamic_runtime_consumers_of_retained_values(t
         "COVERAGE_FILE": str(coverage),
     }
     command = [sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"]
+    if collected:
+        command.append(path)
     recorded = subprocess.run(
         command
         + [
@@ -279,11 +295,15 @@ def test_inferred_test_role_keeps_dynamic_runtime_consumers_of_retained_values(t
     )
     record = json.loads((root / ".anaxigraph-v2/test-records/unit.json").read_text())
     assert record["scope"][0] == "" and "billing.py" in record["imports"]
-    assert modules(app)["checks/case.py"].data["is_test"] is True
-    write(root, "billing.py", "LIMIT = 2\n")
+    assert modules(app)[path].data["is_test"] is True
+    assert (path in record["tests"]) == collected
+    consumers = {"tests/test_direct.py", "tests/test_dynamic.py"}
+    assert consumers <= {record["tests"][i] for i in record["executed"][path]}
+    if direct_edit:
+        write(root, path, source.replace("return LIMIT", "return LIMIT + 1"))
+    else:
+        write(root, "billing.py", "LIMIT = 2\n")
     [selection] = app.tests_for_change()["suites"]
-    assert selection["status"] == "selected", selection
-    assert selection["test_files"] == ["tests/test_direct.py", "tests/test_dynamic.py"]
     mutant_report = tmp_path / "mutant.xml"
     clean = {key: value for key, value in environment.items() if not key.startswith("ANAXIGRAPH_")}
     mutant = subprocess.run(
@@ -299,4 +319,8 @@ def test_inferred_test_role_keeps_dynamic_runtime_consumers_of_retained_values(t
         for case in ElementTree.parse(mutant_report).getroot().iter("testcase")
         if case.find("failure") is not None
     ]
-    assert sorted(failures) == ["test_direct", "test_dynamic"]
+    expected = ["test_charge_once"] if collected else []
+    assert sorted(failures) == expected + ["test_direct", "test_dynamic"]
+    assert selection["status"] == "selected", selection
+    # Keep the filename candidate too, including a file which could gain a new test.
+    assert set(selection["test_files"]) == consumers | ({path} if name != "case" else set())

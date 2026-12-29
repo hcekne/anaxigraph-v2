@@ -423,6 +423,30 @@ test made each lookup. Keep the portable fallback. Before narrowing it, test whe
 cheaper observation can attribute missing paths to tests, cached readers and child processes.
 The same regression tests must pass on machines without a tracer.
 
+### When a test file also serves other tests
+
+A production module called `test_selection.py` can look like a pytest file. A real test
+module can also supply a helper to another test. The old selector treated the filename
+as enough evidence to stop looking for tests that executed it.
+
+The [recorded examples](../tests/test_test_roles.py) changed a shared limit and then
+compared the prediction with failures in a full run. In the first example both callers
+failed, yet the old prediction listed only the library. In two further examples a direct
+edit to a helper missed a caller that loaded it dynamically. One helper lived in a file
+that pytest had collected. The other had a name ending in `_test.py`.
+
+**Keep recorded callers alongside the filename candidate.** All six examples now retain
+the failing tests, including the three that failed the old rule. The independent test
+stays out of the prediction. A candidate file can still appear even if pytest would
+collect nothing from it. That conservative choice also keeps newly added tests.
+
+Using the [verified Python 3.12 record](https://github.com/hcekne/anaxigraph-v2/actions/runs/52596649725)
+at `0868980`, we replayed the same 70 recent changes in both selectors. Every selected
+file list matched. Both versions requested all tests for 46 changes. The median share
+of recorded time was 100%. Simulated edits to V2's own `test_selection.py`,
+`test_record.py` and `test_run.py` also produced identical lists. Other rules already
+kept those callers. The historical replay alone would have missed all three regressions.
+
 ## Make a rebuild safe and the next change cheaper
 
 Use the [architecture discovery exercises](../experiments/architecture_quality/README.md)

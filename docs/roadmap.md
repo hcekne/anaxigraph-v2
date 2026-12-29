@@ -67,7 +67,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    can lead us to better checks. Compare the brief, search and the combined answer on fresh
    tasks with people and coding agents. Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
-   Keep the [file-presence regressions](verification-plan.md#when-tests-may-be-skipped)
+   Keep the [file-presence regressions](verification-plan.md#file-presence-trial) and
+   [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests)
    passing before trying any narrower selection.
 3. **Help teams design for the next change.** Find costly areas that change often, propose a
    smaller public interface and prove it with a replacement and a later requirement. Compare

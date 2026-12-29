@@ -120,7 +120,8 @@ class _Selection:
         """The tests a file stands for by itself, or None when its importers must be asked."""
         stem = PurePosixPath(path).stem
         if path in self.known or stem.startswith("test_") or stem.endswith("_test"):
-            return {path}
+            # A test or a similarly named library can also serve dynamic callers.
+            return {path} | self.executed(path)
         if PurePosixPath(path).name == "conftest.py":
             folder = str(PurePosixPath(path).parent) + "/"
             return {test for test in self.known if test.startswith(folder) or folder == "./"}
