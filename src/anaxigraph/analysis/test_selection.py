@@ -124,7 +124,8 @@ class _Selection:
             return {path} | self.executed(path)
         if PurePosixPath(path).name == "conftest.py":
             folder = str(PurePosixPath(path).parent) + "/"
-            return {test for test in self.known if test.startswith(folder) or folder == "./"}
+            local = {test for test in self.known if test.startswith(folder) or folder == "./"}
+            return local | self.executed(path)
         if self.modules[path].data.get("is_test") and "test_basis" not in self.modules[path].data:
             return None  # Path-convention helper; source hints cannot erase recorded consumers.
         return self.executed(path) or None  # A module no test executed passes the question on.
@@ -143,6 +144,8 @@ class _Selection:
         seen, queue = {path}, deque([path])
         while queue:
             current = queue.popleft()
+            # Walking through a helper to find importers must keep its dynamic callers too.
+            found.update(self.executed(current))
             for user in self.users.get(current, ()):
                 if user not in seen:
                     seen.add(user)

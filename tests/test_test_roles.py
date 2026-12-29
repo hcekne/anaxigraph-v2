@@ -2,11 +2,11 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
-from xml.etree import ElementTree
 
 import pytest
 from test_workflows import answer
@@ -18,6 +18,7 @@ from anaxigraph.analysis.charter import module_facts
 from anaxigraph.analysis.health import map_health
 from anaxigraph.application import Application
 from anaxigraph.indexing import discovery
+from anaxigraph.indexing.test_record import junit_cases
 from anaxigraph.workflows.engine import WorkflowRunner
 
 
@@ -210,65 +211,77 @@ def test_fact_upgrade_preserves_an_explicitly_saved_annotation(tmp_path, monkeyp
     assert restored.data["annotation"] == saved
 
 
-@pytest.mark.parametrize(
-    ("scope", "name", "direct_edit"),
-    [
-        (["."], "case", False),
-        ([".", "checks", "tests"], "case", False),
-        (["./", "./checks", "./tests"], "case", False),
-        (["."], "test_selection", False),
-        (["."], "selection_test", True),
-        (["."], "test_bill", True),
-    ],
-)
-def test_test_roles_keep_dynamic_runtime_consumers(tmp_path, scope, name, direct_edit):
-    root = tmp_path / "project"
-    root.mkdir()
-    write(root, "billing.py", "LIMIT = 1\n")
-    write(root, "conftest.py", "def account():\n    return 1\n")
-    path = f"checks/{name}.py"
-    source = "from billing import LIMIT\ndef helper():\n    return LIMIT\n"
-    collected = name == "test_bill"
-    if name == "case" or collected:
-        source = "from conftest import account\n" + source
-        source += "def test_charge_once():\n    assert helper() == 1\n"
-    write(root, path, source)
-    write(root, "checks/other.py", "def ok(): return True\n")
-    write(
-        root, "tests/test_other.py", "from checks.other import ok\ndef test_other(): assert ok()\n"
+# Keep the imports, coverage and pytest identities distinct even with a shared clean run.
+_ROLES = {
+    "case": "value",
+    "test_selection": "value",
+    "selection_test": "helper",
+    "test_bill": "helper",
+    "tests.support": "helper",
+    "tests.settings": "data",
+    "tools.conftest": "value",
+}
+
+
+def _role_files(name):
+    key = name.replace(".", "_")
+    return (
+        f"checks/{name.replace('.', '/')}.py",
+        f"billing/limits_{key}_config.py",
+        f"tests/test_direct_{key}.py",
+        f"tests/test_dynamic_{key}.py",
     )
+
+
+def _write_role(root, name, change):
+    helper, billing, direct, dynamic = _role_files(name)
+    write(root, billing, "LIMIT = 1\ndef minimum(): return 1\n")
+    source = f"from billing.{Path(billing).stem} import LIMIT\ndef helper():\n    return LIMIT\n"
+    if name in {"case", "test_bill"}:
+        source = "from conftest import account\n" + source
+        source += f"from billing.{Path(billing).stem} import minimum\n"
+        source += "def test_charge_once():\n    assert helper() == minimum()\n"
+    if change == "data":
+        write(root, "offset.txt", "0")
+        source += 'from pathlib import Path\nLIMIT += int(Path("offset.txt").read_text())\n'
+    write(root, helper, source)
     write(
         root,
-        "tests/test_direct.py",
+        direct,
         f"from checks.{name} import helper\ndef test_direct():\n    assert helper() == 1\n",
     )
     write(
         root,
-        "tests/test_dynamic.py",
+        dynamic,
         "import importlib\ndef test_dynamic():\n"
         f"    assert importlib.import_module('checks.{name}').helper() == 1\n",
     )
-    app = Application(root)
-    manifest = app.start_recording("unit")["manifest"]
-    coverage, junit, reads = (
-        tmp_path / name for name in ("unit.coverage", "unit.xml", "reads.json")
-    )
-    environment = os.environ | {
-        "PYTHONPATH": str(Path(recorder.__file__).parent),
-        "PYTHONDONTWRITEBYTECODE": "1",
-        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
-        "ANAXIGRAPH_ROOT": str(root),
-        "ANAXIGRAPH_RECORDING": manifest,
-        "ANAXIGRAPH_READS": str(reads),
-        "ANAXIGRAPH_TRACE_CHILDREN": "0",
-        "COVERAGE_FILE": str(coverage),
-    }
-    command = [sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"]
-    if collected:
-        command.append(path)
-    recorded = subprocess.run(
-        command
-        + [
+
+
+def _role_suite(root, junit, recording=False):
+    command = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "tests",
+        "checks/test_bill.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        f"--junitxml={junit}",
+    ]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ANAXIGRAPH_")}
+    env.update(PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+    if recording:
+        env.update(
+            PYTHONPATH=str(Path(recorder.__file__).parent),
+            ANAXIGRAPH_ROOT=str(root),
+            ANAXIGRAPH_RECORDING=Application(root).start_recording("unit")["manifest"],
+            ANAXIGRAPH_READS=str(root.parent / "reads.json"),
+            ANAXIGRAPH_TRACE_CHILDREN="0",
+            COVERAGE_FILE=str(root.parent / "unit.coverage"),
+        )
+        command += [
             "-p",
             "pytest_cov",
             "-p",
@@ -277,50 +290,66 @@ def test_test_roles_keep_dynamic_runtime_consumers(tmp_path, scope, name, direct
             "--cov=checks",
             "--cov-context=test",
             "--cov-report=",
-            f"--junitxml={junit}",
-        ],
-        cwd=root,
-        env=environment,
-        capture_output=True,
-        text=True,
-    )
-    assert recorded.returncode == 0, recorded.stdout + recorded.stderr
-    app.record_tests(
-        coverage,
+        ]
+    return subprocess.run(command, cwd=root, env=env, capture_output=True, text=True)
+
+
+@pytest.fixture(scope="module")
+def recorded_roles(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("roles")
+    root = folder / "project"
+    write(root, "billing/__init__.py", "")
+    write(root, "checks/__init__.py", "")
+    write(root, "conftest.py", "def account(): return 1\n")
+    for name, change in _ROLES.items():
+        _write_role(root, name, change)
+    result = _role_suite(root, folder / "unit.xml", recording=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    return root
+
+
+@pytest.mark.parametrize(
+    ("scope", "name"),
+    [(["."], name) for name in _ROLES]
+    + [([".", "checks", "tests"], "case"), (["./", "./checks", "./tests"], "case")],
+)
+def test_test_roles_keep_dynamic_runtime_consumers(tmp_path, recorded_roles, scope, name):
+    root = Path(shutil.copytree(recorded_roles, tmp_path / "project"))
+    folder = recorded_roles.parent
+    app = Application(root)
+    saved = app.record_tests(
+        folder / "unit.coverage",
         "unit",
         scope,
-        recorded_root=str(root),
-        junit=[junit],
-        reads=reads,
+        recorded_root=str(recorded_roles),
+        junit=[folder / "unit.xml"],
+        reads=folder / "reads.json",
     )
-    record = json.loads((root / ".anaxigraph-v2/test-records/unit.json").read_text())
-    assert record["scope"][0] == "" and "billing.py" in record["imports"]
-    assert modules(app)[path].data["is_test"] is True
-    assert (path in record["tests"]) == collected
-    consumers = {"tests/test_direct.py", "tests/test_dynamic.py"}
-    assert consumers <= {record["tests"][i] for i in record["executed"][path]}
-    if direct_edit:
-        write(root, path, source.replace("return LIMIT", "return LIMIT + 1"))
+    record = json.loads(Path(saved["path"]).read_text())
+    assert record["provenance"]["status"] == "verified"
+    helper, billing, direct, dynamic = _role_files(name)
+    assert record["scope"][0] == "" and billing in record["imports"]
+    assert modules(app)[helper].data["is_test"] is True
+    assert (helper in record["tests"]) == (name == "test_bill")
+    consumers = {direct, dynamic}
+    assert consumers <= {record["tests"][i] for i in record["executed"][helper]}
+    if _ROLES[name] == "data":
+        write(root, "offset.txt", "1")
+    elif _ROLES[name] == "helper":
+        source = (root / helper).read_text()
+        write(root, helper, source.replace("return LIMIT", "return LIMIT + 1"))
     else:
-        write(root, "billing.py", "LIMIT = 2\n")
+        write(root, billing, (root / billing).read_text().replace("LIMIT = 1", "LIMIT = 2"))
     [selection] = app.tests_for_change()["suites"]
     mutant_report = tmp_path / "mutant.xml"
-    clean = {key: value for key, value in environment.items() if not key.startswith("ANAXIGRAPH_")}
-    mutant = subprocess.run(
-        command + [f"--junitxml={mutant_report}"],
-        cwd=root,
-        env=clean,
-        capture_output=True,
-        text=True,
-    )
+    mutant = _role_suite(root, mutant_report)
     assert mutant.returncode == 1, mutant.stdout + mutant.stderr
-    failures = [
-        case.get("name")
-        for case in ElementTree.parse(mutant_report).getroot().iter("testcase")
-        if case.find("failure") is not None
-    ]
-    expected = ["test_charge_once"] if collected else []
-    assert sorted(failures) == expected + ["test_direct", "test_dynamic"]
+    ran, failures = junit_cases([mutant_report], ".", app._current().snapshot.files)
+    assert set(ran) == set(record["tests"])
+    if name == "test_bill":
+        consumers.add(helper)
+    assert set(failures) == consumers
     assert selection["status"] == "selected", selection
-    # Keep the filename candidate too, including a file which could gain a new test.
-    assert set(selection["test_files"]) == consumers | ({path} if name != "case" else set())
+    if name in {"test_selection", "selection_test"}:
+        consumers.add(helper)  # Keep potential tests too.
+    assert set(selection["test_files"]) == consumers

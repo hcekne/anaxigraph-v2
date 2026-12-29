@@ -169,10 +169,13 @@ can now coincide with a running simulation. Keep both results for diagnosis. Tra
 waits and runner cost on subsequent pushes. Revert to the schedule at `17dc87d` if
 checks diverge, a failure escapes or the slower runner outweighs the gain.
 
-The [first main run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52595379936)
-took 340 seconds and used 594 runner seconds. Drift finished 231 seconds into testing
-and the unit record finished at 290 seconds. One run below the previous median wait
-and above the median runner time leaves the longer-term tradeoff open.
+On the [first main run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52595379936)
+drift finished 231 seconds into testing and the unit record at 290 seconds. This run
+took 340 seconds and used 594 runner seconds. The [second](https://github.com/hcekne/anaxigraph-v2/actions/runs/52596649725)
+took 274 and used 513. The [third](https://github.com/hcekne/anaxigraph-v2/actions/runs/52598692826)
+took 282 and used 483. Python 3.11 finished last on the third push. The median wait
+of 282 seconds is encouraging. Machines and changes differed across these pushes.
+Use the paired runs above for estimates of the effect on testing time.
 
 ### How quickly do developers see mistakes?
 
@@ -426,7 +429,7 @@ The same regression tests must pass on machines without a tracer.
 ### When a test file also serves other tests
 
 A production module called `test_selection.py` can look like a pytest file. A real test
-module can also supply a helper to another test. The old selector treated the filename
+module can also supply a helper to another test. The original selector treated the filename
 as enough evidence to stop looking for tests that executed it.
 
 The [recorded examples](../tests/test_test_roles.py) changed a shared limit and then
@@ -435,7 +438,7 @@ failed, yet the old prediction listed only the library. In two further examples 
 edit to a helper missed a caller that loaded it dynamically. One helper lived in a file
 that pytest had collected. The other had a name ending in `_test.py`.
 
-**Keep recorded callers alongside the filename candidate.** All six examples now retain
+**Keep recorded callers alongside the filename candidate.** The first six examples retain
 the failing tests, including the three that failed the old rule. The independent test
 stays out of the prediction. A candidate file can still appear even if pytest would
 collect nothing from it. That conservative choice also keeps newly added tests.
@@ -446,6 +449,21 @@ file list matched. Both versions requested all tests for 46 changes. The median 
 of recorded time was 100%. Simulated edits to V2's own `test_selection.py`,
 `test_record.py` and `test_run.py` also produced identical lists. Other rules already
 kept those callers. The historical replay alone would have missed all three regressions.
+
+We then tested a helper in a `tests` directory, a setting it reads and keeps at import,
+and a value imported by a `conftest.py` file. In the first two cases the selector missed
+a dynamic caller. In the third it recommended running nothing while two tests failed.
+Follow static imports and keep the tests that executed each helper along the way.
+A fixture's directory gives us a starting set of tests. Recorded callers outside the
+directory still count.
+
+We used one verified recording of the healthy project and a separate copy for every
+fault. Each copy ran the full fixture suite and we compared the failing files with the
+prediction. The original selector missed callers in six of nine examples. The filename
+fix at `cef594c` missed three. The combined fix kept every failing file and left the
+unrelated tests out. The same 70 historical selections and three V2 examples were
+unchanged. Sharing the initial recording cut local setup and test time from about 26 to
+15 seconds in one trial. Each fault still gets its own full run.
 
 ## Make a rebuild safe and the next change cheaper
 
