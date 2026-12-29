@@ -6,9 +6,11 @@ import argparse
 import json
 import os
 from collections import Counter, defaultdict
+from collections.abc import Container
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from anaxigraph.analysis.charter import relations
 from anaxigraph.analysis.test_selection import _recording_limit
 from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
@@ -62,10 +64,20 @@ def _observed(record: dict | None, snapshot, owners: list[str]) -> dict[str, lis
     return observed
 
 
-def _combined(names: list[str], observed: dict[str, list[str]]) -> list[str]:
+def _combined(names: list[str], evidence: Container[str]) -> list[str]:
     """Promote one text match with evidence, preserving search order for the rest."""
-    linked = [path for path in names if path in observed]
+    linked = [path for path in names if path in evidence]
     return list(dict.fromkeys(linked[:1] + names))[:3]
+
+
+def _linked(graph, owners, names):
+    """Try resolved direct references. Keep them separate from runtime observations."""
+    _, links = relations(graph)
+    consumers = [links[path]["consumers"] for path in owners]
+    return {
+        "linked_first": _combined(names, set().union(*consumers[:1])),
+        "linked_any": _combined(names, set().union(*consumers)),
+    }
 
 
 def _history(root, snapshot, changed, documents, names):
@@ -100,6 +112,7 @@ def rank(app: Application, task: str, record: dict | None = None, *, changed=())
         "owners": owners,
         "brief": brief["tests"][:3],
         "names": names[:3],
+        **_linked(graph, owners, names),
         "combined": combined,
         "observed_owners_for_first": observed.get(first, []),
         "first_pytest": ["python", "-m", "pytest", "-q", "--", first] if first else None,

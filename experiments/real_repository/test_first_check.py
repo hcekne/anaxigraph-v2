@@ -9,7 +9,7 @@ import pytest
 from anaxigraph.application import Application
 
 from .conftest import git
-from .first_check import _combined, rank
+from .first_check import _combined, _linked, rank
 
 
 def test_search_uses_names_not_bodies_and_has_no_command_for_no_match(tmp_path):
@@ -32,6 +32,31 @@ def test_only_the_first_observed_name_moves_ahead_of_unrelated_names():
     observed = {"invoice": ["invoice.py"], "checkout": ["orders.py"]}
     assert _combined(names, observed) == ["checkout", "other", "billing"]
     assert _combined([], observed) == []
+
+
+def test_direct_references_are_a_separate_guess_from_execution(tmp_path):
+    (tmp_path / "billing.py").write_text("def amount(): return 1\n")
+    order = tmp_path / "order.py"
+    order.write_text("import billing\ndef amount(): return billing.amount()\n")
+    for name, module in (("quartz", "missing"), ("second", "order"), ("third", "billing")):
+        (tmp_path / f"test_{name}.py").write_text(
+            f"from {module} import amount\ndef test_quartz(): assert amount() == 1\n"
+        )
+    app = Application(tmp_path)
+    row = rank(app, "billing.py quartz")
+    assert row["owners"][0] == "billing.py"
+    assert row["names"][0] == "test_quartz.py"
+    assert row["linked_first"] == ["test_third.py", *row["names"][:2]]
+    assert row["combined"] == row["names"]
+    assert row["observed_owners_for_first"] == []
+    assert row["first_pytest"][-1] == "test_quartz.py"
+    links = _linked(app._current(), ["billing.py", "order.py"], row["names"])
+    assert links["linked_any"][0] == "test_second.py"
+    assert links["linked_first"] == row["linked_first"]
+    assert _linked(app._current(), [], row["names"])["linked_first"] == row["names"]
+    assert rank(app, "unrelateduniqueterm")["linked_any"] == []
+    order.write_text("from billing import amount\n")
+    assert rank(app, "billing.py quartz")["linked_first"][0] == "test_second.py"
 
 
 def test_test_like_production_modules_and_nested_helpers_are_not_pytest_commands(tmp_path):

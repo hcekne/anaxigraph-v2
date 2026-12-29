@@ -85,3 +85,29 @@ def test_replay_uses_only_the_parent_and_preserves_dirty_files(tmp_path):
     assert library.read_text() == "def balance(): return 1\n"
     assert not (tmp_path / ".anaxigraph-v2").exists()
     assert list(replay(tmp_path, "package", parent, 2)) == []
+
+
+def test_check_replay_hides_new_tests_and_new_names_until_scoring(tmp_path):
+    git(tmp_path, "init", "-q")
+    package = tmp_path / "pkg"
+    package.mkdir()
+    source = package / "price.py"
+    source.write_text("def cost(): return 1\n")
+    previous = tmp_path / "test_existing.py"
+    previous.write_text("def test_dollars(): pass\n")
+    helper = tmp_path / "test_helper.py"
+    helper.write_text("def helper(): pass\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "Initial")
+    source.write_text("def cost(): return 2\n")
+    previous.write_text("def test_centimes(): pass\n")
+    (tmp_path / "test_centimes.py").write_text("def test_centimes(): pass\n")
+    helper.write_text("def test_centimes(): pass\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "Handle centimes")
+    [plain] = replay(tmp_path, "pkg", "HEAD", 1)
+    [row] = replay(tmp_path, "pkg", "HEAD", 1, checks=True)
+    checks = row.pop("checks")
+    assert row == plain
+    assert checks["targets"] == ["test_existing.py"]
+    assert checks["names"] == checks["linked_first"] == checks["linked_any"] == []

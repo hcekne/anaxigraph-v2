@@ -82,8 +82,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    saved a median 9.9 seconds on a second file while retaining its failing examples.
    [Including imported libraries with test filenames](verification-plan.md#can-an-owner-have-a-test-filename)
    put an edited file in the top three on 13 more of 60 changes. Two files accounted for all the gains.
-   Compare the brief, search and the combined answer on fresh tasks in other packages
-   with people and coding agents. Show one public entry point, the behavior at risk,
+   In [three other packages](verification-plan.md#does-a-direct-link-pick-a-better-test)
+   name search found an edited test first on 30 of 71 changes, versus 10 for the brief
+   and 27 after favoring a link to the leading owner. Distinguish test candidates
+   from helpers and try the suggested checks. Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial) and
    [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests)

@@ -1,0 +1,459 @@
+{
+  "base": "c8eb27b814e24da6a4b9a9ae118332236ef69688",
+  "sources": {
+    "experiments/real_repository/first_check.py": "5ac6aeb27dd43c2d99fa46d33d7337dc56b8ee0a0a9efad9ac0220357d52e803",
+    "experiments/real_repository/owner_candidates.py": "3c59dcd5361bb93bb4f2cf7e4fc989cdda4fd91ab3e175bab74e9cc81d52a328"
+  },
+  "method": [
+    "Compare the first three tests for each incoming task. Match at least one previously existing test_*.py modified by the subsequent change and recognizable before it. Count an empty suggestion as a miss.",
+    "Targets use the same recognized function names as the name index. This favors conventional pytest files. No test execution, collection, repair or time outcome can be inferred.",
+    "Public cohorts each use owner_candidates --checks --count 60 and the first parent, subjects as tasks. Include 1 to 25 modified Python files in the package per commit. Repositories are mapped without running their code.",
+    "Name search ranks at most 100 files by BM25 on paths and test names. For each static variant move the first search match with a direct resolved reference to the front, then retain the remaining search order.",
+    "First-position changes, gains and losses are relative to name search on the same tasks. The owner comparison uses all 60 changes and scores any modified package path, independent of test edits.",
+    "Rank vectors use brief, names, linked_first, linked_any, in order. Values are one-based, zero for absent. Keys are abbreviated commit IDs. The ordered sample digest uses all full commit IDs joined by newlines with no final newline."
+  ],
+  "public": {
+    "click": {
+      "repository": "pallets/click",
+      "tag": "8.1.8",
+      "package": "src/click",
+      "through": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "heads_sha256": "23b036daa9a526691cb90435cbf62dd351dd9a557fd51ecf140a9875286f124f",
+      "cases": 60,
+      "with_test_edit": 19,
+      "without_test_edit": 41,
+      "test_suggestions": {
+        "brief": {
+          "first": 5,
+          "top_three": 9,
+          "no_suggestion": 0,
+          "changed_first": 15,
+          "gained_first": 3,
+          "lost_first": 5
+        },
+        "names": {
+          "first": 7,
+          "top_three": 10,
+          "no_suggestion": 1
+        },
+        "linked_first": {
+          "first": 8,
+          "top_three": 11,
+          "no_suggestion": 1,
+          "changed_first": 6,
+          "gained_first": 2,
+          "lost_first": 1
+        },
+        "linked_any": {
+          "first": 8,
+          "top_three": 10,
+          "no_suggestion": 1,
+          "changed_first": 5,
+          "gained_first": 2,
+          "lost_first": 1
+        }
+      },
+      "owner_suggestions": {
+        "brief": {
+          "first": 28,
+          "top_three": 39,
+          "no_suggestion": 0
+        },
+        "search": {
+          "first": 24,
+          "top_three": 36,
+          "no_suggestion": 0
+        },
+        "any_import": {
+          "first": 28,
+          "top_three": 39,
+          "no_suggestion": 0
+        },
+        "library": {
+          "first": 28,
+          "top_three": 39,
+          "no_suggestion": 0
+        },
+        "library_search": {
+          "first": 24,
+          "top_three": 36,
+          "no_suggestion": 0
+        }
+      },
+      "library_exception_available": 0,
+      "library_edited": 0,
+      "ranks": {
+        "299efb82e1a3": [0, 0, 0, 0],
+        "70c673d37eb9": [0, 0, 0, 0],
+        "8c842a43e884": [1, 0, 1, 0],
+        "afc86c748c21": [0, 0, 0, 0],
+        "bc16dbf78886": [0, 2, 2, 2],
+        "5b1624bf0994": [2, 1, 1, 1],
+        "d3e3852eba45": [0, 1, 1, 1],
+        "c021f05c838c": [1, 2, 3, 1],
+        "525c5f1f284b": [0, 0, 0, 0],
+        "549947111c4a": [2, 1, 1, 1],
+        "af1e8d44d641": [2, 2, 1, 1],
+        "d3530d7fe614": [0, 0, 0, 0],
+        "c77966e092ed": [0, 1, 1, 1],
+        "6ae94287ef5a": [1, 0, 0, 0],
+        "e4066e1f3250": [0, 0, 0, 0],
+        "850bffe0b9db": [2, 1, 2, 2],
+        "a825ebd79c12": [0, 0, 0, 0],
+        "ac15816133ef": [1, 1, 1, 1],
+        "e002dbc40ceb": [1, 1, 1, 1]
+      }
+    },
+    "httpx": {
+      "repository": "encode/httpx",
+      "tag": "0.28.1",
+      "package": "httpx",
+      "through": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "heads_sha256": "ab051276d89f16813794bbdcb0c81cb7b9ef22cccedfe80db4cfd03f8f71e990",
+      "cases": 60,
+      "with_test_edit": 31,
+      "without_test_edit": 29,
+      "test_suggestions": {
+        "brief": {
+          "first": 5,
+          "top_three": 10,
+          "no_suggestion": 1,
+          "changed_first": 28,
+          "gained_first": 3,
+          "lost_first": 14
+        },
+        "names": {
+          "first": 16,
+          "top_three": 20,
+          "no_suggestion": 3
+        },
+        "linked_first": {
+          "first": 16,
+          "top_three": 21,
+          "no_suggestion": 3,
+          "changed_first": 2,
+          "gained_first": 1,
+          "lost_first": 1
+        },
+        "linked_any": {
+          "first": 15,
+          "top_three": 21,
+          "no_suggestion": 3,
+          "changed_first": 5,
+          "gained_first": 1,
+          "lost_first": 2
+        }
+      },
+      "owner_suggestions": {
+        "brief": {
+          "first": 32,
+          "top_three": 46,
+          "no_suggestion": 2
+        },
+        "search": {
+          "first": 27,
+          "top_three": 46,
+          "no_suggestion": 2
+        },
+        "any_import": {
+          "first": 32,
+          "top_three": 46,
+          "no_suggestion": 2
+        },
+        "library": {
+          "first": 32,
+          "top_three": 46,
+          "no_suggestion": 2
+        },
+        "library_search": {
+          "first": 27,
+          "top_three": 46,
+          "no_suggestion": 2
+        }
+      },
+      "library_exception_available": 0,
+      "library_edited": 0,
+      "ranks": {
+        "47f4a96ffaaa": [1, 1, 1, 1],
+        "7b19cd5f4b74": [0, 1, 1, 1],
+        "1805ee0d22f9": [0, 0, 0, 0],
+        "41597adffa9d": [3, 1, 1, 1],
+        "12be5c44caa7": [0, 1, 1, 1],
+        "e9cabc8e1deb": [1, 1, 1, 1],
+        "5dda2aa30692": [0, 0, 0, 0],
+        "ba2e51215e4e": [0, 1, 1, 1],
+        "d293374b6603": [0, 1, 2, 2],
+        "9fd6f0ca6616": [2, 1, 1, 1],
+        "8e36f2bc685d": [0, 0, 0, 0],
+        "49d74a2e7f77": [0, 0, 0, 0],
+        "7c0cda153d30": [0, 1, 1, 1],
+        "db9072f998b5": [0, 1, 1, 1],
+        "a7092af2fda7": [0, 0, 0, 0],
+        "392dbe45f086": [0, 1, 1, 1],
+        "0006ed0547f8": [1, 0, 0, 0],
+        "6d852d319acd": [0, 3, 3, 3],
+        "cabd1c095e52": [3, 0, 0, 0],
+        "371b6e946c9e": [1, 0, 0, 0],
+        "4f6edf36e93f": [3, 1, 1, 1],
+        "99cba6ac642b": [2, 1, 1, 1],
+        "a11fc3849b94": [0, 1, 1, 1],
+        "3b9060ee1121": [0, 1, 1, 1],
+        "2318fd822cdb": [0, 0, 0, 0],
+        "1e110964736a": [0, 2, 2, 2],
+        "90538a3b4610": [0, 2, 2, 2],
+        "f8981f3d124f": [0, 1, 1, 2],
+        "b471f01d668b": [0, 2, 2, 2],
+        "fd60b1815cf9": [0, 0, 1, 1],
+        "87f39f12c9ec": [1, 0, 0, 0]
+      }
+    },
+    "flask": {
+      "repository": "pallets/flask",
+      "tag": "3.1.0",
+      "package": "src/flask",
+      "through": "ab8149664182b662453a563161aa89013c806dc9",
+      "heads_sha256": "6b9a87fda7b9e448637b3fa8a72dbf42e13015a63f8d44b268236f30cbf87bc8",
+      "cases": 60,
+      "with_test_edit": 21,
+      "without_test_edit": 39,
+      "test_suggestions": {
+        "brief": {
+          "first": 0,
+          "top_three": 0,
+          "no_suggestion": 0,
+          "changed_first": 19,
+          "gained_first": 0,
+          "lost_first": 7
+        },
+        "names": {
+          "first": 7,
+          "top_three": 12,
+          "no_suggestion": 6
+        },
+        "linked_first": {
+          "first": 3,
+          "top_three": 13,
+          "no_suggestion": 6,
+          "changed_first": 8,
+          "gained_first": 1,
+          "lost_first": 5
+        },
+        "linked_any": {
+          "first": 3,
+          "top_three": 13,
+          "no_suggestion": 6,
+          "changed_first": 10,
+          "gained_first": 2,
+          "lost_first": 6
+        }
+      },
+      "owner_suggestions": {
+        "brief": {
+          "first": 13,
+          "top_three": 24,
+          "no_suggestion": 0
+        },
+        "search": {
+          "first": 9,
+          "top_three": 24,
+          "no_suggestion": 0
+        },
+        "any_import": {
+          "first": 13,
+          "top_three": 24,
+          "no_suggestion": 0
+        },
+        "library": {
+          "first": 13,
+          "top_three": 24,
+          "no_suggestion": 0
+        },
+        "library_search": {
+          "first": 9,
+          "top_three": 24,
+          "no_suggestion": 0
+        }
+      },
+      "library_exception_available": 0,
+      "library_edited": 0,
+      "ranks": {
+        "22c48a738b5f": [0, 0, 0, 0],
+        "7b21d43d4c76": [0, 3, 3, 3],
+        "10bdf61a0f75": [0, 1, 2, 2],
+        "a20bcff8dc4e": [0, 2, 2, 2],
+        "7522c4bcdb10": [0, 0, 1, 1],
+        "ce08bc704e24": [0, 2, 3, 3],
+        "6f2014d353d5": [0, 0, 0, 0],
+        "a8956feba1e4": [0, 1, 1, 2],
+        "6ab71ed7cf92": [0, 0, 0, 0],
+        "6b422a05f376": [0, 0, 0, 0],
+        "9a12f34bbee6": [0, 0, 0, 0],
+        "438edcdf01c3": [0, 2, 2, 1],
+        "90967ccb9ab1": [0, 0, 0, 0],
+        "57e926c7916e": [0, 0, 0, 0],
+        "70f906c51ce4": [0, 2, 3, 3],
+        "6931b2529351": [0, 1, 1, 1],
+        "a05c0c6b7232": [0, 1, 2, 2],
+        "c9a5660cfd0b": [0, 1, 2, 2],
+        "fa0ceb62f265": [0, 0, 0, 0],
+        "7ed89d3f9d22": [0, 1, 2, 2],
+        "2ad4d8d717df": [0, 1, 2, 2]
+      }
+    }
+  },
+  "combined_public": {
+    "cases": 180,
+    "with_test_edit": 71,
+    "without_test_edit": 109,
+    "test_suggestions": {
+      "brief": {
+        "first": 10,
+        "top_three": 19,
+        "no_suggestion": 1,
+        "changed_first": 62,
+        "gained_first": 6,
+        "lost_first": 26
+      },
+      "names": {
+        "first": 30,
+        "top_three": 42,
+        "no_suggestion": 10
+      },
+      "linked_first": {
+        "first": 27,
+        "top_three": 45,
+        "no_suggestion": 10,
+        "changed_first": 16,
+        "gained_first": 4,
+        "lost_first": 7
+      },
+      "linked_any": {
+        "first": 26,
+        "top_three": 44,
+        "no_suggestion": 10,
+        "changed_first": 20,
+        "gained_first": 5,
+        "lost_first": 9
+      }
+    },
+    "owner_suggestions": {
+      "brief": {
+        "first": 73,
+        "top_three": 109,
+        "no_suggestion": 2
+      },
+      "search": {
+        "first": 60,
+        "top_three": 106,
+        "no_suggestion": 2
+      },
+      "any_import": {
+        "first": 73,
+        "top_three": 109,
+        "no_suggestion": 2
+      },
+      "library": {
+        "first": 73,
+        "top_three": 109,
+        "no_suggestion": 2
+      },
+      "library_search": {
+        "first": 60,
+        "top_three": 106,
+        "no_suggestion": 2
+      }
+    },
+    "library_exception_available": 0,
+    "library_edited": 0
+  },
+  "v2": {
+    "method": "Of 30 V2 push records with a saved preparation and run, one lacked a matching clean parent graph. Replay the other 29 on the saved parent graphs with the actual prepared owners and tests. Confirm task text by its recorded digest. These were agent-written tasks, including experiments. No restriction to package edits. The inventory example motivated the trial.",
+    "heads": [
+      "c1bc58b87fc8aaa49ff961b3d93a2815d3e1f941",
+      "b69ee6dd78703688933e9fa3543e0115bdb1d94c",
+      "1ab51be177ed6670102e515f0ac067c28e94672a",
+      "944a783629d58f51ddfb3841dca0889bcaf3d7bc",
+      "14bb9e1774f26758780fec33336c37d981b8e6f0",
+      "af57410d5e14a9b2ea4ac0a1c505e26445ddaef9",
+      "9b97bccd197c34d113eb1cf7678eef99b97e56b1",
+      "17dc87dc2e60d106610a2cd9f059e10689bef5fd",
+      "82b20b14321a311a8a593fa8068cc2fffb204c89",
+      "0868980e1c59edab9bac618d1b3e87c7f2c356e5",
+      "ca058929d0a836184ee611da5ccd11d0c9b2eb2a",
+      "cef594c5b563f64cb12a2e3e39ec63614291a9c1",
+      "0d08800ae84b639c8a48d14476bf4e591917f142",
+      "96c4a73a78c7c495910135abe0c06d9ab9ad55d2",
+      "6bdc1ac5fdb0c7f73b48416cc1972ce254b2ec36",
+      "1d86a4baea9bca06a0e2839ddbcafd6213f831b6",
+      "a4a511a0539e0d291d83e7c6a157fc97fe3be0ab",
+      "feafc3a2c1bab8fa15ba284101bc6142bd1b87b6",
+      "275d83f1aa355dc3c9450eb185adcdfe7305216c",
+      "be313d8ad4cd8aecaa393098db340d34a05da4ca",
+      "7ead6b4af3b9e6e64f836095e83e3f0b3d795857",
+      "0a94b306ec926817d41d0c6cbfdd274872b466ab",
+      "463e936b32abb12b29f0722736787fc6074f249a",
+      "de4aecb50f50d64d401e82b40bf40729ed6445c6",
+      "c5812959668b19f1cd90847bbc99a3608ef5d4b0",
+      "cf0edcfa63a821d8153985f6b66e14dc148c8726",
+      "f3cbf9f9d2e4f6120bae8cd3103a1d13afbd8549",
+      "2cfdeefea024d378e87241bd7c037b1210db310a",
+      "c8eb27b814e24da6a4b9a9ae118332236ef69688"
+    ],
+    "cases": 29,
+    "with_test_edit": 20,
+    "without_test_edit": 9,
+    "test_suggestions": {
+      "brief": {
+        "first": 4,
+        "top_three": 5,
+        "no_suggestion": 0,
+        "changed_first": 17,
+        "gained_first": 1,
+        "lost_first": 5
+      },
+      "names": {
+        "first": 8,
+        "top_three": 12,
+        "no_suggestion": 0
+      },
+      "linked_first": {
+        "first": 5,
+        "top_three": 11,
+        "no_suggestion": 0,
+        "changed_first": 15,
+        "gained_first": 1,
+        "lost_first": 4
+      },
+      "linked_any": {
+        "first": 8,
+        "top_three": 13,
+        "no_suggestion": 0,
+        "changed_first": 12,
+        "gained_first": 3,
+        "lost_first": 3
+      }
+    },
+    "ranks": {
+      "1ab51be177ed": [0, 1, 2, 2],
+      "af57410d5e14": [0, 0, 0, 1],
+      "9b97bccd197c": [0, 0, 0, 0],
+      "82b20b14321a": [0, 1, 1, 2],
+      "0868980e1c59": [1, 1, 2, 1],
+      "ca058929d0a8": [0, 1, 2, 2],
+      "cef594c5b563": [0, 0, 0, 0],
+      "0d08800ae84b": [0, 0, 0, 0],
+      "96c4a73a78c7": [2, 1, 2, 1],
+      "6bdc1ac5fdb0": [1, 3, 1, 1],
+      "1d86a4baea9b": [1, 1, 1, 1],
+      "a4a511a0539e": [0, 2, 3, 1],
+      "feafc3a2c1ba": [0, 0, 0, 0],
+      "be313d8ad4cd": [0, 0, 0, 0],
+      "7ead6b4af3b9": [0, 0, 0, 0],
+      "de4aecb50f50": [0, 0, 0, 0],
+      "c5812959668b": [1, 1, 1, 1],
+      "cf0edcfa63a8": [0, 3, 0, 3],
+      "f3cbf9f9d2e4": [0, 2, 3, 3],
+      "c8eb27b814e2": [0, 1, 1, 1]
+    }
+  }
+}

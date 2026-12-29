@@ -542,6 +542,46 @@ these examples. Try it next on other packages with different responsibilities,
 and check whether an agent reaches a useful failing test sooner. Keep potential
 test obligations, explicit requests and review scopes intact.
 
+### Does a direct link pick a better test?
+
+For the Git inventory change, the brief identified the right source file and
+suggested three unrelated experiment tests. Searching test names put
+`tests/test_indexing.py` first. We tried promoting a name match with a direct
+reference to the leading owner, then tried allowing a link to any likely owner.
+
+The [replay](../experiments/real_repository/README.md#which-test-would-i-edit-first)
+used 60 changes each through [Click 8.1.8](https://github.com/pallets/click/releases/tag/8.1.8),
+[HTTPX 0.28.1](https://github.com/encode/httpx/releases/tag/0.28.1) and
+[Flask 3.1.0](https://github.com/pallets/flask/tree/3.1.0). Only the parent checkout
+and commit subject were available for ranking. Of 180 changes, 71 modified an existing
+`test_*.py` file with a recognized test definition. The other 109 had no such target.
+Each cell gives hits **first / within three** on the eligible changes.
+
+| Input | Eligible | Brief | Names | Leading owner | Any owner |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Click | 19 | 5 / 9 | 7 / 10 | 8 / 11 | 8 / 10 |
+| HTTPX | 31 | 5 / 10 | 16 / 20 | 16 / 21 | 15 / 21 |
+| Flask | 21 | 0 / 0 | 7 / 12 | 3 / 13 | 3 / 13 |
+| All three | 71 | 10 / 19 | 30 / 42 | 27 / 45 | 26 / 44 |
+| V2 tasks, separate | 20 | 4 / 5 | 8 / 12 | 5 / 11 | 8 / 13 |
+
+In the [recorded results](evidence/first-linked.json), the leading owner's link
+gained four first hits and lost seven against search on the public projects.
+On Flask the brief led with a sample application under `tests/test_apps/` seven times.
+None of those files defined a test function. Across all 180 changes the brief found
+a modified package file first 73 times, versus 60 for source search. No imported
+library matched the proposed test filename exception, leaving that question open.
+
+V2 used 29 agent requests saved before editing with a matching clean parent map.
+One more preparation lacked that map. The V2 example prompted the experiment.
+Scoring edits favors familiar test names and tells us nothing about faults caught.
+We did not run the external projects' code.
+
+**Decision.** Keep both link rules in experiments. Try showing a plausible test
+separately from supporting fixtures. Investigate the ten public cases where search
+returned nothing. Compare with simple search on fresh tasks. Test that the first
+command collects a check and catches the intended fault. Preserve wider obligations.
+
 ### First check results
 
 We [planted ten faults](../experiments/real_repository/first-check-cases.json) at `cab7960`.

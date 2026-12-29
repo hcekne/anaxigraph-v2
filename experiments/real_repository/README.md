@@ -55,6 +55,32 @@ an ordinary module. `library` narrows that exception to `test_*.py` files outsid
 `library_search` gives keyword search the same additional files. These views have
 no effect on test selection or review scope. See [the results and limits](../../docs/verification-plan.md#can-an-owner-have-a-test-filename).
 
+### Which test would I edit first?
+
+Add `--checks` to compare the first three test suggestions for the same owners.
+For example, with a clone of [Click](https://github.com/pallets/click/releases/tag/8.1.8),
+run the following from V2. Set `CLICK` to the clone's directory.
+
+```bash
+out=$(mktemp -d)
+uv run python -m experiments.real_repository.owner_candidates "$CLICK" src/click \
+  --through 934813e4d421071a1b3db3973c02fe2721359a6e --count 60 --checks > "$out/click-checks.jsonl"
+jq -s '[.[].checks | select(.targets | length > 0)] as $rows |
+  ["brief", "names", "linked_first", "linked_any"] | map(. as $method |
+  {method: $method, cases: ($rows | length),
+   first: ([$rows[] | .[$method][0] as $file | select(.targets | index($file))] | length)})' \
+  "$out/click-checks.jsonl"
+```
+
+Inside `checks`, the targets are existing files that the parent map recognizes as
+pytest candidates and the next commit modifies. The brief uses the product's
+current suggestions. The other three start with [test name search](first_check.py).
+`linked_first` promotes the first search match with a resolved reference to the
+leading owner. `linked_any` accepts a reference to any of the three owners.
+Both keep the remaining order. Neither changes the proposed pytest command or
+counts a reference as a recorded execution. The [comparison](../../docs/verification-plan.md#does-a-direct-link-pick-a-better-test)
+includes the cases without a target and the limitations of this measure.
+
 ## How can I add a first pipeline?
 
 For a Python CLI package using uv, [ci_starter.py](ci_starter.py) proposes a GitHub

@@ -16,6 +16,7 @@ from anaxigraph.analysis.retrieval import rank_owners
 from anaxigraph.application import Application
 
 from .first_check import _names
+from .first_check import rank as rank_checks
 from .keyword_search import bm25, toks
 
 
@@ -89,7 +90,7 @@ def _git(root, *args):
     )
 
 
-def replay(root, package, through, count):
+def replay(root, package, through, count, *, checks=False):
     """Replay first-parent subjects in a private clone. Never switch the caller's branch."""
     package = PurePosixPath(package)
     if package.is_absolute() or ".." in package.parts or count < 1:
@@ -118,6 +119,15 @@ def replay(root, package, through, count):
             result = compare(app, task)
             if result["parent"] != parent:
                 raise ValueError("The mapped revision differs from the requested parent")
+            if checks:
+                suggestions = rank_checks(app, task)
+                if suggestions["revision"] != parent or suggestions["owners"] != result["brief"]:
+                    raise ValueError("The first checks must use the same revision and owners")
+                tests = _names(app._current())
+                result["checks"] = {
+                    "targets": sorted(tests.keys() & set(paths)),
+                    **{k: suggestions[k] for k in ("brief", "names", "linked_first", "linked_any")},
+                }
             yield {"head": head, "task": task, "targets": targets, **result}
             count -= 1
             if not count:
@@ -130,10 +140,13 @@ def main():
     parser.add_argument("package")
     parser.add_argument("--through", default="HEAD")
     parser.add_argument("--count", type=int, default=60)
+    parser.add_argument("--checks", action="store_true", help="Compare first pytest suggestions")
     args = parser.parse_args()
     os.environ["ANAXIGRAPH_EVIDENCE"] = "off"
     try:
-        for row in replay(args.checkout, args.package, args.through, args.count):
+        for row in replay(
+            args.checkout, args.package, args.through, args.count, checks=args.checks
+        ):
             print(json.dumps(row), flush=True)
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
         parser.error(str(error))
