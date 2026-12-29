@@ -206,22 +206,32 @@ def _inventory(
     root: Path, excluded: tuple[str, ...], diagnostics: list[str]
 ) -> tuple[list[str], str | None, bool]:
     """Choose Git-tracked/untracked inputs and report dirty state in the same scope."""
-    listing = _git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", ".")
+    listing = _git(
+        root, "ls-files", "-t", "--cached", "--others", "--exclude-standard", "-z", "--", "."
+    )
     revision = _git(root, "rev-parse", "HEAD")
-    changed = _git(root, "diff", "--name-only", "--relative", "-z", "HEAD", "--", ".")
-    untracked = _git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".")
-    if listing is not None:
-        candidates = sorted(set(_paths(listing)))
-    else:
+    if listing is None:
         diagnostics.append(
             "No Git inventory available; scanning regular files with default exclusions."
         )
         candidates = _walk_files(root, excluded)
-    dirty_paths = _paths(changed) + _paths(untracked)
-    if listing is not None and revision is None:
-        dirty_paths.extend(candidates)  # New Git repository without its first commit.
-    dirty = any(not _excluded(path, excluded) for path in dirty_paths)
-    return candidates, revision.decode().strip() if revision else None, dirty
+        if revision is None:
+            return candidates, None, False
+        untracked = _paths(
+            _git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".")
+        )
+    else:
+        # Each NUL-delimited name has a one-character tag and a space, even in subfolders.
+        entries = _paths(listing)
+        candidates = sorted({entry[2:] for entry in entries})
+        untracked = [entry[2:] for entry in entries if entry.startswith("? ")]
+    if revision is None:
+        return candidates, None, any(not _excluded(path, excluded) for path in candidates)
+    dirty = any(not _excluded(path, excluded) for path in untracked)
+    if not dirty:
+        changed = _git(root, "diff", "--name-only", "--relative", "-z", "HEAD", "--", ".")
+        dirty = any(not _excluded(path, excluded) for path in _paths(changed))
+    return candidates, revision.decode().strip(), dirty
 
 
 def _read_input(

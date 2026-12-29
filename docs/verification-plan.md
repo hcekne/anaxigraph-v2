@@ -215,6 +215,41 @@ file can be worth improving for local development even if CI gains only seconds.
 a larger reduction, investigate shared costs across many tests. The three pushes per
 version have different code, load and queue times. They cannot establish actual savings.
 
+### Can mapping ask Git fewer questions?
+
+Every request checks the current checkout. It used to launch Git four times for
+each inventory, even for a plain directory. [Git can tag untracked files in the
+original listing](https://git-scm.com/docs/git-ls-files). Once an included untracked
+file establishes that the checkout has changes, a diff cannot change that answer.
+With no listing and no revision, use the existing file walk and diagnostic. Each
+request still checks for a newly created repository.
+
+In [four local pairs](evidence/inventory-time.json) we ran the same 95 tests of
+indexing, review applicability, screening and workflows. Each run made 1,391
+inventories, 1,359 without a revision. Git calls in discovery fell from 5,679 to
+2,927. The count includes 115 unchanged worktree lookups.
+
+| Python | Ran first | Before | After | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Before | 75.7 s | 41.3 s | 34.4 s |
+| 3.12 | After | 62.1 s | 41.9 s | 20.3 s |
+| 3.11 | After | 73.9 s | 45.9 s | 28.1 s |
+| 3.12 | Before | 69.4 s | 35.6 s | 33.8 s |
+
+The median paired saving was **30.9 seconds**. To check the effect on one edit,
+we prepared a billing change, inspected its owner, edited the return value, validated
+and restored the source. Over 12 alternating pairs the median saving was 9.6 ms
+in Git (9 wins) and 29.4 ms in a plain folder (11 wins). Both versions found the
+same owners, test and changed file. Neither allowed completion without check reports.
+A warm snapshot of V2's 565 files saved 18.5 ms at the median (9 of 12 wins).
+
+**Keep the simpler Git query.** The two versions agreed on snapshots apart from creation
+time, captured sources and diagnostics in 27 states, including a merge conflict and a
+failed listing with a readable revision. The [regressions](../tests/test_indexing.py)
+cover subdirectories, unusual names, changing Git status and failure handling.
+Production grew by 10 lines to 15,167. The sample favors temporary folders. Measure
+hosted builds separately and keep the full validation checks.
+
 ### Can the simulation run faster and still catch bad checks?
 
 The simulation deliberately breaks working code, then asks whether the selected

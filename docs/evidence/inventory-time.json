@@ -1,0 +1,612 @@
+{
+  "base": "2cfdeefea024d378e87241bd7c037b1210db310a",
+  "changed_source": "src/anaxigraph/indexing/discovery.py",
+  "source_sha256": {
+    "before": "cad068c13e77a202326c67a7e2641f726f62de059bc2e35ecea4ed5a55e160f6",
+    "after": "04519bf2c663930a0819a8cb5d5e1e223b7a3c102914f7d80d7bc93dfacec6db"
+  },
+  "git": "git version 2.43.0",
+  "same_inventory": "Compare snapshot fields except creation time, captured source text and diagnostics on the same directory. Revision is a presence flag.",
+  "states": [
+    {
+      "case": "empty",
+      "files": 0,
+      "dirty": false,
+      "revision": false
+    },
+    {
+      "case": "plain",
+      "files": 1,
+      "dirty": false,
+      "revision": false
+    },
+    {
+      "case": "unborn empty",
+      "files": 0,
+      "dirty": false,
+      "revision": false
+    },
+    {
+      "case": "unborn others",
+      "files": 3,
+      "dirty": true,
+      "revision": false
+    },
+    {
+      "case": "unborn staged",
+      "files": 3,
+      "dirty": true,
+      "revision": false
+    },
+    {
+      "case": "clean with tags and whitespace",
+      "files": 3,
+      "dirty": false,
+      "revision": true
+    },
+    {
+      "case": "subdir clean",
+      "files": 1,
+      "dirty": false,
+      "revision": true
+    },
+    {
+      "case": "untracked",
+      "files": 4,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "excluded custom pattern",
+      "files": 3,
+      "dirty": false,
+      "revision": true
+    },
+    {
+      "case": "untracked sibling",
+      "files": 1,
+      "dirty": false,
+      "revision": true
+    },
+    {
+      "case": "untracked subdir",
+      "files": 2,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "two untracked",
+      "files": 5,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "tracked modification",
+      "files": 3,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "tracked subdir",
+      "files": 1,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "staged modification",
+      "files": 3,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "unstaged revert",
+      "files": 3,
+      "dirty": false,
+      "revision": true
+    },
+    {
+      "case": "deleted",
+      "files": 2,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "staged deletion",
+      "files": 0,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "skip-worktree",
+      "files": 3,
+      "dirty": false,
+      "revision": true
+    },
+    {
+      "case": "linked worktree clean",
+      "files": 3,
+      "dirty": false,
+      "revision": true
+    },
+    {
+      "case": "linked worktree untracked",
+      "files": 4,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "renamed",
+      "files": 3,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "renamed in scoped subdir",
+      "files": 1,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "dirty tracked and ignored",
+      "files": 3,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "intent to add",
+      "files": 4,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "conflicting merge entries",
+      "files": 3,
+      "dirty": true,
+      "revision": true
+    },
+    {
+      "case": "listing failure with HEAD",
+      "files": 5,
+      "dirty": true,
+      "revision": true
+    }
+  ],
+  "tests": {
+    "files": [
+      "tests/test_indexing.py",
+      "tests/test_review_applicability.py",
+      "tests/test_pattern_screening.py",
+      "tests/test_workflows.py"
+    ],
+    "passed": 95,
+    "cases_sha256": "47ef972aa871ee4762d587dc8496e452c9d6a6897e689e7834a2d2e2c96c8825",
+    "pairs": [
+      {
+        "pair": 1,
+        "first": "before",
+        "python": "Python 3.11.17",
+        "saved_s": 34.386,
+        "before": {
+          "elapsed_s": 75.702,
+          "total_call_s": 45.8083
+        },
+        "after": {
+          "elapsed_s": 41.316,
+          "total_call_s": 21.0023
+        }
+      },
+      {
+        "pair": 2,
+        "first": "after",
+        "python": "Python 3.12.15",
+        "saved_s": 20.254,
+        "before": {
+          "elapsed_s": 62.123,
+          "total_call_s": 34.334
+        },
+        "after": {
+          "elapsed_s": 41.869,
+          "total_call_s": 20.4559
+        }
+      },
+      {
+        "pair": 3,
+        "first": "after",
+        "python": "Python 3.11.17",
+        "saved_s": 28.06,
+        "before": {
+          "elapsed_s": 73.925,
+          "total_call_s": 40.9326
+        },
+        "after": {
+          "elapsed_s": 45.865,
+          "total_call_s": 24.1314
+        }
+      },
+      {
+        "pair": 4,
+        "first": "before",
+        "python": "Python 3.12.15",
+        "saved_s": 33.766,
+        "before": {
+          "elapsed_s": 69.357,
+          "total_call_s": 39.1315
+        },
+        "after": {
+          "elapsed_s": 35.591,
+          "total_call_s": 18.4006
+        }
+      }
+    ],
+    "median_saved_s": 30.913,
+    "counts_per_run": {
+      "before": {
+        "commands": {
+          "ls-files": 2782,
+          "rev-parse": 1391,
+          "diff": 1391,
+          "worktree": 115
+        },
+        "failed_lookup": 5545,
+        "extra_listing": 1391,
+        "calls": 5679,
+        "inventory": 1391,
+        "projects": {
+          "plain_False": 1359,
+          "git_False": 28,
+          "git_True": 4
+        }
+      },
+      "after": {
+        "commands": {
+          "ls-files": 1391,
+          "rev-parse": 1391,
+          "diff": 30,
+          "worktree": 115
+        },
+        "failed_lookup": 2827,
+        "extra_listing": 0,
+        "calls": 2927,
+        "inventory": 1391,
+        "projects": {
+          "plain_False": 1359,
+          "git_False": 28,
+          "git_True": 4
+        }
+      }
+    },
+    "method": [
+      "Same cases in separate local checkouts and environments with the development lock. Only discovery.py differs. New regressions excluded from both.",
+      "Time the complete python -m pytest -q invocation including startup, a counter around discovery._git and _inventory, fresh basetemp and JUnit writing.",
+      "Compare sorted classname::name in each successful JUnit result. Hash the names joined by a single newline.",
+      "Counts include worktree lookups. Extra listings are ls-files without --cached. Failed lookups return no result, including Git outside a repository.",
+      "Project keys give revision availability (git or plain) and the dirty flag. Total call time sums potentially overlapping calls. Only elapsed time measures waiting."
+    ]
+  },
+  "interactive": {
+    "method": [
+      "Python 3.11.17 on the local host. Alternate the two inventory functions within one process after a warmup of each. Time 12 pairs per task. Saved is before minus after.",
+      "One persistent Application per three-file folder. Prepare a change to billing.amount, inspect billing.py, change the return from 1 to 2, validate against the pinned baseline without check reports, then restore the original bytes.",
+      "Require matching baseline and candidate identities, owners, suggested test, one changed file and a current unqualified result. The sample test is not run.",
+      "For V2 use a warm IndexSession.snapshot in the same detached worktree. Require matching snapshot ID and file fingerprints.",
+      "Only elapsed local time. These runs do not measure agent productivity or hosted CI."
+    ],
+    "plain": {
+      "pairs_ms": [
+        {
+          "first": "before",
+          "before": 191.809,
+          "after": 145.655,
+          "saved": 46.154
+        },
+        {
+          "first": "after",
+          "after": 182.857,
+          "before": 181.435,
+          "saved": -1.422
+        },
+        {
+          "first": "before",
+          "before": 131.887,
+          "after": 99.689,
+          "saved": 32.198
+        },
+        {
+          "first": "after",
+          "after": 130.808,
+          "before": 263.632,
+          "saved": 132.824
+        },
+        {
+          "first": "before",
+          "before": 155.783,
+          "after": 90.052,
+          "saved": 65.731
+        },
+        {
+          "first": "after",
+          "after": 87.427,
+          "before": 111.782,
+          "saved": 24.355
+        },
+        {
+          "first": "before",
+          "before": 117.06,
+          "after": 101.167,
+          "saved": 15.893
+        },
+        {
+          "first": "after",
+          "after": 106.61,
+          "before": 130.11,
+          "saved": 23.5
+        },
+        {
+          "first": "before",
+          "before": 110.594,
+          "after": 78.349,
+          "saved": 32.245
+        },
+        {
+          "first": "after",
+          "after": 86.195,
+          "before": 109.799,
+          "saved": 23.604
+        },
+        {
+          "first": "before",
+          "before": 102.725,
+          "after": 73.981,
+          "saved": 28.744
+        },
+        {
+          "first": "after",
+          "after": 90.154,
+          "before": 120.294,
+          "saved": 30.14
+        }
+      ],
+      "median_ms": {
+        "before": 125.202,
+        "after": 94.921,
+        "saved": 29.442
+      },
+      "commands": {
+        "before": {
+          "ls-files": 8,
+          "rev-parse": 4,
+          "diff": 4,
+          "worktree": 3
+        },
+        "after": {
+          "ls-files": 4,
+          "rev-parse": 4,
+          "worktree": 3
+        }
+      },
+      "outcome": [
+        {
+          "owners": [
+            "billing.py",
+            "order.py"
+          ],
+          "tests": [
+            "test_order.py"
+          ],
+          "changed_total": 1,
+          "validation": "unchecked",
+          "completion_allowed": false
+        }
+      ]
+    },
+    "git": {
+      "pairs_ms": [
+        {
+          "first": "before",
+          "before": 110.946,
+          "after": 111.09,
+          "saved": -0.144
+        },
+        {
+          "first": "after",
+          "after": 107.719,
+          "before": 119.414,
+          "saved": 11.695
+        },
+        {
+          "first": "before",
+          "before": 123.853,
+          "after": 96.508,
+          "saved": 27.345
+        },
+        {
+          "first": "after",
+          "after": 118.213,
+          "before": 152.769,
+          "saved": 34.556
+        },
+        {
+          "first": "before",
+          "before": 184.863,
+          "after": 177.412,
+          "saved": 7.451
+        },
+        {
+          "first": "after",
+          "after": 169.049,
+          "before": 164.15,
+          "saved": -4.899
+        },
+        {
+          "first": "before",
+          "before": 204.176,
+          "after": 191.531,
+          "saved": 12.645
+        },
+        {
+          "first": "after",
+          "after": 187.483,
+          "before": 193.906,
+          "saved": 6.423
+        },
+        {
+          "first": "before",
+          "before": 233.132,
+          "after": 166.862,
+          "saved": 66.27
+        },
+        {
+          "first": "after",
+          "after": 127.975,
+          "before": 119.28,
+          "saved": -8.695
+        },
+        {
+          "first": "before",
+          "before": 118.009,
+          "after": 114.938,
+          "saved": 3.071
+        },
+        {
+          "first": "after",
+          "after": 155.965,
+          "before": 206.421,
+          "saved": 50.456
+        }
+      ],
+      "median_ms": {
+        "before": 158.459,
+        "after": 141.97,
+        "saved": 9.573
+      },
+      "commands": {
+        "before": {
+          "ls-files": 8,
+          "rev-parse": 4,
+          "diff": 4,
+          "worktree": 3
+        },
+        "after": {
+          "ls-files": 4,
+          "rev-parse": 4,
+          "diff": 4,
+          "worktree": 3
+        }
+      },
+      "outcome": [
+        {
+          "owners": [
+            "billing.py",
+            "order.py"
+          ],
+          "tests": [
+            "test_order.py"
+          ],
+          "changed_total": 1,
+          "validation": "unchecked",
+          "completion_allowed": false
+        }
+      ]
+    },
+    "v2_snapshot": {
+      "pairs_ms": [
+        {
+          "first": "before",
+          "before": 98.122,
+          "after": 57.689,
+          "saved": 40.433
+        },
+        {
+          "first": "after",
+          "after": 64.132,
+          "before": 81.213,
+          "saved": 17.081
+        },
+        {
+          "first": "before",
+          "before": 88.489,
+          "after": 89.381,
+          "saved": -0.892
+        },
+        {
+          "first": "after",
+          "after": 104.769,
+          "before": 113.549,
+          "saved": 8.78
+        },
+        {
+          "first": "before",
+          "before": 99.902,
+          "after": 72.012,
+          "saved": 27.89
+        },
+        {
+          "first": "after",
+          "after": 72.456,
+          "before": 138.003,
+          "saved": 65.547
+        },
+        {
+          "first": "before",
+          "before": 94.167,
+          "after": 97.629,
+          "saved": -3.462
+        },
+        {
+          "first": "after",
+          "after": 66.332,
+          "before": 101.662,
+          "saved": 35.33
+        },
+        {
+          "first": "before",
+          "before": 71.768,
+          "after": 83.967,
+          "saved": -12.199
+        },
+        {
+          "first": "after",
+          "after": 64.047,
+          "before": 83.867,
+          "saved": 19.82
+        },
+        {
+          "first": "before",
+          "before": 83.453,
+          "after": 48.59,
+          "saved": 34.863
+        },
+        {
+          "first": "after",
+          "after": 53.531,
+          "before": 67.751,
+          "saved": 14.22
+        }
+      ],
+      "median_ms": {
+        "before": 91.328,
+        "after": 69.172,
+        "saved": 18.45
+      },
+      "commands": {
+        "before": {
+          "ls-files": 2,
+          "rev-parse": 1,
+          "diff": 1
+        },
+        "after": {
+          "ls-files": 1,
+          "rev-parse": 1,
+          "diff": 1
+        }
+      },
+      "outcome": [
+        {
+          "files": 565,
+          "revision": "2cfdeefea024d378e87241bd7c037b1210db310a",
+          "dirty": false
+        }
+      ]
+    }
+  }
+}

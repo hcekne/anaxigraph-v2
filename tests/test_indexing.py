@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from anaxigraph.indexing import IndexSession, capture_sources, index
+from anaxigraph.indexing import IndexSession, capture_sources, discovery, index
 
 
 def write(root: Path, relative: str, content: str) -> None:
@@ -391,3 +391,87 @@ def test_source_capture_over100kb_uses_requested_budget_without_truncation(tmp_p
     assert capture_sources(tmp_path, ["app.py"], fingerprints)["app.py"].encode() == raw
     with pytest.raises(ValueError, match="100000-byte input limit"):
         capture_sources(tmp_path, ["app.py"], fingerprints, maximum=100_000)
+
+
+@pytest.fixture
+def git_calls(monkeypatch):
+    calls = []
+    run = discovery._git
+
+    def observe(folder, *args):
+        calls.append(args[0])
+        return run(folder, *args)
+
+    monkeypatch.setattr(discovery, "_git", observe)
+    return calls
+
+
+def test_one_listing_distinguishes_untracked_files_without_changing_unusual_names(
+    tmp_path, git_calls
+):
+    repository(tmp_path)
+    write(tmp_path, "src/ H original.py", "value = 1\n")
+    write(tmp_path, ".gitignore", "ignored*\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "initial")
+    write(tmp_path, "outside.py", "value = 2\n")
+    root = tmp_path / "src"
+    write(root, "ignored.py", "value = 3\n")
+    write(root, "skip/also.py", "value = 4\n")
+    session = IndexSession(root, excluded=("skip",))
+    initial = session.snapshot()
+    assert not initial.dirty and set(initial.files) == {" H original.py"}
+    assert git_calls.count("ls-files") == 1 and len(git_calls) <= 3
+    git_calls.clear()
+    name = "? file\twith\nspaces.py"
+    write(root, name, "value = 5\n")
+    added = session.snapshot()
+    assert added.dirty and set(added.files) == {" H original.py", name}
+    assert added.revision == initial.revision
+    assert git_calls.count("ls-files") == 1 and "diff" not in git_calls
+    (root / name).unlink()
+    assert session.snapshot().id == initial.id
+    git(tmp_path, "rm", "--quiet", "src/ H original.py")
+    removed = session.snapshot()
+    assert removed.dirty and not removed.files
+
+
+def test_a_plain_directory_can_become_a_repository_between_requests(tmp_path, git_calls):
+    session = IndexSession(tmp_path)
+    write(tmp_path, "app.py", "value = 1\n")
+    plain = session.snapshot()
+    assert not plain.dirty and plain.revision is None and "app.py" in plain.files
+    assert len(git_calls) <= 2 and "diff" not in git_calls
+    repository(tmp_path)
+    assert not IndexSession(tmp_path, excluded=("app.py",)).snapshot().dirty
+    assert session.snapshot().dirty
+    git(tmp_path, "add", "app.py")
+    staged = session.snapshot()
+    assert staged.dirty and staged.revision is None and staged.files == plain.files
+    git(tmp_path, "commit", "-qm", "initial")
+    clean = session.snapshot()
+    assert not clean.dirty and clean.revision and clean.files == plain.files
+
+
+def test_failed_inventory_listing_keeps_available_revision_and_change_evidence(
+    tmp_path, monkeypatch
+):
+    repository(tmp_path)
+    write(tmp_path, "base.py", "value = 1\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "initial")
+    before = index(tmp_path).snapshot
+    run = discovery._git
+
+    def unavailable(folder, *args):
+        return None if "--cached" in args else run(folder, *args)
+
+    monkeypatch.setattr(discovery, "_git", unavailable)
+    write(tmp_path, "added.py", "v = 2\n")
+    graph = index(tmp_path)
+    assert graph.snapshot.revision == before.revision
+    assert graph.snapshot.dirty and "added.py" in graph.snapshot.files
+    assert any("No Git inventory" in message for message in graph.diagnostics)
+    (tmp_path / "added.py").unlink()
+    write(tmp_path, "base.py", "value = 7\n")
+    assert index(tmp_path).snapshot.dirty

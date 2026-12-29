@@ -63,7 +63,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    unit recording finishes [saved 58 and 93 seconds](verification-plan.md#starting-drift-checks-during-the-unit-run)
    in two more pairs. The [test cost replay](verification-plan.md#how-much-would-a-faster-test-shorten-the-build)
    estimates that cutting 10% from the slowest test file alone would save about two
-   seconds of waiting. Look for shared costs across many tests and remeasure the full wait.
+   seconds of waiting. [Removing repeated Git calls](verification-plan.md#can-mapping-ask-git-fewer-questions)
+   saved a median 30.9 seconds across 95 local tests and 9.6 milliseconds on one
+   small Git edit. Remeasure the full wait on runners.
    The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in
