@@ -1,7 +1,15 @@
 # AnaxiGraph V2 architecture
 
-Help people and coding agents write better code, make sound architecture decisions, and leave the
-next change straightforward.
+AnaxiGraph helps AI agents and humans build better software, build it faster, and make every subsequent change easier, safer and cheaper to deliver.
+
+Apply the [product roadmap](roadmap.md) to design decisions. Trace a change from the public
+behavior it must preserve through its consumers, tests, build inputs and delivery steps. A good
+boundary lets a team replace one part and prove that its callers still work. A better pipeline
+can shorten the wait even when exactly the same checks run.
+
+The [verification plan](verification-plan.md) describes experiments. The existing Application
+offers the same evidence to people and agents. A proposed workflow change, a check result
+supplied by CI and a confirmed deployment are separate claims.
 
 ## Selected direction — 25 October 2026
 

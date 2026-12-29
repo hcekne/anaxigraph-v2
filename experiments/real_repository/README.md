@@ -22,8 +22,8 @@ coverage context per test and the reads recorder (for pytest: `-p anaxigraph_rea
 saved in the clone with `anaxigraph record-tests`, and runs the project's own suite command
 once per fault and once without any. These runs are the only steps that execute project code.
 `reach_report.py` reads the record saved in the clone and replays merged pull requests, or
-every commit on the main line with `--history commits`; it is the scoreboard of
-[the roadmap](../../docs/roadmap.md). `walls.py` needs neither a record nor history: it reads
+every commit on the main line with `--history commits`. It measures test reach for the
+[product roadmap](../../docs/roadmap.md). `walls.py` needs neither a record nor history: it reads
 the map of the checkout, and of an earlier revision when asked what a change adds.
 
 A ranking signal belongs in the product only when it beats keyword search here. A selection

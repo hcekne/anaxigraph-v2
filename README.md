@@ -1,7 +1,10 @@
 # AnaxiGraph
 
-AnaxiGraph helps people and coding agents understand a codebase, choose useful architectural
-improvements, and keep later changes manageable.
+**AnaxiGraph helps AI agents and humans build better software, build it faster, and make every subsequent change easier, safer and cheaper to deliver.**
+
+Use it to find where a change belongs, see who depends on that code and choose a useful first
+test. The [product roadmap](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/roadmap.md)
+shows how we plan to help teams design faster CI/CD pipelines and safely rebuild components.
 
 It combines a compact code graph with concise module explanations, focused architectural and
 pattern reviews, implementation-blind Fresh Eyes designs, and CI/CD guidance. Use the module table

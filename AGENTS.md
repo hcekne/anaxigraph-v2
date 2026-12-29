@@ -1,5 +1,12 @@
 # Working in AnaxiGraph V2
 
+AnaxiGraph helps AI agents and humans build better software, build it faster, and make every subsequent change easier, safer and cheaper to deliver.
+
+Use the [roadmap](docs/roadmap.md) to choose work. Name the problem for the developer, the
+behavior and checks to preserve, and how to tell whether the next change gets easier or faster.
+Improving the development cycle and CI/CD pipeline is a product goal in its own right. Test
+reach estimates work. Measure actual waiting time, repairs and cost separately.
+
 Develop the 1.x `anaxigraph` PyPI package in this repository. The
 [legacy 0.9.x repository](https://github.com/hcekne/anaxigraph) has its own runtime and services.
 Keep V2 independent of both.
@@ -53,5 +60,3 @@ complete. Keep consumer obligations when narrowing checks; passing local tests a
 
 Work within the current source budget. Simplify duplicated machinery before adding layers;
 do not silently raise limits or pack code to game the count. Report measured size changes.
-
-What to work on next, and in which order, is in [the roadmap](docs/roadmap.md).

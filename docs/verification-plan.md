@@ -1,0 +1,193 @@
+# How we will test the product mission
+
+This is the experiment plan for the [roadmap](roadmap.md). The examples and thresholds below
+are proposed trials. Each section names the evidence we already have and the tests to add.
+AnaxiGraph reads source and proposes changes. The developer, coding agent or CI runs the
+project and supplies results. Keep that boundary even in a generated pipeline.
+
+## Start with a faster pipeline that runs every check
+
+**First deliverable.** Given a workflow and its run history, produce one proposed edit, the
+reason it might shorten the wait, the checks it preserves, the conditions that would make the
+edit unsafe and a way to reverse it. Prove the proposal works on a disposable copy. A reviewer
+should be able to accept, reject or revise the diff before it touches a working pipeline.
+
+Use [V2 CI](../.github/workflows/ci.yml) as the first case. In the
+[ten recorded builds](evidence/agent-workflows-and-ci-2026-12-28.json) the median wait was
+479 seconds. Python 3.12 finished last every time. Its sequential change simulation took
+93.5 seconds at the median. This is a candidate for overlap. The saving remains unknown.
+
+Start with the existing checks for reading a workflow, assessing recommendations and
+handling a repository without CI. These provide a baseline for the experiment.
+
+```bash
+uv run pytest -q tests/test_ci_evidence.py tests/test_delivery_analysis.py
+```
+
+### First experiment
+
+1. **Reconstruct the wait.** Extend the work in [real_repository](../experiments/real_repository/README.md).
+   Start offline with the ten saved summaries. Reproduce both medians and the last job. Collect
+   matching job and step times for a fresh comparison. Mark missing dependency, queue or
+   required-check information as unknown. Keep workflow identity, revision and run attempt
+   together. Never infer waiting time by adding jobs that ran together.
+2. **Generate a candidate.** Use the [existing CI review](../src/anaxigraph/analysis/delivery.py)
+   and the captured workflow. Separate the combined step's timings. Move the
+   [26-episode check](../experiments/drift/README.md) into an independent required Python 3.12
+   job with its own setup and evidence upload. Preserve episode order, both Python suites,
+   test records, static checks, package builds and installed-wheel checks. Confirm the overall
+   result still waits for every required job, including failures.
+3. **Exercise the edit.** Apply it in a fresh checkout. Parse the result, run it, repeat the
+   proposal and revert it. Expect one coherent change, no duplicate jobs on the second pass
+   and the original files after reversal. Make the moved job fail and verify that the pipeline
+   fails and retains diagnostic evidence. A missing report must never count as a pass.
+4. **Measure on runners.** Try ten pairs of old and proposed schedules, alternating which goes
+   first. Match the code under test, runner class, dependencies and cache conditions. Record
+   the two workflow revisions separately. Include queueing and new setup. Publish the pairs,
+   median difference, range, slowest run and total runner minutes for each schedule. Report
+   retries, cancellations, failures and incomplete pairs separately.
+5. **Decide.** A useful first target is a minute off the median paired wait with every required
+   result preserved. A tie or insufficient evidence warrants no speed claim. If extra runner
+   time buys the improvement, show the cost before adoption. Repeat on a second, different
+   pipeline with its own baseline. Keep the original schedule available for rollback.
+
+### Test what the tool recommends
+
+Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)
+as starting points. Add small workflow examples with known answers.
+
+| Input | Expected result |
+| --- | --- |
+| Two independent 4- and 6-minute jobs start together, followed by a 1-minute check | Report 7 minutes elapsed and 11 runner minutes, assuming no setup or queue. |
+| An independent check is queued behind a build in the workflow | Propose overlap. If it consumes the build's artifact, preserve the dependency. |
+| A second required workflow finishes later than the proposed improvement | Show that it still determines when the developer can merge. |
+| A matrix job fails, a retry succeeds or a run is cancelled | Keep all attempts and the first failure. Distinguish eventual success from first-pass success. |
+| A dynamic command, missing history or unknown permission prevents verification | Identify the missing evidence. Give no invented savings or permission to remove checks. |
+| A workflow already runs independent jobs together | Leave the working design alone. Do not add jobs to satisfy a recommendation quota. |
+
+## Shorten the development cycle
+
+The [50-change replay](agent-workflows-and-ci-2026-12-28.md#experiment-3--which-test-should-i-run-first)
+found an edited test among the top three suggestions 7 times for the current brief, 16 for a
+combined answer and 19 for name search. An edited file is only a clue to usefulness.
+
+- Extend [navigation replay](../experiments/real_repository/replay_navigation.py) and
+  [change guidance tests](../tests/test_change_guidance.py). Reserve fresh tasks before tuning.
+  At each parent revision compare the current brief, search alone and a brief with evidence
+  from observed tests. Include tasks with no existing test and similarly named unrelated files.
+- Ask a person and an agent independently to locate the owner, name the public operation and
+  run the first useful check. Give them the original request, hiding the fix and expected
+  answer. Rotate equivalent tasks to limit learning. Record incorrect leads and unnecessary
+  tool calls. Check that the terminal, agent and web views agree on the underlying evidence.
+- A useful bug check fails for the intended reason before the fix and passes after it.
+  For a refactor it passes on both good versions and fails on a deliberately broken one.
+  If no such test exists, say what behavior needs one. Time the whole path from task start.
+  Keep a more complex ranking only if it beats simple search on fresh tasks without more
+  incorrect answers. Ordering local checks leaves the full CI obligations intact.
+
+### When tests may be skipped
+
+First reproduce the [missing guide failure](agent-workflows-and-ci-2026-12-28.md#reproduce-the-missed-test).
+Extend [documentation consumers](../tests/test_documentation_consumers.py),
+[test selection](../tests/test_test_selection.py) and [child recording](../tests/test_child_recording.py).
+
+| Fault or control | Required observation |
+| --- | --- |
+| Add or remove a guide whose existence controls a link, without opening the file | The prediction includes the failing navigation test, even if this requires a full run. |
+| Edit a file read as data, list a directory, or launch a helper that reads a setting | Retain direct readers, consumers of shared results and affected subprocess tests. |
+| Add unrelated prose | No false claim of a new failure. Report any extra work caused by a conservative fallback. |
+| Change authorization, shared fixtures, lockfiles, schemas, build inputs or the test workflow | Include affected consumers. Use full verification when scope cannot be established. |
+| Supply a stale record, interrupted run, mismatched results or a missing worker | Reject unsupported evidence or widen the checks. Never award a verified comparison. |
+
+Compare conservative fallback with optional file tracing in the caller's test environment.
+Measure its overhead and include a platform with no tracer. Test additions and removals
+separately. Preserve existing checks wherever observations are incomplete.
+
+Before enabling a narrower run, require all three sources of evidence.
+
+1. Historical replay retains every known required test, including consumers.
+2. [Planted faults](../experiments/real_repository/plant_faults.py) fail under the full suite
+   and leave no newly failing file outside the prediction. Count faults that fail to trigger
+   a test separately as coverage gaps.
+3. At least **30 distinct pull requests** with predictions narrower than the full suite have
+   [complete, source-bound comparisons](usage.md#compare-a-prediction-with-a-full-pull-request-test-run)
+   and zero misses under the rule being evaluated. Count each request once. Exclude pushes,
+   reruns as extra samples, incomplete reports and full picks. Separate runs with no new
+   failures from those where the prediction actually caught a failure.
+
+Keep full main and nightly runs. On a miss, revert to full verification, retain the failing
+case, fix the cause and requalify the rule. A green comparison never cancels another required
+job, deployment check or consumer obligation.
+
+## Make a rebuild safe and the next change cheaper
+
+Use the [architecture discovery exercises](../experiments/architecture_quality/README.md)
+and [boundary checks](../experiments/real_repository/walls.py). Revisit the
+[worker settings experiment](agent-workflows-and-ci-2026-12-28.md#try-moving-the-settings-then-break-one-rule).
+Separating settings from process launch reduced the files selected on every change from 33
+to 13. On 64 comparable edits the median estimated share stayed at 96.2%. Look for where the
+design helps in practice.
+
+1. Record examples through the public operation before moving code. Preserve values, error
+   behavior, writes and retry effects. For worker settings, invalid effort must fail before
+   any provider launches. Use the [existing test](../tests/test_workflow_limits.py).
+2. Compare the current design with a smaller alternative. For a substantial rebuild, keep
+   Fresh Eyes blind to source and retain all three alternatives. Evaluate feasible alternatives
+   separately against actual consumers. Feed identical inputs to old and new implementations
+   using isolated data. Never repeat a production write for comparison.
+3. Change a private implementation, then change a shared contract. The first should stay local
+   where evidence supports it. The second must reach consumers, including old clients and
+   persisted records. Test both forms during a staged migration. Deliberately break an error
+   path and duplicate a write to prove the checks notice.
+4. Give the next developer an unseen follow-up request. Compare time, repairs, files and
+   components touched, private dependencies added and verification work against the unchanged
+   design. Reject a simpler-looking structure if it loses behavior or moves complexity into
+   every caller. Report the up-front migration cost alongside later gains.
+
+## Design CI/CD for new projects and verify delivery
+
+Start with a repository that has tests and a build but no workflow. Then try a project with
+separate components that share a schema. Use the project's declared commands. If a release
+target or test command is missing, surface the decision and leave that action unconfigured.
+
+| Capability to exercise | Positive case | Failure the experiment must catch |
+| --- | --- | --- |
+| Generate a first pipeline | A fresh checkout installs locked dependencies, runs fast checks and all required tests, builds and exercises the artifact. A second generation preserves local edits. | A missing command, zero tests collected or a failing required job produces no success claim. Untrusted changes get no publishing credentials. |
+| Divide work across runners | Balance by historical duration and reconcile every expected test and worker result. Measure the last finisher and total cost. | A missing, duplicated or cancelled group prevents a complete result. Do not cancel a deployment in progress as if it were an obsolete test run. |
+| Avoid duplicate builds and tests | Reuse evidence only from a trusted successful run matching all relevant inputs. Keep the original result traceable. | Change the source, test list, build recipe, dependencies, runtime, configuration or policy independently. An unknown input, later failure or untrusted result forces fresh work. |
+| Deliver the tested build | Promote the exact tested bytes. Check the installed version or live deployment and exercise one visible behavior. | A wrong artifact, an old healthy instance or a stale package listing cannot confirm delivery. Retry verification without repeating a successful upload. |
+| Recover from a failed rollout | In a disposable environment restore the previous verified version, replay pending work and check data consistency. | A changed schema, lost event or irreversible write prevents a claim that reverting code alone restored service. |
+
+Build on the [artifact tests](../tests/test_release_artifacts.py), [delivery simulations](../tests/test_drift_benchmark.py)
+and [failure cases](../tests/test_drift_adversarial.py). Exercise generated files end to end.
+Test publication with a temporary destination. A simulated deployment qualifies the test
+harness. Report real publication and live behavior separately.
+
+## Decide whether the sidekick helps
+
+Use the [previous comparison](chronoweave-exploratory-results-2026-11-11.md) as a warning.
+The assisted runs needed 46 repair sessions against four for the plain agent. Include the
+time spent fixing a bad suggestion in every comparison.
+
+For the planned phase 7 trial, start with about ten real tasks including a bug, a new feature,
+a replacement, a shared change and a pipeline edit. Fix the tasks, starting revisions, hidden
+tests, success criteria and cost limit in advance. Compare the same model and effort on the
+same tasks with and without V2. Use separate clean checkouts, alternate order and hide later
+requirements. Record the actual model settings and any overrides. Run the paid comparison
+only after the boundary work and maintainer's spending decision. Report human trials separately.
+
+Keep one small result per task and variant.
+
+| Record | Count or measure |
+| --- | --- |
+| Identity | Task, starting revision, candidate, workflow, environment, attempts and evidence links. Keep private code and credentials out of shared results. |
+| Correctness | Hidden behavior checks, required consumer results, planted faults caught and missed, unresolved evidence and later regressions. |
+| Feedback and repairs | Time from task start to the first useful result and to the first actionable failure, when present. Count a repair when a failed check requires an edit and another attempt. List retries without edits separately. |
+| Delivery | Task start to all required checks passing. Also report CI queue to last required result and accepted commit to verified installation or live behavior. Include all attempts. Never add overlapping intervals. |
+| Effort and cost | Test reach, absolute test seconds, total runner minutes, model cost and time spent by the developer. Mark unavailable data explicitly. |
+| Next change | Repeat the measurements for the hidden follow-up. Ask what the person or agent used, ignored or had to correct. |
+
+Publish wins, ties, losses and incomplete tasks with the denominator for each comparison.
+Report median and range for completed pairs. Keep failed tasks visible. Adopt an improvement
+only when it preserves required behavior and improves the outcome it set out to change at an
+acceptable cost. Otherwise simplify it, defer it with a reason or drop it.

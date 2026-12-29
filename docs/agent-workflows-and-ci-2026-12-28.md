@@ -22,7 +22,7 @@ shipping? People and agents should get the same answers.
    terminal, agent tools (MCP) and web interface. Static parsing follows the checkout without
    executing project code. The local map keeps the current understanding and a bounded history.
    Preparing a task pins the starting point. Candidate owners are suggestions. For example, the
-   [owner-finding trial](roadmap.md) returned three experiment files for a question about a
+   [owner-finding trial](test-reach-plan.md) returned three experiment files for a question about a
    production feature.
 2. **Choose the smallest safe change.** Inspect the public behavior and users of the code, then
    assess the files in the plan. Patterns can review the current design. [Fresh Eyes](architecture.md#fresh-eyes-isolation)
@@ -240,7 +240,7 @@ proof of completeness. Preserve both Python versions, all required consumers and
 
 ### What the external trial can tell us
 
-The [earlier replay](roadmap.md#the-plan) on a different repository selected a median **42.8%**
+The [earlier replay](test-reach-plan.md#the-plan) on a different repository selected a median **42.8%**
 of recorded backend time across 70 historical pull requests. The contrast with V2 is a reason
 to measure each project separately.
 
@@ -252,7 +252,7 @@ file in this suite. A test result cannot describe the whole delivery pipeline.
 
 In that workflow, the 31 pull-request events after 24 November were revisions of a single
 automated pull request. GitHub listed no jobs for them. **Zero new qualifying pull requests.**
-Keep the [30 distinct pull-request requirement](roadmap.md#stage-c-prove-and-switch-on). Record
+Keep the [30 distinct pull-request requirement](test-reach-plan.md#stage-c-prove-and-switch-on). Record
 eligibility separately from passes, and distinguish full picks, unverified runs, narrow picks
 with no failures, caught failures and misses. A second active trial could help if traffic stays
 low and its maintainer agrees.
