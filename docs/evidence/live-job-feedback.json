@@ -1,0 +1,272 @@
+{
+  "base": "c258ccdbce41c48941a631cdf63e5be631a19ed7",
+  "method": [
+    "Query job and step logs plus check annotations while a real Actions job runs. Only count samples with the same step and job status before and after requests. Timestamps mark responses on the observing host. GitHub reports completion at whole-second precision.",
+    "Manual temporary branch with actions/checkout@v7, Python 3.12 and pytest 8.4.2. Emit an error annotation, run a failing invoice assertion and wait 43 seconds in the next test. An independent 55-second step follows. No change to the production workflow.",
+    "The experimental reader fetched checkout and failed step logs once a failure was recorded. Separately run its exact pytest targets under a local Python 3.12 development environment on the same source and check for the same failing assertion. Repeat the lookup after completion. Recheck the captured preview using the final reader.",
+    "Historical replays use completed job metadata transformed to represent an in-progress job after the failing step. Download actual checkout and failing step logs by job ID and step number. Compare commands with full job results. Durations measure time remaining in the job, not API speed or a live replay."
+  ],
+  "passing_run": {
+    "id": 52638622656,
+    "in_progress_404_samples": 15,
+    "completed_successful_downloads": 2,
+    "transition_samples_omitted": 1
+  },
+  "trial": {
+    "run": 52639291529,
+    "attempt": 1,
+    "job": 162896792686,
+    "head": "d4340c8b1aeb91b22cb776f0e8df1f71465e4883",
+    "started_at": "2026-12-29T23:44:06Z",
+    "job_finished": "2026-12-29T23:45:52Z",
+    "step_finished": "2026-12-29T23:44:55Z",
+    "notice_timestamp": "2026-12-29T23:44:12.1651648Z",
+    "first_step_response_with_notice": "2026-12-29T23:45:01.808+00:00",
+    "retrieval_started": "2026-12-29T23:45:03.037+00:00",
+    "proposal_ready": "2026-12-29T23:45:05.987+00:00",
+    "local_failure": "2026-12-29T23:45:06.900+00:00",
+    "seconds_to_propose": 2.95,
+    "local_seconds": 0.913,
+    "seconds_remaining": 45.1,
+    "step_numbers": [
+      2,
+      5
+    ],
+    "preview_digest": "ef18a63377b7ee8a3951226ab76be239544465400b13cbad958df35fd121c8a2",
+    "job_log_digest": "f66e025de46db1a1d1789d2ab62e711b35b258f70a4e006ee907f647edb4e12c",
+    "same_target": "tests/test_job_preview.py::test_invoice_uses_new_rate",
+    "during_step_no_logs_or_annotation": 5,
+    "during_followup_only_step_log": 6,
+    "all_three_after_job": true
+  },
+  "jobs": [
+    {
+      "group": "history",
+      "run": 42615536075,
+      "job": 129154348340,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "history",
+      "run": 42769031788,
+      "job": 129672217998,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 3.0,
+      "same_answer": true,
+      "proposed": false
+    },
+    {
+      "group": "history",
+      "run": 42958526171,
+      "job": 130319288562,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "history",
+      "run": 43363245668,
+      "job": 131681455469,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": false
+    },
+    {
+      "group": "history",
+      "run": 43363514909,
+      "job": 131682354129,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": false
+    },
+    {
+      "group": "history",
+      "run": 43374630355,
+      "job": 131718118703,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": false
+    },
+    {
+      "group": "history",
+      "run": 43385430490,
+      "job": 131752656043,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": false
+    },
+    {
+      "group": "history",
+      "run": 43415151595,
+      "job": 131851056454,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 3.0,
+      "same_answer": true,
+      "proposed": false
+    },
+    {
+      "group": "history",
+      "run": 43772730125,
+      "job": 132992037117,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 1.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "history",
+      "run": 43983794095,
+      "job": 133706655154,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 3.0,
+      "same_answer": true,
+      "proposed": false
+    },
+    {
+      "group": "history",
+      "run": 44014226172,
+      "job": 133808158383,
+      "steps": [
+        2,
+        6
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52632706114,
+      "job": 162874813834,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 3.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52632706114,
+      "job": 162874814155,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 3.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52632716479,
+      "job": 162874845965,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52632716479,
+      "job": 162874846454,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 5.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52633928558,
+      "job": 162878889444,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 1.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52633928558,
+      "job": 162878889951,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 3.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52633919482,
+      "job": 162878856563,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 2.0,
+      "same_answer": true,
+      "proposed": true
+    },
+    {
+      "group": "trials",
+      "run": 52633919482,
+      "job": 162878857182,
+      "steps": [
+        2,
+        15
+      ],
+      "remaining_seconds": 3.0,
+      "same_answer": true,
+      "proposed": true
+    }
+  ]
+}

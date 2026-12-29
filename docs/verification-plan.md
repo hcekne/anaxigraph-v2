@@ -782,6 +782,42 @@ a live job or how quickly a developer can fix the problem.
 fails in a second function unseen in the supplied report. Run the wider checks
 even when the reported example passes. A local pass alone cannot explain a retry.
 
+### When can an agent read the error?
+
+GitHub has separate endpoints for [job and step logs](https://docs.github.com/en/rest/actions/workflow-jobs#download-step-logs-for-a-workflow-run-job).
+In [one passing V2 build](https://github.com/hcekne/anaxigraph-v2/actions/runs/52638622656)
+we requested the whole job log 15 times while the jobs were running.
+All 15 requests returned 404. Both logs were available after completion.
+One request that crossed the end of a job is excluded.
+
+In a [separate manual trial](https://github.com/hcekne/anaxigraph-v2/actions/runs/52639291529)
+we printed a [GitHub error annotation](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-error-message),
+made a pytest assertion fail immediately and let a second test run for 43 seconds.
+An independent step then waited 55 seconds. We sampled both logs and the
+[annotation list](https://docs.github.com/en/rest/checks/runs#list-check-run-annotations).
+
+| When we checked | Standard job log | Failed step log | Annotation |
+| --- | --- | --- | --- |
+| Test step running, five samples | Missing | Missing | Missing |
+| Next step running, six samples | Missing | Available | Missing |
+| After the job, one sample | Available | Available | Available |
+
+We [recorded the responses](evidence/live-job-feedback.json) and ran the command
+from the preview in a ready local environment. The reader took 2.95 seconds
+to suggest the test. The local failure took 0.91 seconds and matched the
+runner assertion. The job finished about 45 seconds later. Looking up the
+entire log after the failure gave the same command.
+
+**Use the preview when substantial work follows a failed step.** The 55-second
+wait was deliberate. Replaying the earlier 11 failed jobs and eight planted
+failures produced the same commands as their complete logs, including seven
+without a pytest suggestion. In those 19 jobs the remaining time after the
+step was only one to five seconds. V2's test suites share one step, so this
+API cannot yet reproduce the early feedback of someone watching that step.
+Check static failures separately because those steps finish before testing.
+These observations apply to the sampled jobs and API. They give no timing
+guarantee for other workflows.
+
 ### Can earlier edits point to a useful first test?
 
 **History helped find where to add a regression test. We have little evidence it would

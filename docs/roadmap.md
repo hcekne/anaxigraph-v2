@@ -59,8 +59,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    named two failing tests 94 and 190 seconds before the final reports.
    [Replaying failed jobs](verification-plan.md#can-we-reproduce-the-failure-locally)
    reproduced three failures locally. A fourth passed on unchanged code.
-   Measure how soon a developer can use the result, the edits to fix the problem
-   and the extra checks run after a single error.
+   A [live preview](verification-plan.md#when-can-an-agent-read-the-error)
+   reproduced a failure before its job finished. Most earlier failures left
+   little time after the failed step. Try the early static checks next.
+   Measure how soon a developer can use the result and the edits to fix it.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
    simulation to a separate job. Running the suites together on each existing runner
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)

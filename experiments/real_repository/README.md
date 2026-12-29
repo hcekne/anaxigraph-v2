@@ -591,6 +591,14 @@ uv run python -m experiments.real_repository.failed_checks "$out/failed" \
   --github hcekne/anaxigraph-v2 130319288562
 ```
 
+For a job still running, the same command can [preview a completed failure](../../docs/verification-plan.md#when-can-an-agent-read-the-error).
+An empty `preview_steps` means no failing step has finished yet. Otherwise
+the numbers identify the successful checkout and up to ten completed failing
+steps. This requires one earlier step named `Run actions/checkout@…`.
+The preview digest covers the joined step logs. Recheck after the job ends
+for the complete log. The reader makes one request for metadata and one
+per required log each time you invoke it. It does not poll.
+
 To replay saved evidence, replace the last line with
 `--local /path/to/job.json /path/to/job.log`. Supply the job metadata and raw
 timestamped log for that job. Keep them outside the checkout. A partial log with

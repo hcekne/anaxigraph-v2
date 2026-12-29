@@ -185,21 +185,20 @@ def test_interleaved_streams_stop_accepting_failure_lines_after_the_summary(proj
 
 
 def test_github_reads_only_the_named_job_and_its_log(project, monkeypatch):
-    _, job = project
+    root, job = project
     path = "example/project/actions/jobs/11"
     data = {path: json.dumps(job).encode(), path + "/logs": _log(job, SUMMARY, f"FAILED {CASE}")}
     monkeypatch.setattr(failed_checks, "api_bytes", data.pop)
-    assert failed_checks._github("example/project", "11") == (
-        job,
-        _log(job, SUMMARY, f"FAILED {CASE}"),
+    assert failed_checks.github(root, "example/project", "11") == failed_checks.suggest(
+        root, job, _log(job, SUMMARY, f"FAILED {CASE}")
     )
     assert not data
     data[path] = json.dumps(job | {"id": 99}).encode()
     with pytest.raises(ValueError, match="different job"):
-        failed_checks._github("example/project", "11")
+        failed_checks.github(root, "example/project", "11")
     for repo, num in [("example/..", "11"), ("owner/project/other", "11"), ("owner/repo", "0")]:
         with pytest.raises(ValueError):
-            failed_checks._github(repo, num)
+            failed_checks.github(root, repo, num)
 
 
 def test_a_second_suite_in_one_log_can_add_a_different_case(project):
@@ -215,3 +214,81 @@ def test_a_second_suite_in_one_log_can_add_a_different_case(project):
     row = failed_checks.suggest(root, job, log)
     assert row["cases_pytest"][5:] == [CASE, "tests/test_account.py::test_other"]
     assert row["files_pytest"][5:] == ["tests/test_account.py"]
+
+
+def _progress(job):
+    return job | {
+        "status": "in_progress",
+        "conclusion": None,
+        "completed_at": None,
+        "steps": [
+            {
+                "number": 2,
+                "name": "Run actions/checkout@v7",
+                "status": "completed",
+                "conclusion": "success",
+            },
+            {"number": 3, "name": "Lint", "status": "completed", "conclusion": "success"},
+            {"number": 5, "name": "Unit", "status": "completed", "conclusion": "failure"},
+            {"number": 7, "name": "Other checks", "status": "in_progress", "conclusion": None},
+        ],
+    }
+
+
+def test_github_previews_the_failure_before_an_independent_step_finishes(project, monkeypatch):
+    root, job = project
+    live = _progress(job)
+    path = "example/project/actions/jobs/11"
+    summary = _log(job, SUMMARY, f"FAILED {CASE}").splitlines(keepends=True)[2:]
+    data = {
+        path: json.dumps(live).encode(),
+        path + "/steps/2/logs": _log(job).rstrip(),
+        path + "/steps/5/logs": b"\xef\xbb\xbf" + b"".join(summary),
+    }
+    monkeypatch.setattr(failed_checks, "api_bytes", data.pop)
+    preview = failed_checks.github(root, "example/project", "11")
+    assert not data
+    assert preview["status"] == "in_progress" and preview["conclusion"] is None
+    assert preview["preview_steps"] == [2, 5] and preview["attempt"] == 2
+    assert preview["cases_pytest"][5:] == [CASE]
+    live["steps"][2].update(status="in_progress", conclusion=None)
+    data[path] = json.dumps(live).encode()
+    waiting = failed_checks.github(root, "example/project", "11")
+    assert waiting["preview_steps"] == []
+    assert waiting["cases_pytest"] is waiting["files_pytest"] is None
+    assert "No completed failed step" in waiting["limits"]
+
+
+@pytest.mark.parametrize(
+    "problem", ["other", "missing", "duplicate", "untrusted", "later", "empty", "missing-marker"]
+)
+def test_incomplete_checkout_or_failure_logs_do_not_produce_a_preview(
+    project, monkeypatch, problem
+):
+    root, job = project
+    live = _progress(job)
+    checkout = live["steps"][0]
+    path = "example/project/actions/jobs/11"
+    data = {
+        path + "/steps/2/logs": _log(job),
+        path + "/steps/5/logs": b"2026-12-29T11:00:04Z Test failed during call at " + CASE.encode(),
+    }
+    if problem == "other":
+        data[path + "/steps/2/logs"] = _log(job | {"head_sha": "a" * 40})
+    elif problem == "missing":
+        checkout["name"] = "Custom setup"
+    elif problem == "duplicate":
+        live["steps"].append(checkout.copy())
+    elif problem == "untrusted":
+        live["steps"][2]["number"] = "../other"
+    elif problem == "later":
+        checkout["number"] = 6
+    elif problem == "empty":
+        data[path + "/steps/5/logs"] = b""
+    else:
+        data[path + "/steps/2/logs"] = b"no marker\n"
+        data[path + "/steps/5/logs"] = _log(job, SUMMARY, f"FAILED {CASE}")
+    data[path] = json.dumps(live).encode()
+    monkeypatch.setattr(failed_checks, "api_bytes", data.pop)
+    with pytest.raises(ValueError):
+        failed_checks.github(root, "example/project", "11")

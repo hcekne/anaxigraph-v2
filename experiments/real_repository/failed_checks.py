@@ -80,6 +80,17 @@ def _signals(job, log):
         raise ValueError("Need the Git checkout revision in the job log")
 
 
+def _job_fields(job):
+    return {
+        "job": job["id"],
+        "run": job["run_id"],
+        "attempt": job["run_attempt"],
+        "status": job["status"],
+        "conclusion": job["conclusion"],
+        "revision": job["head_sha"],
+    }
+
+
 def suggest(root, job, log):
     if len(log) > _MAX_LOG:
         raise ValueError("Job log exceeds the experiment limit")
@@ -104,12 +115,7 @@ def suggest(root, job, log):
             unmatched += 1
         first = first or {"kind": kind, "timestamp": stamp}
     return {
-        "job": job["id"],
-        "run": job["run_id"],
-        "attempt": job["run_attempt"],
-        "status": job["status"],
-        "conclusion": job["conclusion"],
-        "revision": snapshot.revision,
+        **_job_fields(job),
         "log_sha256": hashlib.sha256(log).hexdigest(),
         "first_seen": first,
         "unmatched_reports": unmatched,
@@ -123,7 +129,39 @@ def suggest(root, job, log):
     }
 
 
-def _github(repository, identity):
+def _preview(path, job):
+    """While a job runs, only read its checkout and completed failing steps."""
+    steps = job["steps"]
+    failures = [
+        step["number"]
+        for step in steps
+        if step["status"] == "completed" and step["conclusion"] == "failure"
+    ]
+    if not failures:
+        return [], None
+    [checkout] = [s for s in steps if re.fullmatch(r"Run actions/checkout@\S+", s["name"])]
+    numbers = [checkout["number"], *failures]
+    if (
+        checkout["status"] != "completed"
+        or checkout["conclusion"] != "success"
+        or any(type(n) is not int or n <= 0 for n in numbers)
+        or numbers != sorted(set(numbers))
+        or len(failures) > 10
+    ):
+        raise ValueError("Need a single earlier checkout and up to ten failed steps")
+    parts = []
+    for number in numbers:
+        raw = api_bytes(f"{path}/steps/{number}/logs").removeprefix(b"\xef\xbb\xbf")
+        if not raw.strip() or sum(map(len, parts)) + len(raw) > _MAX_LOG:
+            raise ValueError("Missing or oversized step log")
+        parts.append(raw)
+    # The checkout marker must come from the checkout step itself.
+    if list(_signals(job, parts[0])):
+        raise ValueError("Unexpected pytest report in checkout log")
+    return numbers, b"\n".join(parts)
+
+
+def github(root, repository, identity):
     if not re.fullmatch(r"[\w-]+/[\w-][\w.-]*", repository) or not re.fullmatch(
         r"[1-9]\d*", identity
     ):
@@ -132,7 +170,19 @@ def _github(repository, identity):
     job = json.loads(api_bytes(path))
     if job["id"] != int(identity):
         raise ValueError("Received a different job")
-    return job, api_bytes(path + "/logs")
+    _identity(job)
+    if job["status"] == "completed":
+        return suggest(root, job, api_bytes(path + "/logs"))
+    steps, log = _preview(path, job)
+    if log is None:
+        return {
+            **_job_fields(job),
+            "preview_steps": [],
+            "cases_pytest": None,
+            "files_pytest": None,
+            "limits": "No completed failed step yet. Wait for the step to finish.",
+        }
+    return suggest(root, job, log) | {"preview_steps": steps}
 
 
 def main():
@@ -144,12 +194,12 @@ def main():
     args = parser.parse_args()
     try:
         if args.github:
-            job, log = _github(*args.github)
+            row = github(args.checkout, *args.github)
         else:
             job = json.loads(args.local[0].read_bytes())
             with args.local[1].open("rb") as stream:
                 log = stream.read(_MAX_LOG + 1)
-        row = suggest(args.checkout, job, log)
+            row = suggest(args.checkout, job, log)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
         parser.error("Check job identity, outcome, timestamps, log and clean checkout revision")
     print(json.dumps(row, indent=2))
