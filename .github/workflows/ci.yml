@@ -14,6 +14,7 @@ jobs:
     name: V2 Python ${{ matrix.python }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.11", "3.12"]
     steps:
@@ -25,10 +26,24 @@ jobs:
         with:
           node-version: "22"
       - name: Install isolated V2 project
+        id: install
         run: |
           python -m pip install uv
           uv sync --locked --extra dev --python ${{ matrix.python }}
+      - name: Check style, types, source budget and JavaScript
+        run: |
+          uv run ruff check src tests scripts experiments
+          uv run ruff format --check src tests scripts experiments
+          uv run mypy
+          uv run python scripts/quality.py
+          node --check src/anaxigraph/interfaces/assets/app.js
+          node --check src/anaxigraph/interfaces/assets/ci.js
+          node --check src/anaxigraph/interfaces/assets/workspace.js
+          node --check experiments/dashboard_evals/assets/evals.js
+          node --test experiments/dashboard_evals/validation.test.cjs
       - name: Check V2 behavior and boundaries
+        id: unit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           uv run anaxigraph record-tests --start --suite unit --scope src tests scripts experiments
           export ANAXIGRAPH_RECORDING="${GITHUB_WORKSPACE}/.anaxigraph-v2/recordings/unit.json"
@@ -43,34 +58,31 @@ jobs:
             --coverage "${RUNNER_TEMP}/unit.coverage" --reads "$ANAXIGRAPH_READS" \
             --junit "${RUNNER_TEMP}/unit.xml"
           unset ANAXIGRAPH_RECORDING ANAXIGRAPH_READS ANAXIGRAPH_TRACE_CHILDREN
+      - name: Run experiments
+        if: ${{ !cancelled() && steps.unit.outcome == 'success' }}
+        run: |
           uv run pytest experiments
-          uv run ruff check src tests scripts experiments
-          uv run ruff format --check src tests scripts experiments
-          uv run mypy
-          uv run python scripts/quality.py
-          node --check src/anaxigraph/interfaces/assets/app.js
-          node --check src/anaxigraph/interfaces/assets/ci.js
-          node --check src/anaxigraph/interfaces/assets/workspace.js
-          node --check experiments/dashboard_evals/assets/evals.js
-          node --test experiments/dashboard_evals/validation.test.cjs
       - name: Retain source-bound unit-test evidence
+        if: ${{ !cancelled() && steps.unit.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: unit-test-record-${{ matrix.python }}
           path: .anaxigraph-v2/test-records/unit.json
           include-hidden-files: true
+          if-no-files-found: error
       - name: Qualify sequential drift behavior and verification selection
+        id: drift
         if: matrix.python == '3.12'
         run: |
           uv run python -m experiments.drift.campaign qualify \
             --state "${RUNNER_TEMP}/drift-qualification"
       - name: Retain drift qualification evidence
-        if: always() && matrix.python == '3.12'
+        if: always() && matrix.python == '3.12' && steps.drift.outcome != 'skipped'
         uses: actions/upload-artifact@v6
         with:
           name: drift-qualification
           path: ${{ runner.temp }}/drift-qualification/qualification.json
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: Build the standalone V2 package
         run: uv build
       - name: Exercise the installed wheel through uvx
@@ -90,3 +102,4 @@ jobs:
         with:
           name: anaxigraph-v2-${{ matrix.python }}
           path: dist/*
+          if-no-files-found: error

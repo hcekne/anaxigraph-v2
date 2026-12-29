@@ -1,0 +1,278 @@
+{
+  "date": "2026-12-29",
+  "repository": "hcekne/anaxigraph-v2",
+  "workflow": ".github/workflows/ci.yml",
+  "history": {
+    "selection": "100 consecutive completed main push runs through b012597, including all 101 attempts",
+    "oldest": {
+      "conclusion": "success",
+      "created_at": "2026-10-30T16:44:19Z",
+      "head_sha": "e29b05b3bd4ff0099a13a8093911ba2a74041f76",
+      "id": 41092590977,
+      "run_attempt": 1,
+      "updated_at": "2026-10-30T16:47:29Z"
+    },
+    "newest": {
+      "conclusion": "success",
+      "created_at": "2026-12-29T16:18:07Z",
+      "head_sha": "b012597418c8052b96d5e3eac662bddff1c7fb45",
+      "id": 52561975646,
+      "run_attempt": 1,
+      "updated_at": "2026-12-29T16:23:24Z"
+    },
+    "runs": 100,
+    "first_attempts": {
+      "success": 89,
+      "failure": 11
+    },
+    "retries": [
+      {
+        "run": 43772730125,
+        "outcomes": [
+          "failure",
+          "success"
+        ],
+        "until_first_success_seconds": 525.0
+      }
+    ],
+    "with_step_timing": 11,
+    "median_first_failed_step_seconds": 135.0,
+    "first_failed_steps": {
+      "Check V2 behavior and boundaries": 11
+    },
+    "limits": "A failed step may group several commands. Inspect its logs. Reruns do not measure repairs or distinct defects.",
+    "failures": [
+      {
+        "run": 42615536075,
+        "revision": "a669e17d4f5325f83a295ebc510bfeb35c2aec95",
+        "job": 129154348340,
+        "first_failed_step_seconds": 131.0,
+        "failing_check": "experiment",
+        "reproduced_locally": false
+      },
+      {
+        "run": 42769031788,
+        "revision": "2eae228bf794377400bd64553c3aab8e6e04308c",
+        "job": 129672217998,
+        "first_failed_step_seconds": 173.0,
+        "failing_check": "format",
+        "reproduced_locally": true
+      },
+      {
+        "run": 42958526171,
+        "revision": "6dbd18521e81b55a1bc161c2d8b40db2db8e4adb",
+        "job": 130319288562,
+        "first_failed_step_seconds": 76.0,
+        "failing_check": "unit",
+        "reproduced_locally": false
+      },
+      {
+        "run": 43363245668,
+        "revision": "103f264619d0a8d54a92762ccde31f69864f8f16",
+        "job": 131681455469,
+        "first_failed_step_seconds": 131.0,
+        "failing_check": "quality",
+        "reproduced_locally": true
+      },
+      {
+        "run": 43363514909,
+        "revision": "5e804ba6cc714ec75e4436e3b74af250c6254f16",
+        "job": 131682354129,
+        "first_failed_step_seconds": 189.0,
+        "failing_check": "quality",
+        "reproduced_locally": true
+      },
+      {
+        "run": 43374630355,
+        "revision": "adbe1c267486ddb526ba7bab0f877b9a26fc63be",
+        "job": 131718118703,
+        "first_failed_step_seconds": 187.0,
+        "failing_check": "quality",
+        "reproduced_locally": true
+      },
+      {
+        "run": 43385430490,
+        "revision": "2192d542ce0ad4aabcbe02696f3f61421f45db38",
+        "job": 131752656043,
+        "first_failed_step_seconds": 191.0,
+        "failing_check": "quality",
+        "reproduced_locally": true
+      },
+      {
+        "run": 43415151595,
+        "revision": "2afdf7ad06f631ee5eaa6738cb161654cae52737",
+        "job": 131851056454,
+        "first_failed_step_seconds": 138.0,
+        "failing_check": "quality",
+        "reproduced_locally": true
+      },
+      {
+        "run": 43772730125,
+        "revision": "8b8e6c033fddad473dd96225ebfe12134b5a0409",
+        "job": 132992037117,
+        "first_failed_step_seconds": 128.0,
+        "failing_check": "experiment",
+        "reproduced_locally": false
+      },
+      {
+        "run": 43983794095,
+        "revision": "e7f494b48de52820cb728b6ea65711e022876e39",
+        "job": 133706655154,
+        "first_failed_step_seconds": 121.0,
+        "failing_check": "coverage",
+        "reproduced_locally": false
+      },
+      {
+        "run": 44014226172,
+        "revision": "187de1332de6cb24b697729cf74f6c11f63b03a1",
+        "job": 133808158383,
+        "first_failed_step_seconds": 135.0,
+        "failing_check": "unit",
+        "reproduced_locally": false
+      }
+    ],
+    "median_first_failed_step_for_reproduced_cases_seconds": 180.0
+  },
+  "local_replay": {
+    "method": "Each revision exported with git archive. Ruff 0.17.2 matched each lockfile. The quality script was byte-identical on all 100 revisions. Timings include process startup and exclude extraction, install, type and JavaScript checks.",
+    "commands": [
+      "ruff check --no-cache src tests scripts experiments",
+      "ruff format --check --no-cache src tests scripts experiments",
+      "python scripts/quality.py --root <exported revision>"
+    ],
+    "median_seconds": 1.55862,
+    "caught_first_failures": 6,
+    "other_first_failures": 5,
+    "first_passes_flagged": 0,
+    "repeated_error": "Five consecutive quality failures had the same three violations. Production had 13569 lines against 13535 allowed, engine.py had 808 against 800, and WorkflowRunner._batch complexity was 19 against 15."
+  },
+  "trial": {
+    "base": "931cf7ae1e948da96eb0ac6d6ebdfd616f59246a",
+    "method": "Separate workflow_dispatch runs, each on a temporary ref. Fault changes whitespace only in scripts/quality.py. Each workflow comparison changes only CI. Step times start at workflow creation. Wait ends at the last job. Runner seconds sum jobs.",
+    "validation": "Checked step outcomes, upload digests, recorded source revisions, verified provenance, 73 test files and no recorded failure. Successful controls passed all 26 episodes and exercised both installed wheels. Each package upload contained a wheel and source archive.",
+    "original_fault": {
+      "run": 52568255223,
+      "revision": "ad1abaaf3ed982ff01fd04ef3ac81d1704f0742d",
+      "workflow_sha256": "757361758fe36892862f91489d7a2dae801da56f3b9f69cf7bbbff7b025c8204",
+      "outcome": "failure",
+      "wait_seconds": 312.0,
+      "runner_seconds": 591.0,
+      "jobs": {
+        "3.11": {
+          "job": 162653200352,
+          "outcome": "failure",
+          "step_finished_seconds": 294.0
+        },
+        "3.12": {
+          "job": 162653200072,
+          "outcome": "cancelled",
+          "step_finished_seconds": null
+        }
+      },
+      "verified_artifacts": []
+    },
+    "early_clean": {
+      "run": 52566038756,
+      "revision": "1a0c7ef17c5286593f13eeef032f7c657bfd716d",
+      "workflow_sha256": "adfc9385e5fa9333612e9f81402b56043d2dc2ac2e13ac9d3af20e68e5092db9",
+      "outcome": "success",
+      "wait_seconds": 490.0,
+      "runner_seconds": 827.0,
+      "jobs": {
+        "3.11": {
+          "job": 162645466606,
+          "outcome": "success",
+          "step_finished_seconds": 25.0
+        },
+        "3.12": {
+          "job": 162645467111,
+          "outcome": "success",
+          "step_finished_seconds": 25.0
+        }
+      },
+      "verified_artifacts": [
+        "anaxigraph-v2-3.11",
+        "anaxigraph-v2-3.12",
+        "drift-qualification",
+        "unit-test-record-3.11",
+        "unit-test-record-3.12"
+      ]
+    },
+    "early_fault": {
+      "run": 52566044144,
+      "revision": "26f833cbbc918354b4d72474c6d3364f7154be39",
+      "workflow_sha256": "adfc9385e5fa9333612e9f81402b56043d2dc2ac2e13ac9d3af20e68e5092db9",
+      "outcome": "failure",
+      "wait_seconds": 241.0,
+      "runner_seconds": 439.0,
+      "jobs": {
+        "3.11": {
+          "job": 162645484728,
+          "outcome": "cancelled",
+          "step_finished_seconds": 38.0
+        },
+        "3.12": {
+          "job": 162645484120,
+          "outcome": "failure",
+          "step_finished_seconds": 12.0
+        }
+      },
+      "verified_artifacts": [
+        "unit-test-record-3.12"
+      ]
+    },
+    "early_keep_both_clean": {
+      "run": 52566882981,
+      "revision": "a0db14af96e2de9a0e388272d5b7ecf048624ebd",
+      "workflow_sha256": "1171f150f8b451db7b7956292adb018ac9fb32b321778bdaf818dd8a30d4131a",
+      "outcome": "success",
+      "wait_seconds": 505.0,
+      "runner_seconds": 836.0,
+      "jobs": {
+        "3.11": {
+          "job": 162648430422,
+          "outcome": "success",
+          "step_finished_seconds": 24.0
+        },
+        "3.12": {
+          "job": 162648430812,
+          "outcome": "success",
+          "step_finished_seconds": 27.0
+        }
+      },
+      "verified_artifacts": [
+        "anaxigraph-v2-3.11",
+        "anaxigraph-v2-3.12",
+        "drift-qualification",
+        "unit-test-record-3.11",
+        "unit-test-record-3.12"
+      ]
+    },
+    "early_keep_both_fault": {
+      "run": 52566877103,
+      "revision": "352fc143d1b2e88899a5e71b5bbbaebf3ed108f5",
+      "workflow_sha256": "1171f150f8b451db7b7956292adb018ac9fb32b321778bdaf818dd8a30d4131a",
+      "outcome": "failure",
+      "wait_seconds": 253.0,
+      "runner_seconds": 456.0,
+      "jobs": {
+        "3.11": {
+          "job": 162648408032,
+          "outcome": "failure",
+          "step_finished_seconds": 27.0
+        },
+        "3.12": {
+          "job": 162648407363,
+          "outcome": "failure",
+          "step_finished_seconds": 26.0
+        }
+      },
+      "verified_artifacts": [
+        "unit-test-record-3.11",
+        "unit-test-record-3.12"
+      ]
+    },
+    "decision": "Move the static checks after installation. Finish both matrix jobs after a failure to preserve evidence. Keep package and simulation checks gated on success.",
+    "limits": "A first failed step can be seen by someone watching the run. Notification, repair, merge and deployment times were not observed. Single trials do not establish typical savings. Completing both jobs may use more runner time on failures."
+  }
+}

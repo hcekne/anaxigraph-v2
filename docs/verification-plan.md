@@ -55,6 +55,36 @@ hypothesis. Keep the existing schedule until the comparison justifies a change.
    time buys the improvement, show the cost before adoption. Repeat on a second, different
    pipeline with its own baseline. Keep the original schedule available for rollback.
 
+### How quickly do developers see mistakes?
+
+The [100-push review and trials](evidence/early-feedback-2026-12-29.json) found 89 first
+passes and 11 first failures. All 11 appeared in the same step, which ran several commands.
+Reading the logs and replaying Ruff and the source budget check on each revision explained
+six of them. One was formatting. Five consecutive pushes shared the same size and complexity
+violations. Those six failing steps ended after a median 180 seconds. The three local commands
+took a median 1.56 seconds across all 100 revisions and flagged none of the 89 first passes.
+They missed the other five failures, which involved tests or coverage.
+
+We planted the same whitespace error on `931cf7a` with each workflow. The
+[old order](https://github.com/hcekne/anaxigraph-v2/actions/runs/52568255223) first
+showed failure after 294 seconds. The [new order](https://github.com/hcekne/anaxigraph-v2/actions/runs/52566877103)
+showed it after 26 seconds. These were single runs. Their last jobs finished after 312
+and 253 seconds respectively. The 268-second difference applies to the first failed
+step in this example. We have no estimate yet of the typical change in delivery time.
+
+**Decision.** Run the existing static checks immediately after installation. Keep both Python
+jobs running the tests after a static failure. In the first trial one job cancelled its sibling
+before the second record could upload. With matrix cancellation disabled, both jobs retained
+their test evidence and the workflow still failed. A clean control retained both records,
+both builds and all 26 simulation results. Require every expected upload to exist.
+
+Someone watching the workflow can now inspect a failed step while tests continue. Finishing
+both jobs can consume extra runner time after a failure. Track errors from the tests separately
+because moving static checks earlier can delay those results. Measure the first useful
+failure, all required results, edits to repair and delivery independently. The
+[feedback reader](../experiments/real_repository/README.md#how-early-could-a-developer-see-a-failure)
+keeps retries visible. It cannot infer repairs or delivery from a rerun.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)

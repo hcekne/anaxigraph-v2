@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from .ci_timing import measure, opportunity, required_wait
+from .ci_timing import feedback, measure, opportunity, required_wait
 
 PATH = ".github/workflows/test.yml"
 REVIEW = {"workflow": PATH, "sha256": "a" * 64, "repository": "org/project", "move": "Smoke test"}
@@ -189,3 +189,48 @@ def test_fetch_binds_each_attempt_to_its_source_and_keeps_the_original_failure(m
     first["head_sha"] = "f" * 40
     with pytest.raises(ValueError, match="Different run"):
         ci_timing.fetch("org/project", 100)
+
+
+def test_feedback_keeps_first_failure_hidden_timings_and_retry_separate():
+    a = measure(*evidence())
+    failure = a | {
+        "outcome": "failure",
+        "first_failed_step": {"step": "Lint", "job": "Lint", "after_seconds": 240},
+    }
+    retry = a | {"attempt": 2, "finished": at(700)}
+    result = feedback(
+        [
+            a | {"run": 101},
+            retry,
+            failure,
+            a | {"run": 102, "outcome": "failure"},
+            a | {"run": 103, "outcome": "cancelled"},
+        ]
+    )
+    assert result["runs"] == 4
+    assert result["first_attempts"] == {"success": 1, "failure": 2, "cancelled": 1}
+    assert result["first_failed_steps"] == {"Lint": 1}
+    assert result["median_first_failed_step_seconds"] == 240
+    assert result["with_step_timing"] == 1 and len(result["failures"]) == 2
+    assert result["retries"] == [
+        {"run": 100, "outcomes": ["failure", "success"], "until_first_success_seconds": 700}
+    ]
+    for invalid in (
+        [retry],
+        [a, a],
+        [a, retry | {"revision": "other"}],
+        [a, retry | {"workflow": "other"}],
+    ):
+        with pytest.raises(ValueError):
+            feedback(invalid)
+
+
+def test_rerunning_a_success_does_not_move_the_first_success_or_erase_later_failures():
+    success = measure(*evidence())
+    failed = success | {"outcome": "failure", "attempt": 2, "finished": at(600)}
+    report = feedback([failed, success])
+    assert report["retries"][0]["outcomes"] == ["success", "failure"]
+    assert report["retries"][0]["until_first_success_seconds"] == 420
+    twice = feedback([success | {"outcome": "failure"}, failed])
+    assert twice["retries"][0]["until_first_success_seconds"] is None
+    assert twice["median_first_failed_step_seconds"] is None

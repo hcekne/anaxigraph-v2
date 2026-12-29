@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import subprocess
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 from statistics import median
@@ -145,6 +146,60 @@ def required_wait(attempts: list[dict], required: set[str] | None) -> dict:
     }
 
 
+def feedback(history: list[dict]) -> dict:
+    """Where did failures first surface? A retried run is still one initial outcome."""
+    by_run = defaultdict(list)
+    for row in history:
+        by_run[row["run"]].append(row)
+    if len({(a["repository"], a["workflow"]) for a in history}) > 1:
+        raise ValueError("Choose one repository and workflow")
+    outcomes = Counter()
+    failed = []
+    retries = []
+    for run, rows in sorted(by_run.items()):
+        attempts = sorted(rows, key=lambda row: row["attempt"])
+        if [r["attempt"] for r in attempts] != list(range(1, len(rows) + 1)) or len(
+            {(r["revision"], r["workflow_sha256"]) for r in rows}
+        ) != 1:
+            raise ValueError(f"Missing, repeated or mismatched attempts for {run}")
+        first = attempts[0]
+        outcomes[first["outcome"] or "unfinished"] += 1
+        if first["outcome"] == "failure":
+            failed.append(
+                {
+                    "run": run,
+                    "revision": first["revision"],
+                    "first_failed_step": first["first_failed_step"],
+                }
+            )
+        if len(attempts) > 1:
+            first_success = next(
+                (r["attempt"] for r in attempts if r["outcome"] == "success"), None
+            )
+            retries.append(
+                {
+                    "run": run,
+                    "outcomes": [r["outcome"] for r in attempts],
+                    "until_first_success_seconds": required_wait(
+                        attempts[:first_success], {first["workflow"]}
+                    )["wait_seconds"],
+                }
+            )
+    timed = [r["first_failed_step"] for r in failed if r["first_failed_step"]]
+    return {
+        "runs": len(by_run),
+        "first_attempts": dict(outcomes),
+        "retries": retries,
+        "failures": failed,
+        "with_step_timing": len(timed),
+        "median_first_failed_step_seconds": median(s["after_seconds"] for s in timed)
+        if timed
+        else None,
+        "first_failed_steps": dict(Counter(s["step"] for s in timed)),
+        "limits": "A failed step may group several commands. Inspect its logs. Reruns do not measure repairs or distinct defects.",
+    }
+
+
 def opportunity(attempts: list[dict], review: dict, name: str) -> dict:
     """Screen a step on the last job. It may overlap other work. Savings are still unknown."""
     if not attempts:
@@ -236,13 +291,16 @@ def fetch(repository: str, identity: int) -> list[dict]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--github", metavar="OWNER/REPO", help="Read run IDs via the gh CLI")
+    parser.add_argument(
+        "--feedback", action="store_true", help="Summarize first failures and retries"
+    )
     parser.add_argument("records", nargs="+", help="Local evidence files or GitHub run IDs")
     args = parser.parse_args()
     if args.github:
         rows = [a for record in args.records for a in fetch(args.github, int(record))]
     else:
         rows = [measure(**json.loads(Path(p).read_text())) for p in args.records]
-    print(json.dumps(rows, indent=2))
+    print(json.dumps(feedback(rows) if args.feedback else rows, indent=2))
 
 
 if __name__ == "__main__":

@@ -86,3 +86,24 @@ Run both workflows and compare their artifacts, actual runtimes, failures and ru
 Require the additional job wherever branch rules name individual checks. To undo the
 trial apply the same patch with `git apply -R`. No command here dispatches CI, changes branch
 rules or authorizes skipping work.
+
+## How early could a developer see a failure?
+
+Use `--feedback` to group the attempts of each run. For example, inspect a deliberate format
+error and a historical push that passed on retry.
+
+```bash
+uv run python -m experiments.real_repository.ci_timing --feedback \
+  --github hcekne/anaxigraph-v2 52566044144 43772730125
+```
+
+The first attempt failed in both runs. The second run ID took 525 seconds from creation
+to its first successful finish, including the wait for a rerun. Keep the full list of
+outcomes. A rerun of the same revision cannot tell us how many edits a fix needed.
+
+For a baseline, select consecutive pushes of one workflow and include every attempt. Keep
+manual fault trials separate. The first failed step ends when GitHub records its result.
+Open the job log to find the failing command if the step combines several. A missing
+timestamp contributes no timing. A developer watching a step can see the error while other
+checks continue. The time to a notification or to a correct result needs separate evidence.
+See [V2's replay and workflow trials](../../docs/evidence/early-feedback-2026-12-29.json).
