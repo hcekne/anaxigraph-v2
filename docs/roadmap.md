@@ -49,8 +49,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    can now replay runs and propose a reversible edit for a reviewed independent check.
    [V2's own CI](../.github/workflows/ci.yml) now surfaces static failures earlier.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
-   simulation to a separate job. Next, try reducing the longer wait for tests on both
-   Python versions. Repeat the process on a different pipeline with its own history.
+   simulation to a separate job. Running the suites together on each existing runner
+   [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)
+   in four paired measurements of the test phase. Track the full wait and runner cost on
+   subsequent pushes. Repeat the process on a different pipeline with its own history.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

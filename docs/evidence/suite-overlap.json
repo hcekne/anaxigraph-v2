@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-29",
+  "source": "cab796071ec69895f8476890ebd371b582a84e89",
+  "method": "Two paired runs on hosted Actions. Each Python runner did both schedules on a single checkout and installation. The second run reversed the order for each Python version. Both used isolated pytest caches. The first invocation could warm other caches.",
+  "clocks": "Monotonic seconds from starting the suites to both finishing. Unit includes starting and saving the recording. Positive seconds saved means the overlapping suites finished sooner. This comparison excludes installation, queueing, packaging and drift checks.",
+  "identity": "Compared sorted JUnit class and test names including duplicates. Both schedules passed all 1140 units and 465 experiment tests. Each unit record was verified against its revision and contained the same 73 test files.",
+  "junit_tests_sha256": {
+    "unit": "e5b8d0d80c2eed37b1be99c1a9daf298cb02ff702857cc35e5d7631baa34fcc7",
+    "experiments": "7c281d7eb68e7b1b31a8b0976c9e12a48a347f1d7d0048c34c66da946b2ec04e"
+  },
+  "matching_unit_fields": [
+    "tests",
+    "files",
+    "scope",
+    "executed",
+    "reads",
+    "imports",
+    "ran_at_import",
+    "unloaded",
+    "unmeasured"
+  ],
+  "comparison": "Compared every listed field in each pair using SHA-256 over sorted-key JSON. Durations, session IDs and environment paths may differ. There were no differences in the listed fields.",
+  "matched_pairs": [
+    {
+      "run": 52573554295,
+      "revision": "24c08edbfa726ff2be6c1a2032852430bf048be8",
+      "job": 162671667222,
+      "python": "3.11.18",
+      "image": "ubuntu-26.04",
+      "image_version": "20261214.36.1",
+      "order": [
+        "serial",
+        "overlap"
+      ],
+      "artifact": 18164879779,
+      "artifact_digest": "sha256:b4157ae2bc9db8f1c89e6c66b74a2b1c2b7e9cb4208ade6a6ff369c349c6eb2c",
+      "serial": {
+        "elapsed": 203.363,
+        "unit": 145.396,
+        "experiments": 57.965
+      },
+      "overlap": {
+        "elapsed": 145.791,
+        "unit": 145.791,
+        "experiments": 62.463
+      },
+      "seconds_saved": 57.572,
+      "percent_saved": 28.3
+    },
+    {
+      "run": 52573554295,
+      "revision": "24c08edbfa726ff2be6c1a2032852430bf048be8",
+      "job": 162671666683,
+      "python": "3.12.16",
+      "image": "ubuntu-26.04",
+      "image_version": "20261214.36.1",
+      "order": [
+        "overlap",
+        "serial"
+      ],
+      "artifact": 18167726433,
+      "artifact_digest": "sha256:edc59a8c01c1e66e6e4da0b4f56d0628eb0922087a4dc36f36a511c787d04951",
+      "serial": {
+        "elapsed": 291.077,
+        "unit": 204.504,
+        "experiments": 86.572
+      },
+      "overlap": {
+        "elapsed": 229.095,
+        "unit": 229.092,
+        "experiments": 98.474
+      },
+      "seconds_saved": 61.982,
+      "percent_saved": 21.3
+    },
+    {
+      "run": 52575782760,
+      "revision": "cb1b9456ba645ec033cdf1c786ef43a153c35452",
+      "job": 162679462138,
+      "python": "3.11.18",
+      "image": "ubuntu-26.04",
+      "image_version": "20261214.36.1",
+      "order": [
+        "overlap",
+        "serial"
+      ],
+      "artifact": 18167408217,
+      "artifact_digest": "sha256:93f65b09254be95f28ba8548bef7db6fd2c30642078bf89332d2c015f179c610",
+      "serial": {
+        "elapsed": 297.4,
+        "unit": 212.282,
+        "experiments": 85.118
+      },
+      "overlap": {
+        "elapsed": 236.965,
+        "unit": 236.962,
+        "experiments": 98.136
+      },
+      "seconds_saved": 60.435,
+      "percent_saved": 20.3
+    },
+    {
+      "run": 52575782760,
+      "revision": "cb1b9456ba645ec033cdf1c786ef43a153c35452",
+      "job": 162679461616,
+      "python": "3.12.16",
+      "image": "ubuntu-26.04",
+      "image_version": "20261214.36.1",
+      "order": [
+        "serial",
+        "overlap"
+      ],
+      "artifact": 18168338270,
+      "artifact_digest": "sha256:c6e26662dc930256018d2b22f9d2fae3fd089471fb8c8eacd048c5a01e33c99f",
+      "serial": {
+        "elapsed": 349.758,
+        "unit": 251.46,
+        "experiments": 98.291
+      },
+      "overlap": {
+        "elapsed": 251.44,
+        "unit": 251.44,
+        "experiments": 106.204
+      },
+      "seconds_saved": 98.318,
+      "percent_saved": 28.1
+    }
+  ],
+  "median_seconds_saved": 61.209,
+  "range_seconds_saved": [
+    57.572,
+    98.318
+  ],
+  "local_limit": "An initial local measurement timed out on the shared host. The unit report was incomplete. It supplied no timing or verification credit.",
+  "workflow_trial_base": "c1bc58b87fc8aaa49ff961b3d93a2815d3e1f941",
+  "workflow_trial": "One further clean run used the proposed shell on newer source with 1144 units and 496 experiment tests. Both Python jobs checked the installed wheels, and 3.12 passed all 26 drift stages. Both unit records were verified.",
+  "clean": {
+    "run": 52576448874,
+    "revision": "cca2fa3f47efa305fd351511211158d2573ff88b",
+    "workflow_sha256": "437ef45a1f92833789a092210ecc621eef4ed5d1b8744a7488a03e9e0632ca91",
+    "wait_seconds": 365.0,
+    "runner_seconds": 628.0,
+    "outcome": "success",
+    "artifacts": [
+      "anaxigraph-v2-3.11",
+      "anaxigraph-v2-3.12",
+      "drift-qualification",
+      "unit-test-record-3.11",
+      "unit-test-record-3.12"
+    ],
+    "suites": [
+      {
+        "python": "3.11",
+        "job": 162681778860,
+        "seconds": {
+          "experiments": 98,
+          "unit": 240
+        },
+        "exit": {
+          "unit": 0,
+          "experiments": 0
+        }
+      },
+      {
+        "python": "3.12",
+        "job": 162681779326,
+        "seconds": {
+          "experiments": 97,
+          "unit": 251
+        },
+        "exit": {
+          "unit": 0,
+          "experiments": 0
+        }
+      }
+    ]
+  },
+  "observed_push": {
+    "run": 52575920808,
+    "revision": "c1bc58b87fc8aaa49ff961b3d93a2815d3e1f941",
+    "wait_seconds": 325,
+    "runner_seconds": 610
+  },
+  "context": "The preceding main push used serial tests. The clean dispatch ran six additional shell tests on different machines. These two full-workflow values are unpaired observations. The final shell also labels each line of unit output to keep both streams readable.",
+  "fault_trial": "Two control tests, one per suite. The unit test failed on 3.11 only. The experiment test failed on 3.12 only. Both jobs failed. Only 3.12 had a valid unit record, including the extra passing control. Neither job built a package. No release was attempted.",
+  "fault": {
+    "run": 52576444025,
+    "revision": "321cb39af020d44cbaabe279399ae04380a98097",
+    "workflow_sha256": "437ef45a1f92833789a092210ecc621eef4ed5d1b8744a7488a03e9e0632ca91",
+    "wait_seconds": 292.0,
+    "runner_seconds": 537.0,
+    "outcome": "failure",
+    "artifacts": [
+      "unit-test-record-3.12"
+    ],
+    "suites": [
+      {
+        "python": "3.12",
+        "job": 162681763112,
+        "seconds": {
+          "experiments": 110,
+          "unit": 262
+        },
+        "exit": {
+          "unit": 0,
+          "experiments": 1
+        }
+      },
+      {
+        "python": "3.11",
+        "job": 162681763518,
+        "seconds": {
+          "experiments": 100,
+          "unit": 236
+        },
+        "exit": {
+          "unit": 1,
+          "experiments": 0
+        }
+      }
+    ]
+  },
+  "limits": "Four paired suite measurements do not establish typical workflow, merge or delivery time. Compare required wait and runner minutes again on natural pushes."
+}

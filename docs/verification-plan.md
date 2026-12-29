@@ -84,12 +84,46 @@ we omitted the proposed checks in the last stage. Both Python jobs passed, the i
 job failed, the workflow failed and the uploaded report identified the omission. Any future
 split must preserve that behavior and the branch's required checks.
 
-**Next trial.** The original schedule's recorded unit runs took 179.5 and 182 seconds at the
-median on Python 3.11 and 3.12 respectively. Experiment tests took 69.5 and 72.5 seconds.
-Try overlapping the suites on one runner, keeping the unit recording intact. Match every
-test case against a clean run, check the saved observations, and fail each suite in turn.
-Reject timing comparisons after interrupted runs or when a worker's results are missing.
-Run static checks first in both schedules.
+### Running two suites on one runner
+
+**Run the unit and experiment suites together after the static checks.** Each of the two
+existing Python jobs keeps its own unit recording. The experiment process has a separate
+pytest cache and receives no recording settings. Wait for both suites, report both results
+and fail the job if either fails.
+
+In the [first run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52573554295)
+each machine ran both schedules on the same checkout and installation. A
+[second run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52575782760)
+reversed the order to check for a warm cache advantage. The clock started with the suites
+and stopped when both had finished, including saving the unit record.
+
+| Python | First schedule | One at a time | Together | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | One at a time | 203.4 s | 145.8 s | 57.6 s |
+| 3.11 | Together | 297.4 s | 237.0 s | 60.4 s |
+| 3.12 | Together | 291.1 s | 229.1 s | 62.0 s |
+| 3.12 | One at a time | 349.8 s | 251.4 s | 98.3 s |
+
+All [four pairs](evidence/suite-overlap.json) finished sooner together. The median saving
+was 61.2 seconds. Individual suites could take longer while sharing the machine. All 1,140
+unit and 465 experiment test identities matched. Each pair agreed on the 73 recorded test
+files, code executed, reads, imports and gaps. An interrupted local trial with an incomplete
+record contributed no measurements.
+
+The [clean workflow trial](https://github.com/hcekne/anaxigraph-v2/actions/runs/52576448874)
+on newer code retained both verified records, both tested packages and all 26 simulation
+stages. In a [failure trial](https://github.com/hcekne/anaxigraph-v2/actions/runs/52576444025)
+we broke a unit test on 3.11 and an experiment on 3.12. Both jobs failed before packaging.
+Only 3.12 retained a successful unit record. The final shell labels both output streams
+because partial lines mixed in the trial logs. [Local tests](../experiments/real_repository/test_suite_overlap.py)
+also exercise failures starting and saving the recording.
+
+**Watch the full wait.** The clean dispatch took 365 seconds to the last job and used 628
+runner seconds. The preceding serial push took 325 and used 610. These used different
+machines and the dispatch included six new tests. We need comparable full runs to judge
+the effect on merge time. Revert the scheduling change if recordings diverge, failures
+escape or competition for the machine outweighs the gain. The serial workflow is at
+`c1bc58b`. Keep the early static checks in either schedule.
 
 ### How quickly do developers see mistakes?
 

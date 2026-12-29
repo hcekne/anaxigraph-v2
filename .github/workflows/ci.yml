@@ -41,29 +41,52 @@ jobs:
           node --check src/anaxigraph/interfaces/assets/workspace.js
           node --check experiments/dashboard_evals/assets/evals.js
           node --test experiments/dashboard_evals/validation.test.cjs
-      - name: Check V2 behavior and boundaries
-        id: unit
+      - name: Run unit and experiment suites
+        id: suites
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          uv run anaxigraph record-tests --start --suite unit --scope src tests scripts experiments
-          export ANAXIGRAPH_RECORDING="${GITHUB_WORKSPACE}/.anaxigraph-v2/recordings/unit.json"
-          export ANAXIGRAPH_READS="${RUNNER_TEMP}/unit-reads.json"
-          export ANAXIGRAPH_TRACE_CHILDREN=1
-          printf '[run]\ndata_file = %s\n' "${RUNNER_TEMP}/unit.coverage" > "${RUNNER_TEMP}/unit-coveragerc"
-          PYTHONPATH="$(uv run anaxigraph tests --recorder)" uv run pytest \
-            -p anaxigraph_reads --cov=anaxigraph --cov=experiments --cov=scripts --cov-context=test --cov-report= \
-            --cov-config="${RUNNER_TEMP}/unit-coveragerc" \
-            --junitxml="${RUNNER_TEMP}/unit.xml"
-          uv run anaxigraph record-tests --suite unit --scope src tests scripts experiments \
-            --coverage "${RUNNER_TEMP}/unit.coverage" --reads "$ANAXIGRAPH_READS" \
-            --junit "${RUNNER_TEMP}/unit.xml"
-          unset ANAXIGRAPH_RECORDING ANAXIGRAPH_READS ANAXIGRAPH_TRACE_CHILDREN
-      - name: Run experiments
-        if: ${{ !cancelled() && steps.unit.outcome == 'success' }}
-        run: |
-          uv run pytest experiments
+          set -eo pipefail
+          report() {
+            echo "$1 finished after $SECONDS seconds with exit code $2" | tee -a "$GITHUB_STEP_SUMMARY"
+            if (( $2 != 0 )); then
+              echo "::error title=$1 suite failed::Exit code $2"
+            fi
+          }
+
+          # Only unit tests inherit the recording environment.
+          (
+            trap 'report unit $?' EXIT
+            uv run anaxigraph record-tests --start --suite unit --scope src tests scripts experiments
+            export ANAXIGRAPH_RECORDING="${GITHUB_WORKSPACE}/.anaxigraph-v2/recordings/unit.json"
+            export ANAXIGRAPH_READS="${RUNNER_TEMP}/unit-reads.json"
+            export ANAXIGRAPH_TRACE_CHILDREN=1
+            printf '[run]\ndata_file = %s\n' "${RUNNER_TEMP}/unit.coverage" > "${RUNNER_TEMP}/unit-coveragerc"
+            recorder="$(uv run anaxigraph tests --recorder)"
+            PYTHONPATH="$recorder" uv run pytest \
+              -p anaxigraph_reads --cov=anaxigraph --cov=experiments --cov=scripts --cov-context=test --cov-report= \
+              --cov-config="${RUNNER_TEMP}/unit-coveragerc" \
+              -o cache_dir="$RUNNER_TEMP/unit-cache" --junitxml="${RUNNER_TEMP}/unit.xml" \
+              2>&1 | sed -u 's/^/[unit] /'
+            uv run anaxigraph record-tests --suite unit --scope src tests scripts experiments \
+              --coverage "${RUNNER_TEMP}/unit.coverage" --reads "$ANAXIGRAPH_READS" \
+              --junit "${RUNNER_TEMP}/unit.xml"
+            echo 'recorded=true' >> "$GITHUB_OUTPUT"
+          ) &
+          unit_pid=$!
+          (
+            trap 'report experiments $?' EXIT
+            uv run pytest experiments -o cache_dir="$RUNNER_TEMP/experiments-cache" \
+              2>&1 | sed -u 's/^/[experiments] /'
+          ) &
+          experiments_pid=$!
+
+          # Wait for both reports even if one suite fails.
+          failed=0
+          wait "$unit_pid" || failed=1
+          wait "$experiments_pid" || failed=1
+          exit "$failed"
       - name: Retain source-bound unit-test evidence
-        if: ${{ !cancelled() && steps.unit.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.suites.outputs.recorded == 'true' }}
         uses: actions/upload-artifact@v6
         with:
           name: unit-test-record-${{ matrix.python }}
