@@ -183,12 +183,28 @@ other. The intervals between workflows may include human review. Two releases ca
 tell us which waits are avoidable. This replay measures historical package availability.
 It does not measure a service rollout or the time to implement a change.
 
-**Next test.** Try a bounded read-only retry when the package index still lists the old
-version. Simulate the index locally and time both immediate and delayed visibility. Stop
-on mismatched bytes, a wrong installed version or failed behavior. A permanently stale
-index must time out with diagnostic evidence. Count uploads and installations independently.
-Require exactly one upload even when verification fails. Compare the result with the cost
-of restarting verification before proposing any change to a publisher.
+### Retrying only the package listing
+
+**Keep the check in experiments.** In a [local rehearsal](evidence/package-check.json)
+each run copied one build to a temporary directory. A caller read the listing, checked the
+downloaded bytes, installed the wheel offline, checked its version and scanned a one-function
+project. The [adviser](../experiments/real_repository/README.md#which-package-check-comes-next)
+could suggest up to five more reads. It had no way to repeat an upload.
+
+We compared setting up a fresh verification environment after a stale listing with keeping
+the first environment. Both waited two seconds for the next read. Keeping the environment
+won four of five pairs, saving 0.143 seconds at the median. Results ranged from 0.252 seconds
+slower to 0.381 seconds faster. In five more pairs the files appeared immediately. Even with
+identical steps the differences ranged from 0.500 seconds slower to 0.252 seconds faster.
+Local variation can explain the apparent gain. We cannot claim any of the earlier 55-second
+gap as a saving.
+
+The wheel built from `1ab51be` and the published release both identify as 1.1.0. Using
+the published hashes for this local build stopped verification before installation. So did
+changing a downloaded wheel or exhausting the listing retries. A stale installation report
+and an installed scan that missed the expected symbol both stopped after one install.
+All five cases kept the upload count at one. A future trial should measure queueing and
+registry visibility against a disposable hosted destination. No publisher changed.
 
 ### Test what the tool recommends
 

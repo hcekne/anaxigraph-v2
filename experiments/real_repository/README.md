@@ -146,6 +146,44 @@ uv run python -m experiments.real_repository.ci_timing --github hcekne/anaxigrap
 Use the recorded run IDs and package manifest to connect workflows. The publishing
 repository has its own revision. Close timestamps alone cannot identify a release.
 
+## Which package check comes next?
+
+The caller supplies a trusted build manifest for one wheel and one source archive.
+Keep it pinned to the reviewed source and build. The experiment reads JSON only. Replay
+the [local rehearsal](../../docs/evidence/package-check.json) with its earlier listing.
+
+```bash
+set -eu
+out=$(mktemp -d)
+record=docs/evidence/package-check.json
+jq '.manifest' "$record" > "$out/build.json"
+jq '.example | {listings: .listings[:1]}' "$record" > "$out/observations.json"
+check_package() {
+  uv run python -m experiments.real_repository.package_check "$out/build.json" "$out/observations.json"
+}
+result=0
+check_package || result=$?
+test "$result" = 2
+jq '.example' "$record" > "$out/observations.json"
+check_package
+```
+
+Exit 2 means more evidence is needed. Keep the complete history for this upload.
+
+1. Append each package listing under `listings`. On `retry_listing`, wait the suggested
+   seconds and refresh just the listing. The five waits total 60 seconds. The caller must
+   also bound each read and the whole job.
+2. On `download`, obtain both files from the configured registry. Record their names and
+   SHA-256 digests computed from the downloaded bytes under `downloads`.
+3. On `install`, use a clean environment and the exact verified wheel. Record the wheel
+   digest, package name, observed version, installation exit code and a separate behavior
+   result under `installed`. Preserve a failure and stop.
+
+Exit 1 indicates a problem. Exit 0 means the supplied reports agree with the manifest.
+The caller remains responsible for authentication, the source and report identities,
+and executing its check. Nothing here uploads, deploys or confirms live availability.
+The [fixture test](test_package_check.py) exercises the command through an offline install.
+
 ## Compare the schedules
 
 Declare the two revisions, workflow hashes, event, runner labels, required successful steps

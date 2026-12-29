@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-29",
+  "environment": {
+    "platform": "Linux",
+    "python": "3.11.17",
+    "uv": "0.13.5"
+  },
+  "scope": "Local rehearsal. The version in the checkout is also 1.1.0. This build differs from the published distributions. No contact with a live registry or deployment.",
+  "method": "One copy to a new temporary directory represents an upload in each arm. Both arms read local index snapshots, copy and hash the two files, install with uv offline, check the CLI version and scan a one-function project. Each first sets up locked dependencies offline. Restart repeats setup after a stale listing. Keep retains the environment.",
+  "time": "Monotonic seconds from initial environment setup through the behavior check, including a real two-second pause after one stale listing. Positive differences favor keeping the environment. The immediate case has identical steps and estimates local timing noise. Queueing, public visibility delay and operator response are unmeasured.",
+  "manifest": {
+    "version": "1.1.0",
+    "source_repository": "hcekne/anaxigraph-v2",
+    "source_commit": "1ab51be177ed6670102e515f0ac067c28e94672a",
+    "artifacts": [
+      {
+        "name": "anaxigraph-1.1.0-py3-none-any.whl",
+        "sha256": "b99fbe6ec30be5c48bd74f9f0bf6d057dac00d9f5a6beb69de34991e8df4d98f"
+      },
+      {
+        "name": "anaxigraph-1.1.0.tar.gz",
+        "sha256": "d183d6c2fde667907127e2bf589be3df5acbc4a58e7d45ce08003f4f3daa99db"
+      }
+    ]
+  },
+  "example": {
+    "listings": [
+      {
+        "name": "anaxigraph",
+        "files": [
+          {
+            "filename": "anaxigraph-1.0.0-py3-none-any.whl",
+            "hashes": {
+              "sha256": "12095d116938b54f398bc69ff751dbdbe16413f265a7b7e7549da390e9a14db1"
+            },
+            "yanked": false
+          },
+          {
+            "filename": "anaxigraph-1.0.0.tar.gz",
+            "hashes": {
+              "sha256": "c7aeb4bd193a4489d9dbd493ef54b3104b95ac6a3af0cb2c5b941ed1265c1672"
+            },
+            "yanked": false
+          }
+        ]
+      },
+      {
+        "name": "anaxigraph",
+        "files": [
+          {
+            "filename": "anaxigraph-1.1.0-py3-none-any.whl",
+            "hashes": {
+              "sha256": "b99fbe6ec30be5c48bd74f9f0bf6d057dac00d9f5a6beb69de34991e8df4d98f"
+            },
+            "yanked": false
+          },
+          {
+            "filename": "anaxigraph-1.1.0.tar.gz",
+            "hashes": {
+              "sha256": "d183d6c2fde667907127e2bf589be3df5acbc4a58e7d45ce08003f4f3daa99db"
+            },
+            "yanked": false
+          }
+        ]
+      }
+    ],
+    "downloads": [
+      {
+        "name": "anaxigraph-1.1.0-py3-none-any.whl",
+        "sha256": "b99fbe6ec30be5c48bd74f9f0bf6d057dac00d9f5a6beb69de34991e8df4d98f"
+      },
+      {
+        "name": "anaxigraph-1.1.0.tar.gz",
+        "sha256": "d183d6c2fde667907127e2bf589be3df5acbc4a58e7d45ce08003f4f3daa99db"
+      }
+    ],
+    "installed": {
+      "wheel_sha256": "b99fbe6ec30be5c48bd74f9f0bf6d057dac00d9f5a6beb69de34991e8df4d98f",
+      "name": "anaxigraph",
+      "version": "1.1.0",
+      "exit_code": 0,
+      "behavior_passed": true
+    }
+  },
+  "scenarios": [
+    {
+      "stale_listings": 0,
+      "one_upload_and_one_install_per_run": true,
+      "pairs": [
+        {
+          "first": "restart",
+          "restart": 1.429,
+          "keep": 1.72,
+          "saved": -0.291
+        },
+        {
+          "first": "keep",
+          "keep": 1.653,
+          "restart": 1.573,
+          "saved": -0.08
+        },
+        {
+          "first": "restart",
+          "restart": 1.748,
+          "keep": 1.778,
+          "saved": -0.03
+        },
+        {
+          "first": "keep",
+          "keep": 1.358,
+          "restart": 1.61,
+          "saved": 0.252
+        },
+        {
+          "first": "restart",
+          "restart": 1.32,
+          "keep": 1.82,
+          "saved": -0.5
+        }
+      ],
+      "saved_median": -0.08,
+      "saved_range": [
+        -0.5,
+        0.252
+      ],
+      "keep_faster": 1
+    },
+    {
+      "stale_listings": 1,
+      "one_upload_and_one_install_per_run": true,
+      "pairs": [
+        {
+          "first": "keep",
+          "keep": 3.373,
+          "restart": 3.632,
+          "saved": 0.259
+        },
+        {
+          "first": "restart",
+          "restart": 3.7,
+          "keep": 3.319,
+          "saved": 0.381
+        },
+        {
+          "first": "keep",
+          "keep": 3.492,
+          "restart": 3.635,
+          "saved": 0.143
+        },
+        {
+          "first": "restart",
+          "restart": 3.702,
+          "keep": 3.954,
+          "saved": -0.252
+        },
+        {
+          "first": "keep",
+          "keep": 3.617,
+          "restart": 3.718,
+          "saved": 0.101
+        }
+      ],
+      "saved_median": 0.143,
+      "saved_range": [
+        -0.252,
+        0.381
+      ],
+      "keep_faster": 4
+    }
+  ],
+  "controls": [
+    {
+      "fault": "same_version",
+      "uploads": 1,
+      "installs": 0,
+      "actions": [
+        "stop"
+      ],
+      "reason": "Index digest differs from the build for anaxigraph-1.1.0-py3-none-any.whl"
+    },
+    {
+      "fault": "bytes",
+      "uploads": 1,
+      "installs": 0,
+      "actions": [
+        "download",
+        "stop"
+      ],
+      "reason": "Downloaded bytes differ from the build"
+    },
+    {
+      "fault": "stale_report",
+      "uploads": 1,
+      "installs": 1,
+      "actions": [
+        "download",
+        "install",
+        "stop"
+      ],
+      "reason": "Installed package does not match anaxigraph 1.1.0"
+    },
+    {
+      "fault": "behavior",
+      "uploads": 1,
+      "installs": 1,
+      "actions": [
+        "download",
+        "install",
+        "stop"
+      ],
+      "reason": "Installed behavior check did not pass"
+    },
+    {
+      "fault": "timeout",
+      "uploads": 1,
+      "installs": 0,
+      "actions": [
+        "retry_listing",
+        "retry_listing",
+        "retry_listing",
+        "retry_listing",
+        "retry_listing",
+        "stop"
+      ],
+      "reason": "Listing still incomplete after the final check"
+    }
+  ],
+  "controls_method": "One case used the published 1.1.0 hashes instead of this build. Another changed the downloaded wheel. After real installations we supplied a stale version report or scanned a project missing the expected symbol. For the timeout we advanced six stale observations without sleeping. Reasons are from replay after clarifying error messages.",
+  "decision": "Keep the read-only checks in experiments. The local measurements do not establish a useful reduction in hosted delivery time."
+}

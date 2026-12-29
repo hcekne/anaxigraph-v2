@@ -53,9 +53,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)
    in four paired measurements of the test phase. Track the full wait and runner cost on
    subsequent pushes. The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
-   found a failed installation after a successful upload. Next, try a bounded retry of
-   the listing check against a temporary package index. Exercise stale results, wrong
-   bytes and failed installations. Keep the upload separate.
+   found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
+   caught five delivery problems without repeating the upload. Keep this check in
+   experiments until a hosted rehearsal demonstrates a useful gain. Continue with the
+   first check a developer runs during a change.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one
