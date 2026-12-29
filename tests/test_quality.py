@@ -97,6 +97,18 @@ def test_comments_prose_and_frontend_lines_count_against_size(tmp_path):
     assert "production.physical_lines: 7 exceeds 6" in quality_module().check(report, config)
 
 
+def test_one_oversized_file_fails_even_with_room_in_the_project_budget(tmp_path):
+    path, budget = project(tmp_path, "a = 1\nb = 2\n")
+    config = json.loads(budget.read_text())
+    config["limits"]["file_physical_lines"] = 2
+    module = quality_module()
+    assert module.check(module.measure(tmp_path), config) == []
+    path.write_text("a = 1\nb = 2\nc = 3\n")
+    assert module.check(module.measure(tmp_path), config) == [
+        "src/anaxigraph/app.py: 3 physical lines exceeds 2"
+    ]
+
+
 def test_reviewed_changes_require_a_concrete_reason(tmp_path):
     _, budget = project(
         tmp_path, "def work(a, b):\n    if a and b:\n        return 1\n    return 0\n"

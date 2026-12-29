@@ -244,6 +244,20 @@ def test_script_symbols_carry_what_a_brief_needs_and_their_uses(graph):
     )
 
 
+def test_javascript_call_through_a_renamed_import_reaches_the_export(tmp_path):
+    (tmp_path / "orders.js").write_text("export function submit() { return true; }\n")
+    (tmp_path / "cart.js").write_text(
+        "import { submit as placeOrder } from './orders.js';\n"
+        "export function checkout() { return placeOrder(); }\n"
+    )
+    graph = index(tmp_path)
+    assert [
+        edge.target
+        for edge in graph.edges
+        if edge.kind == "calls" and edge.source == "symbol:cart.js#checkout"
+    ] == ["symbol:orders.js#submit"]
+
+
 def test_a_stylesheet_or_text_import_is_not_a_missing_module(graph):
     panel = "frontend/src/features/chat/ChatPanel.tsx"
     unresolved = {

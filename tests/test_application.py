@@ -340,6 +340,20 @@ def test_fresh_eyes_packet_is_blind_and_keeps_all_behavior_requirements(app: App
     assert detail["data"]["result"]["result"] == result
 
 
+@pytest.mark.parametrize("field", ["name", "design"])
+def test_fresh_eyes_rejects_duplicate_names_and_designs_independently(app, field):
+    annotate(app)
+    request = app.analysis_request("fresh-eyes")
+    result = fresh_result(request)
+    repeated = copy.deepcopy(result)
+    repeated["alternatives"][2][field] = repeated["alternatives"][0][field]
+    with pytest.raises(ValueError, match="distinct"):
+        app.submit_analysis(request["request_id"], repeated)
+    assert app.reviews("fresh-eyes")["total"] == 0
+    app.submit_analysis(request["request_id"], result)
+    assert app.reviews("fresh-eyes")["total"] == 1
+
+
 @pytest.mark.parametrize("field", ["capabilities", "contracts"])
 def test_annotation_submission_rejects_source_path_leakage_in_behavior_fields(
     app: Application, field: str
