@@ -185,6 +185,40 @@ the median wait was 306.5 seconds and median runner use was 519.5 seconds. Pytho
 finished last eight times. The full wait ranged from 223 to 367 seconds. The next
 trial should measure repeated work inside the longest steps on both versions.
 
+### Can the simulation run faster and still catch bad checks?
+
+The simulation deliberately breaks working code, then asks whether the selected
+checks caught the fault. At `275d83f` the evaluator awarded full credit in five
+cases with faulty evidence. A lost result could count as detecting the bug.
+One failing check could hide a second check that had incorrectly passed.
+
+In the [local trials](evidence/drift-workers.json) the revised evaluator rejected
+all five cases. They covered missing output, a contradictory exit code, a false
+pass and two unexpected writes. One write happened during a check against the
+broken file. Restoring that file used to erase the evidence of the write. The
+other occurred during an independent adapter test. Clean work still passed.
+Restoring a file with Windows line endings now preserved its original bytes.
+
+The generated application uses the Python standard library. We stopped loading
+installed packages during worker startup and removed unused imports from the
+independent probe. Both versions still launched a new interpreter for every
+declared command. We timed the complete evaluation of two individual stages
+with 12 and 25 selected checks. Each pair used one Python version on one machine.
+We reversed the order for the second pair for each stage and version.
+
+| Python | Selected checks | Processes per evaluation | Seconds saved in each pair |
+| --- | ---: | ---: | ---: |
+| 3.11 | 12 | 36 | 2.027, 0.643 |
+| 3.11 | 25 | 62 | 0.814, 1.342 |
+| 3.12 | 12 | 36 | 0.368, 1.737 |
+| 3.12 | 25 | 62 | 0.500, 1.074 |
+
+**Decision.** Keep separate workers with the stricter evidence checks. All eight
+pairs agreed on behavior, saved state and source digests. The median local saving
+was 0.944 seconds per evaluation. These samples exclude the other 24 stages,
+delivery checks, queue time and competition with the unit suite. Only a full
+workflow comparison can establish a change in the wait for CI.
+
 ### How quickly do developers see mistakes?
 
 The [100-push review and trials](evidence/early-feedback-2026-12-29.json) found 89 first

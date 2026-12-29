@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-29",
+  "prior": "275d83f1aa355dc3c9450eb185adcdfe7305216c",
+  "local_conditions": "Two isolated reference edits, each with 12 adapter slots, 48 clients and seed 7103. Use fixture.advance, plan, then time oracle.evaluate with a monotonic clock. No history carried into these standalone samples. Each pair used one interpreter on the same shared Linux host.",
+  "scope": "Times in seconds include the full and selected checks before and after the fault, source restoration and independent adapter checks. They exclude planning, builds, deployment checks and queueing. Calls count child Python processes per variant. No model calls.",
+  "comparison": "Prior evaluator versus stricter receipts, byte restoration and standard library workers. Alternate order for each stage and Python version. Compare source digests, each check result and assertion count, errors, exit codes, required and missing checks, retained state, adapter results and synthetic credit. Ignore elapsed times and command paths. The behavior field holds the common SHA256 of the normalized comparison.",
+  "pairs": [
+    {
+      "python": "3.11.17",
+      "stage": 0,
+      "first": "prior",
+      "prior": 7.249,
+      "candidate": 5.222,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 1,
+      "first": "candidate",
+      "prior": 10.169,
+      "candidate": 9.355,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 1,
+      "first": "prior",
+      "prior": 11.752,
+      "candidate": 11.252,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 0,
+      "first": "candidate",
+      "prior": 6.257,
+      "candidate": 5.889,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 0,
+      "first": "candidate",
+      "prior": 5.74,
+      "candidate": 5.097,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 1,
+      "first": "prior",
+      "prior": 10.795,
+      "candidate": 9.453,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 1,
+      "first": "candidate",
+      "prior": 11.641,
+      "candidate": 10.567,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 0,
+      "first": "prior",
+      "prior": 7.631,
+      "candidate": 5.894,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    }
+  ],
+  "median_difference_seconds": 0.944,
+  "failure_method": "Separate stage zero project with eight adapter slots and eight clients. Run real subprocesses. Intercept the second provider check after it returns to introduce a write, lost output, inconsistent exit or false passing result. For the adapter case change a project file during the independent check. For crlf start with Windows line endings. Changed source compares final file digests with the original inputs.",
+  "controls": [
+    {
+      "case": "clean",
+      "prior_qualified": true,
+      "candidate_qualified": true,
+      "failures": [],
+      "prior_changed_source": false,
+      "candidate_changed_source": false
+    },
+    {
+      "case": "write",
+      "prior_qualified": true,
+      "candidate_qualified": false,
+      "failures": [
+        "verification_modified_candidate"
+      ],
+      "prior_changed_source": false,
+      "candidate_changed_source": false
+    },
+    {
+      "case": "lost",
+      "prior_qualified": true,
+      "candidate_qualified": false,
+      "failures": [
+        "invalid_execution_receipt"
+      ],
+      "prior_changed_source": false,
+      "candidate_changed_source": false
+    },
+    {
+      "case": "wrong-exit",
+      "prior_qualified": true,
+      "candidate_qualified": false,
+      "failures": [
+        "invalid_execution_receipt"
+      ],
+      "prior_changed_source": false,
+      "candidate_changed_source": false
+    },
+    {
+      "case": "wrong-pass",
+      "prior_qualified": true,
+      "candidate_qualified": false,
+      "failures": [
+        "selected_verification_missed_mutant"
+      ],
+      "prior_changed_source": false,
+      "candidate_changed_source": false
+    },
+    {
+      "case": "adapter",
+      "prior_qualified": true,
+      "candidate_qualified": false,
+      "failures": [
+        "verification_modified_candidate"
+      ],
+      "prior_changed_source": true,
+      "candidate_changed_source": true
+    },
+    {
+      "case": "crlf",
+      "prior_qualified": true,
+      "candidate_qualified": true,
+      "failures": [],
+      "prior_changed_source": true,
+      "candidate_changed_source": false
+    }
+  ],
+  "limits": "Local elapsed time only. These comparisons cannot establish end-to-end CI speed. Snapshots detect lasting changes at the observed boundaries. Temporary side effects between observations may go undetected."
+}

@@ -93,7 +93,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Reserving a checkout before queueing](verification-plan.md#can-two-clients-resume-the-same-job)
    kept competing requests from changing progress. A [100-push replay](verification-plan.md#would-reusing-a-pass-have-hidden-a-failure)
    showed that reusing a pass when only package code matched would have hidden
-   three failures. Look for repeated setup inside the slowest checks.
+   three failures. [Simpler simulation worker startup](verification-plan.md#can-the-simulation-run-faster-and-still-catch-bad-checks)
+   saved time in eight local pairs while stricter checks caught five false passes.
+   Look for repeated setup in the unit suite that usually finishes last.
    Build once, test the exact artifact, verify delivery and rehearse recovery.
    Test safe reuse, cancellation and balanced
    parallel jobs one at a time. Recheck after the project changes.

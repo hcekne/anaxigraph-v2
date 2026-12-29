@@ -164,6 +164,19 @@ are safe and have zero selection savings. Coupled-consumer, no-op-command, state
 refactor, relative-import, hidden-input, bad-artifact and empty-rollback counterexamples have focused
 regression tests. Passing bounded fault probes does not establish complete test coverage.
 
+Each adapter command runs in a fresh standard-library interpreter. The worker ignores
+Python environment settings and skips site initialization. A passing command must
+exit zero with a positive assertion count. A failing command must exit one with
+an error. The full evaluator reports all check outcomes in one response and exits
+zero when it delivered that response. A missing or inconsistent receipt disqualifies
+the run, even when the product contains a deliberate fault.
+
+The selected commands must reproduce every failed check from the full fault run.
+Compare source at the boundaries of both full and selected runs and again after
+the independent adapter probes. Restore the exact bytes of each patched file.
+An unexpected write can still leave other files changed. Use disposable checkouts.
+See the [worker trials](../../docs/verification-plan.md#can-the-simulation-run-faster-and-still-catch-bad-checks).
+
 `observed_work` records actually executed local evaluator check counts and durations. The separate
 `synthetic_cost_model` uses equal check units; it is **not measured production CI money or latency**.
 No failed step earns efficiency credit, and later repair does not erase earlier failure.

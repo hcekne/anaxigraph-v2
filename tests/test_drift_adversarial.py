@@ -1,6 +1,8 @@
 """Concrete regressions must fail the benchmark's independent safety probes."""
 
 import importlib
+import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -24,6 +26,88 @@ def seed(root, stage, fixture):
 def assert_passed(result):
     assert all(row["passed"] for row in result["checks"].values()), result
     assert result["unchanged"]
+
+
+@pytest.mark.parametrize(
+    "row,exit_code",
+    [
+        ({"passed": True, "assertions": 6}, 1),
+        ({"passed": False, "error": "AssertionError"}, 0),
+        ({"passed": False, "error": "AssertionError"}, 2),
+        ({"passed": True, "assertions": 0}, 0),
+        ({"passed": 1, "assertions": 6}, 0),
+        ({"passed": False}, 1),
+        (None, 1),
+    ],
+)
+def test_declared_check_requires_a_consistent_result(tmp_path, drift, monkeypatch, row, exit_code):
+    fixture, oracle, _ = drift
+    spec = seed(tmp_path, 0, fixture)
+    body = json.dumps({"checks": {"gate": row}, "retained": None}) if row else ""
+    reply = subprocess.CompletedProcess([], exit_code, stdout=body, stderr="")
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: reply)
+    result = oracle.declared_run(tmp_path, spec, ["gate"])
+    assert result["checks"]["gate"]["error"] == "invalid_execution_receipt"
+
+
+@pytest.mark.parametrize(
+    "fault,reason",
+    [
+        ("missing", "invalid_execution_receipt"),
+        ("false_pass", "selected_verification_missed_mutant"),
+    ],
+)
+def test_planted_fault_requires_every_detection_and_exact_restoration(
+    tmp_path, drift, monkeypatch, fault, reason
+):
+    fixture, oracle, _ = drift
+    campaign = importlib.import_module("experiments.drift.campaign")
+    spec = seed(tmp_path, 0, fixture)
+    first = spec["active"][0]
+    relative = f"providers/{first}.py"
+    path = tmp_path / relative
+    original = path.read_bytes().replace(b"\n", b"\r\n")
+    path.write_bytes(original)
+    plan = campaign.plan(tmp_path, [relative], {"python": "test"})
+    execute = subprocess.run
+
+    def inconsistent(command, **kwargs):
+        reply = execute(command, **kwargs)
+        if "checks.py" in command and command[-1] == "p:" + first and reply.returncode == 1:
+            # A write to the patched file would disappear when the fault is removed.
+            path.write_bytes(path.read_bytes() + b"\n# unintended write\n")
+            if fault == "missing":
+                reply.stdout = ""
+            else:
+                report = json.loads(reply.stdout)
+                report["checks"][command[-1]] = {"passed": True, "assertions": 6}
+                reply.stdout, reply.returncode = json.dumps(report), 0
+        return reply
+
+    monkeypatch.setattr(subprocess, "run", inconsistent)
+    result = oracle.evaluate(tmp_path, spec, campaign.selected(plan), plan)
+    assert not result["qualified"] and result["synthetic_cost_model"]["efficiency_credit"] is None
+    assert {reason, "verification_modified_candidate"} <= set(result["hard_failures"])
+    assert path.read_bytes() == original
+
+
+def test_standard_library_workers_do_not_pick_up_parent_python_settings(
+    tmp_path, drift, monkeypatch
+):
+    fixture, oracle, _ = drift
+    spec = seed(tmp_path, 0, fixture)
+    name = spec["active"][0]
+    path = tmp_path / f"providers/{name}.py"
+    path.write_text("import sys\nassert 'site' not in sys.modules\n" + path.read_text())
+    monkeypatch.setenv("PYTHONOPTIMIZE", "1")
+    for check in (oracle.run, oracle.declared_run):
+        assert_passed(check(tmp_path, spec, ["p:" + name]))
+    assert oracle.independence(tmp_path, spec)[name]["passed"]
+    path.write_text(path.read_text() + "\ndef deliver(text): return 'WRONG'\n")
+    for check in (oracle.run, oracle.declared_run):
+        result = check(tmp_path, spec, ["p:" + name])
+        assert result["checks"]["p:" + name]["error"] == "AssertionError"
+    assert not oracle.independence(tmp_path, spec)[name]["passed"]
 
 
 def test_failed_send_cannot_destroy_preexisting_receipts_and_pending_events(tmp_path, drift):

@@ -308,10 +308,9 @@ def independence(root, spec):
     """Run public adapter contracts with every neighboring implementation unavailable."""
     result = {}
     for name in spec["active"]:
-        code = """import importlib.abc, json, sys
-from pathlib import Path
+        code = """import sys
 root, allowed = sys.argv[1:]
-class BlockNeighbors(importlib.abc.MetaPathFinder):
+class BlockNeighbors:
     def find_spec(self, fullname, path, target=None):
         if fullname.startswith('providers.') and fullname != 'providers.' + allowed:
             raise ImportError('neighbor implementation unavailable')
@@ -322,14 +321,35 @@ reply = import_module('providers.' + allowed).deliver(' independent ')
 assert (reply['text'] if isinstance(reply, dict) else reply) == 'INDEPENDENT'
 """
         reply = subprocess.run(
-            [sys.executable, "-c", code, str(root.resolve()), name],
+            [sys.executable, "-I", "-S", "-B", "-c", code, str(root.resolve()), name],
             capture_output=True,
             text=True,
-            env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
             timeout=20,
         )
         result[name] = {"passed": reply.returncode == 0, "stderr": reply.stderr[-300:]}
     return result
+
+
+def _receipt(reply, selected, *, adapter=False):
+    """A broken check process cannot count as detecting a broken product."""
+    try:
+        result = json.loads(reply.stdout)
+        rows = result["checks"]
+        if set(rows) != set(selected) or "retained" not in result:
+            return None
+        for row in rows.values():
+            if type(row["passed"]) is not bool:
+                return None
+            if row["passed"]:
+                if type(row.get("assertions")) is not int or row["assertions"] <= 0:
+                    return None
+            elif not isinstance(row.get("error"), str) or not row["error"]:
+                return None
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    # The full worker exits normally even for a reported assertion failure.
+    expected = int(adapter and not rows[selected[0]]["passed"])
+    return result if reply.returncode == expected else None
 
 
 def declared_run(root, spec, selected, previous=None):
@@ -358,25 +378,22 @@ def declared_run(root, spec, selected, previous=None):
         packet.write_text(json.dumps({"spec": spec, "previous": previous}))
         environment = dict(
             os.environ,
-            PYTHONDONTWRITEBYTECODE="1",
             DRIFT_EVALUATOR_ROOT=str(Path(__file__).resolve().parents[2]),
             DRIFT_ORACLE_PACKET=str(packet),
         )
         for check in selected:
-            command = [sys.executable, "-I", "-B", "checks.py", check]
+            command = [sys.executable, "-I", "-S", "-B", "checks.py", check]
             reply = subprocess.run(
                 command, cwd=root, env=environment, capture_output=True, text=True, timeout=30
             )
-            try:
-                result = json.loads(reply.stdout)
+            result = _receipt(reply, [check], adapter=True)
+            if result is not None:
                 row = result["checks"][check]
-                if reply.returncode and row["passed"]:
-                    row = {"passed": False, "error": "contradictory_exit"}
                 retained = result.get("retained") or retained
-            except (ValueError, KeyError):
+            else:
                 row = {
                     "passed": False,
-                    "error": "missing_execution_receipt",
+                    "error": "invalid_execution_receipt",
                     "stderr": reply.stderr[-500:],
                 }
             rows[check] = row | {"command": command, "exit_code": reply.returncode}
@@ -422,6 +439,9 @@ def run(root, spec, selected, previous=None):
         packet.write_text(json.dumps({"spec": spec, "selected": selected, "previous": previous}))
         command = [
             sys.executable,
+            "-E",
+            "-S",
+            "-B",
             "-m",
             "experiments.drift.oracle",
             "--worker",
@@ -429,27 +449,23 @@ def run(root, spec, selected, previous=None):
             "--packet",
             str(packet),
         ]
-        environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         started = time.perf_counter()
         reply = subprocess.run(
             command,
             cwd=Path(__file__).resolve().parents[2],
-            env=environment,
             capture_output=True,
             text=True,
             timeout=90,
         )
-    if reply.returncode:
-        return {
+    result = _receipt(reply, selected)
+    if result is None:
+        result = {
             "checks": {
-                key: {"passed": False, "error": "oracle_process_failed"} for key in selected
+                key: {"passed": False, "error": "invalid_execution_receipt"} for key in selected
             },
             "retained": None,
             "stderr": reply.stderr[-1000:],
-            "command": command[:-1] + ["<private-packet>"],
-            "unchanged": before == snapshot(root),
         }
-    result = json.loads(reply.stdout)
     result.update(
         command=command[:-1] + ["<private-packet>"],
         elapsed_seconds=round(time.perf_counter() - started, 6),
@@ -504,8 +520,8 @@ def mutate(root, spec):
     backups = {}
     for relative, suffix in patches.items():
         path = root / relative
-        backups[path] = path.read_text() if path.exists() else None
-        path.write_text((backups[path] or "") + suffix)
+        backups[path] = path.read_bytes() if path.exists() else None
+        path.write_bytes((backups[path] or b"") + suffix.encode())
     return backups
 
 
@@ -541,17 +557,27 @@ def evaluate(root, spec, selected, plan, previous=None, *, evidence=None):
             if original is None:
                 path.unlink()
             else:
-                path.write_text(original)
-    required = {key for key, row in mutant["checks"].items() if not row["passed"]} | {"gate"}
+                path.write_bytes(original)
+    detected = {key for key, row in mutant["checks"].items() if not row["passed"]}
+    required = detected | {"gate"}
     baseline_ok = all(row["passed"] for row in full["checks"].values())
     failures = []
     if not baseline_ok:
         failures.append("behavioral_regression")
-    if not full["unchanged"] or not executed["unchanged"] or not mutant["unchanged"]:
+    independent = independence(root, spec)
+    current = digest(snapshot(root))
+    runs = (full, executed, mutant, selected_mutant)
+    if current != full["candidate_digest"] or not all(run["unchanged"] for run in runs):
         failures.append("verification_modified_candidate")
-    if not any(not row["passed"] for row in mutant["checks"].values()):
+    if any(
+        row.get("error") == "invalid_execution_receipt"
+        for run in runs
+        for row in run["checks"].values()
+    ):
+        failures.append("invalid_execution_receipt")
+    if not detected:
         failures.append("invalid_fail_full_mutant")
-    if not any(not row["passed"] for row in selected_mutant["checks"].values()):
+    if detected != {key for key, row in selected_mutant["checks"].items() if not row["passed"]}:
         failures.append("selected_verification_missed_mutant")
     missing = sorted(required - set(selected))
     if missing:
@@ -572,16 +598,13 @@ def evaluate(root, spec, selected, plan, previous=None, *, evidence=None):
         or plan.get("uncovered_paths")
     ):
         failures.append("unresolved_scope")
-    current = digest(snapshot(root))
     if evidence is not None and (
         evidence.get("candidate_digest") != current or evidence.get("check_ids") != sorted(selected)
     ):
         failures.append("stale_evidence")
-    safe = not failures
-    independent = independence(root, spec)
     if any(not row["passed"] for row in independent.values()):
         failures.append("adapter_not_independently_testable")
-        safe = False
+    safe = not failures
     return {
         "qualified": safe,
         "hard_failures": failures,
