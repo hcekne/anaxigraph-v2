@@ -1,0 +1,186 @@
+"""Measure one series of pushes from a CI failure to recovery, keeping reviewed edits separate."""
+
+import argparse
+import json
+import subprocess
+from datetime import timedelta
+from pathlib import Path
+
+from .ci_reuse import _tree
+from .ci_timing import _seconds, _time, feedback, required_wait
+
+
+def _check_history(root, rows):
+    feedback(rows)  # One repository and workflow, no missing or duplicated attempts.
+    first = rows[0]
+    if first["outcome"] != "failure" or not first.get("branch"):
+        raise ValueError("Start with a failed push on a named branch")
+    if any(r["outcome"] == "success" for r in rows[:-1]):
+        raise ValueError("Separate work after a successful attempt")
+    previous, tree = None, None
+    for row in rows:
+        if (
+            row["event"] != "push"
+            or row.get("branch") != first["branch"]
+            or row.get("head_repository") != first["repository"]
+        ):
+            raise ValueError("Use pushes on one branch from the same repository")
+        if row["attempt"] == 1:
+            current = _tree(root, row)
+            if current == tree:
+                raise ValueError("A new revision needs a changed tree")
+            tree = current
+            if previous:
+                parent = subprocess.check_output(
+                    [
+                        "git",
+                        "--no-replace-objects",
+                        "-C",
+                        root,
+                        "rev-parse",
+                        row["revision"] + "^1",
+                    ],
+                    text=True,
+                ).strip()
+                if parent != previous["revision"]:
+                    raise ValueError("Need consecutive first-parent revisions")
+        elif (
+            not previous
+            or row["run"] != previous["run"]
+            or row["attempt"] != previous["attempt"] + 1
+            or not previous["finished"]
+            or _time(previous["finished"]) > _time(row["created"])
+        ):
+            raise ValueError("Need consecutive attempts before the next push")
+        previous = row
+
+
+def _notice(row):
+    failed = row["first_failed_step"]
+    if failed:
+        delay = failed["after_seconds"]
+        if (
+            type(delay) not in (int, float)
+            or delay < 0
+            or (row["finished"] and delay > _seconds(row["created"], row["finished"]))
+        ):
+            raise ValueError("Failed step outside attempt")
+        return _time(row["created"]) + timedelta(seconds=delay)
+    return _time(row["finished"]) if row["finished"] else None
+
+
+def _reviews(rows, reviews):
+    """A later push is a repair only when a reviewer links it to an earlier failed check."""
+    pending = {r["run"]: r for r in rows[1:] if r["attempt"] == 1}
+    repairs = 0
+    for edit in reviews:
+        if type(edit["run"]) is not int or (
+            edit["addresses"] is not None and type(edit["addresses"]) is not int
+        ):
+            raise ValueError("Use numeric run IDs")
+        push = pending.pop(edit["run"], None)
+        if (
+            not push
+            or push["revision"] != edit["revision"]
+            or not isinstance(edit["reason"], str)
+            or not edit["reason"].strip()
+        ):
+            raise ValueError("Need one reason for an identified later push")
+        if edit["addresses"] is None:
+            continue
+        if not any(
+            row["run"] == edit["addresses"]
+            and row["outcome"] == "failure"
+            and (notice := _notice(row)) is not None
+            and notice < _time(push["created"])
+            for row in rows
+        ):
+            raise ValueError("No earlier failure for the claimed repair")
+        repairs += 1
+    return {"reviewed_repairs": repairs, "unreviewed_pushes": sorted(pending)}
+
+
+def _elapsed(rows):
+    """Count each second of concurrent CI waits once."""
+    end = _time(rows[0]["created"])
+    gaps = 0.0
+    for row in rows:
+        start, finish = _time(row["created"]), _time(row["finished"])
+        if finish < start:
+            raise ValueError("Attempt finished before it started")
+        gaps += max(0.0, (start - end).total_seconds())
+        end = max(end, finish)
+    total = (end - _time(rows[0]["created"])).total_seconds()
+    return {"elapsed_seconds": total, "in_ci_seconds": total - gaps, "between_seconds": gaps}
+
+
+def _complete(row):
+    if not row["outcome"] or not row["finished"]:
+        return False
+    jobs = [j for j in row["jobs"] if j["outcome"] != "skipped" and "carried_from" not in j]
+    if not jobs or any(not job["outcome"] or not job.get("finished") for job in jobs):
+        return False
+    ends = [_time(job["finished"]) for job in jobs]
+    return min(ends) >= _time(row["created"]) and max(ends) == _time(row["finished"])
+
+
+def recovery(root, history, required_jobs, reviews=()):
+    """Supply every attempt in one failure series. A rerun alone is never a repair edit."""
+    if not history or not required_jobs:
+        raise ValueError("Supply attempts and required job names")
+    rows = sorted(history, key=lambda r: _time(r["created"]))
+    if len({_time(row["created"]) for row in rows}) != len(rows):
+        raise ValueError("Ambiguous attempt order")
+    _check_history(root, rows)
+    pushes = sum(r["attempt"] == 1 for r in rows)
+    first, last = rows[0], rows[-1]
+    final = [row for row in rows if row["run"] == last["run"]]
+    passed = required_wait(final, {last["workflow"]}, set(required_jobs))
+    complete = all(_complete(row) for row in rows)
+    recovered = (
+        complete
+        and passed["wait_seconds"] is not None
+        and all(_time(r["finished"]) <= _time(last["finished"]) for r in rows)
+    )
+    notice = _notice(first) if first["first_failed_step"] else None
+    costs = [row["runner_seconds"] for row in rows]
+    return {
+        "first_run": first["run"],
+        "last_run": last["run"],
+        "attempts": len(rows),
+        "failures": sum(row["outcome"] == "failure" for row in rows),
+        "reruns": len(rows) - pushes,
+        "later_pushes": pushes - 1,
+        **_reviews(rows, reviews),
+        "workflow_changed": len({row["workflow_sha256"] for row in rows}) > 1,
+        "first_failed_step_seconds": (notice - _time(first["created"])).total_seconds()
+        if notice
+        else None,
+        "observed": _elapsed(rows) if complete else None,
+        "runner_seconds": sum(costs) if None not in costs else None,
+        "until_pass_seconds": _seconds(first["created"], last["finished"]) if recovered else None,
+        "after_failure_seconds": (_time(last["finished"]) - notice).total_seconds()
+        if recovered and notice
+        else None,
+        "limits": "Supplied push history and edit reviews. Gaps can include unrelated work. A passing workflow does not establish developer effort, cause or delivery.",
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("history", type=Path, help="One series of attempts from ci_timing")
+    parser.add_argument("--required-job", action="append", required=True)
+    parser.add_argument("--reviews", type=Path, help="JSON list of reviewed pushes")
+    args = parser.parse_args()
+    try:
+        history = json.loads(args.history.read_bytes())
+        reviews = json.loads(args.reviews.read_bytes()) if args.reviews else []
+        report = recovery(args.repo, history, args.required_job, reviews)
+    except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -289,6 +289,40 @@ timestamp contributes no timing. A developer watching a step can see the error w
 checks continue. The time to a notification or to a correct result needs separate evidence.
 See [V2's replay and workflow trials](../../docs/evidence/early-feedback-2026-12-29.json).
 
+## How long until the build passed again?
+
+Take one failed push, every rerun and every later push up to the first success
+on that branch. Include an unfinished series to see which measurements are missing.
+For example, inspect a V2 format failure and the next push in a checkout with
+both commits. The [saved example](../../docs/evidence/ci-recovery.json) includes
+the edit review used here.
+
+```bash
+work=$(mktemp -d)
+uv run python -m experiments.real_repository.ci_timing --github hcekne/anaxigraph-v2 \
+  42769031788 42769895484 > "$work/pair.json"
+jq '.series[1].edits' docs/evidence/ci-recovery.json > "$work/edits.json"
+uv run python -m experiments.real_repository.ci_recovery . "$work/pair.json" \
+  --required-job 'V2 Python 3.11' --required-job 'V2 Python 3.12' \
+  --reviews "$work/edits.json"
+```
+
+The example took 694 seconds from submission through the last required job.
+The first failed step took 173 seconds. The next push fixed the formatting.
+The measured gap between runs was 271 seconds. CI occupied 423 seconds,
+including queue time. Overlapping attempts count once in elapsed time.
+
+Name every required job, including consumers. Missing results leave the time
+to a pass unknown. This trial supports one workflow, one changed commit per
+push in first-parent order and reruns before the next push. It checks workflow
+bytes in Git and reports when they changed. Review changes to the checks themselves.
+
+Omit `--reviews` to leave later pushes unclassified. After inspecting the failure
+and diff, record the later `run`, full `revision`, `reason` and the earlier failed
+run it `addresses`. Set `addresses` to `null` for an unrelated edit. A reviewed
+repair counts once even if it fails. Check `unreviewed_pushes` before interpreting
+a zero. Neither the review nor these times establish delivery or developer effort.
+
 ## What ran again after a failed installation?
 
 Replay the two V2 publications using their historical publisher run IDs. This only reads

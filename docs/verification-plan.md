@@ -249,6 +249,42 @@ failure, all required results, edits to repair and delivery independently. The
 [feedback reader](../experiments/real_repository/README.md#how-early-could-a-developer-see-a-failure)
 keeps retries visible. It cannot infer repairs or delivery from a rerun.
 
+### How long until the build passed again?
+
+We followed each failure in [the earlier 100 pushes](evidence/early-feedback-2026-12-29.json)
+through the next successful build. Eleven failed attempts formed seven groups.
+Both Python jobs had to pass. The [recovery report](../experiments/real_repository/README.md#how-long-until-the-build-passed-again)
+checks each revision and uses the recorded finish of the first failed step.
+The [edit reviews](evidence/ci-recovery.json) compare the job logs with the
+intervening diffs. They identify an attempted fix separately from a passing result.
+
+| First failure | Failed attempts | Repair pushes | Other pushes | Reruns | In CI | Between runs | Submission to pass |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Scenario fixture | 1 | 1 | 0 | 0 | 390 s | 128 s | 518 s |
+| Formatting | 1 | 1 | 0 | 0 | 423 s | 271 s | 694 s |
+| Refresh test | 1 | 1 | 0 | 0 | 401 s | 223 s | 624 s |
+| Source limits | 5 | 1 | 4 | 0 | 1,171 s | 236,914 s | 238,085 s |
+| Process memory test | 1 | 0 | 0 | 1 | 423 s | 102 s | 525 s |
+| Coverage database | 1 | 1 | 0 | 0 | 503 s | 310 s | 813 s |
+| Component dependency | 1 | 1 | 0 | 0 | 452 s | 63 s | 515 s |
+
+The medians were **131 seconds to the first failed step**, **521 seconds
+from that step to a pass** and **624 seconds from submission to a pass**.
+Each median uses the seven groups separately. The 18 attempts consumed
+6,528 runner seconds. CI wait includes queueing and counts overlapping
+intervals once. Gaps may include unrelated work or time away.
+
+All five source limit failures reported the same three violations. Four pushes
+changed other behavior. The [repair](https://github.com/hcekne/anaxigraph-v2/commit/21035f9e41f250454333c1d21c40078d72b2e742)
+simplified the worker and increased the approved total line allowance, keeping
+file and function limits fixed. The coverage repair changed the workflow itself.
+The memory check passed on the same revision without an edit.
+
+**Decision.** Keep the failure, the reviewed repair and the next passing build
+separate. When a check fails repeatedly, show the failing condition and which
+edits addressed it. Validate that advice against a repeated failure and a new
+failure in the same step. A green build still needs independent delivery evidence.
+
 ### Time to a verified package
 
 Our second pipeline links the release build to publication and an installation check.
