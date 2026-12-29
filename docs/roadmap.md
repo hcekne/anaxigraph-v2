@@ -64,8 +64,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    recorded execution helped order the first checks. Some took over a minute and one
    failure was hard to interpret. [Knowing the line](verification-plan.md#does-knowing-the-line-help)
    caught one extra reversion in 15 tries. [Earlier edits](verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
-   often pointed to one slow test file. Try reducing its setup time while keeping all
-   its checks. Compare the brief, search and the combined answer on fresh
+   often pointed to one slow test file. [Reusing its initial setup](verification-plan.md#can-we-make-that-file-faster)
+   saved a median 9.7 seconds locally with the same 86 cases. Compare the brief,
+   search and the combined answer on fresh
    tasks with people and coding agents. Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial) and

@@ -306,21 +306,32 @@ def record(root: Path, run: Path, reads: bool, reports: Path | None = None) -> d
     )
 
 
-@pytest.fixture
-def checkout(run: Path, tmp_path: Path) -> Path:
-    """A copy of the checkout with the record of everything the run executed and read."""
-    root = Path(shutil.copytree(run, tmp_path / "checkout"))
+@pytest.fixture(scope="module")
+def recorded_shop(run: Path, tmp_path_factory) -> Path:
+    """Process the original reports once. Tests that change them call record again."""
+    root = shutil.copytree(run, tmp_path_factory.mktemp("shop") / "checkout")
     saved = record(root, run, reads=True)
     assert saved["test_files"] == TOTAL and saved["reads_recorded"] is True
+    assert saved["provenance"]["status"] == "verified"
+    return root
+
+
+@pytest.fixture(scope="module")
+def coverage_only(run: Path, tmp_path_factory) -> Path:
+    root = shutil.copytree(run, tmp_path_factory.mktemp("coverage") / "unread")
+    assert record(root, run, reads=False)["reads_recorded"] is False
     return root
 
 
 @pytest.fixture
-def unread(run: Path, tmp_path: Path) -> Path:
-    """The same checkout, recorded from coverage alone."""
-    root = Path(shutil.copytree(run, tmp_path / "unread"))
-    assert record(root, run, reads=False)["reads_recorded"] is False
-    return root
+def checkout(recorded_shop: Path, tmp_path: Path) -> Path:
+    """Each case can edit its own source, record and database."""
+    return shutil.copytree(recorded_shop, tmp_path / "checkout")
+
+
+@pytest.fixture
+def unread(coverage_only: Path, tmp_path: Path) -> Path:
+    return shutil.copytree(coverage_only, tmp_path / "unread")
 
 
 def picked(root: Path) -> dict:

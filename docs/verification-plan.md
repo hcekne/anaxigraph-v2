@@ -173,8 +173,11 @@ On the [first main run](https://github.com/hcekne/anaxigraph-v2/actions/runs/525
 drift finished 231 seconds into testing and the unit record at 290 seconds. This run
 took 340 seconds and used 594 runner seconds. The [second](https://github.com/hcekne/anaxigraph-v2/actions/runs/52596649725)
 took 274 and used 513. The [third](https://github.com/hcekne/anaxigraph-v2/actions/runs/52598692826)
-took 282 and used 483. Python 3.11 finished last on the third push. The median wait
-of 282 seconds is encouraging. Machines and changes differed across these pushes.
+took 282 and used 483. The [fourth](https://github.com/hcekne/anaxigraph-v2/actions/runs/52600386577)
+took 346 and used 550. The [fifth](https://github.com/hcekne/anaxigraph-v2/actions/runs/52601717895)
+took 223 and used 397. Python 3.11 finished last on the third and fourth pushes.
+Across the five pushes the median wait was 282 seconds and median runner use was 513 seconds.
+Machines and changes differed across these pushes.
 Use the paired runs above for estimates of the effect on testing time.
 
 ### How quickly do developers see mistakes?
@@ -421,6 +424,38 @@ and exclude ranking, diagnosis and repair.
 came from the same slow file. Reordering search gained three first matches and lost
 two across the 32 changes. First reduce the cost of that file while preserving all
 its checks. Then compare on fresh tasks with tests available before the edit.
+
+### Can we make that file faster?
+
+The [selection tests](../tests/test_test_selection.py) run a sample shop once. They
+used to process the same coverage and file-read reports again for each copy of the
+shop. We prepared one copy with both reports and one with coverage alone. Each test
+gets its own writable copy of whichever it needs. Tests of recording itself still
+process their inputs afresh.
+
+| Python | Ran first | Original | Shared setup | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Original | 46.50 s | 31.59 s | 14.91 s |
+| 3.12 | Shared setup | 39.71 s | 33.74 s | 5.97 s |
+| 3.11 | Shared setup | 43.67 s | 31.80 s | 11.87 s |
+| 3.12 | Original | 53.04 s | 45.47 s | 7.57 s |
+
+The [four local pairs](evidence/selection-setup.json) saved **9.7 seconds at the
+median**. All 86 cases passed in every run, including two more with the order of
+tests reversed. In those two runs we counted calls to process the original reports.
+They fell from 79 to three, including a test that directly exercises recording.
+Both setups also made 19 calls with separately supplied reports. We checked the
+copies had separate records, databases and sample source and test files. The two
+templates retained their original contents.
+
+Disabling the safeguard for newly appearing files caused the same two failures
+under both setups. Ignoring cached reads lost the cash fees test in both. Restoring
+the selector made the five checks in each trial pass again.
+
+**Decision.** Keep the faster setup. When a suggested test takes too long, inspect
+repeated preparation before dropping checks. Try sharing only the unchanged inputs,
+then rerun in a different order and with known failures. These local timings cannot
+tell us how much sooner CI finishes.
 
 ### When tests may be skipped
 

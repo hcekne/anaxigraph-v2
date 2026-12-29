@@ -1,0 +1,92 @@
+{
+  "base": "0d08800ae84b639c8a48d14476bf4e591917f142",
+  "path": "tests/test_test_selection.py",
+  "original_sha256": "6d15ffc06fc44df249d516941bd13bff0901bd6a7028571e4e30996fb30c92a0",
+  "fast_sha256": "592b5122c4b84bdc96450e781fede7108ba1f7e868afb8e4933c41965c38b8f9",
+  "measured": "Sequential local runs on a shared machine. Elapsed time includes pytest startup. Each pair used the same locked dependencies and imported the source from its own checkout.",
+  "command": "python -m pytest -q --tb=short --durations=0 --junitxml=<output> -- tests/test_test_selection.py",
+  "passed_per_run": 86,
+  "test_ids_sha256": "ae014c2f15c15a533e42a3ba42cd3494f7f4255d23c17fbfaef3a2d62faf6322",
+  "test_ids": "Sorted JUnit classname::name entries including parameters, one per line. The same 86 passed with no skips or errors in all eight timed and two reverse-order runs.",
+  "pairs": [
+    {
+      "python": "3.11.17",
+      "first": "original",
+      "original_seconds": 46.498,
+      "fast_seconds": 31.593,
+      "saved_seconds": 14.905
+    },
+    {
+      "python": "3.12.15",
+      "first": "fast",
+      "original_seconds": 39.705,
+      "fast_seconds": 33.739,
+      "saved_seconds": 5.966
+    },
+    {
+      "python": "3.11.17",
+      "first": "fast",
+      "original_seconds": 43.667,
+      "fast_seconds": 31.795,
+      "saved_seconds": 11.872
+    },
+    {
+      "python": "3.12.15",
+      "first": "original",
+      "original_seconds": 53.039,
+      "fast_seconds": 45.474,
+      "saved_seconds": 7.565
+    }
+  ],
+  "median_saved_seconds": 9.7185,
+  "reverse_order": {
+    "python": "3.11.17",
+    "original": {
+      "original_reports": 79,
+      "checkout": 68,
+      "modified_reports": 19,
+      "unread": 10
+    },
+    "fast": {
+      "original_reports": 3,
+      "recorded_shop": 1,
+      "checkout": 68,
+      "modified_reports": 19,
+      "coverage_only": 1,
+      "unread": 10
+    },
+    "method": "Count calls to record with original or separately supplied reports. Check distinct device and inode pairs for the record, SQLite file, prices source and labels test in each fixture. Check initial copies against the templates and verify template bytes again after all cases."
+  },
+  "fault_trial": {
+    "python": "3.11.17",
+    "method": "Five cases per run on each setup, with each fault separately and with clean source. Failures matched individually, including the missing cached fees consumer. No collection errors or skips.",
+    "checked": [
+      "test_new_documentation_outside_the_python_scope_keeps_presence_consumers",
+      "test_a_folder_scan_does_not_rule_out_other_tests_checking_existence",
+      "test_data_kept_after_one_read_reaches_every_test_that_ran_the_reader",
+      "test_without_recorded_reads_a_data_file_picks_everything",
+      "test_an_unchanged_checkout_needs_no_test_and_a_missing_record_says_so"
+    ],
+    "substitutions": {
+      "presence": [
+        "if not self._in_scope(path, presence_changed):",
+        "if not self._in_scope(path, False):"
+      ],
+      "cached": [
+        "tests |= self.executed(reader)",
+        "pass"
+      ]
+    },
+    "failures_by_test": {
+      "presence": [
+        "test_new_documentation_outside_the_python_scope_keeps_presence_consumers",
+        "test_a_folder_scan_does_not_rule_out_other_tests_checking_existence"
+      ],
+      "cached": [
+        "test_data_kept_after_one_read_reaches_every_test_that_ran_the_reader"
+      ],
+      "clean": []
+    }
+  },
+  "limits": "One local file. A faster command can finish before the job holding up the pipeline, so these numbers do not measure time saved on CI."
+}
