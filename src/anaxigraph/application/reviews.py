@@ -67,7 +67,7 @@ def _request_context(app, graph: Graph, kind: str, options: dict, scope=None) ->
     return {}
 
 
-def _result_metadata(request: dict) -> dict:
+def result_metadata(request: dict) -> dict:
     metadata = {}
     if request["kind"] == "delivery":
         metadata["delivery_coverage"] = capture_coverage(request["packet"]["delivery_context"])
@@ -185,7 +185,7 @@ def submit_analysis(app: Application, request_id: str, result: dict[str, Any]) -
                 "basis": "agent-reported-proposal",
                 "scope": request["scope"],
                 "request_options": request.get("request_options", {}),
-                **_result_metadata(request),
+                **result_metadata(request),
                 "children": request.get("children", []),
                 "input_identity": input_identity(request),
                 "resource_context": review_context(app, graph, request["scope"]),
@@ -236,7 +236,10 @@ def _review_state(app: Application, row: dict[str, Any], graph: Graph) -> dict[s
             "status": "unknown" if row["snapshot_id"] == graph.snapshot.id else "stale",
             "freshness_reason": "Analysis input identity not recorded",
         }
-    current = applicable_request(app, row, graph) is not None
+    request = applicable_request(app, row, graph)
+    current = request is not None
+    if request is not None and row["kind"] == "delivery":
+        row = row | {"result": row["result"] | result_metadata(request)}
     return row | {
         "status": "current" if current else "stale",
         "checked_snapshot_id": graph.snapshot.id,
@@ -325,9 +328,10 @@ def _reconciliation_rows(app, graph: Graph, kind: str, review_ids: list[str]) ->
     for identity in review_ids:
         candidates = app.store.reviews(str(app.root), review_id=identity, include_requests=False)
         row = next((item for item in candidates if item["kind"] in allowed), None)
-        if row is None or app._review_state(row, graph)["status"] != "current":
+        checked = app._review_state(row, graph) if row else None
+        if not checked or checked["status"] != "current":
             raise ValueError("Reconciliation found a missing or stale review batch")
-        rows.append(row)
+        rows.append(checked)
     return rows
 
 

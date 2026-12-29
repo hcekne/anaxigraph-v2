@@ -10,9 +10,9 @@ from anaxigraph.indexing.ci_evidence import (
     MAX_BYTES,
     MAX_FILES,
     MAX_JOBS,
-    _safe,
     capture_ci_evidence,
 )
+from anaxigraph.indexing.redaction import redact
 
 
 def write(root, files):
@@ -140,6 +140,7 @@ def test_local_reusable_workflows_and_composite_actions_are_followed_but_remote_
     ]
     assert result["local_references"][1]["steps"][0]["run"] == "npm test"
     assert len(result["source_files"]) == 3
+    assert not capture_coverage(result)["partial_evidence"]
 
 
 @pytest.mark.parametrize(
@@ -212,7 +213,7 @@ def test_local_ci_selectors_are_captured_without_execution(tmp_path):
     (tmp_path / "scripts/select_tests.py").write_text("print('changed selector')\n")
     after = capture_ci_evidence(tmp_path, index(tmp_path).snapshot.files)
     assert before["script_references"] != after["script_references"]
-    assert _safe("FOO=privatevalue uv run pytest") == "FOO=[value omitted] uv run pytest"
+    assert redact("FOO=privatevalue uv run pytest") == "FOO=[value omitted] uv run pytest"
 
 
 def test_script_capture_follows_local_selector_import_and_redacts_credentials(tmp_path):
@@ -386,3 +387,82 @@ def test_dynamic_invalid_or_bounded_filter_projection_marks_partial_evidence(
     if expected == "parsed":
         assert filters["truncated"] is True
         assert len(filters["rules"]["files"]) == 100
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "run: MODE=hidden123 npm test",
+        "run: echo test-credential-hidden123",
+        "run: curl https://example.com/hidden123",
+        "run: [npm, test]",
+        "uses: [actions/checkout@v4]",
+        "uses: ./.github/actions/missing",
+        "uses: ./../outside",
+        "run: npm test\n        working-directory: credentials-hidden123",
+    ],
+)
+def test_missing_or_redacted_step_inputs_are_partial(tmp_path, step):
+    path = ".github/workflows/ci.yml"
+    files = write(tmp_path, {path: f"jobs:\n  checks:\n    steps:\n      - {step}\n"})
+    captured = capture_ci_evidence(tmp_path, files)
+    assert "hidden123" not in json.dumps(captured)
+    assert not captured["local_references"]
+    coverage = capture_coverage(captured)
+    assert coverage["incomplete_declarations"] == [path]
+    assert coverage["partial_evidence"]
+
+
+@pytest.mark.parametrize("level", ["workflow", "job"])
+def test_redacted_default_directory_is_partial(tmp_path, level):
+    defaults = "defaults: {run: {working-directory: credentials-hidden123}}\n"
+    jobs = "jobs:\n  checks:\n"
+    source = defaults + jobs if level == "workflow" else jobs + "    " + defaults
+    path = ".github/workflows/ci.yml"
+    files = write(tmp_path, {path: source + "    steps:\n      - run: npm test\n"})
+    captured = capture_ci_evidence(tmp_path, files)
+    assert "hidden123" not in json.dumps(captured)
+    assert capture_coverage(captured)["incomplete_declarations"] == [path]
+
+
+def test_missing_local_action_is_attributed_to_its_caller(tmp_path):
+    path = ".github/workflows/checks.yml"
+    reusable = ".github/workflows/common.yml"
+    local = ".github/actions/check/action.yaml"
+    files = write(
+        tmp_path,
+        {
+            path: f"jobs:\n  checks:\n    uses: ./{reusable}\n",
+            reusable: "jobs:\n  unit:\n    steps:\n      - uses: ./.github/actions/check\n",
+            local: "runs:\n  using: composite\n  steps:\n    - uses: ./missing\n",
+        },
+    )
+    coverage = capture_coverage(capture_ci_evidence(tmp_path, files, [path]))
+    assert coverage["incomplete_declarations"] == [local]
+    assert coverage["pipeline_ids"] == [path]
+
+
+@pytest.mark.parametrize(
+    "package",
+    [
+        '{"scripts": {"test": "MODE=hidden123 npm test"}}',
+        '{"scripts": {"login-hidden123": "npm test"}}',
+        '{"scripts": {"test": ["npm", "test"]}}',
+        '{"scripts": []}',
+        '{"scripts":',
+        "[" * 2000 + "]" * 2000,
+        " " * MAX_BYTES + "{}",
+    ],
+    ids=["command", "name", "type", "shape", "syntax", "nesting", "size"],
+)
+def test_incomplete_root_package_scripts_are_distinct_from_no_package(tmp_path, package):
+    path = ".github/workflows/checks.yml"
+    files = write(tmp_path, {path: "jobs:\n  checks:\n    steps:\n      - run: npm test\n"})
+    assert not capture_coverage(capture_ci_evidence(tmp_path, files))["partial_evidence"]
+    files = write(tmp_path, {"package.json": package})
+    captured = capture_ci_evidence(tmp_path, files)
+    assert "hidden123" not in json.dumps(captured)
+    coverage = capture_coverage(captured)
+    assert coverage["package_scripts_partial"]
+    assert coverage["incomplete_declarations"] == []
+    assert coverage["partial_evidence"]

@@ -43,7 +43,7 @@ testpaths = ["tests/unit"]
                     "private": "git+https://secret@example.test/repo",
                 },
                 "workspaces": {"packages": [f"packages/{i}" for i in range(22)]},
-                "scripts": {"test": "echo never-send-this-command"},
+                "scripts": {"test": "echo never-send-this-command", "login-hidden123": "test"},
             }
         )
     )
@@ -56,7 +56,8 @@ testpaths = ["tests/unit"]
     assert py["workspace_members"] == ["packages/pricing", "packages/money"]
     assert py["test_paths"] == ["tests/unit"]
     assert py["script_names"] == ["pricing"] and py["script_kind"] == "console-entry-point"
-    assert js["script_names"] == ["test"] and len(js["workspace_members"]) == 20
+    assert js["script_names"] == ["test", "[credential-related text omitted]"]
+    assert len(js["workspace_members"]) == 20
     assert js["workspace_members_truncated"]
     assert py["dependency_constraints"] == [
         {"name": "requests", "constraint": ">=2", "kind": "runtime"},
@@ -69,6 +70,7 @@ testpaths = ["tests/unit"]
         "example.test",
         "never-send-this-command",
         "run_secret_command",
+        "hidden123",
     ):
         assert secret not in encoded
     assert all(

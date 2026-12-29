@@ -9,6 +9,7 @@ from anaxigraph.analysis import validate_result
 from anaxigraph.analysis.fields import fingerprint
 from anaxigraph.analysis.portable import compatible_annotations, input_identity
 from anaxigraph.application.context import context_fingerprints
+from anaxigraph.application.reviews import result_metadata
 from anaxigraph.storage.portable import (
     analysis_contexts,
     build_record,
@@ -156,10 +157,11 @@ def import_record(app: Application) -> dict[str, Any]:
                     row["kind"],
                     candidate
                     | {
+                        **result_metadata(request),
                         "provenance": {
                             "original_id": row["id"],
                             "source_snapshot": row["source_snapshot"],
-                        }
+                        },
                     },
                 )
                 imported += 1

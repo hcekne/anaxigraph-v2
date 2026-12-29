@@ -12,15 +12,10 @@ import yaml
 from yaml.nodes import MappingNode, Node, ScalarNode, SequenceNode
 
 from .discovery import capture_sources
+from .redaction import SENSITIVE, redact
 
 MAX_FILES, MAX_LOCAL_FILES, MAX_BYTES, MAX_JOBS, MAX_STEPS = 16, 8, 65_536, 30, 20
 PROJECT_ID = "project"
-_SENSITIVE = re.compile(
-    r"(?i)secret|password|authorization|api[_-]?key|credential|\btoken\b|\blogin\b"
-)
-_URL = re.compile(r"(?:https?|ssh|git\+https?)://[^\s'\"<>]+", re.I)
-_TOKEN = re.compile(r"\b(?:sk-|ghp_|github_pat_|xox[bap]-|AKIA)[A-Za-z0-9_\-]+")
-_ASSIGNMENT = re.compile(r"\b([A-Za-z_][A-Za-z_0-9]*)=(?:\"[^\"]*\"|'[^']*'|[^\s;]+)")
 _SCRIPT_PATH = re.compile(
     r"(?<![\w./-])(?:\./)?[A-Za-z0-9_./-]+\.(?:py|sh|bash|js|ts|mjs|cjs|json)\b"
 )
@@ -40,13 +35,6 @@ def _workflow(path: str) -> bool:
         and parts[:2] == (".github", "workflows")
         and parts[-1].endswith((".yml", ".yaml"))
     )
-
-
-def _safe(value: str, limit: int = 300) -> str:
-    if _SENSITIVE.search(value):
-        return "[credential-related text omitted]"
-    value = _ASSIGNMENT.sub(r"\1=[value omitted]", value)
-    return _TOKEN.sub("[credential omitted]", _URL.sub("[URL omitted]", value))[:limit]
 
 
 def _guard(root: Node, limit: int = 20) -> bool:
@@ -91,18 +79,18 @@ def _mapping(node: Node | None) -> dict[str, Node]:
 
 
 def _scalar(node: Node | None, default: str = "") -> str:
-    return _safe(node.value) if isinstance(node, ScalarNode) else default
+    return redact(node.value) if isinstance(node, ScalarNode) else default
 
 
 def _value(node: Node | None, limit: int = 20) -> Any:
     if isinstance(node, ScalarNode):
-        return _safe(node.value)
+        return redact(node.value)
     if isinstance(node, SequenceNode):
         return [_value(child, limit) for child in node.value[:limit]]
     return {
         key: _value(value, limit)
         for key, value in list(_mapping(node).items())[:limit]
-        if key not in {"env", "secrets"} and not _SENSITIVE.search(key)
+        if key not in {"env", "secrets"} and not SENSITIVE.search(key)
     }
 
 
@@ -110,9 +98,18 @@ def _sequence(node: Node | None) -> list[Node]:
     return node.value if isinstance(node, SequenceNode) else []
 
 
-def _working_directory(data: dict[str, Node], fallback: str = ".") -> str:
+def _working_directory(data: dict[str, Node]) -> Node | None:
     run = _mapping(_mapping(data.get("defaults")).get("run"))
-    return _scalar(run.get("working-directory"), fallback)
+    return data.get("working-directory", run.get("working-directory"))
+
+
+def _runner_partial(data: dict[str, Node]) -> bool:
+    for value in (data.get("run"), data.get("uses"), _working_directory(data)):
+        if value is not None and (
+            not isinstance(value, ScalarNode) or _scalar(value) != value.value
+        ):
+            return True
+    return False
 
 
 def _filters(node: Node) -> dict:
@@ -157,18 +154,16 @@ def _steps(node: Node | None, directory: str) -> list[dict]:
             "python-version",
             "node-version",
         }
-        fields["with"] = {
-            key: _value(value)
-            for key, value in _mapping(step.get("with")).items()
-            if key in allowed
-        }
         inputs = _mapping(step.get("with"))
+        fields["with"] = {key: _value(value) for key, value in inputs.items() if key in allowed}
         if "filters" in inputs:
             projected = _filters(inputs["filters"])
             fields["with"]["filters"] = projected
             fields["inputs_partial"] = projected["status"] != "parsed" or projected.get(
                 "truncated", False
             )
+        if _runner_partial(step):
+            fields["inputs_partial"] = True
         result.append(
             fields
             | {
@@ -181,7 +176,7 @@ def _steps(node: Node | None, directory: str) -> list[dict]:
 
 def _job(identity: str, node: Node, directory: str) -> dict:
     data = _mapping(node)
-    directory = _working_directory(data, directory)
+    directory = _scalar(_working_directory(data), directory)
     needs = data.get("needs")
     dependencies = (
         [_scalar(child) for child in _sequence(needs)[:MAX_JOBS]]
@@ -214,7 +209,8 @@ def _job(identity: str, node: Node, directory: str) -> dict:
         "needs_truncated": len(_sequence(needs)) > MAX_JOBS,
         "working_directory": directory,
         "steps": captured_steps,
-        "inputs_partial": any(step.get("inputs_partial") for step in captured_steps),
+        "inputs_partial": _runner_partial(data)
+        or any(step.get("inputs_partial") for step in captured_steps),
         "steps_total": len(steps),
         "steps_truncated": len(steps) > MAX_STEPS,
     }
@@ -228,7 +224,8 @@ def _parse(path: str, source: str) -> dict:
     data = _mapping(node)
     if _workflow(path):
         jobs = _mapping(data.get("jobs"))
-        return {
+        directory = _scalar(_working_directory(data), ".")
+        workflow = {
             "status": "parsed",
             "kind": "github-actions",
             "triggers": _value(data.get("on")),
@@ -236,11 +233,11 @@ def _parse(path: str, source: str) -> dict:
             "concurrency": _value(data.get("concurrency")),
             "jobs_total": len(jobs),
             "jobs_truncated": len(jobs) > MAX_JOBS,
-            "jobs": [
-                _job(key, value, _working_directory(data))
-                for key, value in list(jobs.items())[:MAX_JOBS]
-            ],
+            "jobs": [_job(key, value, directory) for key, value in list(jobs.items())[:MAX_JOBS]],
         }
+        if _runner_partial(data):
+            workflow["inputs_partial"] = True
+        return workflow
     runs = _mapping(data.get("runs"))
     steps = _steps(runs.get("steps"), ".")
     return {
@@ -280,15 +277,17 @@ def _capture(root: Path, files: dict[str, str], path: str, sources: list[dict]) 
         }
 
 
-def _uses(item: dict) -> list[str]:
-    result = [job.get("uses", "") for job in item.get("jobs", [])]
-    steps = item.get("steps", []) + [step for job in item.get("jobs", []) for step in job["steps"]]
-    return result + [step.get("uses", "") for step in steps]
+def _local_uses(item: dict) -> list[str]:
+    jobs = item.get("jobs", [])
+    steps = item.get("steps", []) + [step for job in jobs for step in job["steps"]]
+    return [
+        ref
+        for entry in jobs + steps
+        if isinstance(ref := entry.get("uses"), str) and ref.startswith("./")
+    ]
 
 
 def _local_path(reference: str, files: dict[str, str]) -> str | None:
-    if not reference.startswith("./"):
-        return None
     relative = reference[2:].rstrip("/")
     if ".." in PurePosixPath(relative).parts:
         return None
@@ -311,9 +310,11 @@ def _related(
     pending = list(pipelines)
     while pending and len(result) < MAX_LOCAL_FILES:
         current = pending.pop(0)
-        for reference in _uses(current):
+        for reference in _local_uses(current):
             path = _local_path(reference, files)
-            if path is not None and path not in seen:
+            if path is None:
+                current["inputs_partial"] = True
+            elif path not in seen:
                 seen.add(path)
                 captured = _capture(root, files, path, sources)
                 result.append(captured)
@@ -325,34 +326,41 @@ def _related(
 
 def _scripts(root: Path, files: dict[str, str], sources: list[dict]) -> dict:
     path = "package.json"
-    if path not in files or (root / path).lstat().st_size > MAX_BYTES:
+    if path not in files:
         return {"status": "unknown", "scripts": []}
+    incomplete = {"status": "unknown", "scripts": [], "partial": True}
+    if (root / path).lstat().st_size > MAX_BYTES:
+        return incomplete
     source = capture_sources(root, [path], files, maximum=MAX_BYTES)[path]
     sources.append(
         {"path": path, "fingerprint": files[path], "line_count": max(1, len(source.splitlines()))}
     )
     try:
         data = json.loads(source)
-    except ValueError:
-        return {"status": "unknown", "scripts": []}
+    except (ValueError, RecursionError):
+        return incomplete
     scripts = data.get("scripts", {}) if isinstance(data, dict) else None
     if not isinstance(scripts, dict):
-        return {"status": "unknown", "scripts": []}
-    return {
-        "status": "declared",
-        "truncated": len(scripts) > 40,
-        "scripts": [
+        return incomplete
+    captured: list[dict] = []
+    result = {"status": "declared", "truncated": len(scripts) > 40, "scripts": captured}
+    for name, value in list(scripts.items())[:40]:
+        if not isinstance(value, str):
+            result["partial"] = True
+            continue
+        label, command = redact(name, 100), redact(value)
+        if label != name:
+            result["partial"] = True
+        captured.append(
             {
-                "name": _safe(name, 100),
-                "command": _safe(value),
-                "command_projected": _safe(value) != value,
+                "name": label,
+                "command": command,
+                "command_projected": command != value,
                 "working_directory": ".",
                 "evidence": [{"path": path, "line": 1}],
             }
-            for name, value in list(scripts.items())[:40]
-            if isinstance(name, str) and isinstance(value, str)
-        ],
-    }
+        )
+    return result
 
 
 def _script_imports(path: str, source: str, files: dict[str, str]) -> set[str]:
@@ -408,7 +416,7 @@ def _script_references(
         item = {"path": path, "fingerprint": files[path], "status": "unknown"}
         if (root / path).lstat().st_size <= 16_384:
             source = capture_sources(root, [path], files, maximum=16_384)[path]
-            projected = "\n".join(_safe(line, 1000) for line in source.splitlines())
+            projected = "\n".join(redact(line, 1000) for line in source.splitlines())
             item |= {
                 "status": "captured",
                 "source": projected,

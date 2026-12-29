@@ -262,6 +262,17 @@ def _promoted_analysis(analyses: dict[str, Any], item: dict[str, Any]) -> dict[s
     return None
 
 
+def _refresh_analysis(prior: dict, item: dict) -> dict:
+    """Keep the original proposal and lineage, refreshing application-owned metadata."""
+    body = item["body"]
+    metadata = {key: body[key] for key in ("delivery_coverage", "pattern_mode") if key in body}
+    return prior | {
+        "status": item["status"],
+        "analysis_context": item["analysis_context"],
+        "body": prior["body"] | metadata,
+    }
+
+
 def _analysis_records(
     reviews: list[dict[str, Any]],
     existing: dict[str, Any],
@@ -293,9 +304,7 @@ def _analysis_records(
         promoted = _promoted_analysis(analyses, item)
         prior = analyses.get(key) or promoted
         if prior and _same_analysis(prior, item):
-            item = prior | {"status": item["status"], "analysis_context": item["analysis_context"]}
-        if body.get("pattern_mode") in ("screened", "selected"):
-            item = item | {"body": item["body"] | {"pattern_mode": body["pattern_mode"]}}
+            item = _refresh_analysis(prior, item)
         if prior and prior.get("id") == item["id"] and item["source_identity"] is None:
             item["source_identity"] = prior.get("source_identity")
         analyses[key] = item

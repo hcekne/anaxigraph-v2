@@ -478,9 +478,19 @@ no project in its trials authored the policy it needs. Its code and tests live i
 The [policy reference](change-request-ci-delivery.md#declare-accepted-tasks) explains task inputs,
 ordering, consumed outputs, fallbacks, cache keys and release/scheduled checks.
 
-CI reviews capture bounded literal runner/selector bodies and local Python script imports, including
-their working directories. Redaction, missing scripts and capture limits remain explicit. To supply
-observed test-selection evidence, use the separate experimental collector from this checkout:
+CI reviews read bounded runner and selector scripts, their working directories and local Python
+imports. A **current** review can still have **partial evidence**. For example, a workflow
+may name a local action that is missing or a command whose arguments were redacted.
+In the saved review, check `delivery_coverage.incomplete_declarations` for the affected
+workflows and actions. Check `package_scripts_partial` for redacted or unreadable root
+`package.json` scripts. A project without that file needs no special configuration.
+
+For a filtered review, `prepare` shows `delivery.scope_status` as `filtered`. Read
+`delivery.coverage.partial_evidence` separately to see if any selected inputs were incomplete.
+AnaxiGraph recalculates coverage when a saved or imported review matches the checkout.
+An assessment alone never grants permission to skip a check.
+
+To supply observed test-selection evidence, use the separate experimental collector from this checkout:
 
 ```bash
 uv run python experiments/feature_drift/collect_evidence.py \

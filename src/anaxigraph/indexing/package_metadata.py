@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .discovery import capture_sources
+from .redaction import redact
 
 MAX_MANIFEST_BYTES = 65_536
 _NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9_.-]*)(.*)$")
@@ -22,9 +23,11 @@ def _mapping(value: Any) -> dict:
     return value if isinstance(value, dict) else {}
 
 
-def _names(value: Any) -> list[str]:
+def _names(value: Any, *, scripts: bool = False) -> list[str]:
     entries = value if isinstance(value, (dict, list)) else []
-    return [item[:200] for item in entries if isinstance(item, str)]
+    return [
+        redact(item, 100) if scripts else item[:200] for item in entries if isinstance(item, str)
+    ]
 
 
 def _constraint(value: Any) -> str | None:
@@ -82,7 +85,7 @@ def _facts(data: dict, python: bool) -> dict[str, Any]:
     constraints, workspace, scripts = (
         _dependencies(dependencies),
         _names(members),
-        _names(project.get("scripts")),
+        _names(project.get("scripts"), scripts=True),
     )
     name, version = project.get("name"), project.get("version")
     return {
@@ -116,7 +119,7 @@ def capture_package_metadata(root: Path, fingerprints: dict[str, str]) -> dict[s
         source = capture_sources(root, [path], fingerprints, maximum=MAX_MANIFEST_BYTES)[path]
         try:
             data = tomllib.loads(source) if path == "pyproject.toml" else json.loads(source)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, RecursionError):
             manifests.append(item | {"reason": "Manifest could not be parsed as package metadata."})
             continue
         if not isinstance(data, dict):

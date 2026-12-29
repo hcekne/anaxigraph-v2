@@ -347,3 +347,94 @@ def test_advisory_maps_a_never_scanned_checkout_and_does_not_suggest_success(tmp
     assert result["status"] == "not_configured"
     assert not result["execution_ready"] and not result["checks_executed"]
     assert application.status()["snapshot"] is not None
+
+
+@pytest.mark.parametrize(
+    "package",
+    ['{"scripts": {"login-hidden123": "MODE=hidden123 npm test"}}', "[" * 2000 + "]" * 2000],
+    ids=["redaction", "nesting"],
+)
+def test_package_script_limits_survive_the_whole_review_request(application, package):
+    write(application.root, "package.json", package)
+    request = application.analysis_request("delivery")
+    assert "hidden123" not in json.dumps(request)
+    identity = request["request_id"]
+    application.submit_analysis(identity, answer(request))
+    review = application.analysis_reconcile("delivery", [identity])
+    assert review["scope_status"] == "partial_evidence"
+    assert review["capture_coverage"]["package_scripts_partial"]
+
+
+def test_saved_ci_scope_comes_from_matching_inputs_even_with_old_coverage(application):
+    path = ".github/workflows/checks.yml"
+    write(
+        application.root,
+        path,
+        "jobs:\n  checks:\n    steps:\n      - run: MODE=hidden123 npm test\n",
+    )
+    request = application.analysis_request("delivery", pipeline_paths=[path])
+    identity = request["request_id"]
+    application.submit_analysis(identity, answer(request))
+    row = application.store.get_review(str(application.root), identity, "delivery")
+    stale = {"pipeline_ids": [path], "partial_evidence": False}
+    application.store.save_review(
+        str(application.root),
+        row["snapshot_id"],
+        identity,
+        "delivery",
+        row["result"] | {"delivery_coverage": stale},
+    )
+    advice = application.prepare_change("check the runner")["delivery"]
+    assert advice["scope_status"] == "filtered"
+    assert advice["coverage"]["partial_evidence"]
+    summary = application.analysis_reconcile("delivery", [identity])
+    assert summary["scope_status"] == "partial_evidence"
+    assert summary["capture_coverage"]["incomplete_declarations"] == [path]
+    inspected = application.inspect("review:" + identity)["entity"]["data"]
+    assert inspected["result"]["delivery_coverage"] == summary["capture_coverage"]
+
+
+@pytest.mark.parametrize("missing", [True, False], ids=["missing", "incorrect"])
+def test_transferred_ci_review_rebuilds_coverage_and_repairs_the_record(
+    application, tmp_path, missing
+):
+    path = ".github/workflows/checks.yml"
+    write(application.root, path, "jobs:\n  checks:\n    steps:\n      - uses: ./missing\n")
+    calls = []
+
+    def provider(request, *_args, **_kwargs):
+        calls.append(request["kind"])
+        return answer(request)
+
+    first = WorkflowRunner(application, provider).start("ci", background=False)
+    assert first["status"] == "completed", first
+    application.export_record()
+    root = tmp_path / "clone"
+    shutil.copytree(application.root, root, ignore=shutil.ignore_patterns(".anaxigraph-v2", ".git"))
+    target = root / "anaxigraph/record.json"
+    record = json.loads(target.read_text())
+    original = record["analyses"][0]
+    body = original["body"]
+    captured = body.pop("delivery_coverage")
+    if not missing:
+        body["delivery_coverage"] = captured | {
+            "partial_evidence": False,
+            "incomplete_declarations": [],
+        }
+    target.write_text(json.dumps(record))
+
+    clone = Application(root)
+    assert clone.scan()["portable_import"]["analyses_imported"] == 1
+    (row,) = clone.store.reviews(str(root), "delivery", include_requests=False)
+    assert row["result"]["delivery_coverage"]["partial_evidence"]
+    assert row["result"]["provenance"]["original_id"] == original["id"]
+    advice = clone.prepare_change("check the runner")["delivery"]
+    assert advice["scope_status"] == "partial_evidence"
+    summary = clone.analysis_reconcile("delivery", [row["id"]])
+    assert summary["capture_coverage"]["incomplete_declarations"] == [path]
+    reused = WorkflowRunner(clone, provider).start("ci", background=False)
+    assert reused["reused_batches"] == 1 and calls == ["delivery"]
+    clone.export_record()
+    exported = json.loads(target.read_text())["analyses"][0]
+    assert exported == original | {"body": body | {"delivery_coverage": captured}}
+    assert Application(root).export_record()["changed"] is False

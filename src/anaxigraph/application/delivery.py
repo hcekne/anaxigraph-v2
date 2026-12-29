@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from anaxigraph.analysis.ci_context import component_context
-from anaxigraph.analysis.portable import input_identity
 from anaxigraph.application.architecture import package_context
 from anaxigraph.indexing.ci_evidence import capture_ci_evidence
 
@@ -74,13 +73,9 @@ def advice(app: Any, graph, changed_paths=None) -> dict:
     rows = app.store.reviews(str(app.root), "delivery", include_requests=False, limit=1)
     if not rows:
         return {"status": "not_reviewed", "workflow": "ci", "suggestions": []}
-    row = rows[0]
+    row = app._review_state(rows[0], graph)
     scope = _scope(row["result"])
-    try:
-        request = app._rebuild_request(graph, "delivery", row["result"])
-    except ValueError:
-        request = None
-    if request is None or input_identity(request) != row["result"].get("input_identity"):
+    if row["status"] != "current":
         return {"status": "stale", "workflow": "ci", "suggestions": [], **scope}
     findings = row["result"]["result"]["recommendations"]
     return {

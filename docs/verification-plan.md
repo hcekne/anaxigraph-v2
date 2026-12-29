@@ -385,6 +385,26 @@ as starting points. Add small workflow examples with known answers.
 | A dynamic command, missing history or unknown permission prevents verification | Identify the missing evidence. Give no invented savings or permission to remove checks. |
 | A workflow already runs independent jobs together | Leave the working design alone. Do not add jobs to satisfy a recommendation quota. |
 
+### Can a current CI review still be incomplete?
+
+Yes. We replayed ten small workflows through the application before and after the change.
+Both versions captured a plain command with and without an ordinary root package script.
+Of the other eight examples, six previously appeared complete and two stopped the review.
+
+| Input | Earlier result | Required result |
+| --- | --- | --- |
+| A command with an assignment or credential-related text, or a missing local action | All three appeared complete | Identify the calling declaration as incomplete. Keep the redaction. |
+| An assignment in a package script, invalid JSON or a sensitive script name | All three appeared complete. A separate manifest reader also exposed the synthetic script name. | Mark the package scripts partial. Omit the synthetic value from the whole request. |
+| A list as an action reference or deeply nested JSON | Both raised exceptions | Continue the review with partial evidence. |
+
+The [capture tests](../tests/test_ci_evidence.py) exercise these limits, including nested
+local actions. The [application tests](../tests/test_delivery_application.py) cover filtered
+reviews and transfer between checkouts. With matching inputs, removing or changing the
+coverage in the portable record must leave the proposal and its origin intact. The next
+export must repair the coverage and a second export must leave the file unchanged.
+These are deterministic tests with synthetic review answers. They measure evidence handling,
+not whether a model's proposed pipeline change saves time.
+
 ## Shorten the development cycle
 
 The [50-change replay](agent-workflows-and-ci-2026-12-28.md#experiment-3--which-test-should-i-run-first)

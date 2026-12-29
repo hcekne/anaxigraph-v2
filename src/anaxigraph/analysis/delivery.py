@@ -164,10 +164,13 @@ def capture_coverage(context: dict) -> dict:
     pipelines = context.get("pipelines", [])
     items = pipelines + context.get("local_references", [])
     incomplete = [item["id"] for item in items if _partial_item(item)]
+    package = context.get("package_scripts", {})
     flags = {
         "pipelines_truncated": bool(context.get("pipelines_truncated")),
         "local_references_may_be_truncated": bool(context.get("local_references_may_be_truncated")),
-        "package_scripts_truncated": bool(context.get("package_scripts", {}).get("truncated")),
+        "package_scripts_truncated": bool(package.get("truncated")),
+        "package_scripts_partial": bool(package.get("partial"))
+        or any(item.get("command_projected") for item in package.get("scripts", [])),
         "script_references_truncated": bool(context.get("script_references", {}).get("truncated")),
         "script_paths_unresolved": bool(
             context.get("script_references", {}).get("unresolved_paths_total")
