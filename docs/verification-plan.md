@@ -123,6 +123,26 @@ Keep full main and nightly runs. On a miss, revert to full verification, retain 
 case, fix the cause and requalify the rule. A green comparison never cancels another required
 job, deployment check or consumer obligation.
 
+### File presence trial
+
+On 29 December the [navigation regression test](../tests/test_documentation_consumers.py)
+reproduced two misses. Adding a draft or removing a published guide broke navigation without
+the test opening either file. Both comparisons now request the full suite. Adding unrelated
+prose also requests the full suite and reports zero failures. Editing existing unread prose
+remains local. A child process checking for a flag file also keeps both clients of its cached result.
+
+The [70-change replay](evidence/presence-selection-2026-12-29.json) used Python 3.12 and the same verified
+73-file record on both versions. Full selections rose from 14 to 31. Mean estimated test
+time rose from 91.7% to 93.6% of the suite and the median from 97.15% to 97.9%. These
+are predictions using a single recorded checkout. The replay cannot detect an unobserved
+lookup or substitute for the 30 pull requests.
+
+Linux file tracing saw both the existing and missing guide. On this six-test fixture it added
+0.73 seconds at the median over six paired runs. The raw trace does not say which pytest
+test made each lookup. Keep the portable fallback. Before narrowing it, test whether a
+cheaper observation can attribute missing paths to tests, cached readers and child processes.
+The same regression tests must pass on machines without a tracer.
+
 ## Make a rebuild safe and the next change cheaper
 
 Use the [architecture discovery exercises](../experiments/architecture_quality/README.md)

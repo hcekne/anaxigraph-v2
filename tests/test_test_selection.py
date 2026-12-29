@@ -468,6 +468,26 @@ def test_reads_reach_prose_and_files_outside_the_scope(checkout):
     assert picked(checkout)["test_files"] == chosen("routes")
 
 
+def test_new_documentation_outside_the_python_scope_keeps_presence_consumers(checkout):
+    guide = checkout / "docs" / "intro.md"
+    guide.parent.mkdir(exist_ok=True)
+    guide.write_text("New page.\n")
+    suite = picked(checkout)
+    assert suite["status"] == "all"
+    assert any(
+        "docs/intro.md" in reason and "existence" in reason
+        for reason in suite["everything_because"]
+    )
+
+
+def test_a_folder_scan_does_not_rule_out_other_tests_checking_existence(checkout):
+    (checkout / "shop/pkg/plugins/ready.flag").touch()
+    suite = picked(checkout)
+    assert suite["status"] == "all"
+    assert any("scanned its folder" in item["rule"] for item in suite["because"])
+    assert T("loader") in suite["test_files"]
+
+
 def test_a_file_the_run_read_only_to_print_a_warning_is_not_an_input_of_every_test(checkout):
     target = checkout / T("notes")
     target.write_text(target.read_text() + "\n# note\n")

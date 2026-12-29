@@ -31,9 +31,8 @@ from anaxigraph.contracts import SOURCE_SUFFIXES, Graph
 
 _PROSE = {".md", ".rst", ".adoc"}
 _ASSURANCE = {
-    True: "Selected from what the recorded run executed and read, and from static imports. "
-    "Run the whole suite on the main branch: a test that only checks whether a file exists, "
-    "or shares what another test set up, is not seen here.",
+    True: "Selected from recorded execution, reads and static imports. File existence checks "
+    "and state shared between tests can be invisible. Keep full checks on the main branch.",
     False: "Selected from what the recorded run executed, and from static imports. Run the "
     "whole suite on the main branch: a test that reads a file as data, or starts a process "
     "that does, is not seen here. Record with the reads recorder to cover those.",
@@ -189,12 +188,12 @@ class _Selection:
                     f"{path}: {module} {did} when imported, and no import leads to {lost}"
                 )
 
-    def read(self, path: str) -> bool:
+    def read(self, path: str, presence_changed: bool) -> bool:
         """Select what read a file as data, or scanned the folder it appeared in or left."""
         if self.reads is None:
             return False
         asked = [("opened", path, "read it")]
-        if (path in self.files) != (path in self.record["files"]):
+        if presence_changed:
             asked.append(("listed", self._folder(path), "scanned its folder"))
         found = False
         for kind, key, did in asked:
@@ -238,22 +237,38 @@ class _Selection:
             self.everything.append(f"Process-starting code was not measured: {module}")
         return found | ((self._direct(module) or set()) if inside else set())
 
-    def _outside(self, path: str) -> bool:
-        """Whether only reads count for a path; unmeasured code that ran there picks everything."""
-        outside = not path.startswith(self.scope) and path not in self.record["imports"]
-        if outside and path in self.record.get("unmeasured", ()):
-            self.everything.append(f"{path}: loaded by the recorded run, but not measured")
-        return outside or path.startswith(".github/workflows/")  # One of another job.
-
-    def change(self, path: str) -> None:
-        node = self.modules.get(path)
-        read = self.read(path)
-        python = path.endswith(".py")
+    def _in_scope(self, path: str, presence_changed: bool) -> bool:
+        """Check suite-wide inputs before limiting source analysis to the measured folders."""
         if _shared_setup(path, self.ancestors, self.ci):
             self.everything.append(f"{path}: shared installation or CI setup changed")
+        elif path.startswith(".github/workflows/"):
+            return False  # Another workflow. Its recorded readers were already included.
+        # An existence check need not open the file or list its directory. Even an
+        # observed reader cannot rule out a different test checking just the name.
+        elif (
+            presence_changed
+            and not path.endswith(".py")
+            and (path.startswith(self.scope) or _prose(path))
+        ):
+            self.everything.append(
+                f"{path}: added or removed, file existence checks are unobserved"
+            )
+        elif path.startswith(self.scope) or path in self.record["imports"]:
+            return True
+        elif path in self.record.get("unmeasured", ()):
+            self.everything.append(f"{path}: loaded by the recorded run, but not measured")
+        return False
+
+    def change(self, path: str) -> None:
+        # Only a run with the reads recorder inventories the entire checkout.
+        presence_changed = self.reads is not None and (
+            (path in self.files) != (path in self.record["files"])
+        )
+        read = self.read(path, presence_changed)
+        if not self._in_scope(path, presence_changed):
             return
-        if self._outside(path):
-            return
+        node = self.modules.get(path)
+        python = path.endswith(".py")
         if python and path not in self.files:
             self.everything.append(f"{path}: removed, and what still imports it is not recorded")
         elif _installs(path):

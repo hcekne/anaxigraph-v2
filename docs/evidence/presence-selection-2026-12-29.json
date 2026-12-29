@@ -1,0 +1,165 @@
+{
+  "project": "hcekne/anaxigraph-v2",
+  "checkout": "c58e17e1944c53a4f4ef443948057aa299f8bc60",
+  "record": {
+    "run": "https://github.com/hcekne/anaxigraph-v2/actions/runs/52532531044",
+    "artifact": "unit-test-record-3.12",
+    "unit_json_sha256": "93c86e7fe5ecd3d6e1ee4c0b9de6464e5ef547c3b5ba170eee36c752082d99cb",
+    "provenance": "verified",
+    "tests": 73,
+    "recorded_test_seconds": 275.544
+  },
+  "replay": {
+    "python": "3.12.15 for both replays. The GitHub record used 3.12.16.",
+    "before_revision": "b012597418c8052b96d5e3eac662bddff1c7fb45",
+    "after_rule": "Require the full suite for mapped non-Python additions and removals in scope or in documentation, retaining separate workflow rules.",
+    "command": "uv run python experiments/real_repository/reach_report.py CHECKOUT --suite unit --record UNIT_JSON --history commits --limit 70 --workflow .github/workflows/ci.yml --json OUT",
+    "changes": 70,
+    "before": {
+      "median": 0.9715,
+      "mean": 0.9166285714285715,
+      "nearly_all": 46,
+      "under_fifth": 0,
+      "whole_suite": 14,
+      "left_out": 0
+    },
+    "after": {
+      "median": 0.979,
+      "mean": 0.9357571428571428,
+      "nearly_all": 51,
+      "under_fifth": 0,
+      "whole_suite": 31,
+      "left_out": 0
+    },
+    "new_full_picks": [
+      {
+        "commit": "c58e17e19",
+        "before_share": 0.759,
+        "cause": "docs/test-reach-plan.md"
+      },
+      {
+        "commit": "d40002d13",
+        "before_share": 0.785,
+        "cause": "tests/dashboard_loading.test.cjs"
+      },
+      {
+        "commit": "15225470f",
+        "before_share": 0.973,
+        "cause": "docs/evidence/test-list-expansion-qualification.json"
+      },
+      {
+        "commit": "6ba0f8c45",
+        "before_share": 0.905,
+        "cause": "docs/evidence/documentation-consumers-qualification.json"
+      },
+      {
+        "commit": "62598e7a1",
+        "before_share": 0.958,
+        "cause": "docs/evidence/annotation-views-qualification.json"
+      },
+      {
+        "commit": "ad4497edf",
+        "before_share": 0.968,
+        "cause": "docs/evidence/behavior-index-qualification.json"
+      },
+      {
+        "commit": "4f59124a3",
+        "before_share": 0.976,
+        "cause": "docs/evidence/request-capture-qualification.json"
+      },
+      {
+        "commit": "fd3aa3226",
+        "before_share": 0.978,
+        "cause": "docs/evidence/contract-evidence-qualification.json"
+      },
+      {
+        "commit": "f9c5be491",
+        "before_share": 0.984,
+        "cause": "docs/evidence/review-delivery-qualification.json"
+      },
+      {
+        "commit": "efb92981f",
+        "before_share": 0.978,
+        "cause": "docs/evidence/query-validation-qualification.json"
+      },
+      {
+        "commit": "cfdadf109",
+        "before_share": 0.97,
+        "cause": "docs/evidence/test-role-qualification.json"
+      },
+      {
+        "commit": "f0dc4cd26",
+        "before_share": 0.983,
+        "cause": "tests/validation_dashboard.cjs"
+      },
+      {
+        "commit": "5c8933df5",
+        "before_share": 0.984,
+        "cause": "tests/prepare_dashboard.cjs"
+      },
+      {
+        "commit": "e6aa01a88",
+        "before_share": 0.984,
+        "cause": "tests/plan_dashboard.cjs"
+      },
+      {
+        "commit": "21035f9e4",
+        "before_share": 0.958,
+        "cause": "docs/real-repository-plan.md"
+      },
+      {
+        "commit": "00b95c6dd",
+        "before_share": 0.759,
+        "cause": "docs/aetherloom-pilot-results-2026-11-11.md"
+      },
+      {
+        "commit": "6dbd18521",
+        "before_share": 0.759,
+        "cause": "docs/chronoweave-exploratory-results-2026-11-11.md"
+      }
+    ],
+    "limits": "Replay models historical changes on one snapshot, omitting files deleted since. A zero left_out count covers recorded reads and execution only. The supplied record cannot attribute a presence-only check."
+  },
+  "trace": {
+    "platform": "Linux x86_64, Python 3.11.17",
+    "fixture": "FILES in tests/test_documentation_consumers.py in an isolated directory",
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m pytest -q tests -p no:cacheprovider",
+    "prefix": "strace -f -qq -e trace=%file -o OUT",
+    "order": "Alternate first command, starting with plain pytest. Measure elapsed seconds including startup.",
+    "result": "All six tests passed in each run. Each trace includes a successful docs/guide.md lookup and ENOENT for docs/draft.md. No raw trace is stored in the repository.",
+    "median_added_seconds": 0.7313,
+    "pairs": [
+      {
+        "pytest": 1.091,
+        "strace": 1.8858,
+        "bytes": 342959
+      },
+      {
+        "strace": 1.8084,
+        "bytes": 342959,
+        "pytest": 0.7061
+      },
+      {
+        "pytest": 0.7884,
+        "strace": 1.4332,
+        "bytes": 342959
+      },
+      {
+        "strace": 1.4008,
+        "bytes": 342959,
+        "pytest": 0.9154
+      },
+      {
+        "pytest": 0.877,
+        "strace": 1.5448,
+        "bytes": 342959
+      },
+      {
+        "strace": 2.0654,
+        "bytes": 342959,
+        "pytest": 0.9193
+      }
+    ],
+    "limits": "Local sample on a shared machine. The trace is diagnostic only. These results cannot establish the overhead on larger projects or another operating system."
+  }
+}

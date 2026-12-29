@@ -497,6 +497,14 @@ def named(replay: Replay, spec: str) -> tuple[str, str, Any]:
     return f"{patterns} ({len(paths)} files): {label}", kind, paths
 
 
+def python_versions(record: dict) -> dict:
+    """Import fingerprints depend on the Python parser used for the replay."""
+    environment = record.get("provenance", {}).get("environment", {})
+    recorded = re.match(r"(\d+\.\d+)\b", environment.get("python", ""))
+    current = f"{sys.version_info.major}.{sys.version_info.minor}"
+    return {"recorded": recorded[1] if recorded else None, "replay": current}
+
+
 def report(
     repo: Path, record: dict, history: str, limit: int, then: list[str], workflow: str = ""
 ) -> dict[str, Any]:
@@ -525,6 +533,7 @@ def report(
     return {
         "suite": record["suite"],
         "revision": record.get("revision"),
+        "python": python_versions(record),
         "provenance": record.get("provenance", {}).get("status", "unverified"),
         "test_files": len(replay.tests),
         "suite_minutes": replay.total / 60,
@@ -581,16 +590,24 @@ def table(header: list[str], rows: list[list[str]]) -> list[str]:
 def render(found: dict[str, Any]) -> str:
     number, layers, always = found["number"], found["layers"], found["always"]
     what = "merged pull requests" if found["history"] == "pulls" else "commits"
+    versions = found["python"]
     lines = [
         f"Reach report: suite {found['suite']}, {found['test_files']} test files, "
         f"{found['suite_minutes']:.0f} minutes of tests, record {found['provenance']}",
+        f"Python {versions['recorded'] or 'unknown'} recorded, {versions['replay']} replayed.",
+    ]
+    if versions["recorded"] != versions["replay"]:
+        lines.append(
+            "Python versions differ or are unknown. Match the parser before comparing reach."
+        )
+    lines += [
         "",
         "1. The number",
         f"  The typical change needs {number['median']:.0%} of the suite (mean {number['mean']:.0%}),",
         f"  over {found['changes']} {what} from {found['first']} to {found['last']}.",
         f"  {number['nearly_all']} need 95% or more, {number['under_fifth']} need under 20%, "
         f"{number['whole_suite']} need the whole suite by rule.",
-        f"  Changes where a needed test was left out: {number['left_out']}.",
+        f"  Changes that omitted a known test or recorded consumer: {number['left_out']}.",
         "",
         "2. Where the mean comes from",
         f"  {percent(layers['ran'])}  tests that executed or read what the change touched",

@@ -1,5 +1,6 @@
 """The reach report on a small repository whose suite really ran once."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -52,6 +53,22 @@ def test_reach_of_past_changes_and_what_would_lower_it(recorded, capsys):
     assert found["best"][-1]["mean"] == pytest.approx(1 / 6, abs=0.001)
     printed = capsys.readouterr().out
     assert "1. The number" in printed and "shop/pkg/settings.py" in printed
+    assert found["python"]["recorded"] == found["python"]["replay"]
+    assert "Match the parser" not in printed
+
+
+@pytest.mark.parametrize("version", ["3.99.1 (synthetic)", "unknown"])
+def test_parser_mismatch_is_visible_in_both_outputs(recorded, tmp_path, capsys, version):
+    root, record = recorded
+    changed = json.loads(record.read_text())
+    changed["provenance"]["environment"]["python"] = version
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps(changed))
+    found = reach_report.main(
+        [str(root), "--suite", "shop", "--record", str(other), "--history", "commits"]
+    )
+    assert found["python"]["recorded"] == (None if version == "unknown" else "3.99")
+    assert "Match the parser" in capsys.readouterr().out
 
 
 def test_patterns_and_parts():

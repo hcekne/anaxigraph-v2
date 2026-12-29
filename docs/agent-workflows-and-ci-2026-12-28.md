@@ -302,6 +302,10 @@ a temporary project and intentionally fails one test. At the studied revision th
 shows `nothing_to_run`, `source-bound` and `tests/test_nav.py` in `missed`. The optional Linux
 trace shows the unsuccessful lookup before the guide was created.
 
+**29 December follow-up.** Running the same example with the [conservative selection
+rule](verification-plan.md#file-presence-trial) still exposes the intentional failure.
+The prediction now requests the whole suite and lists no missed tests.
+
 ```bash
 uv run bash <<'SH'
 set -eu

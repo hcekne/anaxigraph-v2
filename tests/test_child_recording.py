@@ -19,7 +19,11 @@ from anaxigraph.application import Application
 
 FILES = {
     "app/__init__.py": "",
-    "app/helper.py": "from pathlib import Path\ndef value():\n    return int(Path(__file__).with_name('value.txt').read_text()) + 0\n",
+    "app/helper.py": (
+        "from pathlib import Path\ndef value():\n"
+        "    if Path(__file__).with_name('disabled.flag').exists(): return 0\n"
+        "    return int(Path(__file__).with_name('value.txt').read_text()) + 0\n"
+    ),
     "app/value.txt": "7",
     "app/other.py": "def other():\n    return 42\n",
     "app/worker.py": (
@@ -240,6 +244,29 @@ def save(root, original, folder):
         junit=[folder / "junit.xml"],
         reads=folder / "reads.json",
     )
+
+
+def test_presence_only_child_input_reaches_both_cached_clients(ordinary, tmp_path):
+    from anaxigraph.indexing.test_record import junit_cases
+
+    original, mode = ordinary
+    root = Path(shutil.copytree(original, tmp_path / "clone"))
+    assert save(root, original, original.parent)["provenance"]["status"] == "verified"
+    (root / "app/disabled.flag").touch()
+    app = Application(root)
+    [prediction] = app.tests_for_change()["suites"]
+    report = tmp_path / "disabled.xml"
+    done = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests", "-q", f"--junitxml={report}"],
+        cwd=root,
+        env=os.environ | {"PYTHONPATH": str(root), "MODE": mode},
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 1, done.stdout + done.stderr
+    _, failures = junit_cases([report], ".", app._current().snapshot.files)
+    assert set(failures) == set(CLIENTS)
+    assert set(failures) <= set(prediction["test_files"])
 
 
 @pytest.mark.parametrize(

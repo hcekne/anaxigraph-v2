@@ -371,6 +371,11 @@ and test obligations are the same in both views. A test file is selected when:
 
 The whole suite is selected, with the reason, when a changed input cannot be attributed:
 
+- a file other than `.py` appears or disappears inside the suite's scope. This also covers
+  non-Python files under `docs/` and `.md`, `.rst` or `.adoc` guides anywhere in the checkout.
+  A navigation test can ask whether a guide exists without opening it or listing its folder.
+  Even if one test opened the guide, another may depend only on its presence. The separate
+  workflow rule below still applies.
 - a file inside the scope that nothing in the recorded run read, such as a container file,
   or a file the test run itself read;
 - a dependency list or lock file inside the scope or an ancestor folder (`requirements*.txt`, `constraints*.txt`,
@@ -388,8 +393,9 @@ The whole suite is selected, with the reason, when a changed input cannot be att
   such a file, and the record cannot say for which tests. The same holds when following the
   users of a changed file ends at such a module.
 
-Prose, source in another language and files outside the scope select only the tests that read
-them. A Python file that the recorded run did not load selects nothing.
+For content edits to existing prose, source in another language and files outside the scope,
+the recorded readers still determine the selection, subject to the setup rules above.
+A Python file that the recorded run did not load selects nothing.
 
 A legacy record or one made without source-bound `--reads` remains readable, but selects the
 whole suite when any mapped input differs or is absent from its baseline. Its underlying
@@ -402,7 +408,9 @@ changed file as changed at import. That is safe and selects more.
 
 Run the whole suite on your main branch regardless. These are not seen:
 
-- a test that only checks whether a file exists;
+- a test that only checks whether a file exists. The full-suite fallback above covers
+  specific additions and removals. Existence checks on Python source and on other projects'
+  out-of-scope data can still be missed.
 - state that one test or a session-wide fixture sets up and another test uses;
 - a module-level import whose name the importing file also assigns;
 - a module that, when imported, changes what another module keeps, for the tests that only ask
