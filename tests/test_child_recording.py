@@ -151,6 +151,8 @@ def make_recording(tmp_path_factory, mode):
         )
         Application(root).start_recording("app")
     environment = os.environ | {
+        # These nested pytest runs only use coverage, the reads recorder and optional xdist.
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONPATH": python_path,
         "ANAXIGRAPH_ROOT": str(root),
         "ANAXIGRAPH_RECORDING": manifest,
@@ -180,6 +182,8 @@ def make_recording(tmp_path_factory, mode):
         "tests",
         "-q",
         "-p",
+        "pytest_cov.plugin",
+        "-p",
         "anaxigraph_reads",
         "--cov=app",
         "--cov-context=test",
@@ -187,7 +191,7 @@ def make_recording(tmp_path_factory, mode):
         f"--junitxml={folder / 'junit.xml'}",
     ]
     if mode == "parallel":
-        command.extend(["-n", "2"])
+        command.extend(["-p", "xdist.plugin", "-n", "2"])
     done = subprocess.run(command, cwd=root, env=environment, capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
     if mode in {"late", "premature"}:
@@ -259,7 +263,8 @@ def test_presence_only_child_input_reaches_both_cached_clients(ordinary, tmp_pat
     done = subprocess.run(
         [sys.executable, "-m", "pytest", "tests", "-q", f"--junitxml={report}"],
         cwd=root,
-        env=os.environ | {"PYTHONPATH": str(root), "MODE": mode},
+        env=os.environ
+        | {"PYTHONPATH": str(root), "MODE": mode, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
         capture_output=True,
         text=True,
     )
@@ -298,7 +303,8 @@ def test_warm_bytecode_dynamic_loads_retain_every_failing_consumer(
     done = subprocess.run(
         [sys.executable, "-m", "pytest", "tests", "-q", f"--junitxml={report}"],
         cwd=root,
-        env=os.environ | {"PYTHONPATH": str(root), "MODE": mode},
+        env=os.environ
+        | {"PYTHONPATH": str(root), "MODE": mode, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
         text=True,
         capture_output=True,
     )
@@ -403,6 +409,7 @@ def test_startup_hooks_cannot_hide_failing_consumers(tmp_path_factory, tmp_path,
     }
     python = str(original.parent / "startup-env/bin/python")
     environment.update(
+        PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
         PYTHONPATH=str(root) + os.pathsep + str(Path(pytest.__file__).parent.parent),
         MODE=mode,
         CHILD_PYTHON=python,

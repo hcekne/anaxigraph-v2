@@ -672,6 +672,36 @@ speedup cannot predict how much sooner the entire pipeline will finish.
 The [first hosted run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52615815058)
 recorded 3.9 and 7.3 seconds respectively, with 1,186 unit tests on each version.
 
+### Can repeated test launches cost less?
+
+On five consecutive pushes through `c581295`, [child recording](../tests/test_child_recording.py)
+was the slowest of 73 unit test files in all ten jobs. Its median recorded time was 20.9
+seconds. These tests start pytest in sample projects to verify that a process reading a
+setting can affect multiple callers, even if one uses a cached answer.
+
+We kept each process and each test. For the nested pytest commands only, we disabled
+automatic discovery of third-party plugins and explicitly loaded the coverage and read
+recorders for the observations. The parallel case also loads xdist and runs two workers.
+The suite that tests AnaxiGraph keeps its usual plugins.
+
+| Python | Ran first | Original | Explicit plugins | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Original | 58.54 s | 52.57 s | 5.98 s |
+| 3.12 | Explicit plugins | 69.13 s | 54.26 s | 14.88 s |
+| 3.11 | Explicit plugins | 64.37 s | 54.65 s | 9.72 s |
+| 3.12 | Original | 63.16 s | 53.05 s | 10.11 s |
+
+All [four local pairs](evidence/child-recording.json) finished sooner, saving **9.9 seconds
+at the median** including startup. The same 35 tests passed in every run. The 22 recordings
+and seven runs against deliberately broken projects produced identical outcomes,
+including 16 expected failures. All 32 saved test records matched within each pair after
+excluding elapsed times, run IDs and interpreter paths. Removing each required plugin
+in turn broke the relevant test. Restoring it made that test pass.
+
+**Decision.** Keep the change in this fixture. Other projects may rely on plugins they
+load implicitly. Require matching observations and a working failure case before applying
+the same idea elsewhere. Check the hosted file time and last required job separately.
+
 ### When tests may be skipped
 
 First reproduce the [missing guide failure](agent-workflows-and-ci-2026-12-28.md#reproduce-the-missed-test).

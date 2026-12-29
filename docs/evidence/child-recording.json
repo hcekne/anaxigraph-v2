@@ -1,0 +1,113 @@
+{
+  "base": "cf0edcfa63a821d8153985f6b66e14dc148c8726",
+  "path": "tests/test_child_recording.py",
+  "original_sha256": "ad2b7eb415814d832e3d412667113b827a61eeda2ede220b3dc8f6122e4cfe74",
+  "trial_sha256": "a607dfb88e84300870efaa06a05ceaea4f9f658a41547484819dc6b93d8a2b03",
+  "observed_before": {
+    "description": "Slowest of 73 recorded unit test files in each job, in seconds. Five consecutive pushes through c581295.",
+    "runs": [
+      {
+        "run": 52615815058,
+        "revision": "7ead6b4af3b9e6e64f836095e83e3f0b3d795857",
+        "3.11": 15.127,
+        "3.12": 24.121
+      },
+      {
+        "run": 52617253455,
+        "revision": "0a94b306ec926817d41d0c6cbfdd274872b466ab",
+        "3.11": 26.712,
+        "3.12": 22.165
+      },
+      {
+        "run": 52618776783,
+        "revision": "463e936b32abb12b29f0722736787fc6074f249a",
+        "3.11": 17.266,
+        "3.12": 23.603
+      },
+      {
+        "run": 52620819882,
+        "revision": "de4aecb50f50d64d401e82b40bf40729ed6445c6",
+        "3.11": 19.567,
+        "3.12": 15.347
+      },
+      {
+        "run": 52622495145,
+        "revision": "c5812959668b19f1cd90847bbc99a3608ef5d4b0",
+        "3.11": 19.072,
+        "3.12": 23.55
+      }
+    ],
+    "median_s": 20.866
+  },
+  "comparison": "Sequential local runs with the same locked dev dependencies per pair, on one shared host. Elapsed seconds include startup and setup with a new temporary directory per run. Separate checkouts and environments. These runs alone do not measure CI savings.",
+  "command": "python -m pytest -q tests/test_child_recording.py --basetemp=<fresh> --junitxml=<outer.xml> --tb=short --durations=0",
+  "outer": {
+    "passed": 35,
+    "skipped": 0,
+    "test_names_sha256": "6fae1ca64d8adb717592b5c34a83264ea452a831f285bcdb8336f1127e80ecea"
+  },
+  "nested": {
+    "recordings": 22,
+    "mutations": 7,
+    "passed": 71,
+    "expected_failures": 16,
+    "junit_outcomes_sha256": "e432402233686bed77bf822b1d5fd402fdf80c63ab103b35c9561d13d2b54cc8"
+  },
+  "comparison_keys": "Sorted JUnit test names, nested reports by relative path with sorted [classname,name,outcome] tuples, and app.json final test records by relative path. Omit seconds, run ID and interpreter executable path from the final records. Hash each using SHA-256 over json.dumps with sort_keys=True.",
+  "pairs": [
+    {
+      "python": "3.11.17",
+      "first": "before",
+      "original_s": 58.542,
+      "trial_s": 52.565,
+      "saved_s": 5.977,
+      "matching_records": 32,
+      "matching_records_sha256": "2d401d97bf7357de3383c64cf1722edffa1e8e49e02a543e1e33b4eeb48c2c0e"
+    },
+    {
+      "python": "3.12.15",
+      "first": "trial",
+      "original_s": 69.133,
+      "trial_s": 54.255,
+      "saved_s": 14.878,
+      "matching_records": 32,
+      "matching_records_sha256": "90a6e0f5efc7d986f53c2c00a9a69569ec4165fbbfca816b424e9c362166ed99"
+    },
+    {
+      "python": "3.11.17",
+      "first": "trial",
+      "original_s": 64.372,
+      "trial_s": 54.65,
+      "saved_s": 9.722,
+      "matching_records": 32,
+      "matching_records_sha256": "2d401d97bf7357de3383c64cf1722edffa1e8e49e02a543e1e33b4eeb48c2c0e"
+    },
+    {
+      "python": "3.12.15",
+      "first": "before",
+      "original_s": 63.164,
+      "trial_s": 53.05,
+      "saved_s": 10.114,
+      "matching_records": 32,
+      "matching_records_sha256": "90a6e0f5efc7d986f53c2c00a9a69569ec4165fbbfca816b424e9c362166ed99"
+    }
+  ],
+  "median_saved_s": 9.918,
+  "negative_controls": [
+    {
+      "removed": "coverage",
+      "removed_exit_code": 1,
+      "restored_exit_code": 0
+    },
+    {
+      "removed": "recorder",
+      "removed_exit_code": 1,
+      "restored_exit_code": 0
+    },
+    {
+      "removed": "parallel",
+      "removed_exit_code": 1,
+      "restored_exit_code": 0
+    }
+  ]
+}

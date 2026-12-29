@@ -74,6 +74,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    caught one extra reversion in 15 tries. [Earlier edits](verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
    often pointed to one slow test file. [Reusing its initial setup](verification-plan.md#can-we-make-that-file-faster)
    saved a median 9.7 seconds locally with the same 86 cases.
+   [Loading plugins explicitly in sample projects](verification-plan.md#can-repeated-test-launches-cost-less)
+   saved a median 9.9 seconds on a second file while retaining its failing examples.
    [Including imported libraries with test filenames](verification-plan.md#can-an-owner-have-a-test-filename)
    put an edited file in the top three on 13 more of 60 changes. Two files accounted for all the gains.
    Compare the brief, search and the combined answer on fresh tasks in other packages
