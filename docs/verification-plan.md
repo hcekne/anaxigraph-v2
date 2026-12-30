@@ -367,8 +367,40 @@ at the median per pair on the first request. The timing covers the indexer
 path. The repair changed the default for other callers. Together these edits
 added 23 production lines, bringing the total to 15,210. The original brief
 did not name either failing test file in its first three suggestions. Inspecting
-the changed function did show both history tools. Try using those callers to
-locate affected tests before pushing.
+the changed function did show both history tools.
+
+### Can a caller point to an earlier failure?
+
+The [first-check experiment](../experiments/real_repository/README.md#which-tests-use-the-function-i-plan-to-change)
+can now take the IDs of Python functions someone plans to edit. We repeated
+the [original request](evidence/caller-checks.json) on `be43fd1`, before the edit.
+We supplied the IDs of two functions we knew would change. This is an advantage
+over working from the task alone. The map showed three other files calling them.
+
+The old tests changed Python's import path at runtime. Matching filenames
+suggested two tests, with no resolved test links. We repeated the trial after
+switching four tests to relative imports. This time the map showed links to
+both test files. The remaining caller, `replay_tests.py`, had neither a
+matching test filename nor a linked test.
+
+| How we chose files | Before | Broken revision | Repaired |
+| --- | --- | --- | --- |
+| First three in the original brief | — | 36 passed in 29.60 s | — |
+| Two matching caller filenames | 7 passed in 4.59 s | 4 failed in 4.39 s | 7 passed in 4.54 s |
+| Two linked files after the import edit | 7 passed in 2.81 s | 4 failed in 3.14 s | 7 passed in 2.89 s |
+
+These are individual local runs. Producing the suggestions from an empty
+database took another 12.24 and 12.54 seconds respectively. We discarded
+a run that imported a different checkout and one missing a required CLI.
+We then installed each checkout separately and verified the Python source
+path before running pytest. Do not infer a speed effect from the import edit.
+
+We also ran all three commands against a recorded package with two merged
+changes. **All three broke**, including the caller without a test. All three
+wrote reports before the edit and after the repair. Keep the caller list
+in experiments, add a check for the uncovered command and try the advice
+on fresh changes. One replay cannot show how often it would prevent a
+repair push. Keep all CI and consumer checks.
 
 ### Can the simulation run faster and still catch bad checks?
 

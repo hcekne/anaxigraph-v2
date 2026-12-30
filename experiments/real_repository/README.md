@@ -545,6 +545,32 @@ Match the test identifiers against the clean run. Inspect the failures and undo 
 before continuing. A missing test, collection error or failure already present in the clean run
 cannot demonstrate a useful suggestion. Keep normal CI obligations unchanged.
 
+## Which tests use the function I plan to change?
+
+When you know the Python function, copy its full ID from the map. Repeat
+`--symbol` for related functions. To try the [history tool example](../../docs/verification-plan.md#can-a-caller-point-to-an-earlier-failure)
+on the current checkout, run this from the V2 root.
+
+```bash
+uv run python -m experiments.real_repository.first_check . \
+  'Speed up indexing without changing which imports count' \
+  --symbol 'symbol:src/anaxigraph/indexing/python.py#_import_fingerprint' \
+  --symbol 'symbol:src/anaxigraph/indexing/python.py#_outlives_its_call' \
+  | jq .caller_checks
+```
+
+Look at the first call site in each other file for each function. The report
+shows up to 20 such pairs, including the reasons for the suggested checks.
+`files_pytest` proposes at most three files. It favors tests that call the
+function, then tests linked to a caller, then a nearby `test_<caller>.py`
+with a matching name. A `name_hint` has no resolved link to that caller.
+The script never runs pytest. Review the arguments and run them in the
+environment belonging to the checkout under test.
+
+Inspect callers counted in `without_test_link` separately. Same-file and
+unresolved calls are outside this search. A link to a test file cannot
+tell which paths it exercises. Keep the full suite and consumer checks.
+
 ## What should I run after editing a test?
 
 Give [edited_checks.py](edited_checks.py) the original and edited directories.

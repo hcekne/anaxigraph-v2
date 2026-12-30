@@ -16,6 +16,7 @@ from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
 
 from .cochange import capture_history, cochange_advice
+from .edited_checks import command_for_pytest, unsupported_path
 from .keyword_search import bm25, toks
 
 
@@ -95,7 +96,57 @@ def _history(root, snapshot, changed, documents, names):
     }
 
 
-def rank(app: Application, task: str, record: dict | None = None, *, changed=()) -> dict:
+def _caller_checks(graph, symbols, documents):
+    """One call site per external caller and function. A matching name is only a clue."""
+    targets = {
+        n.id: n.path
+        for n in graph.nodes
+        if n.kind == "function" and n.path.endswith(".py") and n.id in symbols
+    }
+    if targets.keys() != symbols:
+        raise ValueError("Choose Python function IDs from this checkout")
+    _, links = relations(graph)
+    eligible = {p for p in documents if not unsupported_path(p)}
+    calls = {}
+    for edge in graph.edges:
+        if edge.target not in targets or edge.path == targets[edge.target]:
+            continue
+        if edge.kind == "calls" and edge.resolution == "resolved":
+            key = (edge.target, edge.path)
+            calls[key] = min(calls.get(key, edge.line), edge.line)
+    direct, linked, hints = {}, {}, {}
+    callers = []
+    for (symbol, path), line in sorted(calls.items()):
+        tests = {path} if path in eligible else links[path]["tests"] & eligible
+        for test in tests:
+            (direct if path in eligible else linked).setdefault(test, len(callers))
+        row = dict(symbol=symbol, path=path, line=line, linked=sorted(tests)[:3], total=len(tests))
+        sibling = Path(path).with_name("test_" + Path(path).name).as_posix()
+        if not tests and sibling in eligible:
+            row["name_hint"] = sibling
+            hints.setdefault(sibling, len(callers))
+        callers.append(row)
+    witnesses = hints | linked | direct
+    files = list(dict.fromkeys(sorted(direct) + sorted(linked) + sorted(hints)))
+    # Include a reason for each suggested file even when many callers have no tests.
+    required = {witnesses[path] for path in files[:3]}
+    visible = sorted(range(len(callers)), key=lambda i: i not in required)[:20]
+    return {
+        "callers": [callers[i] for i in sorted(visible)],
+        "total": len(callers),
+        "without_test_link": sum(not row["linked"] for row in callers),
+        "eligible_files": len(files),
+        "files_pytest": command_for_pytest(files[:3]),
+        "limits": (
+            "Resolved calls from other files only. A test may exercise different behavior. "
+            "Filename hints have no observed link. Inspect missing callers and keep full CI."
+        ),
+    }
+
+
+def rank(
+    app: Application, task: str, record: dict | None = None, *, changed=(), symbols=()
+) -> dict:
     brief = app.prepare_change(task)
     graph = app._current()
     if brief["snapshot_id"] != graph.snapshot.id:
@@ -120,6 +171,8 @@ def rank(app: Application, task: str, record: dict | None = None, *, changed=())
     }
     if changed:
         result["history"] = _history(app.root, graph.snapshot, changed, documents, names)
+    if symbols:
+        result["caller_checks"] = _caller_checks(graph, set(symbols), documents)
     return result
 
 
@@ -129,6 +182,7 @@ def main():
     parser.add_argument("task")
     parser.add_argument("--record", type=Path)
     parser.add_argument("--changed", nargs="+", help="Known repository-relative source paths")
+    parser.add_argument("--symbol", action="append", help="Look for calls to this function ID")
     args = parser.parse_args()
     os.environ["ANAXIGRAPH_EVIDENCE"] = "off"
     try:
@@ -137,7 +191,8 @@ def main():
             parser.error("Expected a test record object")
         with TemporaryDirectory() as folder:
             app = Application(args.checkout.resolve(), Path(folder) / "check.sqlite")
-            print(json.dumps(rank(app, args.task, record, changed=args.changed), indent=2))
+            result = rank(app, args.task, record, changed=args.changed, symbols=args.symbol)
+            print(json.dumps(result, indent=2))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

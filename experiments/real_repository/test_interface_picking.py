@@ -1,13 +1,8 @@
 """The trial rule: follow the names that changed, and fall back when they cannot be told."""
 
-import sys
-from pathlib import Path
-
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import interface_picking  # noqa: E402
+from . import interface_picking
 
 names = interface_picking.changed_names
 

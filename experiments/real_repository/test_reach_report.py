@@ -1,14 +1,10 @@
 """The reach report on a small repository whose suite really ran once."""
 
 import json
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import reach_report  # noqa: E402
+from . import reach_report
 
 
 def test_reach_of_past_changes_and_what_would_lower_it(recorded, capsys):

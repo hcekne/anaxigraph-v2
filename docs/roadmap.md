@@ -92,6 +92,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    recorded execution helped order the first checks. Some took over a minute and one
    failure was hard to interpret. [Avoiding repeat passes over Python code](verification-plan.md#how-long-until-the-first-coding-brief)
    saved a median 1.96 seconds when preparing a first brief on V2.
+   In [one replay of a failed push](verification-plan.md#can-a-caller-point-to-an-earlier-failure),
+   tests found through callers caught four failures the task suggestions missed.
+   One more broken command had no linked test. Check the command directly
+   and measure how often caller advice helps before the next push.
    [Knowing the line](verification-plan.md#does-knowing-the-line-help)
    caught one extra reversion in 15 tries. [Earlier edits](verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
    often pointed to one slow test file. [Reusing its initial setup](verification-plan.md#can-we-make-that-file-faster)

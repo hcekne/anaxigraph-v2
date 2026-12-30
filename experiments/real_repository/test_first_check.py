@@ -132,3 +132,83 @@ def test_wrong_revision_unverified_failure_and_stale_checkout_are_rejected(recor
         record["executed"]["shop/pkg/orders.py"] = [index]
         with pytest.raises(ValueError, match="index"):
             rank(app, "shop/pkg/orders.py", record)
+
+
+def test_named_function_distinguishes_direct_tests_callers_and_filename_clues(tmp_path):
+    (tmp_path / "billing.py").write_text("def price(): return 5\ndef label(): pass\n")
+    (tmp_path / "test_prices.py").write_text(
+        "from billing import price\ndef test_price(): assert price() == 5\n"
+    )
+    scripts = {
+        "invoice": "from billing import price",
+        "receipt": "from billing import price",
+        "print_order": "from billing import price",
+        "title": "from billing import label as price",
+    }
+    for name, imports in scripts.items():
+        (tmp_path / f"{name}.py").write_text(f"{imports}\ndef run(): return price() + price()\n")
+    (tmp_path / "test_checkout.py").write_text(
+        "from invoice import run\ndef test_total(): assert run() == 10\n"
+    )
+    (tmp_path / "test_receipt.py").write_text("def test_unknown(): pass\n")
+    (tmp_path / "test_title.py").write_text("def test_title(): pass\n")
+    symbol = "symbol:billing.py#price"
+    app = Application(tmp_path)
+    baseline = rank(app, "title")
+    row = rank(app, "title", symbols=[symbol])
+    result = row.pop("caller_checks")
+    assert row == baseline
+    assert result["files_pytest"] == [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--",
+        "test_prices.py",
+        "test_checkout.py",
+        "test_receipt.py",
+    ]
+    assert result["total"] == 4
+    rows = {c["path"]: c for c in result["callers"]}
+    assert rows["invoice.py"]["linked"] == ["test_checkout.py"]
+    assert rows["invoice.py"]["line"] == 2
+    assert rows["test_prices.py"]["linked"] == ["test_prices.py"]
+    assert rows["receipt.py"]["linked"] == []
+    assert rows["receipt.py"]["name_hint"] == "test_receipt.py"
+    assert rows["print_order.py"]["linked"] == []
+    assert "name_hint" not in rows["print_order.py"]
+    assert all(c["symbol"] == symbol for c in result["callers"])
+    assert "title.py" not in rows
+    subprocess.run([sys.executable, *result["files_pytest"][1:]], cwd=tmp_path, check=True)
+
+
+def test_unresolved_calls_and_imports_without_calls_are_not_caller_evidence(tmp_path):
+    (tmp_path / "billing.py").write_text("def total(): return 1\n")
+    (tmp_path / "test_bill.py").write_text(
+        "from billing import total\ndef test_other(): return unknown.total()\n"
+    )
+    app = Application(tmp_path)
+    result = rank(app, "total", symbols=["symbol:billing.py#total"])["caller_checks"]
+    assert result["files_pytest"] is None and result["total"] == 0
+    for selected in ["symbol:missing.py#total", "module:billing.py"]:
+        with pytest.raises(ValueError, match="function"):
+            rank(app, "total", symbols=[selected])
+
+
+def test_caller_choices_show_bounds_and_do_not_run_untrusted_paths(tmp_path):
+    (tmp_path / "shop.py").write_text("def order(): pass\n")
+    (tmp_path / "test_empty.py").write_text("from shop import order\norder()\n")
+    for n in range(21):
+        (tmp_path / f"sale_{n}.py").write_text("from shop import order\norder()\n")
+    for n in range(24):
+        filename = "test_bad name.py" if n == 0 else f"test_order_{n:02}.py"
+        (tmp_path / filename).write_text(
+            "from shop import order\ndef test_sale(): order()\nraise RuntimeError('never import')\n"
+        )
+    row = rank(Application(tmp_path), "order", symbols=["symbol:shop.py#order"])
+    result = row["caller_checks"]
+    assert result["total"] == 46
+    assert len(result["callers"]) == 20
+    assert result["eligible_files"] == 23
+    assert result["files_pytest"][5:] == [f"test_order_{i:02}.py" for i in (1, 2, 3)]
+    assert set(result["files_pytest"][5:]) <= {c["path"] for c in result["callers"]}

@@ -3,12 +3,8 @@
 from __future__ import annotations
 
 import subprocess
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from cochange import capture_history, cochange_advice  # noqa: E402
+from .cochange import capture_history, cochange_advice
 
 
 def git(root, *args):
