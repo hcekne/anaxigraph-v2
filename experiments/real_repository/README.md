@@ -392,6 +392,36 @@ recorded step duration within one second. The reader rejects failed or repeated 
 mismatched revisions and incomplete reports. Files absent from a measured job are listed
 under `excluded_files` and left out of the individual ranking.
 
+## Which checks have to finish earlier?
+
+Give `ci_test_cost` a goal in whole seconds. For example, to explore finishing
+[this build](https://github.com/hcekne/anaxigraph-v2/actions/runs/52685933300)
+30 seconds sooner, run
+
+```bash
+uv run python -m experiments.real_repository.ci_test_cost \
+  docs/evidence/timing-inputs.json --earlier 30 --github 52685933300
+```
+
+Read `wait_target.runs`. Each row shows the target wait from workflow creation
+to the last required job. Only jobs that finished after the target appear.
+For each job, `earlier_s` gives how much sooner it must finish. Under `suites`
+you can see how much sooner each result must arrive if setup and later work
+take the same time. In this example, the simulation needed 30 seconds and the
+unit result needed 16. **Do not add them.** They overlap. A faster prerequisite
+can move both results.
+
+If `outside_suites_s` is positive, even instant suite results would leave
+that many seconds to find elsewhere. A required job without timing details
+puts its whole shortfall here. Review the queue, setup and later steps.
+`suite_runs` counts each suite at most once per run across runners.
+`multiple_suite_runs` shows how often several different suites need to move.
+`other_work_runs` counts runs with a shortfall outside the timed suites.
+
+This calculation uses the observed job starts and whole-second log offsets.
+It is independent of `--fraction`. Keep all checks and test a concrete change
+against the [observed wait](../../docs/verification-plan.md#which-checks-stand-between-us-and-a-shorter-wait).
+
 ## Would reusing a passing run hide a failure?
 
 Try the proposed rule against prior pushes before changing CI. The following pair

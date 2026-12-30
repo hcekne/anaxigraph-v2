@@ -594,6 +594,39 @@ jobs would cut the median wait by 0.7 seconds. Shortening the entire unit
 suite by 10% would save 1.5 seconds of waiting and 14.39 runner seconds.
 Both scenarios hold the simulation and other jobs fixed.
 
+### Which checks stand between us and a shorter wait?
+
+We [worked back from four targets](evidence/ci-wait-target.json) on the
+same 12 successful pushes. We kept job starts, setup and work after testing
+fixed. For each job finishing after the new deadline, we checked which
+suite results would arrive too late. A second job can become the limit
+even if the slowest job gets faster.
+
+| Seconds earlier | Unit alone | Simulation alone | Both results needed sooner |
+| ---: | ---: | ---: | ---: |
+| 5 | 5 | 5 | 2 |
+| 10 | 5 | 4 | 3 |
+| 20 | 3 | 0 | 9 |
+| 30 | 0 | 0 | 12 |
+
+For [one 248-second build](https://github.com/hcekne/anaxigraph-v2/actions/runs/52685933300),
+the [command](../experiments/real_repository/README.md#which-checks-have-to-finish-earlier)
+gave the same answer using GitHub and the saved reports. On Python 3.12
+the unit result came 14 seconds before the simulation. To finish in 218
+seconds the simulation had to finish 30 seconds earlier and the unit result
+16 seconds earlier. The other runner already met the deadline.
+
+In all 48 replays the proposed finish times met the goal. We delayed each
+required result individually by one second. All 83 such replays missed the
+goal. This checks the arithmetic. No workflow changed.
+
+The [next push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52689018800)
+took 170 seconds. Only Python 3.11 unit tests needed to finish earlier to
+reach 160 seconds. Reaching 140 seconds would also need the Python 3.12
+simulation 11 seconds earlier and its unit tests three seconds earlier.
+For the larger target, look for work shared by both suites or test a
+change to each. Measure the actual wait and runner time with all checks retained.
+
 ### Can a caller point to an earlier failure?
 
 The [first-check experiment](../experiments/real_repository/README.md#which-tests-use-the-function-i-plan-to-change)

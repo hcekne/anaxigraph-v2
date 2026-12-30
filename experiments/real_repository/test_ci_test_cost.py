@@ -123,6 +123,59 @@ def test_other_suites_limit_each_job_then_the_next_finisher_limits_the_wait():
     ]
 
 
+def test_earlier_target_accounts_for_the_next_job_and_its_second_suite():
+    report = estimate(REVIEW, [sample()], earlier=10)
+    target = report.pop("wait_target")
+    assert report == estimate(REVIEW, [sample()])
+    assert target["earlier_s"] == 10
+    assert target["runs"] == [
+        {
+            "run": 100,
+            "target_wait_s": 90,
+            "jobs": {
+                "A": {"earlier_s": 10, "suites": {"unit": 10}, "outside_suites_s": 0},
+                "B": {
+                    "earlier_s": 8,
+                    "suites": {"unit": 8, "integration": 3},
+                    "outside_suites_s": 0,
+                },
+            },
+        }
+    ]
+
+
+def test_target_keeps_unmeasured_jobs_and_counts_every_tied_suite_once_per_run():
+    a, b = sample(lint=99), sample(lint=110, identity=101)
+    a["reports"][0]["finished_after_seconds"].update(unit=91, integration=91)
+    target = estimate(REVIEW, [a, b], earlier=10)["wait_target"]
+    first, second = target["runs"]
+    assert first["jobs"]["A"]["suites"] == {"unit": 10, "integration": 10}
+    assert first["jobs"]["Lint"] == {"earlier_s": 9, "suites": {}, "outside_suites_s": 9}
+    assert second["jobs"] == {"Lint": {"earlier_s": 10, "suites": {}, "outside_suites_s": 10}}
+    assert target["suite_runs"] == {"unit": 1, "integration": 1}
+    assert target["multiple_suite_runs"] == 1
+    assert target["other_work_runs"] == 2
+
+
+def test_target_earlier_than_the_step_start_requires_changes_elsewhere():
+    row = sample()
+    job = row["attempt"]["jobs"]["jobs"][1]
+    job["steps"][0].update(started_at=at(20), completed_at=at(95))
+    target = estimate(REVIEW, [row], earlier=80)["wait_target"]
+    # B ends two seconds earlier, but 78 seconds cannot come from a 75 second step.
+    assert target["runs"][0]["jobs"]["B"] == {
+        "earlier_s": 78,
+        "suites": {"unit": 78, "integration": 73},
+        "outside_suites_s": 3,
+    }
+
+
+@pytest.mark.parametrize("earlier", [True, 0, -1, 0.5, float("inf"), 101, 10**400])
+def test_target_requires_positive_whole_seconds_within_the_recorded_wait(earlier):
+    with pytest.raises(ValueError, match="seconds"):
+        estimate(REVIEW, [sample()], earlier=earlier)
+
+
 def test_feedback_starts_at_workflow_creation_and_compares_jobs_within_each_push():
     first, second = sample(), sample(lint=110, identity=101)
     b = second["attempt"]["jobs"]["jobs"][1]
@@ -442,6 +495,9 @@ def test_cli_replays_local_reports_and_stops_on_a_gap(tmp_path, monkeypatch, cap
     monkeypatch.setattr("sys.argv", ["ci_test_cost", str(path), "--fraction", "0.1"])
     ci_test_cost.main()
     assert json.loads(capsys.readouterr().out) == estimate(REVIEW, [data], 0.1)
+    monkeypatch.setattr("sys.argv", ["ci_test_cost", str(path), "--earlier", "10"])
+    ci_test_cost.main()
+    assert json.loads(capsys.readouterr().out) == estimate(REVIEW, [data], earlier=10)
     data["reports"].pop()
     path.write_text(json.dumps({"review": REVIEW, "samples": [data]}))
     with pytest.raises(SystemExit) as stopped:
@@ -455,6 +511,8 @@ def test_cli_fetches_only_the_named_github_runs(tmp_path, monkeypatch, capsys, h
     review, data, *_ = hosted
     path = tmp_path / "review.json"
     path.write_text(json.dumps({"review": review}))
-    monkeypatch.setattr("sys.argv", ["ci_test_cost", str(path), "--github", "100"])
+    monkeypatch.setattr(
+        "sys.argv", ["ci_test_cost", str(path), "--github", "100", "--earlier", "5"]
+    )
     ci_test_cost.main()
-    assert json.loads(capsys.readouterr().out) == estimate(review, [data])
+    assert json.loads(capsys.readouterr().out) == estimate(review, [data], earlier=5)

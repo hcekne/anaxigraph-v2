@@ -1,4 +1,4 @@
-"""Model one test file getting faster on concurrent, independent CI jobs."""
+"""Model faster tests and identify which results must arrive earlier on independent CI jobs."""
 
 from __future__ import annotations
 
@@ -161,7 +161,17 @@ def _overlap(job, report, review, revision, seen):
     return times, max(0, offsets[suite] - other), steps[0]
 
 
-def _sample(review, sample, seen):
+def _earlier_job(seconds, offsets):
+    """Preserve work after the last suite. Every result must meet the new deadline."""
+    deadline = max(offsets.values(), default=0) - seconds
+    return {
+        "earlier_s": seconds,
+        "suites": {name: end - deadline for name, end in offsets.items() if end > deadline},
+        "outside_suites_s": max(0, -deadline),
+    }
+
+
+def _sample(review, sample, seen, earlier=None):
     attempt = measure(**sample["attempt"])
     jobs = attempt["jobs"]
     required = review["jobs"]
@@ -174,6 +184,8 @@ def _sample(review, sample, seen):
         or not required_wait([attempt], {review["workflow"]}, set(required))["first_pass"]
     ):
         raise ValueError("Need a successful first attempt with all reviewed jobs")
+    if earlier is not None and earlier > attempt["wait_seconds"]:
+        raise ValueError("Requested seconds exceed the observed wait")
     records = {r["job_id"]: r for r in sample["reports"]}
     expected = {j["id"] for j in jobs if required[j["name"]] is not None}
     if not expected or records.keys() != expected or len(records) != len(sample["reports"]):
@@ -183,9 +195,11 @@ def _sample(review, sample, seen):
     feedback = defaultdict(dict)
     last = set()
     workers = []
+    advances = {}
     for job in jobs:
         gap = (end - datetime.fromisoformat(job["finished"])).total_seconds()
         times, tail = {}, 0
+        finishes = {}
         if job["id"] in expected:
             report = records[job["id"]]
             times, tail, step = _overlap(job, report, review, attempt["revision"], seen)
@@ -196,11 +210,40 @@ def _sample(review, sample, seen):
             offsets = report["finished_after_seconds"]
             latest = max(offsets.values())
             for suite, offset in offsets.items():
-                feedback[suite][job["name"]] = start + min(offset, step["seconds"])
+                finishes[suite] = min(offset, step["seconds"])
+                feedback[suite][job["name"]] = start + finishes[suite]
                 if gap == 0 and offset == latest:
                     last.add(suite)
+        if earlier is not None and earlier > gap:
+            advances[job["name"]] = _earlier_job(earlier - gap, finishes)
         workers.append((gap, tail, times))
-    return attempt | {"feedback": feedback, "last_suites": last}, workers
+    return attempt | {"feedback": feedback, "last_suites": last, "advances": advances}, workers
+
+
+def _wait_target(history, seconds):
+    runs = []
+    suite_runs = Counter()
+    other_work = multiple = 0
+    for attempt, _ in history:
+        wait = attempt["wait_seconds"] - seconds
+        jobs = attempt["advances"]
+        runs.append({"run": attempt["run"], "target_wait_s": wait, "jobs": jobs})
+        suites = {name for job in jobs.values() for name in job["suites"]}
+        suite_runs.update(suites)
+        multiple += len(suites) > 1
+        other_work += any(job["outside_suites_s"] > 0 for job in jobs.values())
+    return {
+        "earlier_s": seconds,
+        "runs": runs,
+        "suite_runs": dict(sorted(suite_runs.items())),
+        "multiple_suite_runs": multiple,
+        "other_work_runs": other_work,
+        "limits": (
+            "Assumes fixed job starts and unchanged work outside the timed suites. "
+            "A positive outside_suites_s requires other changes too. "
+            "Finish times overlap. Do not add the seconds or drop checks."
+        ),
+    }
 
 
 def _feedback(history):
@@ -239,13 +282,15 @@ def _scenario(history, fraction, path=None):
     }
 
 
-def estimate(review, samples, fraction=0.5):
+def estimate(review, samples, fraction=0.5, *, earlier=None):
     """Shrink one file at a time on every measured job. Preserve other work and start times."""
     if not samples or not _duration(fraction) or not 0 < fraction < 1:
         raise ValueError("Supply runs and a fraction between zero and one")
+    if earlier is not None and (type(earlier) is not int or earlier <= 0):
+        raise ValueError("Supply positive whole seconds for the earlier finish")
     _validate_inputs(review)
     seen = set()
-    history = [_sample(review, sample, seen) for sample in samples]
+    history = [_sample(review, sample, seen, earlier) for sample in samples]
     runs = [a["run"] for a, _ in history]
     if len(set(runs)) != len(runs):
         raise ValueError("Repeated workflow runs")
@@ -258,6 +303,7 @@ def estimate(review, samples, fraction=0.5):
         "observed_median_wait_s": median(a["wait_seconds"] for a, _ in history),
         "observed_median_runner_s": median(a["runner_seconds"] for a, _ in history),
         "suite_feedback": _feedback(history),
+        **({"wait_target": _wait_target(history, earlier)} if earlier is not None else {}),
         "fraction_removed": fraction,
         "excluded_files": sorted(set.union(*groups) - common),
         "whole_suite": _scenario(history, fraction),
@@ -285,6 +331,9 @@ def main():
         default=0.5,
         help="Fraction of test time removed in the scenario (default 0.5)",
     )
+    parser.add_argument(
+        "--earlier", type=int, metavar="SECONDS", help="Show which results must arrive sooner"
+    )
     args = parser.parse_args()
     try:
         data = json.loads(args.input.read_bytes())
@@ -292,7 +341,7 @@ def main():
         samples = (
             [github_sample(review, run) for run in args.github] if args.github else data["samples"]
         )
-        result = estimate(review, samples, args.fraction)
+        result = estimate(review, samples, args.fraction, earlier=args.earlier)
     except (
         KeyError,
         OSError,

@@ -1,0 +1,102 @@
+{
+  "review": "timing-inputs.json",
+  "runs": [
+    52671307326,
+    52672289587,
+    52673365526,
+    52675303408,
+    52676569272,
+    52677169099,
+    52678232655,
+    52680682313,
+    52681369740,
+    52683233258,
+    52684589792,
+    52685933300
+  ],
+  "method": "Use the 12 passes in copy-map.json before the move change. Preserve observed starts and work after the last suite. Check that advancing all named results meets the target, then give each result back one second on its own. Each such replay must miss the target.",
+  "observations": [
+    {
+      "earlier_s": 5,
+      "only_unit": 5,
+      "only_drift": 5,
+      "both": 2,
+      "one_second_checks": 14
+    },
+    {
+      "earlier_s": 10,
+      "only_unit": 5,
+      "only_drift": 4,
+      "both": 3,
+      "one_second_checks": 16
+    },
+    {
+      "earlier_s": 20,
+      "only_unit": 3,
+      "only_drift": 0,
+      "both": 9,
+      "one_second_checks": 24
+    },
+    {
+      "earlier_s": 30,
+      "only_unit": 0,
+      "only_drift": 0,
+      "both": 12,
+      "one_second_checks": 29
+    }
+  ],
+  "example_requested_from_github": {
+    "run": 52685933300,
+    "target_wait_s": 218.0,
+    "jobs": {
+      "V2 Python 3.12": {
+        "earlier_s": 30.0,
+        "suites": {
+          "unit": 16.0,
+          "drift": 30.0
+        },
+        "outside_suites_s": 0
+      }
+    }
+  },
+  "limits": "These are earlier finishes needed under fixed conditions. No checks were removed or reconfigured. No actual reduction was measured.",
+  "next_push": {
+    "wait_s": 170,
+    "targets": [
+      {
+        "run": 52689018800,
+        "target_wait_s": 160.0,
+        "jobs": {
+          "V2 Python 3.11": {
+            "earlier_s": 10.0,
+            "suites": {
+              "unit": 10.0
+            },
+            "outside_suites_s": 0
+          }
+        }
+      },
+      {
+        "run": 52689018800,
+        "target_wait_s": 140.0,
+        "jobs": {
+          "V2 Python 3.11": {
+            "earlier_s": 30.0,
+            "suites": {
+              "unit": 30.0
+            },
+            "outside_suites_s": 0
+          },
+          "V2 Python 3.12": {
+            "earlier_s": 11.0,
+            "suites": {
+              "unit": 3.0,
+              "drift": 11.0
+            },
+            "outside_suites_s": 0
+          }
+        }
+      }
+    ]
+  }
+}

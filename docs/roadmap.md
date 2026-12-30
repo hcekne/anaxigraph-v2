@@ -126,8 +126,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    Comparing individual cases exposed a third failure hidden by a known
    failure in the same file. Keep full checks for unknown inputs.
    In [12 more successful pushes](verification-plan.md#how-much-could-a-faster-test-selection-file-save-in-ci)
-   the simulation determined the wait as often as the unit suite. Compare
-   changes to both before prioritizing a single slow file.
+   the simulation determined the wait as often as the unit suite.
+   [Finishing 30 seconds sooner](verification-plan.md#which-checks-stand-between-us-and-a-shorter-wait)
+   would have required earlier results from both in all 12 runs, holding
+   setup and later work fixed. Look for work shared by both or test a
+   change to each. Compare the actual wait and runner time.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one
