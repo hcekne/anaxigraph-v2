@@ -72,7 +72,7 @@ def test_annotation_cache_patch_does_not_hide_another_process_publication(tmp_pa
     app = application(tmp_path)
     other = Application(app.root, app.store.path)
     request = app.analysis_request("annotate", ["service.py"])
-    annotate = app.store.annotate
+    annotate = app.store.annotate_batch
 
     def interleaved(*args, **kwargs):
         changed = annotate(*args, **kwargs)
@@ -84,7 +84,7 @@ def test_annotation_cache_patch_does_not_hide_another_process_publication(tmp_pa
         )
         return changed
 
-    monkeypatch.setattr(app.store, "annotate", interleaved)
+    monkeypatch.setattr(app.store, "annotate_batch", interleaved)
     app.submit_analysis(request["request_id"], annotation_result(request))
     annotation = app.inspect("storage.py")["entity"]["data"]["annotation"]
     assert annotation["overview"] == "Concurrent understanding must stay visible."

@@ -357,6 +357,54 @@ def test_graph_materialization_holds_one_consistent_read_transaction(
     assert blocked == [True]
 
 
+def test_annotations_publish_together_and_retries_do_not_advance_readers(tmp_path, monkeypatch):
+    store = Store(tmp_path / "knowledge.sqlite")
+    root = str(tmp_path)
+    store.save_graph(graph(tmp_path))
+    reader = Store(store.path)
+    ids = ("module:a.py", "module:b.py")
+    batch = {key: {"overview": f"About {key}"} for key in ids}
+    version = reader.knowledge_token(root)
+    read_rows = store._annotation_rows
+    observed = []
+
+    def between_writes(db, checkout, node_id):
+        if node_id == ids[1]:
+            assert db.execute("SELECT count(*) FROM annotations").fetchone()[0] == 1
+            observed.append(reader.stats(root)["annotations"])
+        return read_rows(db, checkout, node_id)
+
+    with monkeypatch.context() as local:
+        local.setattr(store, "_annotation_rows", between_writes)
+        assert store.annotate_batch(root, "one", batch) is True
+    assert observed == [0]
+    assert reader.stats(root)["annotations"] == 2
+    updated = reader.knowledge_token(root)
+    assert updated == (version[0], version[1] + 1)
+    assert store.annotate_batch(root, "one", batch) is False
+    assert reader.knowledge_token(root) == updated
+    # Even an identical summary needs publishing for the new source fingerprint.
+    store.save_graph(graph(tmp_path, "two", "new"))
+    assert annotated(reader.load_graph(root)).data["annotation_status"] == "stale"
+    assert store.annotate_batch(root, "two", batch) is True
+    assert annotated(reader.load_graph(root)).data["annotation_status"] == "current"
+
+
+@pytest.mark.parametrize("last", [{"fingerprint": "wrong"}, {"overview": "x" * 70_000}])
+def test_invalid_last_annotation_preserves_the_previous_publication(tmp_path, last):
+    store = Store(tmp_path / "knowledge.sqlite")
+    root = str(tmp_path)
+    store.save_graph(graph(tmp_path))
+    store.annotate(root, "one", "module:a.py", {"overview": "Original"})
+    before = store.knowledge_token(root), store.load_graph(root)
+    with pytest.raises(ValueError, match="fingerprint|65,536"):
+        store.annotate_batch(
+            root, "one", {"module:a.py": {"overview": "Rejected"}, "module:b.py": last}
+        )
+    reopened = Store(store.path)
+    assert (reopened.knowledge_token(root), reopened.load_graph(root)) == before
+
+
 def test_annotation_updates_only_its_canonical_document(tmp_path, monkeypatch):
     store = Store(tmp_path / "knowledge.sqlite")
     store.save_graph(graph(tmp_path))

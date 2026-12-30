@@ -570,7 +570,7 @@ def test_local_storage_failure_does_not_retry_model_and_can_resume(tmp_path, mon
 
     runner = WorkflowRunner(application, provider)
     with monkeypatch.context() as local:
-        local.setattr(application.store, "annotate", full)
+        local.setattr(application.store, "annotate_batch", full)
         failed = runner.start("mapping", fallback(), background=False)
     assert failed["status"] == "failed"
     assert calls == ["weak"]

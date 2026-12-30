@@ -2804,6 +2804,43 @@ as running indefinitely. Retrying now reused the saved analysis with no extra ca
 last progress write. Release it on failure. This protects cooperating local clients
 using the updated code. It does not coordinate different clones or remote workers.
 
+### Can a rejected batch change the map?
+
+At `febfcfc`, a second worker changed the last module of a two-module request.
+AnaxiGraph correctly rejected the older answer, yet the first module from that
+answer appeared in the map. A portable import also saved the first module when
+SQLite rejected the second. Both problems came from committing each row separately.
+
+We [stopped a worker](evidence/annotation-save.json) after it wrote the eighth
+module and before SQLite committed. On Python 3.11 and 3.12, the previous code
+left seven modules in the database and the next portable export. Saving a batch
+in one transaction left zero. In all four trials, retrying the original request
+saved and exported all eight modules. SQLite integrity checks passed.
+
+The [conflicting submission](../tests/test_mapping_reliability.py) now preserves
+the other worker's result. The [import test](../tests/test_portable_context.py)
+retries after a real SQLite error. The [storage tests](../tests/test_storage.py)
+check what an independent reader sees during a write, failed replacements, stale
+source and identical retries.
+
+We timed six local pairs, three on each interpreter, with synthetic answers and
+fresh SQLite files. Timings exclude building the initial map, creating the
+request and exporting the portable file. Each operation used a single batch.
+
+| Operation | Modules | Earlier median | New median | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Save a submission | 96 | 845 ms | 82 ms | 6 of 6 |
+| Retry the same answer | 96 | 183 ms | 83 ms | 6 of 6 |
+| Import compatible summaries | 96 | 893 ms | 194 ms | 6 of 6 |
+| Save a submission | 1 | 13 ms | 13 ms | 1 of 6 |
+| Retry the same answer | 1 | 9 ms | 11 ms | 3 of 6 |
+| Import a compatible summary | 1 | 38 ms | 52 ms | 3 of 6 |
+
+Keep the transaction boundary. A 96-module save took one write transaction,
+down from 96. The default one-module submission still takes one. These
+measurements give no reason to increase the number of modules per model call.
+They exclude model time, competition between writers and hosted CI.
+
 ## Decide whether the sidekick helps
 
 Use the [previous comparison](chronoweave-exploratory-results-2026-11-11.md) as a warning.

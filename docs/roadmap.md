@@ -217,7 +217,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Restarting V2 across builds](verification-plan.md#what-survives-an-interrupted-mapping-run)
    preserved saved work in 35 trials and exposed stale export status on retry.
    [Reserving a checkout before queueing](verification-plan.md#can-two-clients-resume-the-same-job)
-   kept competing requests from changing progress. A [100-push replay](verification-plan.md#would-reusing-a-pass-have-hidden-a-failure)
+   kept competing requests from changing progress. [Saving a batch together](verification-plan.md#can-a-rejected-batch-change-the-map)
+   prevented a stopped worker from exporting seven partial results. Importing
+   96 module summaries fell from 0.89 to 0.19 seconds at the median locally.
+   A [100-push replay](verification-plan.md#would-reusing-a-pass-have-hidden-a-failure)
    showed that reusing a pass when only package code matched would have hidden
    three failures. [Simpler simulation worker startup](verification-plan.md#can-the-simulation-run-faster-and-still-catch-bad-checks)
    saved time in eight local pairs while stricter checks caught five false passes.

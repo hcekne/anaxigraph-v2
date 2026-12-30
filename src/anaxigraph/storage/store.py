@@ -541,40 +541,55 @@ class Store:
         *,
         expected_digest: str | None = None,
     ) -> bool:
+        expected = {node_id: expected_digest} if expected_digest is not None else None
+        return self.annotate_batch(
+            root, snapshot_id, {node_id: annotation}, expected_digests=expected
+        )
+
+    def annotate_batch(
+        self,
+        root: str,
+        snapshot_id: str,
+        annotations: dict[str, dict[str, Any]],
+        *,
+        expected_digests: dict[str, str] | None = None,
+    ) -> bool:
+        """Publish a validated batch and advance the cache version once, or roll it all back."""
         root = _root(root)
-        body = _encode(annotation, limit=65_536)
+        changed = False
         with self._connection(write=True) as db:
             db.execute("BEGIN IMMEDIATE")
             self._require_current(db, root, snapshot_id)
-            node = db.execute(
-                "SELECT n.id,n.fingerprint,'{}' AS data FROM source_nodes n "
-                "JOIN snapshots s ON s.record_id=n.snapshot_key WHERE s.root=? AND s.id=? AND n.id=?",
-                (root, snapshot_id, node_id),
-            ).fetchone()
-            if node is None or not node["fingerprint"]:
-                raise ValueError("Annotation target has no current source fingerprint")
-            supplied = annotation.get("fingerprint", annotation.get("input_fingerprint"))
-            if supplied is not None and supplied != node["fingerprint"]:
-                raise ValueError("Annotation source fingerprint does not match its target")
-            old = db.execute(
-                "SELECT body FROM annotations WHERE root=? AND node_id=? AND fingerprint=?",
-                (root, node_id, node["fingerprint"]),
-            ).fetchone()
-            if old is not None and old["body"] == body:
-                return False
-            if expected_digest is not None:
-                current_annotation = self._annotation(
-                    node, self._annotation_rows(db, root, node_id)
-                ).get("annotation")
-                actual = sha256(_encode(current_annotation).encode()).hexdigest()
-                if actual != expected_digest:
-                    raise ValueError("Annotation inputs changed; a newer result was already saved")
-            db.execute(
-                "INSERT INTO annotations VALUES (?,?,?,?,?) ON CONFLICT(root,node_id,fingerprint) DO UPDATE SET body=excluded.body,updated_at=excluded.updated_at",
-                (root, node_id, node["fingerprint"], body, time.time_ns()),
-            )
-            self._changed(db, root)
-        return True
+            for node_id, annotation in annotations.items():
+                body = _encode(annotation, limit=65_536)
+                node = db.execute(
+                    "SELECT n.id,n.fingerprint,'{}' AS data FROM source_nodes n "
+                    "JOIN snapshots s ON s.record_id=n.snapshot_key WHERE s.root=? AND s.id=? AND n.id=?",
+                    (root, snapshot_id, node_id),
+                ).fetchone()
+                if node is None or not node["fingerprint"]:
+                    raise ValueError("Annotation target has no current source fingerprint")
+                supplied = annotation.get("fingerprint", annotation.get("input_fingerprint"))
+                if supplied is not None and supplied != node["fingerprint"]:
+                    raise ValueError("Annotation source fingerprint does not match its target")
+                prior = self._annotation(node, self._annotation_rows(db, root, node_id))
+                current = _encode(prior.get("annotation"))
+                if prior.get("annotation_status") == "current" and current == body:
+                    continue
+                if expected_digests is not None:
+                    actual = sha256(current.encode()).hexdigest()
+                    if actual != expected_digests.get(node_id):
+                        raise ValueError(
+                            "Annotation inputs changed; a newer result was already saved"
+                        )
+                db.execute(
+                    "INSERT INTO annotations VALUES (?,?,?,?,?) ON CONFLICT(root,node_id,fingerprint) DO UPDATE SET body=excluded.body,updated_at=excluded.updated_at",
+                    (root, node_id, node["fingerprint"], body, time.time_ns()),
+                )
+                changed = True
+            if changed:
+                self._changed(db, root)
+        return changed
 
     def save_review(
         self,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import sqlite3
 import subprocess
 from collections import Counter
 from functools import cache
@@ -38,6 +39,38 @@ CHANGED_RESOURCES = {
     "static/style.css": "main { color: blue; }\n",
     "unparsed.py": "def still_broken(\n",
 }
+
+
+def test_portable_annotations_retry_together_after_a_late_write_error(tmp_path):
+    original_root = tmp_path / "original"
+    original_root.mkdir()
+    source = app(original_root)
+    request = source.analysis_request("annotate", ["unit0.py", "unit1.py"])
+    source.submit_analysis(request["request_id"], answer(request))
+    source.export_record()
+    record = original_root / "anaxigraph/record.json"
+    original = record.read_bytes()
+    clone = tmp_path / "copy"
+    shutil.copytree(original_root, clone, ignore=shutil.ignore_patterns(".anaxigraph-v2"))
+    target = Application(clone)
+    target._live()
+    token = target.store.knowledge_token(str(clone))
+    with sqlite3.connect(target.store.path) as db:
+        db.execute(
+            "CREATE TRIGGER reject_second BEFORE INSERT ON annotations "
+            "WHEN (SELECT COUNT(*) FROM annotations) = 1 "
+            "BEGIN SELECT RAISE(ABORT, 'second write'); END"
+        )
+    with pytest.raises(sqlite3.IntegrityError, match="second write"):
+        target.import_record()
+    assert Application(clone).status()["annotations"]["current"] == 0
+    assert target.store.knowledge_token(str(clone)) == token
+    assert (clone / "anaxigraph/record.json").read_bytes() == original
+    with sqlite3.connect(target.store.path) as db:
+        db.execute("DROP TRIGGER reject_second")
+    assert target.import_record()["annotations_imported"] == 2
+    assert Application(clone).status()["annotations"]["current"] == 2
+    assert target.import_record()["annotations_imported"] == 0
 
 
 def git(root, *arguments):

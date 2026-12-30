@@ -127,12 +127,13 @@ def submit_analysis(app: Application, request_id: str, result: dict[str, Any]) -
             if app._graph_cache is not None and app._graph_cache[1] is graph
             else None
         )
-        written, updated = 0, {}
+        updated = {}
         contexts = context_fingerprints(graph)
         implementations = dependency_implementation_fingerprints(graph)
+        modules = {n.id: n for n in graph.nodes if n.kind == "module"}
         for annotation in result["annotations"]:
-            node = next(n for n in graph.nodes if n.id == annotation["node_id"])
-            value = dict(annotation) | {
+            node = modules[annotation["node_id"]]
+            updated[node.id] = dict(annotation) | {
                 "producer": result["producer"],
                 "basis": "agent-reported-interpretation",
                 "source_snapshot": graph.snapshot.id,
@@ -142,24 +143,16 @@ def submit_analysis(app: Application, request_id: str, result: dict[str, Any]) -
                 "request_id": request_id,
                 "execution": result.get("execution"),
             }
-            prior = next(
-                n["data"].get("annotation")
-                for n in request["packet"]["modules"]
-                if n["id"] == node.id
-            )
-            changed = app.store.annotate(
-                str(app.root),
-                graph.snapshot.id,
-                node.id,
-                value,
-                expected_digest=fingerprint(prior),
-            )
-            written += int(changed)
-            updated[node.id] = value
+        expected = {
+            n["id"]: fingerprint(n["data"].get("annotation")) for n in request["packet"]["modules"]
+        }
+        changed = app.store.annotate_batch(
+            str(app.root), graph.snapshot.id, updated, expected_digests=expected
+        )
         after = app.store.knowledge_token(str(app.root))
-        if cached_token is not None and after == (cached_token[0], cached_token[1] + written):
+        if cached_token is not None and after == (cached_token[0], cached_token[1] + int(changed)):
             # Patch only our changed modules. Any concurrent graph/annotation
-            # publication advances the version beyond our own write count and
+            # publication advances the version beyond our own batch and
             # leaves normal cross-process invalidation in charge instead.
             nodes = tuple(
                 replace(

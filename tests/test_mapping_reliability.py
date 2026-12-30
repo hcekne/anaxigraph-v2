@@ -16,6 +16,30 @@ from anaxigraph.application import Application
 from anaxigraph.workflows.engine import WorkflowRunner
 
 
+def test_conflict_on_last_module_leaves_no_part_of_rejected_result(tmp_path):
+    application = app(tmp_path)
+    request = application.analysis_request("annotate", ["unit0.py", "unit1.py"])
+    result = answer(request)
+    first, last = result["annotations"]
+    other = Application(tmp_path)
+    newer = other.analysis_request("annotate", [last["node_id"]])
+    other.submit_analysis(newer["request_id"], answer(newer) | {"producer": "newer worker"})
+    token = other.store.knowledge_token(str(tmp_path))
+    with pytest.raises(ValueError, match="newer result"):
+        application.submit_analysis(request["request_id"], result)
+    for reader in (application, other, Application(tmp_path)):
+        assert reader.status()["annotations"]["current"] == 1
+        assert reader.store.knowledge_token(str(tmp_path)) == token
+        winner = reader.inspect(last["node_id"], full=True)["entity"]["data"]["annotation"]
+        assert winner["producer"] == "newer worker"
+    application.export_record()
+    record = json.loads((tmp_path / "anaxigraph/record.json").read_text())
+    assert [m["id"] for m in record["modules"]] == [last["node_id"]]
+    retry = application.analysis_request("annotate", [first["node_id"]])
+    application.submit_analysis(retry["request_id"], answer(retry))
+    assert other.status()["annotations"]["current"] == 2
+
+
 def test_32_workers_prepare_and_submit_real_sqlite_mapping_requests(tmp_path):
     for index in range(96):
         (tmp_path / f"unit{index}.py").write_text(
@@ -152,7 +176,7 @@ def test_failure_history_survives_12_run_rotation_with_sqlite_codes(tmp_path, mo
     def unavailable(*_args, **_kwargs):
         raise failure
 
-    monkeypatch.setattr(application.store, "annotate", unavailable)
+    monkeypatch.setattr(application.store, "annotate_batch", unavailable)
     runner = WorkflowRunner(application, lambda request, *_args, **_kwargs: answer(request))
     config = {"stages": {"annotate": {"provider": "codex", "model": "synthetic"}}}
     first = runner.start("mapping", config, background=False)

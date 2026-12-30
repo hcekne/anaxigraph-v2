@@ -106,15 +106,15 @@ def import_record(app: Application) -> dict[str, Any]:
     graph = app._current()
     annotations, skipped = compatible_annotations(record, graph, context_fingerprints(graph))
     app._require_live(graph)
-    modules = {node.id: node for node in graph.nodes if node.kind == "module"}
-    for annotation in annotations:
-        prior = modules[annotation["node_id"]].data.get("annotation")
-        app.store.annotate(
-            str(app.root),
-            graph.snapshot.id,
-            annotation["node_id"],
-            annotation,
-            expected_digest=fingerprint(prior),
+    if annotations:
+        updates = {item["node_id"]: item for item in annotations}
+        expected = {
+            node.id: fingerprint(node.data.get("annotation"))
+            for node in graph.nodes
+            if node.id in updates
+        }
+        app.store.annotate_batch(
+            str(app.root), graph.snapshot.id, updates, expected_digests=expected
         )
     graph = app._current()
     source_id = content_identity(graph.snapshot.files)

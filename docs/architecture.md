@@ -185,6 +185,11 @@ Coverage is checked mechanically; semantic preservation remains a model claim.
   annotations/search. The application keeps at most one materialized current graph in memory;
   knowledge mutations from any process invalidate it. Request bookkeeping does not force a graph
   reload. Own annotation writes update cached modules only when no concurrent writer intervened.
+- One mapping submission publishes all its module annotations in a single SQLite transaction.
+  A changed batch advances the knowledge version once. An identical retry keeps the version.
+  A conflict or failed write rolls back the batch and preserves previously accepted batches.
+  A portable import applies the same rule to the compatible annotations it selected.
+  Each subsequent review still has its own validation and save.
 - Derived relation and architecture views keep at most two graph identities per view, allowing
   baseline/candidate comparisons without repeatedly rebuilding the same facts. Keys are weak
   references; returned module facts remain copies. One structural-finding producer uses those
