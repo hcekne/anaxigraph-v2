@@ -476,12 +476,14 @@ The whole suite is selected, with the reason, when a changed input cannot be att
 - a dependency list or lock file inside the scope or an ancestor folder (`requirements*.txt`, `constraints*.txt`,
   `pyproject.toml`, `setup.py`, `setup.cfg`, `Pipfile`, `*.lock`): the suite is installed from
   it before any test runs, so a test that reads it does not stand for what depends on it;
-- a GitHub workflow or local action under `.github/workflows/` or `.github/actions/`: it can
-  change the environment and commands before any test runs. Inside a GitHub Actions job
-  (`GITHUB_WORKFLOW_REF` is set) that holds only for the workflow the job belongs to and the
-  local workflows it uses. Another workflow cannot change how this job runs its tests, so it
-  selects only the tests that read it, and the answer lists the workflows it went by as
-  `ci_workflows`;
+- a local action under `.github/actions/` or a workflow under `.github/workflows/` can
+  change the commands or environment before a test starts. Inside GitHub Actions,
+  AnaxiGraph follows `GITHUB_WORKFLOW_REF` and local job-level `uses` calls. When it
+  can follow the chain, `ci_workflows` lists the files treated as shared setup.
+  Other workflows still select their recorded readers. A comment or a line of
+  shell output containing `uses:` does not count as a call. When a file is missing,
+  has changed since capture, cannot be parsed or exceeds the limits of 16 files
+  and 64 KiB per file, every changed workflow counts as shared setup.
 - a Python file that was removed: what still imports it is not in the record;
 - a Python file listed as loaded but unmeasured, even inside the suite's scope.
 - a module that nothing imports and whose folder nothing scanned, when it is new, was not

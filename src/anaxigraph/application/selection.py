@@ -12,7 +12,8 @@ from typing import Any
 
 from anaxigraph.analysis.test_selection import reach, select_tests
 from anaxigraph.contracts import Graph
-from anaxigraph.indexing import worktrees
+from anaxigraph.indexing import discover, worktrees
+from anaxigraph.indexing.ci_evidence import local_workflows
 from anaxigraph.indexing.test_record import FORMAT, junit_cases, record_from_coverage
 from anaxigraph.indexing.test_run import FORMAT as RUN_FORMAT
 from anaxigraph.indexing.test_run import verify
@@ -178,8 +179,9 @@ _REACH = (
 
 def test_reach(app: Any, graph: Graph, paths: list[str]) -> list[dict[str, Any]]:
     """What a change to each of these files would cost in tests, per recorded suite."""
-    ci = ci_workflows(app.root)
-    rows = [reach(record, graph, paths, ci) for record in _records(app)]
+    records = _records(app)
+    ci = ci_workflows(app.root, files=graph.snapshot.files) if records else None
+    rows = [reach(record, graph, paths, ci) for record in records]
     return [row | {"advice": _REACH} for row in rows if row.get("files")]
 
 
@@ -209,23 +211,17 @@ def _shadow(
     }
 
 
-def ci_workflows(root: Path, ref: str | None = None) -> set[str] | None:
-    """The workflow file of the GitHub Actions job this is running in, and the local workflows
-    it uses; None anywhere else."""
+def ci_workflows(
+    root: Path, ref: str | None = None, *, files: dict[str, str] | None = None
+) -> set[str] | None:
+    """Limit setup to this job's local workflow chain only when we can follow it in full."""
     ref = os.environ.get("GITHUB_WORKFLOW_REF", "") if ref is None else ref
     named = re.search(r"/(\.github/workflows/[^@]+)@", ref)
-    found: set[str] = set()
-    queue = [named.group(1)] if named else []
-    while queue:
-        path = queue.pop()
-        if path not in found:
-            found.add(path)
-            try:
-                text = (root / path).read_text()
-            except (OSError, UnicodeDecodeError):
-                continue  # Removed or unreadable: it still counts as changed setup.
-            queue += re.findall(r"uses:\s*[\"']?\./(\.github/workflows/[^\s\"'@#]+)", text)
-    return found or None
+    if not named:
+        return None
+    if files is None:
+        files = discover(root, ())[0].files
+    return local_workflows(root, files, named.group(1))
 
 
 def tests_for_snapshot(
@@ -241,8 +237,9 @@ def tests_for_snapshot(
     which failing test files its selection would have left out.
     """
     suites = []
-    ci = ci_workflows(app.root)
-    for record in _records(app):
+    records = _records(app)
+    ci = ci_workflows(app.root, files=graph.snapshot.files) if records else None
+    for record in records:
         picked = select_tests(record, graph, ci)
         if ran:
             picked["shadow"] = _shadow(record, picked, graph, ran, reads)

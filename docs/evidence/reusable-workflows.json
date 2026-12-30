@@ -1,0 +1,98 @@
+{
+  "baseline": "825710b",
+  "python": [
+    "3.11.17",
+    "3.12.15"
+  ],
+  "method": "Local two-file pytest suite. The driver supplies GREETING from unit.yml. GitHub Actions was not invoked. One verified test record, fresh full runs and source-bound JUnit comparisons. Only one workflow differs from the record per comparison.",
+  "baseline_exit": 0,
+  "restored_setting_exit": 0,
+  "comparisons": [
+    {
+      "change": "change called workflow setting",
+      "full_suite_exit": 1,
+      "before": {
+        "workflows": [
+          ".github/workflows/ci.yml",
+          ".github/workflows/deploy.yml"
+        ],
+        "status": "nothing_to_run",
+        "tests": [],
+        "shadow": {
+          "evidence_status": "source-bound",
+          "missing_recorded_test_files": [],
+          "failing_test_files": 1,
+          "failing_when_recorded": 0,
+          "caught": 0,
+          "missed": [
+            "tests/test_greeting.py"
+          ]
+        },
+        "reach_status": "nothing_to_run"
+      },
+      "after": {
+        "workflows": [
+          ".github/workflows/ci.yml",
+          ".github/workflows/shared.yml",
+          ".github/workflows/unit.yml"
+        ],
+        "status": "all",
+        "tests": [
+          "tests/test_greeting.py",
+          "tests/test_times.py"
+        ],
+        "shadow": {
+          "evidence_status": "source-bound",
+          "missing_recorded_test_files": [],
+          "failing_test_files": 1,
+          "failing_when_recorded": 0,
+          "caught": null,
+          "missed": []
+        },
+        "reach_status": "all"
+      }
+    },
+    {
+      "change": "change commented workflow",
+      "full_suite_exit": 0,
+      "before": {
+        "workflows": [
+          ".github/workflows/ci.yml",
+          ".github/workflows/deploy.yml"
+        ],
+        "status": "all",
+        "tests": [
+          "tests/test_greeting.py",
+          "tests/test_times.py"
+        ],
+        "shadow": {
+          "evidence_status": "source-bound",
+          "missing_recorded_test_files": [],
+          "failing_test_files": 0,
+          "failing_when_recorded": 0,
+          "caught": null,
+          "missed": []
+        },
+        "reach_status": "all"
+      },
+      "after": {
+        "workflows": [
+          ".github/workflows/ci.yml",
+          ".github/workflows/shared.yml",
+          ".github/workflows/unit.yml"
+        ],
+        "status": "nothing_to_run",
+        "tests": [],
+        "shadow": {
+          "evidence_status": "source-bound",
+          "missing_recorded_test_files": [],
+          "failing_test_files": 0,
+          "failing_when_recorded": 0,
+          "caught": 0,
+          "missed": []
+        },
+        "reach_status": "nothing_to_run"
+      }
+    }
+  ]
+}

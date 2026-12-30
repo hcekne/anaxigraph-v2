@@ -279,6 +279,13 @@ def _read_input(
         return None
 
 
+def _source_text(relative: str, raw: bytes) -> str:
+    encoding = "utf-8"
+    if relative.endswith((".py", ".pyi")):
+        encoding, _ = tokenize.detect_encoding(io.BytesIO(raw).readline)
+    return raw.decode(encoding)
+
+
 def capture_sources(
     root: Path,
     paths: list[str],
@@ -308,9 +315,8 @@ def capture_sources(
         if hashlib.sha256(raw).hexdigest() != fingerprints[relative]:
             raise ValueError("Source changed after mapping; scan again before annotation")
         try:
-            encoding, _ = tokenize.detect_encoding(io.BytesIO(raw).readline)
-            sources[relative] = raw.decode(encoding)
-        except (UnicodeError, SyntaxError) as exc:
+            sources[relative] = _source_text(relative, raw)
+        except (UnicodeError, SyntaxError, LookupError) as exc:
             raise ValueError(f"Source encoding could not be decoded: {relative}") from exc
     return sources
 
@@ -360,12 +366,11 @@ def _capture_inputs(
         suffix = Path(relative).suffix
         files[relative] = hashlib.sha256(content).hexdigest()
         try:
-            if suffix in {".py", ".pyi"}:
-                encoding, _ = tokenize.detect_encoding(io.BytesIO(content).readline)
-                contents[relative] = content.decode(encoding)
-            elif suffix in SCRIPT_SUFFIXES and b"\0" not in content[:8192]:
-                contents[relative] = content.decode("utf-8")
-        except (UnicodeError, SyntaxError) as exc:
+            if suffix in {".py", ".pyi"} or (
+                suffix in SCRIPT_SUFFIXES and b"\0" not in content[:8192]
+            ):
+                contents[relative] = _source_text(relative, content)
+        except (UnicodeError, SyntaxError, LookupError) as exc:
             diagnostics.append(f"{relative}: input could not be read ({type(exc).__name__}).")
         if cache is not None and signature is not None:
             if _signature(root, relative, {}) != signature:

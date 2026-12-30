@@ -17,7 +17,25 @@ from anaxigraph.application.selection import ci_workflows
 from anaxigraph.interfaces import cli
 
 READ = "import json\nfrom pathlib import Path\n\n"
+CALLS = {
+    "plain": "uses: ./.github/workflows/checks.yml",
+    "quoted": "'uses': ./.github/workflows/checks.yml",
+    "spaced": "uses : './.github/workflows/checks.yml'",
+    "folded": "uses: >-\n      ./.github/workflows/checks.yml",
+}
 FILES = {
+    **{
+        f".github/workflows/{name}.yml": f"jobs:\n  verify:\n    {job}\n"
+        for name, job in CALLS.items()
+    },
+    ".github/workflows/checks.yml": "jobs:\n  test:\n    uses: ./.github/workflows/unit.yml\n",
+    ".github/workflows/unit.yml": "jobs: {test: {steps: [{run: pytest}]}}\n",
+    ".github/workflows/ci.yml": (
+        "# uses: ./.github/workflows/deploy.yml\n"
+        "jobs:\n  test:\n    steps:\n      - run: |\n"
+        "          echo 'uses: ./.github/workflows/steps.yml'\n"
+    ),
+    ".github/workflows/deploy.yml": "on: workflow_dispatch\n",
     "shop/pkg/__init__.py": "",
     "shop/pkg/settings.py": "LIMIT = 3\n",
     "shop/pkg/prices.py": (
@@ -318,7 +336,12 @@ def recorded_shop(run: Path, tmp_path_factory) -> Path:
 
 @pytest.fixture(scope="module")
 def coverage_only(run: Path, tmp_path_factory) -> Path:
-    root = shutil.copytree(run, tmp_path_factory.mktemp("coverage") / "unread")
+    # Without a reads inventory every workflow looks new. Isolate the coverage-only cases.
+    root = shutil.copytree(
+        run,
+        tmp_path_factory.mktemp("coverage") / "unread",
+        ignore=shutil.ignore_patterns(".github"),
+    )
     assert record(root, run, reads=False)["reads_recorded"] is False
     return root
 
@@ -633,14 +656,37 @@ def test_shared_setup_outside_the_scope_cannot_be_ignored(request, fixture, name
     assert any(name in reason for reason in suite["everything_because"])
 
 
+@pytest.mark.parametrize("job", CALLS)
+def test_changing_nested_workflow_setup_widens_selection_and_reach(checkout, monkeypatch, job):
+    unit = checkout / ".github/workflows/unit.yml"
+    monkeypatch.setenv("GITHUB_WORKFLOW_REF", f"o/shop/.github/workflows/{job}.yml@main")
+    app = Application(checkout)
+    assert app.tests_for_change()["suites"][0]["status"] == "nothing_to_run"
+    unit.write_text("jobs: {test: {steps: [{run: pytest -x}]}}\n")
+    result = app.tests_for_change()
+    suite = result["suites"][0]
+    assert suite["status"] == "all"
+    assert result["ci_workflows"] == sorted(
+        f".github/workflows/{name}.yml" for name in ("checks", job, "unit")
+    )
+    assert "unit.yml" in suite["everything_because"][0]
+    [estimate] = app.assess_plan("Improve labels", ["shop/pkg/labels.py"])["test_reach"]
+    assert estimate["current_checkout"]["status"] == "all"
+
+
+def test_missing_workflow_does_not_exempt_another_changed_workflow(checkout, monkeypatch):
+    monkeypatch.setenv("GITHUB_WORKFLOW_REF", "o/shop/.github/workflows/missing.yml@main")
+    (checkout / ".github/workflows/deploy.yml").write_text("on: push\n")
+    result = Application(checkout).tests_for_change()
+    assert "ci_workflows" not in result
+    assert result["suites"][0]["status"] == "all"
+
+
 def test_only_the_workflows_of_the_job_that_runs_the_suite_are_its_setup(checkout, monkeypatch):
     name = ".github/workflows/deploy.yml"
-    (checkout / name).parent.mkdir(parents=True)
-    (checkout / name).write_text("on: workflow_dispatch\n")
-    # As if the workflow was there when the run was recorded, and one test read it.
+    # Simulate one recorded reader of a workflow mentioned only in a comment.
     saved = checkout / ".anaxigraph-v2/test-records/shop.json"
     known = json.loads(saved.read_text())
-    known["files"][name] = Application(checkout)._live().snapshot.files[name]
     known["reads"]["opened"][name] = [known["tests"].index(T("routes"))]
     saved.write_text(json.dumps(known))
     assert picked(checkout)["status"] == "nothing_to_run"
@@ -653,12 +699,16 @@ def test_only_the_workflows_of_the_job_that_runs_the_suite_are_its_setup(checkou
     assert found["suites"][0]["test_files"] == chosen("routes")
     assert found["ci_workflows"] == [".github/workflows/ci.yml"]
     # A new workflow that nothing read adds nothing. The job's own, and one it uses, are setup.
-    (checkout / ".github/workflows/steps.yml").write_text("on: workflow_call\n")
+    (checkout / ".github/workflows/steps.yml").write_text(
+        "jobs: {test: {steps: [{run: pytest}]}}\n"
+    )
     assert picked(checkout)["test_files"] == chosen("routes")
     job = "jobs:\n  test:\n    uses: './.github/workflows/steps.yml'\n"
     (checkout / ".github/workflows/ci.yml").write_text(job)
-    assert ci_workflows(checkout) == {".github/workflows/ci.yml", ".github/workflows/steps.yml"}
-    suite = picked(checkout)
+    found = Application(checkout).tests_for_change()
+    assert found["ci_workflows"] == [".github/workflows/ci.yml", ".github/workflows/steps.yml"]
+    assert ci_workflows(checkout) == set(found["ci_workflows"])
+    suite = found["suites"][0]
     assert suite["status"] == "all"
     assert [reason.partition(":")[0] for reason in suite["everything_because"]] == [
         ".github/workflows/ci.yml",
@@ -1265,7 +1315,7 @@ def test_planning_distinguishes_a_single_edit_from_accumulated_changes(checkout,
     row = compare("all")
     assert row["files"][0]["inside_function"] < row["current_checkout"]["time_share"] == 1
     assert "extra.yml" in row["current_checkout"]["everything_because"][0]
-    monkeypatch.setenv("GITHUB_WORKFLOW_REF", "org/repo/.github/workflows/test.yml@main")
+    monkeypatch.setenv("GITHUB_WORKFLOW_REF", "org/repo/.github/workflows/ci.yml@main")
     compare("selected")
 
 

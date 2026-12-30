@@ -11,6 +11,7 @@ from anaxigraph.indexing.ci_evidence import (
     MAX_FILES,
     MAX_JOBS,
     capture_ci_evidence,
+    local_workflows,
 )
 from anaxigraph.indexing.redaction import redact
 
@@ -21,6 +22,74 @@ def write(root, files):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(value)
     return index(root).snapshot.files
+
+
+def test_setup_follows_every_job_beyond_the_ci_review_preview(tmp_path):
+    entry = ".github/workflows/check.yml"
+    other = ".github/workflows/unit tests.yaml"
+    jobs = "".join(f"  j{i}: {{steps: [{{run: test}}]}}\n" for i in range(MAX_JOBS))
+    files = write(
+        tmp_path,
+        {
+            entry: (
+                "# coding: base64\n"
+                f"jobs:\n{jobs}"
+                "  external: {uses: team/repo/.github/workflows/test.yml@v2}\n"
+                f"  local: &checks {{uses: './{other}'}}\n"
+                "  same: *checks\n"
+            ),
+            other: "jobs: {suite: {steps: [{run: echo ok}]}}\n",
+        },
+    )
+    assert local_workflows(tmp_path, files, entry) == {entry, other}
+    (tmp_path / other).write_text("jobs: {changed: {steps: [{run: echo changed}]}}\n")
+    assert local_workflows(tmp_path, files, entry) is None
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "jobs: [",
+        "jobs: null",
+        "jobs: {test: {uses: [a]}}",
+        "jobs: {test: {uses: omitted, uses: other}}",
+        "jobs: {test: {uses: ./.github/workflows/missing.yml}}",
+        "jobs: {test: {uses: ./.github/workflows/ci.yml}}",
+        "jobs: {test: {uses: ./../other.yml}}",
+        "jobs: {test: {uses: '${{ inputs.target }}'}}",
+        "jobs: {test: {<<: {uses: ./.github/workflows/other.yml}}}",
+        "jobs: {test: &loop {steps: [*loop]}}",
+        "jobs: {test: {steps: []}}\n#" + "x" * MAX_BYTES,
+    ],
+    ids=[
+        "malformed",
+        "no jobs",
+        "not scalar",
+        "duplicate",
+        "missing",
+        "cycle",
+        "outside",
+        "dynamic",
+        "merge",
+        "alias loop",
+        "oversized",
+    ],
+)
+def test_uncertain_setup_cannot_return_a_partial_workflow_list(tmp_path, source):
+    entry = ".github/workflows/ci.yml"
+    files = write(tmp_path, {entry: source})
+    assert local_workflows(tmp_path, files, entry) is None
+
+
+def test_setup_chain_over_budget_keeps_all_workflows_in_scope(tmp_path):
+    paths = [f".github/workflows/{n}.yml" for n in range(MAX_FILES + 1)]
+    sources = {
+        path: f"jobs:\n  check:\n    uses: ./{paths[i + 1]}\n" for i, path in enumerate(paths[:-1])
+    }
+    sources[paths[-1]] = "jobs: {test: {steps: [{run: pytest}]}}"
+    files = write(tmp_path, sources)
+    assert local_workflows(tmp_path, files, paths[1]) == set(paths[1:])
+    assert local_workflows(tmp_path, files, paths[0]) is None
 
 
 def test_github_jobs_triggers_commands_and_package_scripts_are_real_declarations(tmp_path):

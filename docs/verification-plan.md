@@ -2306,6 +2306,32 @@ Keep full main and nightly runs. On a miss, revert to full verification, retain 
 case, fix the cause and requalify the rule. A green comparison never cancels another required
 job, deployment check or consumer obligation.
 
+### Can a workflow call hide a failing test?
+
+Yes. A quoted `'uses'` key in `ci.yml` hid a call to `shared.yml`, which called
+`unit.yml`. The old text search also treated a comment about `deploy.yml` as
+a real call. This reversed the recommendation in both directions.
+
+In a [local replay](evidence/reusable-workflows.json) on Python 3.11 and 3.12,
+two pytest files checked a greeting and a separate calculation. The driver
+supplied `GREETING` from the unit job. Each version started with a passing,
+verified recording. We kept that record unchanged and compared both selectors
+with fresh full runs tied to the edited files.
+
+| Only change from the recording | Prediction at `825710b` | Reading YAML jobs | Full run |
+| --- | --- | --- | --- |
+| Set `GREETING` to `oops` in `unit.yml` | Neither file | Both files | Greeting failed |
+| Change the command in `deploy.yml` mentioned in a comment | Both files | Neither file | Both passed |
+
+Restoring `hello` fixed the failure in one edit. The plan and the test command
+agreed in both cases. This simulated the job environment locally. It provides
+no pull request sample or estimate of time saved on a hosted runner.
+
+Keep the [recorded suite cases](../tests/test_test_selection.py) for plain,
+quoted, spaced and folded calls. Read every job even past the CI review display
+limit. [Incomplete chains](../tests/test_ci_evidence.py) leave every workflow
+in scope. Keep required CI checks and full runs.
+
 ### File presence trial
 
 On 29 December the [navigation regression test](../tests/test_documentation_consumers.py)

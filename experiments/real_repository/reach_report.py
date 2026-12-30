@@ -523,7 +523,7 @@ def report(
     repo: Path, record: dict, history: str, limit: int, then: list[str], workflow: str = ""
 ) -> dict[str, Any]:
     replay = Replay(repo, record)
-    replay.ci = ci_workflows(repo, f"/{workflow}@")
+    replay.ci = ci_workflows(repo, f"/{workflow}@", files=replay.graph.snapshot.files)
     if record.get("revision") != replay.graph.snapshot.revision:
         raise SystemExit("The clone is not at the commit the suite was recorded at")
     unchanged = replay.pick([])

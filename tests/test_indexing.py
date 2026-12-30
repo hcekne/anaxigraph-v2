@@ -343,6 +343,18 @@ def test_source_capture_preserves_full_source_and_python_encoding(tmp_path, raw,
     assert capture_sources(tmp_path, ["app.py"], fingerprints) == {"app.py": decoded}
 
 
+def test_only_python_sources_honor_python_encoding_comments(tmp_path):
+    source = "# coding: latin-1\nname: café\n"
+    (tmp_path / "workflow.yml").write_text(source)
+    (tmp_path / "input.py").write_text("# coding: base64\nx = 1\n")
+    graph = index(tmp_path)
+    files = graph.snapshot.files
+    assert capture_sources(tmp_path, ["workflow.yml"], files) == {"workflow.yml": source}
+    assert any("input.py: input could not be read" in d for d in graph.diagnostics)
+    with pytest.raises(ValueError, match="Source encoding"):
+        capture_sources(tmp_path, ["input.py"], files)
+
+
 def test_source_capture_rejects_drift_unmapped_paths_and_oversized_packets(tmp_path):
     original = b"value = 1\n"
     fingerprints = {"app.py": hashlib.sha256(original).hexdigest()}

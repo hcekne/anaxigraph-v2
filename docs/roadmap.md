@@ -194,8 +194,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial),
-   [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests)
-   and [pytest reporting cases](verification-plan.md#can-reporting-a-failure-hide-another-test)
+   [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests),
+   [pytest reporting cases](verification-plan.md#can-reporting-a-failure-hide-another-test)
+   and [shared workflow changes](verification-plan.md#can-a-workflow-call-hide-a-failing-test)
    passing before trying any narrower selection.
 3. **Help teams design for the next change.** Find costly areas that change often, propose a
    smaller public interface and prove it with a replacement and a later requirement. Compare

@@ -221,12 +221,61 @@ def _job(identity: str, node: Node, directory: str) -> dict:
     }
 
 
-def _parse(path: str, source: str) -> dict:
+def _declaration(source: str) -> tuple[dict[str, Node], bool]:
     node = yaml.compose(source, Loader=yaml.BaseLoader)
     if not isinstance(node, MappingNode):
         raise ValueError("CI configuration must be a YAML mapping")
-    truncated = _guard(node)
-    data = _mapping(node)
+    return _mapping(node), _guard(node)
+
+
+def _calls(source: str) -> set[str]:
+    """Read every job before the display limits and redaction used for CI reviews."""
+    data, _ = _declaration(source)
+    jobs = _mapping(data.get("jobs"))
+    if not jobs or "<<" in data or "<<" in jobs:
+        raise ValueError("Cannot determine workflow jobs")
+    paths = set()
+    for node in jobs.values():
+        job = _mapping(node)
+        if not job or "<<" in job or any(k != "uses" and k.lower() == "uses" for k in job):
+            raise ValueError("Cannot determine workflow references")
+        if "uses" in job:
+            value = job["uses"]
+            ref = value.value if isinstance(value, ScalarNode) else ""
+            if ref.startswith("./") and "${{" not in ref:
+                paths.add(ref[2:])
+            elif not re.fullmatch(
+                r"[\w.-]+/[\w.-]+/\.github/workflows/[^/@]+\.ya?ml@[\w./-]+", ref
+            ):
+                raise ValueError("Unknown reusable workflow reference")
+    return paths
+
+
+def local_workflows(root: Path, files: dict[str, str], entry: str) -> set[str] | None:
+    """A partial list could hide changed test setup. Return no restriction in that case."""
+    found: set[str] = set()
+
+    def visit(path: str, parents: set[str]) -> None:
+        if path in parents or not _workflow(path) or str(PurePosixPath(path)) != path:
+            raise ValueError("Invalid local workflow path or cycle")
+        if path in found:
+            return
+        if len(found) >= MAX_FILES:
+            raise ValueError("Workflow file budget exceeded")
+        found.add(path)
+        source = capture_sources(root, [path], files, maximum=MAX_BYTES)[path]
+        for target in _calls(source):
+            visit(target, parents | {path})
+
+    try:
+        visit(entry, set())
+        return found
+    except (OSError, yaml.YAMLError, ValueError, RecursionError):
+        return None
+
+
+def _parse(path: str, source: str) -> dict:
+    data, truncated = _declaration(source)
     if _workflow(path):
         jobs = _mapping(data.get("jobs"))
         directory = _scalar(_working_directory(data), ".")
