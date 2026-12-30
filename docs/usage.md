@@ -156,9 +156,13 @@ migrate an already running legacy service.
    For a planned Python file, look for **Related test examples** in the dashboard
    or `test_examples` in the response. For example, `billing.py` may point to
    `tests/test_billing.py` when that file refers to the module and defines
-   a test. Inspect the example before adding a regression case. Each entry
-   gives the test file, an example line and `argv` to try from the checkout
-   root in the project's test environment. Up to three appear in plan order.
+   a test. Exact filename matches come first. If space remains, a private
+   module such as `_billing.py` may point to `test_billing.py`. For
+   `orders/totals.py`, look for `test_orders_totals.py` or `test_totals_orders.py`.
+   Each group follows plan order and each example needs a direct reference.
+   Inspect the example before adding a regression case. Up to three appear.
+   Each entry gives the test file, an example line and `argv` to try from
+   the checkout root in the project's test environment.
    A null result means the reader found no matching example under these
    conventions. Pytest discovery can differ. Keep all required checks.
 

@@ -271,6 +271,18 @@ def add_delivery_example(application):
     (application.root / "test_delivery.py").write_text(
         "import delivery\ndef test_deliver(): assert delivery.deliver([1]) == [1]\n"
     )
+    (application.root / "orders").mkdir()
+    (application.root / "orders/totals.py").write_text("def total(items): return sum(items)\n")
+    (application.root / "test_orders_totals.py").write_text(
+        "import orders.totals\ndef test_total(): assert orders.totals.total([1]) == 1\n"
+    )
+
+
+def check_examples(plan):
+    assert [row["path"] for row in plan["test_examples"]["matches"]] == [
+        "test_delivery.py",
+        "test_orders_totals.py",
+    ]
 
 
 def test_http_and_dashboard_walk_both_batches_and_inspect_the_complete_plan(application, tmp_path):
@@ -279,13 +291,14 @@ def test_http_and_dashboard_walk_both_batches_and_inspect_the_complete_plan(appl
     client = TestClient(
         create_app(application), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)
     )
-    request = {"task": "review delivery", "files": ["delivery.py"]}
+    request = {"task": "review delivery", "files": ["orders/totals.py", "delivery.py"]}
     initial = client.post("/api/assess", json=request).json()
-    assert initial["test_examples"]["matches"][0]["path"] == "test_delivery.py"
+    check_examples(initial)
     batch = dispositions(initial)
     second = client.post("/api/assess", json=request | {"decisions": batch}).json()
     last = dispositions(second)
     final = client.post("/api/assess", json=request | {"decisions": last}).json()
+    check_examples(final)
     assert final["architecture"]["resolved"] == 13
     details = client.get("/api/entity", params={"entity_id": "plan", "full": True}).json()
     assert len(details["entity"]["data"]["choices"]) == 13
@@ -299,7 +312,11 @@ def test_http_and_dashboard_walk_both_batches_and_inspect_the_complete_plan(appl
     assert {d["proposal_id"] for d in submitted["decisions"]} == {
         d["proposal_id"] for d in (*batch, *last)
     }
-    assert submitted["inspected"] == ["module:test_delivery.py", "plan"]
+    assert submitted["inspected"] == [
+        "module:test_delivery.py",
+        "module:test_orders_totals.py",
+        "plan",
+    ]
 
 
 def test_mcp_uses_the_same_resumable_plan_and_inspection_contract(application):
@@ -313,12 +330,13 @@ def test_mcp_uses_the_same_resumable_plan_and_inspection_contract(application):
             result = await server.call_tool(name, arguments)
             return json.loads(result[0].text)
 
-        request = {"task": "review delivery", "files": ["delivery.py"]}
+        request = {"task": "review delivery", "files": ["orders/totals.py", "delivery.py"]}
         initial = await call("assess_plan", request)
-        assert initial["test_examples"]["matches"][0]["path"] == "test_delivery.py"
+        check_examples(initial)
         second = await call("assess_plan", request | {"decisions": dispositions(initial)})
         assert second["architecture"]["remaining"] == 1
         final = await call("assess_plan", request | {"decisions": dispositions(second)})
+        check_examples(final)
         assert final["architecture"]["resolved"] == 13
         expanded = await call("inspect", {"entity_id": "plan", "full": True})
         assert len(expanded["entity"]["data"]["choices"]) == 13

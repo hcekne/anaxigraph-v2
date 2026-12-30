@@ -177,7 +177,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    raised first matches from 17 to 26 on 32 V2 tasks and from 30 to 32 on the
    same 71 public changes. [Plan assessment](verification-plan.md#can-the-plan-point-to-a-regression-test)
    now shows directly linked tests with matching filenames. It offered examples
-   on 23 of 60 V2 plans. [A direct call inside the suggested file](verification-plan.md#where-in-the-suggested-file-should-i-look)
+   on 23 of 60 V2 plans. [Recognizing package and private module names](verification-plan.md#can-a-test-name-include-the-package)
+   added a match on 23 of 263 changes that edited an existing test.
+   The extra HTTPX file caught three of 18 reversions, all after a test edit.
+   [A direct call inside the suggested file](verification-plan.md#where-in-the-suggested-file-should-i-look)
    pointed to a check that caught a size error and missed an encoding bug.
    Keep the whole file. [Reusing a map for the planned check](verification-plan.md#does-an-existing-map-get-me-a-test-result-sooner)
    brought the median wait for a result from 18.96 to 7.27 seconds on one

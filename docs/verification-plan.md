@@ -1760,6 +1760,50 @@ on a new assessment. The long baseline ID now wraps on mobile. The
 mandatory decisions and their resumption intact. The feature added 65
 production lines, bringing the total to 15,449.
 
+### Can a test name include the package?
+
+The CI reader change in `02c5715` touched both `indexing/ci_evidence.py`
+and `analysis/delivery.py`. The plan suggested `test_ci_evidence.py`.
+It missed `test_delivery_analysis.py` even though that file refers directly
+to the second module. Restoring the earlier warning code in a disposable
+copy left the first file passing. The second caught the missing module
+name. A wider check in `test_delivery_application.py` also failed.
+All three passed before the change and after repair.
+
+We [replayed the plan examples](evidence/package-test-examples.json),
+keeping every earlier suggestion in place. The new rule fills remaining
+slots using a single leading underscore on a source module or the containing
+folder as part of the test name. We still require a direct reference and
+a recognizable test. A looser rule accepting any additional word suggested
+eight more files on the original Click sample with no matching edit.
+
+| Group | Changes | Existing test edited | First match before → after | Match within three before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Original V2, Click, Flask and HTTPX sample | 240 | 117 | 33 → 38 | 37 → 45 |
+| Older changes in the same four projects | 240 | 135 | 29 → 40 | 35 → 50 |
+| Later V2 plans including the CI reader | 13 | 11 | 6 → 6 | 6 → 6 |
+
+The gains came from V2 and HTTPX. On Click and Flask we gained no
+matches. Of 112 extra file suggestions, 32 named an edited file. A
+developer might inspect or run a test without changing it. In the older
+sample, eventual package edits stood in for planned paths.
+
+**Could a suggestion catch a fault?** On all 18 HTTPX changes where the
+rule added `tests/test_utils.py`, we ran that file on the parent, on the
+new checkout with the parent package restored, and on the complete change.
+We used local connections only. All parents and complete changes passed.
+The restored package failed on two changes to proxy handling and one to
+logging. All three detections came from the six changes that edited the
+test file. None of the twelve unchanged files caught a reversion.
+Keep the examples as leads for writing or inspecting tests. A useful
+place to add a test may pass on the broken code today.
+
+The [interface tests](../tests/test_plan_batches.py) check both commands
+and preserve all 13 review decisions. In a small order project the CLI
+suggested two commands. Changing addition to subtraction broke the totals
+check while the discount check passed. Both passed after repair.
+The change added 21 production lines, bringing V2 to 15,584.
+
 ### Where in the suggested file should I look?
 
 AnaxiGraph offered no filename match for a change to `discovery.py`.

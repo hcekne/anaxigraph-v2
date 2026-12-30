@@ -58,6 +58,67 @@ def test_plan_examples_respect_file_order_and_do_not_execute_project_code(tmp_pa
     assert not app.validate_change()["completion_allowed"]
 
 
+def test_exact_examples_stay_first_when_other_modules_have_package_or_private_names(tmp_path):
+    files = {
+        "analysis/__init__.py": "",
+        "analysis/delivery.py": "raise RuntimeError('do not import')",
+        "_payments.py": "raise RuntimeError('do not import')",
+        "billing.py": "raise RuntimeError('do not import')",
+        "test_payments.py": "import _payments",
+        "test_delivery_analysis.py": "import analysis.delivery",
+        "test_analysis_delivery.py": "import analysis.delivery",
+        "test_billing.py": "import billing",
+    }
+    for name, body in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(body + ("\ndef test_case(): pass\n" if name.startswith("test_") else "\n"))
+    app = Application(tmp_path)
+    files_to_change = ["_payments.py", "analysis/delivery.py", "billing.py"]
+    plan = app.assess_plan("change the billing contract", files_to_change)
+    hints = plan["test_examples"]
+    assert hints["total"] == 4
+    assert [(item["source"], item["path"]) for item in hints["matches"]] == [
+        ("billing.py", "test_billing.py"),
+        ("_payments.py", "test_payments.py"),
+        ("analysis/delivery.py", "test_analysis_delivery.py"),
+    ]
+    assert not app.validate_change()["completion_allowed"]
+
+
+def test_a_test_with_multiple_links_keeps_the_exact_owner(tmp_path):
+    (tmp_path / "inventory").mkdir()
+    (tmp_path / "inventory/price.py").write_text("COST = 1\n")
+    (tmp_path / "inventory_price.py").write_text("VALUE = 2\n")
+    (tmp_path / "test_inventory_price.py").write_text(
+        "import inventory.price\nimport inventory_price\ndef test_total(): pass\n"
+    )
+    app = Application(tmp_path)
+    plan = app.assess_plan("compare prices", ["inventory/price.py", "inventory_price.py"])
+    assert plan["test_examples"]["total"] == 1
+    assert plan["test_examples"]["matches"][0]["source"] == "inventory_price.py"
+
+
+@pytest.mark.parametrize(
+    "source,test,body",
+    [
+        ("_bill.py", "test_bill.py", "def test_other(): pass"),
+        ("__bill.py", "test_bill.py", "import __bill\ndef test_double(): pass"),
+        ("_bill.py", "test_bill.py", "import _bill\n@pytest.fixture\ndef test_example(): pass"),
+        ("api/bill.py", "test_new_bill.py", "import api.bill\ndef test_other(): pass"),
+        ("api/bill.py", "bad path/test_api_bill.py", "import api.bill\ndef test_other(): pass"),
+    ],
+)
+def test_additional_examples_keep_link_name_and_collection_requirements(
+    tmp_path, source, test, body
+):
+    for name, text in [(source, "VALUE = 3"), (test, body)]:
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text + "\n")
+    assert Application(tmp_path).assess_plan("check billing", [source])["test_examples"] is None
+
+
 def graph_and_matches():
     billing = Node(
         "module:billing.py",

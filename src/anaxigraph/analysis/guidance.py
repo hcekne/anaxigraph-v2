@@ -28,16 +28,37 @@ def _pytest_example(node: Node) -> bool:
     )
 
 
+def _other_test_names(path: str) -> set[str]:
+    folder, _, module = path.removesuffix(".py").rpartition("/")
+    if module.startswith("_"):
+        if module.startswith("__") or module == "_":
+            return set()
+        return {f"test_{module[1:]}.py"}
+    if not folder:
+        return set()
+    package = folder.rsplit("/", 1)[-1]
+    return {f"test_{package}_{module}.py", f"test_{module}_{package}.py"}
+
+
 def _test_pairs(graph: Graph, paths: list[str]) -> dict[str, str]:
     modules, links = relations(graph)
     pairs: dict[str, str] = {}
+    others: dict[str, str] = {}
     for path in paths:
         if path not in modules or modules[path].data.get("is_test") or not path.endswith(".py"):
             continue
         name = "test_" + path.rsplit("/", 1)[-1]
+        alternatives = _other_test_names(path)
         for test in sorted(links[path]["consumers"]):
-            if test.rsplit("/", 1)[-1] == name and re.fullmatch(r"\w[\w./-]{0,230}\.py", test):
+            if not re.fullmatch(r"\w[\w./-]{0,230}\.py", test):
+                continue
+            filename = test.rsplit("/", 1)[-1]
+            if filename == name:
                 pairs.setdefault(test, path)
+            elif filename in alternatives:
+                others.setdefault(test, path)
+    for test, path in others.items():
+        pairs.setdefault(test, path)
     return pairs
 
 

@@ -1,0 +1,475 @@
+{
+  "baseline": "02c5715ae5d69409fd7b10dcc210b263cb740773",
+  "method": [
+    "Keep the existing examples in order. Append directly linked files with visible pytest examples. Allow test_<name>.py for _<name>.py and test_<folder>_<module>.py or the reverse for ordinary names. Show three at most, with earlier plan entries first within a group.",
+    "Replay the 240 changes from planned-tests.json plus 13 later V2 plans. These include the CI reader task that prompted the experiment. For V2, use a clean saved graph from before each change and the files in its plan. For the other projects use the parent graph and modified Python package files.",
+    "For the older group, walk first parents backwards from the parent of the oldest previous change in each project. Keep the next 60 commits modifying one to 25 existing Python package files. Use git diff --no-renames --diff-filter=M. Packages are src/anaxigraph, src/click, src/flask and httpx. Use these eventual paths in place of a plan.",
+    "Compare top-three results from both implementations on the same inputs. Require all existing suggestions to keep their positions. A hit means the test file was edited, a location proxy. Series digest is SHA-256 of the ordered full head hashes joined by newlines without a trailing newline."
+  ],
+  "columns": [
+    "offered",
+    "offered_and_edited",
+    "first_matches",
+    "any_matches",
+    "files_offered",
+    "files_also_edited"
+  ],
+  "series": {
+    "validation": {
+      "series_sha256": "351725e62eda2ae41a7bc0c368b914b07b5e97f6889df2a9606e63dcf579b7f4",
+      "first": "c32729e3cf06add7065cbf7d47daea718e068fff",
+      "last": "4e77b1f1d36fc30745500caf8df0b4a4a20a70c5",
+      "changes": 60,
+      "edited": 46,
+      "before": [
+        23,
+        18,
+        17,
+        18,
+        30,
+        22
+      ],
+      "after": [
+        24,
+        19,
+        18,
+        19,
+        34,
+        25
+      ],
+      "changed_suggestions": 3
+    },
+    "click": {
+      "series_sha256": "23b036daa9a526691cb90435cbf62dd351dd9a557fd51ecf140a9875286f124f",
+      "first": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "last": "73d7de5f7423eab0673935a5120c65a27fd2804c",
+      "changes": 60,
+      "edited": 19,
+      "before": [
+        29,
+        8,
+        7,
+        8,
+        37,
+        9
+      ],
+      "after": [
+        30,
+        8,
+        7,
+        8,
+        41,
+        9
+      ],
+      "changed_suggestions": 4
+    },
+    "flask": {
+      "series_sha256": "6b9a87fda7b9e448637b3fa8a72dbf42e13015a63f8d44b268236f30cbf87bc8",
+      "first": "22c48a738b5fb5b5cf09fb77270139f116069748",
+      "last": "2ad4d8d717dfe1e15b8205a825a5d3a8cb106acc",
+      "changes": 60,
+      "edited": 21,
+      "before": [
+        34,
+        12,
+        7,
+        8,
+        47,
+        9
+      ],
+      "after": [
+        34,
+        12,
+        7,
+        8,
+        48,
+        9
+      ],
+      "changed_suggestions": 1
+    },
+    "httpx": {
+      "series_sha256": "ab051276d89f16813794bbdcb0c81cb7b9ef22cccedfe80db4cfd03f8f71e990",
+      "first": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "last": "b07d4e8ce40f730b5074abe36347b933f1b77814",
+      "changes": 60,
+      "edited": 31,
+      "before": [
+        6,
+        3,
+        2,
+        3,
+        8,
+        3
+      ],
+      "after": [
+        35,
+        18,
+        6,
+        10,
+        53,
+        11
+      ],
+      "changed_suggestions": 32
+    },
+    "older-validation": {
+      "series_sha256": "afb5108ee5d89da67b085dc3966111ba95daec0d110b3651bce87caa1b7b29dd",
+      "first": "931cf7ae1e948da96eb0ac6d6ebdfd616f59246a",
+      "last": "65ac77e05c49f8fa3b5f65620be3d9af1d28760d",
+      "changes": 60,
+      "edited": 47,
+      "before": [
+        6,
+        5,
+        4,
+        4,
+        6,
+        4
+      ],
+      "after": [
+        13,
+        12,
+        7,
+        8,
+        18,
+        9
+      ],
+      "changed_suggestions": 10
+    },
+    "older-click": {
+      "series_sha256": "071c7835de08caf36db1abd19692ab22352a3ba849d3424512a83c0d4f737dfc",
+      "first": "9c6f4c8e1bb8670ce827c98559f57f6ee5935cd0",
+      "last": "cef43dec86d22413d13573f6c58a45565dbe2861",
+      "changes": 60,
+      "edited": 26,
+      "before": [
+        29,
+        16,
+        7,
+        10,
+        40,
+        10
+      ],
+      "after": [
+        29,
+        16,
+        7,
+        10,
+        42,
+        10
+      ],
+      "changed_suggestions": 2
+    },
+    "older-flask": {
+      "series_sha256": "b1eb704a54cf05bcb89322c4ac0184a64e5439a690bdfe632b7e33feb86f9d29",
+      "first": "4c288bc97ea371817199908d0d9b12de9dae327e",
+      "last": "2f5a2ab82ee17f5e14b8ecf0a4b3b07ceafeee98",
+      "changes": 60,
+      "edited": 29,
+      "before": [
+        45,
+        25,
+        16,
+        19,
+        59,
+        20
+      ],
+      "after": [
+        45,
+        25,
+        16,
+        19,
+        59,
+        20
+      ],
+      "changed_suggestions": 0
+    },
+    "older-httpx": {
+      "series_sha256": "e41addbaf64d3a257da03304faf53fa3c06b600e8b096bd9d649ea3d88189897",
+      "first": "1b7f39eb44304f76b5f402914a2d2fbf57dc24c6",
+      "last": "1ba3e2ad4c08772d1a826a192410fa0f1e61f171",
+      "changes": 60,
+      "edited": 33,
+      "before": [
+        5,
+        3,
+        2,
+        2,
+        5,
+        2
+      ],
+      "after": [
+        32,
+        18,
+        10,
+        13,
+        48,
+        17
+      ],
+      "changed_suggestions": 28
+    },
+    "recent": {
+      "series_sha256": "609084528dcc3e7cf18b396fe1af5ecfcb9c2d40fdc51b257eacdc30bcee7eae",
+      "first": "3da0bb6c7ba67707221c8e253bc01b248222e3b5",
+      "last": "02c5715ae5d69409fd7b10dcc210b263cb740773",
+      "changes": 13,
+      "edited": 11,
+      "before": [
+        6,
+        6,
+        6,
+        6,
+        7,
+        7
+      ],
+      "after": [
+        6,
+        6,
+        6,
+        6,
+        8,
+        8
+      ],
+      "changed_suggestions": 1,
+      "heads": [
+        "3da0bb6c7ba67707221c8e253bc01b248222e3b5",
+        "86c86e29041be1eeb56a81d0fb22bbf31cd23356",
+        "2414e1606a3d31e017e421c6803ecc44c32ea50c",
+        "12681c3151d35e72d70bc2e596495928e07371e5",
+        "21285662ff7a54670bd9793d6a95b5f8a883292e",
+        "75913bcba8b8fcedc3f8910886a689aa7c2f79f0",
+        "00da8736905f35ce13520c1ee3579412a75b79af",
+        "081fc0048792e1c4cffc7bf178aee9298e2a5d6e",
+        "f9c5885967cbc5f9dc8958e588d225c4bab2c5d0",
+        "fad1ebad365852aeae8ee749b7ace9c2830e6e74",
+        "83e858926976ef9585e9bd4acfd6f84267472184",
+        "3789f28abebb606909a14d2f31e84e1245389d8d",
+        "02c5715ae5d69409fd7b10dcc210b263cb740773"
+      ]
+    }
+  },
+  "warning_trial": {
+    "method": "Keep the new tests on 02c5715. Restore only _first_gap from 3789f28, then restore the fix. Use separate pytest processes on Python 3.11.17 with fresh cache paths. The plan suggested test_ci_evidence.py first. The extended plan also names test_delivery_analysis.py. The application test remains a wider obligation.",
+    "cases": [
+      {
+        "phase": "good",
+        "path": "tests/test_ci_evidence.py",
+        "wall_s": 6.08,
+        "exit": 0,
+        "failures": []
+      },
+      {
+        "phase": "good",
+        "path": "tests/test_delivery_analysis.py",
+        "wall_s": 4.08,
+        "exit": 0,
+        "failures": []
+      },
+      {
+        "phase": "good",
+        "path": "tests/test_delivery_application.py",
+        "wall_s": 36.33,
+        "exit": 0,
+        "failures": []
+      },
+      {
+        "phase": "edited",
+        "path": "tests/test_ci_evidence.py",
+        "wall_s": 6.05,
+        "exit": 0,
+        "failures": []
+      },
+      {
+        "phase": "edited",
+        "path": "tests/test_delivery_analysis.py",
+        "wall_s": 6.41,
+        "exit": 1,
+        "failures": [
+          "tests/test_delivery_analysis.py::test_partial_review_points_to_an_input_for_manual_verification[gap6-Python module invoice.check]"
+        ]
+      },
+      {
+        "phase": "edited",
+        "path": "tests/test_delivery_application.py",
+        "wall_s": 29.5,
+        "exit": 1,
+        "failures": [
+          "tests/test_delivery_application.py::test_review_keeps_the_module_gaps_and_invalidates_on_helper_edit"
+        ]
+      },
+      {
+        "phase": "restored",
+        "path": "tests/test_ci_evidence.py",
+        "wall_s": 6.7,
+        "exit": 0,
+        "failures": []
+      },
+      {
+        "phase": "restored",
+        "path": "tests/test_delivery_analysis.py",
+        "wall_s": 6.06,
+        "exit": 0,
+        "failures": []
+      },
+      {
+        "phase": "restored",
+        "path": "tests/test_delivery_application.py",
+        "wall_s": 14.59,
+        "exit": 0,
+        "failures": []
+      }
+    ]
+  },
+  "httpx": {
+    "method": [
+      "Take all changes in both groups where the new rule adds tests/test_utils.py. Run that file with pytest -m 'not network' in a fresh local clone and loopback-only network per experimental series. Test the parent, then the changed checkout with its httpx package restored from the parent, then the complete change. Check the package tree and import path. Isolate Python caches per run.",
+      "Require a passing parent and fixed version, equal pytest case identities for the reversion and fixed run, and no errors or skips. Count a catch only for a failing assertion on the reversion. The test file can change between parent and fix.",
+      "Python 3.11.17. First 13 changes with pytest 8.3.3, Trio 0.26.2, uvicorn 0.31.0, trustme 1.1.0. Last five with pytest 7.2.0, httpcore 0.16.3, rfc3986 1.5.0, Trio 0.21.0, uvicorn 0.20.0, trustme 0.9.0, plus pytest-asyncio 0.20.3 and pytest-trio 0.7.0 for the last four. Discarded setup attempts included a busy local port, early anyio import and missing or incompatible test dependencies. Each comparison uses the same environment for all three runs."
+    ],
+    "columns": [
+      "head",
+      "test_file_edited",
+      "parent_cases",
+      "cases_with_new_tests",
+      "failing_cases_on_reversion"
+    ],
+    "trials": [
+      [
+        "7b19cd5f4b749064c6452892a5e58a3758da1d1b",
+        true,
+        45,
+        40,
+        []
+      ],
+      [
+        "41597adffa9d34171a63f7511fc0f702558dd08c",
+        true,
+        54,
+        45,
+        []
+      ],
+      [
+        "6212e8fa3bf90154b891c7721f6d29737caac861",
+        false,
+        54,
+        54,
+        []
+      ],
+      [
+        "83a85189c79708b732d04e7b906e388fb0fbde94",
+        false,
+        54,
+        54,
+        []
+      ],
+      [
+        "49d74a2e7f773f88a84dd4af900d7a8543636ae2",
+        false,
+        56,
+        56,
+        []
+      ],
+      [
+        "b4b27ff6777c8906c2b31dd879bd4cc1d9e4f6ce",
+        false,
+        55,
+        55,
+        []
+      ],
+      [
+        "3b9060ee1121b48669e0b30045c9344065f4f2ae",
+        true,
+        54,
+        55,
+        [
+          "test_get_environment_proxies[environment11-proxies11]"
+        ]
+      ],
+      [
+        "2318fd822cdb16435ccb5cabcba16c0b7969c1e4",
+        false,
+        54,
+        54,
+        []
+      ],
+      [
+        "1d73150c1f663757d63585aecfcb329d0ec00825",
+        true,
+        54,
+        54,
+        []
+      ],
+      [
+        "301b8fb03a81447c5b5ab1ca991202e10826fbda",
+        false,
+        54,
+        54,
+        []
+      ],
+      [
+        "32e25497a36e6222cc64a758c98275b450dac28d",
+        false,
+        54,
+        54,
+        []
+      ],
+      [
+        "15d09a3bbc20372cd87e48f17f7c9381c8220a0f",
+        true,
+        48,
+        54,
+        [
+          "test_get_environment_proxies[environment5-proxies5]",
+          "test_get_environment_proxies[environment6-proxies6]",
+          "test_get_environment_proxies[environment7-proxies7]",
+          "test_get_environment_proxies[environment8-proxies8]"
+        ]
+      ],
+      [
+        "f1157dbc4102ac8e227a0a0bb12a877f592eff58",
+        true,
+        51,
+        48,
+        [
+          "test_logging_request",
+          "test_logging_redirect_chain",
+          "test_logging_ssl"
+        ]
+      ],
+      [
+        "bddd774ce065f3442c1f46af1db5b85b1bfb7613",
+        false,
+        54,
+        54,
+        []
+      ],
+      [
+        "4cbf13ece2e584b45b935df0a0c670e1863c4569",
+        false,
+        51,
+        51,
+        []
+      ],
+      [
+        "b82fbe2c139162e10d1a3ee1b4579cc8d72b3535",
+        false,
+        51,
+        51,
+        []
+      ],
+      [
+        "57aa5b08a48c82a6e1a1500e131d94a31128b6f9",
+        false,
+        51,
+        51,
+        []
+      ],
+      [
+        "2d37321842c566b1fd81f9627ab4072064286d16",
+        false,
+        51,
+        51,
+        []
+      ]
+    ]
+  }
+}
