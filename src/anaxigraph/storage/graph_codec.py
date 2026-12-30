@@ -45,12 +45,15 @@ def encode_part(nodes: Sequence[Node], edges: Sequence[Edge], state: str) -> byt
 
 
 def decode_part(encoded: bytes, *, maximum: int) -> tuple[tuple[Node, ...], tuple[Edge, ...], str]:
-    document = _decode(encoded, maximum)
-    return (
-        tuple(Node(*row) for row in document["n"]),
-        tuple(Edge(*row) for row in document["e"]),
-        document["s"],
-    )
+    try:
+        document = _decode(encoded, maximum)
+        return (
+            tuple(Node(*row) for row in document["n"]),
+            tuple(Edge(*row) for row in document["e"]),
+            document["s"],
+        )
+    except (zlib.error, KeyError, TypeError) as exc:
+        raise ValueError("Invalid saved graph part") from exc
 
 
 def _decode(encoded: bytes, maximum: int) -> Any:

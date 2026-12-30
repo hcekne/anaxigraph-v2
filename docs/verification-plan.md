@@ -540,6 +540,60 @@ run, rebuilding 371 modules after switching took 11.45 seconds. Reopening
 took 1.62 seconds. Use the same Python version for the map and the recording
 when comparing costs. This trial kept all CI checks.
 
+### Can the map move with the project?
+
+Profiling the 89 test-selection cases exposed 5,346 calls to the Python
+parser. Many tests copy a project into a fresh folder. Its local database
+still names the old path. The first call at the new path used to parse
+every module again.
+
+We [moved V2 at `f9c5885`](evidence/copy-map.json) after mapping it with
+the previous version. Each pair started from the same copy at the same
+new path. The second task renamed a function and deleted a test file.
+These times include command startup and `prepare`. They exclude the first
+scan and the folder copy.
+
+| Python | Contents | Previous seconds | Reuse seconds | Matching saved file identities |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Unchanged | 10.84 | 4.24 | 374 |
+| 3.11 | Edited | 10.48 | 3.47 | 373 |
+| 3.12 | Unchanged | 8.98 | 3.08 | 374 |
+| 3.12 | Edited | 8.91 | 3.01 | 373 |
+
+**Keep the change.** The median saving per pair was 6.25 seconds.
+Each pair gave the same brief apart from the task ID. The old and new
+paths together occupied about 7.64 MB after the move, up from 3.85 MB for
+one path in either version. Reuse needs a local database with a single
+previous checkout. A separate shared database stays outside this shortcut.
+The [usage guide](usage.md#moving-a-project) describes what carries over.
+
+We also removed one saved entry from a three-file example and then deleted
+the corresponding source file. Three links to deleted code survived.
+Validation accepted a supplied passing check. We now check the stored
+file list before reuse. Incomplete facts from another folder trigger
+a fresh read. An incomplete current map or retained baseline stops
+validation. The [regressions](../tests/test_incremental_map.py) cover
+missing entries, damaged compressed data and comparison after reopening.
+We also reopened a real V2 schema 7 database from `a89ea3a`. Its single
+converted graph retained all four nodes, five edges, a pinned baseline
+and an annotation.
+
+### How much could a faster test-selection file save in CI?
+
+On the local machine, we ran all 89 cases in four pairs, reversing
+the order on each Python version. All eight runs passed. Reuse
+saved a median 3.91 seconds of waiting and 2.07 seconds of CPU time
+including child processes. Individual pairs ranged from 1.50 seconds
+slower to 8.30 seconds faster.
+
+In [12 successful pushes](evidence/copy-map.json) before the change, the
+unit suite determined the wait six times. The simulation finished last on
+the other six. The [test cost replay](../experiments/real_repository/ci_test_cost.py)
+estimated that shortening `tests/test_test_selection.py` by 10% on both
+jobs would cut the median wait by 0.7 seconds. Shortening the entire unit
+suite by 10% would save 1.5 seconds of waiting and 14.39 runner seconds.
+Both scenarios hold the simulation and other jobs fixed.
+
 ### Can a caller point to an earlier failure?
 
 The [first-check experiment](../experiments/real_repository/README.md#which-tests-use-the-function-i-plan-to-change)

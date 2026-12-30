@@ -55,6 +55,17 @@ def test_round_trip_and_empty_checkout(tmp_path: Path) -> None:
     assert stats["bytes"] <= stats["max_bytes"]
 
 
+def test_damaged_compressed_part_is_a_readable_error_without_changing_storage(tmp_path):
+    store = Store(tmp_path / "knowledge.sqlite")
+    store.save_graph(graph(tmp_path))
+    with sqlite3.connect(store.path) as db:
+        db.execute("UPDATE graph_parts SET data=?", (b"damaged",))
+    before = store.path.read_bytes()
+    with pytest.raises(ValueError, match="graph part"):
+        Store(store.path).load_graph(str(tmp_path))
+    assert store.path.read_bytes() == before
+
+
 def test_unchanged_cycles_do_not_write_or_grow_storage(tmp_path: Path) -> None:
     store = Store(tmp_path / "knowledge.sqlite")
     current = graph(tmp_path)
@@ -504,6 +515,7 @@ def test_completed_review_query_skips_request_payloads_and_tracks_only_proposals
 
 
 def test_whole_graph_sets_from_schema_seven_become_one_part_and_keep_the_baseline(tmp_path):
+    import hashlib
     import json
 
     store = Store(tmp_path / "knowledge.sqlite")
@@ -528,13 +540,21 @@ def test_whole_graph_sets_from_schema_seven_become_one_part_and_keep_the_baselin
             "CREATE TABLE edge_sets (root TEXT, snapshot_id TEXT, data BLOB, edge_count INTEGER);"
             "DELETE FROM snapshot_parts; DELETE FROM graph_parts; PRAGMA user_version=7;"
         )
+        node_blob = zlib.compress(json.dumps(nodes).encode())
+        edge_blob = zlib.compress(json.dumps(edges).encode())
+        metadata = json.loads(db.execute("SELECT metadata FROM snapshots").fetchone()[0])
+        metadata.pop("_edge_count")
+        metadata["_graph_digest"] = hashlib.sha256(
+            node_blob + edge_blob + json.dumps(original.diagnostics).encode()
+        ).hexdigest()
+        db.execute("UPDATE snapshots SET metadata=?", (json.dumps(metadata),))
         db.execute(
             "INSERT INTO node_sets VALUES (?,?,?)",
-            (str(tmp_path), "one", zlib.compress(json.dumps(nodes).encode())),
+            (str(tmp_path), "one", node_blob),
         )
         db.execute(
             "INSERT INTO edge_sets VALUES (?,?,?,1)",
-            (str(tmp_path), "one", zlib.compress(json.dumps(edges).encode())),
+            (str(tmp_path), "one", edge_blob),
         )
     migrated = Store(store.path)
     current = migrated.load_graph(str(tmp_path))

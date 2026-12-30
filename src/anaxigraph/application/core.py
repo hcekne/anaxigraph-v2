@@ -39,6 +39,8 @@ from anaxigraph.indexing.python import is_test
 from anaxigraph.storage import Store, read_parts
 from anaxigraph.workflows.engine import WorkflowRunner
 
+_LOCAL_MAP = Path(".anaxigraph-v2/knowledge.sqlite")
+
 
 def _extension_review(graph: Graph, previous: Graph | None, root: Path) -> dict[str, Any]:
     before = previous.snapshot.files if previous else {}
@@ -104,7 +106,7 @@ class Application:
         self.root = Path(root).resolve(strict=True)
         if not self.root.is_dir():
             raise ValueError("Repository root must be a directory")
-        self.store = Store(database or self.root / ".anaxigraph-v2" / "knowledge.sqlite")
+        self.store = Store(database or self.root / _LOCAL_MAP)
         self.indexer = IndexSession(self.root, excluded=excluded)
         self.evidence = Evidence(
             self.root,
@@ -149,15 +151,17 @@ class Application:
         return graph
 
     def _sibling_parts(self) -> tuple[FilePart, ...] | None:
-        """Facts the most recently mapped other worktree of this repository already saved."""
+        """Prefer a sibling worktree, then a local map carried along with a copy."""
         stores = [
-            (path, path / ".anaxigraph-v2" / "knowledge.sqlite")
+            (path, path / _LOCAL_MAP)
             for path in worktrees(self.root)
             if path.resolve() != self.root
         ]
         mapped = [(store.stat().st_mtime, path, store) for path, store in stores if store.is_file()]
         for _saved, path, store in sorted(mapped, reverse=True)[:1]:
             return read_parts(store, path, self.store.max_bytes)
+        if self.store.path == self.root / _LOCAL_MAP:
+            return read_parts(self.store.path, None, self.store.max_bytes)
         return None
 
     def _load_current(self) -> Graph:

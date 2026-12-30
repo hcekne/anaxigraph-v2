@@ -1,0 +1,246 @@
+{
+  "baseline": "f9c5885967cbc5f9dc8958e588d225c4bab2c5d0",
+  "interpreters": {
+    "311": "3.11.17",
+    "312": "3.12.15"
+  },
+  "prepare": {
+    "method": [
+      "Map a disposable V2 checkout once per interpreter with the prior scan command. Move the folder with its local database and keep a copy before the first prepare at the new path.",
+      "For each pair restore the same copy at the same new path. Run prepare --baseline-id current in a separate process. Wall and process CPU times include startup. Setup and copying are separate.",
+      "For the edit rename capture_sources to acquire_sources in src/anaxigraph/indexing/discovery.py and remove tests/test_dashboard_scans.py.",
+      "Require equal prepare output except the task ID, matching snapshot metadata except creation time, equal saved path and part keys and the same database size."
+    ],
+    "task": "Speed up tests and first scans of copied checkouts with an existing local map. In Application and Store try reusing only verified structural facts from a single source root after a folder move or copy. Do not transfer baselines, reviews, approvals or records between roots. Keep shared databases separate, recheck edi...",
+    "pairs": [
+      {
+        "python": 311,
+        "edit": false,
+        "initial_modules": 374,
+        "setup": {
+          "wall_s": 9.576,
+          "cpu_s": 9.01
+        },
+        "first": "old",
+        "old": {
+          "wall_s": 10.84,
+          "cpu_s": 10.013,
+          "result_bytes": 7643136
+        },
+        "compared_parts": 374,
+        "initial_bytes": 3850240,
+        "new": {
+          "wall_s": 4.238,
+          "cpu_s": 3.629,
+          "result_bytes": 7643136
+        }
+      },
+      {
+        "python": 311,
+        "edit": true,
+        "initial_modules": 374,
+        "setup": {
+          "wall_s": 9.576,
+          "cpu_s": 9.01
+        },
+        "first": "new",
+        "new": {
+          "wall_s": 3.465,
+          "cpu_s": 3.262,
+          "result_bytes": 7626752
+        },
+        "compared_parts": 373,
+        "initial_bytes": 3850240,
+        "old": {
+          "wall_s": 10.48,
+          "cpu_s": 9.814,
+          "result_bytes": 7626752
+        }
+      },
+      {
+        "python": 312,
+        "edit": false,
+        "initial_modules": 374,
+        "setup": {
+          "wall_s": 8.37,
+          "cpu_s": 7.984
+        },
+        "first": "new",
+        "new": {
+          "wall_s": 3.084,
+          "cpu_s": 2.945,
+          "result_bytes": 7634944
+        },
+        "compared_parts": 374,
+        "initial_bytes": 3846144,
+        "old": {
+          "wall_s": 8.978,
+          "cpu_s": 8.507,
+          "result_bytes": 7634944
+        }
+      },
+      {
+        "python": 312,
+        "edit": true,
+        "initial_modules": 374,
+        "setup": {
+          "wall_s": 8.37,
+          "cpu_s": 7.984
+        },
+        "first": "old",
+        "old": {
+          "wall_s": 8.912,
+          "cpu_s": 8.608,
+          "result_bytes": 7618560
+        },
+        "compared_parts": 373,
+        "initial_bytes": 3846144,
+        "new": {
+          "wall_s": 3.007,
+          "cpu_s": 2.901,
+          "result_bytes": 7618560
+        }
+      }
+    ],
+    "median_paired_wall_saved_s": 6.2535,
+    "median_paired_cpu_saved_s": 6.0455
+  },
+  "test_selection": {
+    "method": "Run the same 89 cases from tests/test_test_selection.py locally in separate processes, alternating order within each interpreter. Every run passed. CPU includes child processes.",
+    "pairs": [
+      {
+        "python": 311,
+        "first": "old",
+        "old": {
+          "wall_s": 21.4,
+          "cpu_s": 20.06
+        },
+        "new": {
+          "wall_s": 22.9,
+          "cpu_s": 19.81
+        }
+      },
+      {
+        "python": 312,
+        "first": "new",
+        "new": {
+          "wall_s": 20.58,
+          "cpu_s": 19.21
+        },
+        "old": {
+          "wall_s": 22.3,
+          "cpu_s": 20.57
+        }
+      },
+      {
+        "python": 311,
+        "first": "new",
+        "new": {
+          "wall_s": 20.0,
+          "cpu_s": 18.37
+        },
+        "old": {
+          "wall_s": 28.3,
+          "cpu_s": 21.68
+        }
+      },
+      {
+        "python": 312,
+        "first": "old",
+        "old": {
+          "wall_s": 31.12,
+          "cpu_s": 22.56
+        },
+        "new": {
+          "wall_s": 25.02,
+          "cpu_s": 19.78
+        }
+      }
+    ],
+    "median_paired_wall_saved_s": 3.91,
+    "median_paired_cpu_saved_s": 2.07
+  },
+  "confidence_checks": {
+    "copied_checkout": "Omit a part, omit a manifest row or truncate a compressed entry. Rebuild from current files after deleting the corresponding module.",
+    "current_checkout": "A missing manifest row previously hid a module and retained three links to deleted code on a three-file fixture. Reject the incomplete current or pinned graph even with a supplied passing check.",
+    "migration_source": "a89ea3ac841988753c5b44e69d2157fe298c7154",
+    "schema_7_to_9": "Reopened a pinned database with 4 nodes, 5 edges and a saved annotation. Verified both migration and reading an existing conversion.",
+    "first_suggestion": "tests/test_dashboard_scans.py covers restart, source edits and exclusions. Added move and damage cases in tests/test_incremental_map.py."
+  },
+  "hosted_replay": {
+    "review": "timing-inputs.json",
+    "method": "Successful first attempts before this change. The 10% scenario applies to each job, independently of the local measurements. Hold other work and job starts fixed.",
+    "runs": [
+      52671307326,
+      52672289587,
+      52673365526,
+      52675303408,
+      52676569272,
+      52677169099,
+      52678232655,
+      52680682313,
+      52681369740,
+      52683233258,
+      52684589792,
+      52685933300
+    ],
+    "observed_median_wait_s": 204.5,
+    "observed_median_runner_s": 356.0,
+    "suite_feedback": {
+      "drift": {
+        "jobs": [
+          "V2 Python 3.12"
+        ],
+        "median_first_s": 182.5,
+        "median_all_s": 182.5,
+        "last_on_final_job_runs": 6
+      },
+      "experiments": {
+        "jobs": [
+          "V2 Python 3.11",
+          "V2 Python 3.12"
+        ],
+        "median_first_s": 118.5,
+        "median_all_s": 142.5,
+        "last_on_final_job_runs": 0
+      },
+      "package": {
+        "jobs": [
+          "V2 Python 3.11",
+          "V2 Python 3.12"
+        ],
+        "median_first_s": 35.5,
+        "median_all_s": 45.0,
+        "last_on_final_job_runs": 0
+      },
+      "unit": {
+        "jobs": [
+          "V2 Python 3.11",
+          "V2 Python 3.12"
+        ],
+        "median_first_s": 153.0,
+        "median_all_s": 199.0,
+        "last_on_final_job_runs": 6
+      }
+    },
+    "fraction_removed": 0.1,
+    "whole_suite": {
+      "modelled_wait_reduction_s": 1.5,
+      "modelled_runner_reduction_s": 14.391,
+      "modelled_test_reduction_s": 27.836,
+      "runs_finishing_sooner": 6
+    },
+    "measured_saving_s": null,
+    "file": {
+      "path": "tests/test_test_selection.py",
+      "modelled_wait_reduction_s": 0.7,
+      "modelled_runner_reduction_s": 1.463,
+      "modelled_test_reduction_s": 2.669,
+      "runs_finishing_sooner": 6
+    },
+    "median_file_seconds": {
+      "3.11": 11.78,
+      "3.12": 14.903
+    }
+  }
+}

@@ -124,8 +124,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    caught all three. [Isolating each fault trial](verification-plan.md#could-the-fault-experiment-miss-a-real-failure)
    exposed two hidden failures and rejected four misleading results.
    Comparing individual cases exposed a third failure hidden by a known
-   failure in the same file. Keep full checks for unknown inputs. Look for
-   repeated work across the unit suite.
+   failure in the same file. Keep full checks for unknown inputs.
+   In [12 more successful pushes](verification-plan.md#how-much-could-a-faster-test-selection-file-save-in-ci)
+   the simulation determined the wait as often as the unit suite. Compare
+   changes to both before prioritizing a single slow file.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one
@@ -138,6 +140,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    across 89 local test-selection cases. Repeat scans showed little change.
    [Refreshing a saved map after switching Python](verification-plan.md#can-i-reopen-the-map-with-another-python-version)
    corrected 38 inflated estimates in one checkout. Reuse compatible maps only.
+   [Moving V2 with its map](verification-plan.md#can-the-map-move-with-the-project)
+   saved a median 6.25 seconds on the first task at a new path. A damaged
+   file list could leave links to deleted code. Reject incomplete comparisons.
    In [one replay of a failed push](verification-plan.md#can-a-caller-point-to-an-earlier-failure),
    tests found through callers caught four failures the task suggestions missed.
    A [direct test for the third command](verification-plan.md#can-we-catch-the-broken-replay-command-directly)

@@ -114,10 +114,11 @@ migrate an already running legacy service.
 1. **No scan is needed.** `prepare_change`, `assess_plan`, `validate_change`, `inspect`,
    `modules`, `reviews`, `tests_for_change` and new `analysis_request` calls read the checkout
    as it is: a file edited since the last call is read again, and only the files its change can
-   affect are linked again. The
-   first call in a checkout reads everything once; a new worktree starts from the facts another
-   worktree of the same repository saved. `scan` remains for an explicit refresh and report:
-   its `map_health` counts the imports between the checkout's own files that were linked and
+   affect are linked again. The first call reads the checkout once. A new worktree
+   can start from facts saved by another worktree of the same repository.
+   [Moving a project](#moving-a-project) can preserve this work too.
+   Use `scan` for an explicit refresh and report.
+   Its `map_health` counts the imports between the checkout's own files that were linked and
    the source files left unread, and a `warning` there means dependency, consumer and test
    answers are incomplete. Structural reading uses no model calls. If semantic understanding
    is wanted and missing, run Mapping; compatible unchanged understanding is reused.
@@ -204,6 +205,23 @@ Previously assessed obligations remain with the task after source edits. Reorder
 preserves their IDs, as does reuse of an identical scoped review; changing a finding's content
 requires a fresh decision. A new task clears the local plan checkpoint. It is not part of the
 portable analysis record.
+
+### Moving a project
+
+If you move a folder with its local `.anaxigraph-v2/knowledge.sqlite`, the
+first call at the new path checks the files again. It can reuse structural
+facts when the database has exactly one earlier checkout. Changed files
+and affected links get fresh analysis. The original path keeps its own
+baseline, annotations and reviews. Start a new task at the new path.
+Both paths take space in the database.
+
+A fresh Git clone normally starts without that local database. Keep it
+private. Use [portable records](#cicd-and-portable-records) to share analyses.
+AnaxiGraph ignores incomplete facts borrowed from another folder. If it
+reports that the current map or a pinned snapshot is incomplete, preserve
+the database. Restore a working backup for the original comparison or
+prepare a new baseline in a separate database. A new baseline cannot
+verify changes made before it.
 
 ## Reviews are requested, not scheduled
 

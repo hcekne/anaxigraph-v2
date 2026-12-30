@@ -25,7 +25,7 @@ from typing import Any, Iterator
 
 from anaxigraph.contracts import FilePart, Graph, Node, Snapshot
 from anaxigraph.storage.graph_codec import decode_part, encode_part
-from anaxigraph.storage.parts import convert_sets
+from anaxigraph.storage.parts import convert_sets, manifest_digest, require_manifest
 from anaxigraph.storage.portable import retention_options
 from anaxigraph.storage.schema import SCHEMA, SCHEMA_VERSION
 
@@ -302,13 +302,17 @@ class Store:
             data["annotation_fingerprint"] = chosen["fingerprint"]
         return data
 
-    def _parts(self, db: sqlite3.Connection, root: str, snapshot_id: str) -> tuple[FilePart, ...]:
+    def _parts(
+        self, db: sqlite3.Connection, root: str, snapshot_id: str, metadata: dict
+    ) -> tuple[FilePart, ...]:
         """A snapshot's parts in order, decoding only those not already held in memory."""
-        manifest = db.execute(
+        rows = db.execute(
             "SELECT p.path, p.key FROM snapshot_parts p JOIN snapshots s "
             "ON s.record_id=p.snapshot_key WHERE s.root=? AND s.id=? ORDER BY p.position",
             (root, snapshot_id),
         ).fetchall()
+        manifest = [(path, key) for path, key in rows]
+        require_manifest(manifest, metadata)
         parts = []
         for path, key in manifest:
             part = self._decoded.get((root, path, key))
@@ -393,9 +397,7 @@ class Store:
             key = sha256(whole).hexdigest()[:32]
             parts = (FilePart("", key, graph.nodes, graph.edges),)
         manifest = [(part.path, part.key) for part in parts]
-        metadata["_graph_digest"] = sha256(
-            _encode([manifest, graph.diagnostics]).encode()
-        ).hexdigest()
+        metadata["_graph_digest"] = manifest_digest(manifest, graph.diagnostics)
         metadata["_node_counts"] = dict(Counter(node.kind for node in graph.nodes))
         metadata["_edge_count"] = len(graph.edges)
         with self._connection(write=True) as db:
@@ -500,10 +502,10 @@ class Store:
             if found is None:
                 return None
             snapshot_id, metadata = found
+            parts = self._parts(db, root, snapshot_id, metadata)
             diagnostics = tuple(metadata.pop("diagnostics", ()))
             for key in ("_graph_digest", "_node_counts", "_edge_count"):
                 metadata.pop(key, None)
-            parts = self._parts(db, root, snapshot_id)
             candidates = self._annotation_rows(db, root)
         nodes = [node for part in parts for node in part.nodes]
         return Graph(
@@ -519,7 +521,7 @@ class Store:
         with self._connection() as db:
             db.execute("BEGIN")
             found = self._snapshot(db, root, snapshot_id)
-            return self._parts(db, root, found[0]) if found else None
+            return self._parts(db, root, *found) if found else None
 
     def annotated(self, graph: Graph) -> Graph:
         """A graph just indexed, with saved annotations attached as load_graph returns it."""

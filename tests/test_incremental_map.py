@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -140,6 +141,85 @@ def test_calls_follow_the_checkout_without_a_scan_and_without_reading_the_map_ba
     monkeypatch.undo()
     validated = application.validate_change(baseline_id=brief["baseline_id"])
     assert validated["changed_paths"] == ["billing.py", "store.py"]
+
+
+def test_copying_the_local_map_reuses_only_file_facts_and_checks_current_links(tmp_path):
+    source = checkout(tmp_path / "source")
+    original = Application(source)
+    baseline = original.prepare_change("change the store")["baseline_id"]
+    original.store.annotate(str(source), baseline, "module:store.py", {"overview": "original"})
+    root = shutil.copytree(source, tmp_path / "copy")
+    (root / "report.py").write_text("def render(): return 'new'\n")
+    (root / "service.py").unlink()
+    copied = Application(root)
+    result = copied.scan()
+    assert result["indexing"]["modules_parsed"] == 1
+    assert result["snapshot"]["root"] == str(root)
+    expected = index(root)
+    assert copied._current().nodes == expected.nodes
+    assert set(copied._current().edges) == set(expected.edges)
+    assert copied.prepare_change("change the store")["baseline_id"] == expected.snapshot.id
+    assert copied.store.load_graph(str(root), baseline) is None
+    assert original.store.current_id(str(source)) == baseline
+
+
+@pytest.mark.parametrize("damaged", ["part", "manifest", "compressed"])
+def test_unreadable_copied_facts_do_not_leave_a_link_to_a_removed_module(tmp_path, damaged):
+    source = checkout(tmp_path / "source")
+    Application(source).scan()
+    root = shutil.copytree(source, tmp_path / "copy")
+    (root / "service.py").unlink()
+    app = Application(root)
+    with sqlite3.connect(app.store.path) as db:
+        if damaged == "part":
+            db.execute("DELETE FROM graph_parts WHERE path='service.py'")
+        elif damaged == "manifest":
+            db.execute("DELETE FROM snapshot_parts WHERE path='service.py'")
+        else:
+            db.execute("UPDATE graph_parts SET data=? WHERE path='service.py'", (b"truncated",))
+        saved = db.execute("SELECT data FROM graph_parts WHERE path='service.py'").fetchone()
+    assert app.scan()["indexing"]["modules_parsed"] == 3
+    assert set(app._current().edges) == set(index(root).edges)
+    with sqlite3.connect(app.store.path) as db:
+        assert (
+            db.execute("SELECT data FROM graph_parts WHERE path='service.py'").fetchone() == saved
+        )
+
+
+def test_external_or_ambiguous_saved_roots_cannot_supply_a_copy(tmp_path):
+    source = checkout(tmp_path / "source")
+    shared = tmp_path / "shared.sqlite"
+    Application(source, shared).scan()
+    other = checkout(tmp_path / "other")
+    assert Application(other, shared).scan()["indexing"]["modules_parsed"] == 4
+    root = checkout(tmp_path / "copy")
+    local = root / ".anaxigraph-v2" / "knowledge.sqlite"
+    local.parent.mkdir()
+    shutil.copyfile(shared, local)
+    assert Application(root).scan()["indexing"]["modules_parsed"] == 4
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_validation_rejects_an_incomplete_saved_file_list_even_with_a_pass(tmp_path, edited):
+    root = checkout(tmp_path / "source")
+    app = Application(root)
+    baseline = app.prepare_change("change the service")["baseline_id"]
+    if edited:
+        (root / "service.py").unlink()
+    candidate = app.scan()["snapshot"]["id"]
+    with sqlite3.connect(app.store.path) as db:
+        db.execute(
+            "DELETE FROM snapshot_parts WHERE path='service.py' AND snapshot_key IN "
+            "(SELECT record_id FROM snapshots WHERE id=?)",
+            (baseline,),
+        )
+    receipt = {"command": "reported check", "exit_code": 0, "snapshot_id": candidate}
+    reopened = Application(root)
+    with pytest.raises(ValueError, match="incomplete"):
+        reopened.validate_change(baseline_id=baseline, receipts=[receipt])
+    with pytest.raises(ValueError, match="incomplete"):
+        reopened.store.load_parts(str(root), baseline)
+    assert reopened.store.stats(str(root))["pinned_snapshot_id"] == baseline
 
 
 def test_a_new_worktree_starts_from_the_facts_another_worktree_saved(tmp_path):
