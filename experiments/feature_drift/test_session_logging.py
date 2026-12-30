@@ -85,11 +85,16 @@ def test_model_events_reach_disk_before_session_finishes(tmp_path, monkeypatch):
         future = pool.submit(runner.run_agent, config, tmp_path, log, "Synthetic request", False)
         try:
             deadline = time.monotonic() + 10
-            while (not log.exists() or not log.stat().st_size) and time.monotonic() < deadline:
+            # The child can flush its first event before the parent saves its PID.
+            while time.monotonic() < deadline:
+                if log.exists() and '"turn.started"' in log.read_text():
+                    journal = json.loads(log.with_suffix(".session.json").read_text())
+                    if "pid" in journal:
+                        break
                 time.sleep(0.02)
-            assert log.exists() and '"turn.started"' in log.read_text()
+            else:
+                pytest.fail("Missing live model event or process identity")
             assert not future.done()
-            journal = json.loads(log.with_suffix(".session.json").read_text())
             assert journal["status"] == "running"
             assert journal["pid"] > 0
             assert journal["process_start"] and journal["boot_id"]
