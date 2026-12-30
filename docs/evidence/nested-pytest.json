@@ -1,0 +1,162 @@
+{
+  "baseline": "743aeed",
+  "hosted_context": {
+    "runs": [
+      52703440264,
+      52704580404,
+      52706191255,
+      52707353635,
+      52708533728,
+      52710428321
+    ],
+    "review": "build-isolation.json",
+    "median_wait_s": 218.0,
+    "median_runner_s": 377.0,
+    "last_suite_on_last_job": {
+      "drift": 2,
+      "experiments": 0,
+      "package": 0,
+      "unit": 4
+    },
+    "runs_needing_earlier_results_for_15s": {
+      "drift": 2,
+      "unit": 6
+    }
+  },
+  "method": [
+    "Two disposable checkouts, locked dev environments. Include all tests from test_documentation_consumers and test_selection_delivery plus both test_completed_and_interrupted_real_runs_have_distinct_recording_status cases and all test_record_tests_reads_the_exact_verified_coverage_file parameters.",
+    "Observe subprocess start, return and JUnit cases from the same outer pytest helper in each variant. First failure is the return of the deliberately interrupted serial sample. Elapsed includes the entire local pytest process. Inner sums the nested invocations. Timings are seconds on a shared machine. The last trial overlapped a separate negative check.",
+    "Match all outer and inner case outcomes, exit codes, recording completion, filtering and worker lists. Match saved copies by relative path, excluding test durations, run IDs and Python executable paths. Proof fields hash sorted-key JSON for the matched results with SHA-256.",
+    "Use disposable copies for the three omissions and for a synthetic unrelated plugin in the nested environment. On Python 3.11 removing a required plugin failed its check, which passed after restoration. The unrelated plugin failed on import with automatic discovery only."
+  ],
+  "per_run": {
+    "outer_passes": 21,
+    "nested_runs": 14,
+    "nested_cases": 285,
+    "nested_failures": 7,
+    "nonzero_exits": 6,
+    "saved_record_copies": 20
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "python": "3.11",
+      "first": "before",
+      "saved_seconds": -0.365,
+      "earlier_failure_seconds": -2.758,
+      "proof": {
+        "outer": "8f0a2ea3bc75a8e1a9abb1600b42ccdaa80556bf94f6251c43a4a36e98551c42",
+        "inner": "a60cfd7be88b7d79c1d082a2ec3e715dbdd7faede5837d1767c6009c5e841393",
+        "records": "3e025de4160c9dc9a8eacd8d466090a8081339936d9e6e259d1b11f810e1f0bb"
+      },
+      "before": {
+        "elapsed": 30.687,
+        "inner": 23.735,
+        "first_failure": 7.868
+      },
+      "explicit": {
+        "elapsed": 31.052,
+        "inner": 20.376,
+        "first_failure": 10.626
+      }
+    },
+    {
+      "pair": 2,
+      "python": "3.12",
+      "first": "explicit",
+      "saved_seconds": -0.921,
+      "earlier_failure_seconds": -1.516,
+      "proof": {
+        "outer": "8f0a2ea3bc75a8e1a9abb1600b42ccdaa80556bf94f6251c43a4a36e98551c42",
+        "inner": "a60cfd7be88b7d79c1d082a2ec3e715dbdd7faede5837d1767c6009c5e841393",
+        "records": "f54a5822f8da4e99a549193d82f948f188ab3595b9948d523dfe31d81a71b117"
+      },
+      "before": {
+        "elapsed": 27.58,
+        "inner": 19.343,
+        "first_failure": 9.123
+      },
+      "explicit": {
+        "elapsed": 28.501,
+        "inner": 18.681,
+        "first_failure": 10.639
+      }
+    },
+    {
+      "pair": 3,
+      "python": "3.11",
+      "first": "explicit",
+      "saved_seconds": 4.111,
+      "earlier_failure_seconds": 0.991,
+      "proof": {
+        "outer": "8f0a2ea3bc75a8e1a9abb1600b42ccdaa80556bf94f6251c43a4a36e98551c42",
+        "inner": "a60cfd7be88b7d79c1d082a2ec3e715dbdd7faede5837d1767c6009c5e841393",
+        "records": "3e025de4160c9dc9a8eacd8d466090a8081339936d9e6e259d1b11f810e1f0bb"
+      },
+      "before": {
+        "elapsed": 26.057,
+        "inner": 19.938,
+        "first_failure": 6.986
+      },
+      "explicit": {
+        "elapsed": 21.946,
+        "inner": 16.263,
+        "first_failure": 5.995
+      }
+    },
+    {
+      "pair": 4,
+      "python": "3.12",
+      "first": "before",
+      "saved_seconds": 1.316,
+      "earlier_failure_seconds": 0.799,
+      "proof": {
+        "outer": "8f0a2ea3bc75a8e1a9abb1600b42ccdaa80556bf94f6251c43a4a36e98551c42",
+        "inner": "a60cfd7be88b7d79c1d082a2ec3e715dbdd7faede5837d1767c6009c5e841393",
+        "records": "f54a5822f8da4e99a549193d82f948f188ab3595b9948d523dfe31d81a71b117"
+      },
+      "before": {
+        "elapsed": 25.762,
+        "inner": 19.508,
+        "first_failure": 7.238
+      },
+      "explicit": {
+        "elapsed": 24.446,
+        "inner": 17.644,
+        "first_failure": 6.439
+      }
+    }
+  ],
+  "controls": [
+    {
+      "case": "coverage",
+      "broken_exit": 1,
+      "restored_exit": 0,
+      "observed": "unrecognized arguments: --cov=pkg"
+    },
+    {
+      "case": "recorder",
+      "broken_exit": 1,
+      "restored_exit": 0,
+      "observed": "reads.json"
+    },
+    {
+      "case": "workers",
+      "broken_exit": 1,
+      "restored_exit": 0,
+      "observed": "unrecognized arguments: -n 2"
+    },
+    {
+      "case": "unrelated",
+      "broken_exit": 1,
+      "restored_exit": 0,
+      "observed": "unexpected fixture plugin"
+    }
+  ],
+  "observed_median": {
+    "inner_saving_s": 2.6115,
+    "elapsed_saving_s": 0.4755,
+    "earlier_failure_s": -0.3585
+  },
+  "decision": "Keep plugin isolation in the sample projects. No established improvement in total time or first failure. No change to the outer pytest command or required checks."
+}

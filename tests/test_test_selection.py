@@ -290,9 +290,11 @@ def run(tmp_path_factory) -> Path:
         path.write_text(content)
     manifest = Application(root).start_recording("shop")["manifest"]
     command = [sys.executable, "run.py", "tests", "-q", "-p", "no:cacheprovider"]
+    command += ["-p", "pytest_cov.plugin", "-p", "anaxigraph_reads"]
     command += ["--cov=pkg", "--cov=../addons", "--cov-context=test", "--cov-report="]
     command += ["--junitxml=junit.xml"]
     environment = os.environ | {
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONPATH": str(Path(recorder.__file__).parent),
         "ANAXIGRAPH_ROOT": str(root),  # The fixture is not a git checkout.
         "ANAXIGRAPH_READS": str(root.parent / "reads.json"),
@@ -301,7 +303,7 @@ def run(tmp_path_factory) -> Path:
         "COVERAGE_FILE": str(root / "shop/.coverage"),
     }
     done = subprocess.run(
-        [*command, "-p", "anaxigraph_reads"],
+        command,
         cwd=root / "shop",
         capture_output=True,
         text=True,
@@ -1314,6 +1316,7 @@ def test_completed_and_interrupted_real_runs_have_distinct_recording_status(
     )
     manifest = json.loads(capsys.readouterr().out)["manifest"]
     environment = os.environ | {
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONPATH": str(Path(recorder.__file__).parent),
         "ANAXIGRAPH_ROOT": str(root),
         "ANAXIGRAPH_RECORDING": manifest,
@@ -1329,6 +1332,8 @@ def test_completed_and_interrupted_real_runs_have_distinct_recording_status(
         "-p",
         "no:cacheprovider",
         "-p",
+        "pytest_cov.plugin",
+        "-p",
         "anaxigraph_reads",
         "--cov=pkg",
         "--cov-context=test",
@@ -1336,7 +1341,7 @@ def test_completed_and_interrupted_real_runs_have_distinct_recording_status(
         f"--junitxml={tmp_path / 'junit.xml'}",
     ]
     if parallel:
-        command.extend(["-n", "2"])
+        command.extend(["-p", "xdist.plugin", "-n", "2"])
     done = subprocess.run(command, cwd=root, env=environment, text=True, capture_output=True)
     assert done.returncode == 0, done.stdout + done.stderr
     report = json.loads((tmp_path / "reads.json").read_text())

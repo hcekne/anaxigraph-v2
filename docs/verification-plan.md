@@ -2347,6 +2347,37 @@ the file took 16.7 and 20.6 seconds. It was still the slowest file, accounting f
 ranged from 9.2% to 10.8%. The full wait was 308 seconds. This single follow-up
 cannot distinguish the effect of the change from variation between runners.
 
+### Do fewer plugins help every sample project?
+
+In [six later pushes](evidence/nested-pytest.json), the median wait for all
+required jobs was 218 seconds. The unit suite was last in four. Replaying the
+finish times with a 15-second target required earlier unit results in all six
+and an earlier simulation result in two. We tried the same plugin change on
+three files that start pytest inside sample applications.
+
+Each local run exercised 21 outer tests including the serial and parallel
+recordings, documentation checks and delivery to 202 consumers. The 14 nested
+commands reported the same 285 cases and seven intended failures. All 20
+saved record copies matched within each pair after excluding run IDs, times
+and interpreter paths. Only the nested commands changed.
+
+| Python | First run | Automatic discovery | Explicit plugins | Earlier first failure |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Automatic | 30.69 s | 31.05 s | −2.76 s |
+| 3.12 | Explicit | 27.58 s | 28.50 s | −1.52 s |
+| 3.11 | Explicit | 26.06 s | 21.95 s | 0.99 s |
+| 3.12 | Automatic | 25.76 s | 24.45 s | 0.80 s |
+
+The nested commands finished sooner in every pair, saving a median 2.61
+seconds. The outer process saved a median 0.48 seconds. The first intended
+failure returned 0.36 seconds later at the median. Both measures reversed
+direction between pairs. The final trial overlapped another local check.
+
+**Decision.** Keep explicit plugins for isolation. An unrelated plugin that
+raised an error on import interrupted the original sample. The revised sample
+passed. Removing coverage, the reads recorder or xdist still broke the
+relevant check. The measurements do not establish a shorter wait in CI.
+
 ### When tests may be skipped
 
 First reproduce the [missing guide failure](agent-workflows-and-ci-2026-12-28.md#reproduce-the-missed-test).

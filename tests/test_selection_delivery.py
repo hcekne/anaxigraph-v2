@@ -44,6 +44,7 @@ def many_recorded_consumers(tmp_path_factory):
     app = Application(root)
     manifest = app.start_recording("consumers")["manifest"]
     environment = os.environ | {
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONPATH": str(Path(recorder.__file__).parent),
         "PYTHONDONTWRITEBYTECODE": "1",
         "ANAXIGRAPH_ROOT": str(root),
@@ -60,6 +61,8 @@ def many_recorded_consumers(tmp_path_factory):
             "-q",
             "-p",
             "no:cacheprovider",
+            "-p",
+            "pytest_cov.plugin",
             "-p",
             "anaxigraph_reads",
             "--cov=app",

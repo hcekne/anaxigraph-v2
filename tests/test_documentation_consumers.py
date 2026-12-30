@@ -57,7 +57,10 @@ FILES = {
 
 
 def _pytest(root: Path, report: Path, recording: dict[str, str] | None = None):
-    environment = os.environ | {"PYTHONDONTWRITEBYTECODE": "1"}
+    environment = os.environ | {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    }
     command = [
         sys.executable,
         "-m",
@@ -71,6 +74,8 @@ def _pytest(root: Path, report: Path, recording: dict[str, str] | None = None):
     if recording:
         environment |= recording
         command += [
+            "-p",
+            "pytest_cov.plugin",
             "-p",
             "anaxigraph_reads",
             "--cov=docs",

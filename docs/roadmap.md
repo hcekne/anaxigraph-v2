@@ -176,6 +176,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    saved a median 9.7 seconds locally with the same 86 cases.
    [Loading plugins explicitly in sample projects](verification-plan.md#can-repeated-test-launches-cost-less)
    saved a median 9.9 seconds on a second file while retaining its failing examples.
+   In [three more files](verification-plan.md#do-fewer-plugins-help-every-sample-project)
+   this prevented interference from an unrelated plugin. Overall timing was mixed.
    [Including imported libraries with test filenames](verification-plan.md#can-an-owner-have-a-test-filename)
    put an edited file in the top three on 13 more of 60 changes. Two files accounted for all the gains.
    In [three other packages](verification-plan.md#does-a-direct-link-pick-a-better-test)
