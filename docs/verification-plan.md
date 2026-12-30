@@ -480,6 +480,41 @@ change for the consistently faster briefs.** It adds 24 production lines,
 bringing the total to 15,322. The local test timings alone cannot predict
 how much sooner a hosted build will finish.
 
+### Can we read the files with less repeated work?
+
+A local profile of `tests/test_test_selection.py` counted 8,608 reads across
+166 captures. The reader checked every folder leading to the file, then resolved
+the full path again. It now reuses the file identity gathered for the cache,
+checks the open file and its parent folders before reading and verifies the
+identity again before caching. The size limit still applies.
+
+We [compared discovery](evidence/capture-cost.json) on the same 619 files at
+`75913bc`, alternating the order over 12 pairs per interpreter. All fingerprints,
+374 decoded sources, diagnostics and snapshot IDs agreed within each interpreter.
+Elapsed time includes Git and excludes parsing and database writes. The last
+two columns give the median difference **within pairs**.
+
+| First capture with an empty cache | Previous median | Revised median | Elapsed time saved | Python CPU time saved |
+| --- | ---: | ---: | ---: | ---: |
+| Python 3.11 | 378 ms | 307 ms | 88 ms | 86 ms |
+| Python 3.12 | 404 ms | 281 ms | 102 ms | 96 ms |
+
+Twenty-four more pairs per version reused all 619 files. The median change
+in elapsed time ranged from 1 ms faster to 4 ms slower. Calls without caching
+also gave mixed results. Keep the improvement for first captures.
+
+We rejected an earlier version that opened files relative to directory
+descriptors. The [reads recorder](../tests/test_boundaries.py) saw `settings.py`
+when the code read `app/settings.py`. Keep the full path in Python's open
+event. The [tests](../tests/test_indexing.py) also replace a file during
+capture and check that the cache stays empty.
+
+All 89 selection tests passed in eight more local runs, alternating the order
+on each interpreter. The revised reader finished sooner in all four pairs.
+It saved a median 1.17 seconds including pytest startup and 1.10 seconds of
+CPU time including child processes. We have no paired CI result. Production
+fell by two lines to 15,475.
+
 ### Can I reopen the map with another Python version?
 
 **Rebuild it on the first read after switching.** We saved a small project

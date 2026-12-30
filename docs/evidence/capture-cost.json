@@ -1,0 +1,214 @@
+{
+  "baseline": "75913bcba8b8fcedc3f8910886a689aa7c2f79f0",
+  "inputs": 619,
+  "decoded_sources": 374,
+  "diagnostics": 0,
+  "method": "Alternating order on the same V2 checkout. Measure discover() with a new SourceCache, its next call and a call without caching. Separately repeat with two populated caches. Compare files, fingerprints, decoded text, diagnostics and snapshot ID on each interpreter. All 619 files were reused on each warm call. CPU counts the Python process. Elapsed time includes Git. Positive paired differences favor the revision.",
+  "discovery": {
+    "3.11.17": {
+      "first": {
+        "elapsed_ms": {
+          "previous": 377.725,
+          "revised": 307.01,
+          "median_saved": 87.605,
+          "faster": 9,
+          "pairs": 12
+        },
+        "cpu_ms": {
+          "previous": 295.87,
+          "revised": 204.555,
+          "median_saved": 85.825,
+          "faster": 12,
+          "pairs": 12
+        }
+      },
+      "again": {
+        "elapsed_ms": {
+          "previous": 77.275,
+          "revised": 62.375,
+          "median_saved": 9.45,
+          "faster": 8,
+          "pairs": 12
+        },
+        "cpu_ms": {
+          "previous": 29.56,
+          "revised": 28.545,
+          "median_saved": 1.705,
+          "faster": 10,
+          "pairs": 12
+        }
+      },
+      "no_cache": {
+        "elapsed_ms": {
+          "previous": 308.26,
+          "revised": 301.175,
+          "median_saved": -7.145,
+          "faster": 5,
+          "pairs": 12
+        },
+        "cpu_ms": {
+          "previous": 235.13,
+          "revised": 231.63,
+          "median_saved": 3.33,
+          "faster": 7,
+          "pairs": 12
+        }
+      },
+      "warm_only": {
+        "elapsed_ms": {
+          "previous": 55.1,
+          "revised": 54.47,
+          "median_saved": 1.065,
+          "faster": 13,
+          "pairs": 24
+        },
+        "cpu_ms": {
+          "previous": 27.965,
+          "revised": 28.485,
+          "median_saved": -0.455,
+          "faster": 10,
+          "pairs": 24
+        }
+      }
+    },
+    "3.12.15": {
+      "first": {
+        "elapsed_ms": {
+          "previous": 404.075,
+          "revised": 281.205,
+          "median_saved": 102.135,
+          "faster": 12,
+          "pairs": 12
+        },
+        "cpu_ms": {
+          "previous": 332.45,
+          "revised": 236.885,
+          "median_saved": 95.865,
+          "faster": 12,
+          "pairs": 12
+        }
+      },
+      "again": {
+        "elapsed_ms": {
+          "previous": 69.32,
+          "revised": 66.42,
+          "median_saved": -0.575,
+          "faster": 6,
+          "pairs": 12
+        },
+        "cpu_ms": {
+          "previous": 33.945,
+          "revised": 33.64,
+          "median_saved": 0.86,
+          "faster": 8,
+          "pairs": 12
+        }
+      },
+      "no_cache": {
+        "elapsed_ms": {
+          "previous": 350.76,
+          "revised": 332.04,
+          "median_saved": 23.555,
+          "faster": 9,
+          "pairs": 12
+        },
+        "cpu_ms": {
+          "previous": 268.425,
+          "revised": 264.475,
+          "median_saved": 8.35,
+          "faster": 7,
+          "pairs": 12
+        }
+      },
+      "warm_only": {
+        "elapsed_ms": {
+          "previous": 66.705,
+          "revised": 68.915,
+          "median_saved": -3.905,
+          "faster": 10,
+          "pairs": 24
+        },
+        "cpu_ms": {
+          "previous": 33.77,
+          "revised": 33.365,
+          "median_saved": 0.34,
+          "faster": 13,
+          "pairs": 24
+        }
+      }
+    }
+  },
+  "reads_recorder": {
+    "expected": "app/settings.py",
+    "original": [
+      "app/settings.py"
+    ],
+    "discarded_directory_descriptor_trial": [
+      "",
+      "app",
+      "settings.py"
+    ],
+    "revised": [
+      "app/settings.py"
+    ]
+  },
+  "selection_method": "Run the 89 tests in tests/test_test_selection.py on the same temporary checkout. Alternate implementations and order. Include startup and subprocesses in both elapsed and CPU time.",
+  "selection": [
+    {
+      "trial": 1,
+      "python": 311,
+      "label": "old",
+      "wall_s": 25.21,
+      "cpu_s": 23.23
+    },
+    {
+      "trial": 1,
+      "python": 311,
+      "label": "new",
+      "wall_s": 23.85,
+      "cpu_s": 21.04
+    },
+    {
+      "trial": 2,
+      "python": 312,
+      "label": "new",
+      "wall_s": 24.01,
+      "cpu_s": 21.72
+    },
+    {
+      "trial": 2,
+      "python": 312,
+      "label": "old",
+      "wall_s": 24.89,
+      "cpu_s": 22.7
+    },
+    {
+      "trial": 3,
+      "python": 311,
+      "label": "new",
+      "wall_s": 22.78,
+      "cpu_s": 20.6
+    },
+    {
+      "trial": 3,
+      "python": 311,
+      "label": "old",
+      "wall_s": 24.24,
+      "cpu_s": 21.82
+    },
+    {
+      "trial": 4,
+      "python": 312,
+      "label": "old",
+      "wall_s": 24.11,
+      "cpu_s": 21.99
+    },
+    {
+      "trial": 4,
+      "python": 312,
+      "label": "new",
+      "wall_s": 23.13,
+      "cpu_s": 21.23
+    }
+  ]
+}

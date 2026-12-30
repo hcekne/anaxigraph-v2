@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import os
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -171,3 +173,58 @@ def test_annotation_source_read_rejects_symlinked_ancestor_even_with_same_bytes(
     (root / "pkg").symlink_to(outside, target_is_directory=True)
     with pytest.raises(ValueError, match="[Ss]ymlink|[Rr]epository|[Oo]utside|[Ss]ource"):
         build_request(graph, "annotate", ["pkg/safe.py"])
+
+
+@pytest.mark.parametrize("part", ["pkg", "safe.py"])
+def test_source_read_rejects_a_link_inserted_after_inspection(tmp_path, monkeypatch, part):
+    from anaxigraph.indexing import discovery
+
+    root = tmp_path / "repo"
+    (root / "pkg").mkdir(parents=True)
+    source = root / "pkg/safe.py"
+    source.write_text("amount = 3\n")
+    graph = index(root)
+    original = discovery.os.open
+    changed = False
+
+    def swap(name, flags, *args, **kwargs):
+        nonlocal changed
+        if name == source and not changed:
+            path = source if part == "safe.py" else source.parent
+            moved = path.rename(tmp_path / "moved")
+            path.symlink_to(moved, target_is_directory=part == "pkg")
+            changed = True
+        return original(name, flags, *args, **kwargs)
+
+    monkeypatch.setattr(discovery.os, "open", swap)
+    with pytest.raises(ValueError, match="could not be captured|changed during capture"):
+        discovery.capture_sources(root, ["pkg/safe.py"], graph.snapshot.files)
+    assert changed
+
+
+def test_capture_reports_the_actual_file_to_the_reads_recorder(tmp_path):
+    (tmp_path / "app").mkdir()
+    for name in ("settings.py", "app/settings.py"):
+        (tmp_path / name).write_text("amount = 3\n")
+    script = """
+import hashlib, sys
+from pathlib import Path
+from anaxigraph import recorder
+from anaxigraph.indexing import capture_sources
+root = Path.cwd().resolve()
+sys.path.insert(0, str(Path(recorder.__file__).parent))
+import anaxigraph_audit as audit
+files = {"app/settings.py": hashlib.sha256(b"amount = 3\\n").hexdigest()}
+audit._AUDITING = True
+capture_sources(root, list(files), files)
+audit._AUDITING = False
+opened = audit._observations()["opened"]
+assert "app/settings.py" in opened and "settings.py" not in opened, opened
+"""
+    subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=tmp_path,
+        env=os.environ | {"ANAXIGRAPH_ROOT": str(tmp_path.resolve())},
+        check=True,
+        timeout=30,
+    )

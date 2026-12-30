@@ -378,6 +378,37 @@ def test_source_capture_rejects_invalid_python_encoding_instead_of_replacing_byt
         capture_sources(tmp_path, ["app.py"], {"app.py": hashlib.sha256(raw).hexdigest()})
 
 
+@pytest.mark.parametrize("when", ["before_open", "during_read"])
+def test_replaced_input_does_not_reach_the_map_or_source_cache(tmp_path, monkeypatch, when):
+    root = tmp_path / "project"
+    root.mkdir()
+    source = root / "app.py"
+    source.write_text("amount = 3\n")
+    replacement = tmp_path / "replacement"
+    replacement.write_text("amount = 4\n")
+    cache = discovery.SourceCache()
+    original = discovery.os.open
+    inspect = discovery.os.fstat
+
+    def opening(name, *args, **kwargs):
+        if name == source and when == "before_open":
+            replacement.replace(source)
+        return original(name, *args, **kwargs)
+
+    def inspected(fd):
+        result = inspect(fd)
+        if when == "during_read" and replacement.exists() and result.st_ino == source.stat().st_ino:
+            replacement.replace(source)
+        return result
+
+    monkeypatch.setattr(discovery.os, "open", opening)
+    monkeypatch.setattr(discovery.os, "fstat", inspected)
+    with pytest.raises(ValueError, match="source changed during capture"):
+        discovery.discover(root, (), cache)
+    assert not cache.entries
+    assert not replacement.exists()
+
+
 def test_incremental_capture_and_parse_reuse_detect_same_size_mtime_restored_edits(tmp_path):
     import os
 

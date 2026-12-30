@@ -93,6 +93,10 @@ def _signature(root: Path, relative: str, folders: dict[str, bool]) -> tuple[int
         return None
     if not stat.S_ISREG(found.st_mode):
         return None
+    return _identity(found)
+
+
+def _identity(found: os.stat_result) -> tuple[int, ...]:
     return found.st_dev, found.st_ino, found.st_size, found.st_mtime_ns, found.st_ctime_ns
 
 
@@ -162,23 +166,6 @@ def _excluded(path: str, patterns: tuple[str, ...]) -> bool:
     )
 
 
-def _regular_input(root: Path, relative: str) -> Path | None:
-    """Reject symlinks at every component, including cached Git directory entries."""
-    candidate = root / relative
-    if Path(relative).is_absolute() or ".." in Path(relative).parts:
-        return None
-    current = root
-    try:
-        for part in Path(relative).parts:
-            current = current / part
-            if current.is_symlink():
-                return None
-        resolved = candidate.resolve(strict=True)
-        return resolved if resolved.is_relative_to(root) and resolved.is_file() else None
-    except (OSError, RuntimeError):
-        return None
-
-
 def _paths(listing: bytes | None) -> list[str]:
     return [os.fsdecode(path) for path in (listing or b"").split(b"\0") if path]
 
@@ -190,13 +177,9 @@ def _legacy_record_patterns(root: Path) -> tuple[str, ...]:
     their one reserved JSON path is already excluded above. Python/JS source
     under these directories remains eligible even alongside legacy metadata.
     """
-    marker = _regular_input(root, "anaxigraph/record.json")
-    if marker is None or marker.stat().st_size > 4096:
-        return ()
     try:
-        with marker.open("rb") as stream:
-            raw = stream.read(4097)
-        if len(raw) > 4096:
+        raw = _read_input(root, "anaxigraph/record.json", [], 4096)
+        if not raw:
             return ()
         value = json.loads(raw)
     except (OSError, ValueError, UnicodeError):
@@ -259,22 +242,37 @@ def _inventory(
 
 
 def _read_input(
-    root: Path, relative: str, diagnostics: list[str], maximum: int = MAX_INPUT_BYTES
+    root: Path,
+    relative: str,
+    diagnostics: list[str],
+    maximum: int = MAX_INPUT_BYTES,
+    *,
+    signature: tuple[int, ...] | None = None,
 ) -> bytes | None:
     """Capture one bounded regular input; do not silently truncate parser source."""
-    path = _regular_input(root, relative)
-    if path is None:
+    expected = signature or _signature(root, relative, {})
+    if expected is None:
         if (root / relative).exists():
             diagnostics.append(f"{relative}: not a regular repository input; not analyzed.")
         return None
     try:
-        if path.stat().st_size > maximum:
+        if expected[2] > maximum:
             diagnostics.append(f"{relative}: exceeds {maximum}-byte input limit; not analyzed.")
             return None
-        with path.open("rb") as stream:
+        # Keep the full name in Python's open event for the reads recorder. Recheck
+        # each parent and the actual opened file before reading any bytes.
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_NOCTTY
+        with os.fdopen(os.open(root / relative, flags), "rb") as stream:
+            if (
+                _identity(os.fstat(stream.fileno())) != expected
+                or _signature(root, relative, {}) != expected
+            ):
+                raise ValueError(f"{relative}: source changed during capture; rescan.")
             content = stream.read(maximum + 1)
         if len(content) > maximum:
             raise ValueError(f"{relative}: file grew beyond input limit during capture; rescan.")
+        if signature is None and _signature(root, relative, {}) != expected:
+            raise ValueError(f"{relative}: source changed during capture; rescan.")
         return content
     except OSError as exc:
         diagnostics.append(f"{relative}: input could not be read ({type(exc).__name__}).")
@@ -353,7 +351,7 @@ def _capture_inputs(
             cache.files_reused += 1
             continue
         before_errors = len(diagnostics)
-        content = _read_input(root, relative, diagnostics)
+        content = _read_input(root, relative, diagnostics, signature=signature)
         if content is None:
             continue
         if cache is not None:
