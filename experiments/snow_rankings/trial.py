@@ -114,7 +114,7 @@ def record(path: Path, arm: str, task_id: str, kind: str, payload: dict[str, Any
 def events(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
-    db = sqlite3.connect(f"file:{path.resolve()}?mode=ro", uri=True)
+    db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     try:
         return [
             {

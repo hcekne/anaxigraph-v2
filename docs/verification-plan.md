@@ -2381,6 +2381,26 @@ Keep full main and nightly runs. On a miss, revert to full verification, retain 
 case, fix the cause and requalify the rule. A green comparison never cancels another required
 job, deployment check or consumer obligation.
 
+### Did we read the coverage file we verified?
+
+At `bd34177`, `record-tests` checked the contents of `report#2` and then
+read coverage from `report`. SQLite treated part of the filename as
+instructions. The older file linked `increment` to `test_a.py`. The new
+one linked it to `test_b.py`. Breaking `increment` failed only `test_b.py`.
+
+The [CLI replay](evidence/coverage-paths.json) on Python 3.11 and 3.12
+missed that failure for three of four filenames on each version. A space
+worked. A hash, a question mark and a literal `%20` each redirected the read.
+Using the full path with those characters escaped picked the failing test
+in all four cases. Substituting the old contents still failed verification
+and preserved the saved record. Both database files remained intact.
+
+An affected record can already say `verified`. If the coverage path contained
+one of those characters, regenerate the record from the original checkout
+and reports with the fixed command, or record a fresh full run. Keep the
+[filename tests](../tests/test_test_selection.py) and the full CI suite.
+These local examples add no pull request samples.
+
 ### Can a workflow call hide a failing test?
 
 Yes. A quoted `'uses'` key in `ci.yml` hid a call to `shared.yml`, which called

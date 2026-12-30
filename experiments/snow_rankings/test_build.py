@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,18 @@ import run_build
 
 
 class BuildLauncherTests(unittest.TestCase):
+    def test_server_ledger_in_a_checkout_with_a_hash_in_its_name(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "sample #2"
+            directory = root / ".anaxigraph-v2"
+            directory.mkdir(parents=True)
+            with sqlite3.connect(directory / "trial.sqlite") as db:
+                db.execute("CREATE TABLE events(id, task_id, kind, payload)")
+                db.execute("INSERT INTO events VALUES (3, 'task-1', 'model_call', '{}')")
+            db.close()
+            self.assertEqual(run_build.ledger_rows(root, after=2)[0]["task_id"], "task-1")
+            self.assertFalse((root.parent / "sample ").exists())
+
     def test_command_uses_pinned_model_and_durable_http_server(self):
         args = run_build.command(
             Path("/home/test/repo"), Path("/home/test/state"), "http://127.0.0.1:18782/mcp"

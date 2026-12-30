@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,36 @@ HERE = Path(__file__).parent
 
 
 class LauncherTests(unittest.TestCase):
+    def test_preflight_keeps_the_server_ledger_under_a_literal_home_path(self):
+        def fixture(root, *args):
+            directory = root / ".anaxigraph-v2"
+            directory.mkdir()
+            with sqlite3.connect(directory / "trial.sqlite") as db:
+                db.execute("CREATE TABLE events(kind)")
+                db.executemany(
+                    "INSERT INTO events VALUES (?)", [("task_started",), ("context_supplied",)]
+                )
+            db.close()
+            return {
+                "status": "completed",
+                "model": run_pair.MODEL,
+                "reasoning_effort": run_pair.EFFORT,
+                "mcp_successes": 2,
+                "mcp_failures": 0,
+            }
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (
+                patch.object(Path, "home", return_value=root / "home #2"),
+                patch.object(run_pair, "coding", side_effect=fixture),
+            ):
+                proof = run_pair.preflight(root / "evidence", Path("/unused"))
+            self.assertEqual(proof["status"], "passed")
+            with sqlite3.connect(root / "evidence/server-evidence.sqlite") as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM events").fetchone(), (2,))
+            db.close()
+
     def test_commands_pin_model_and_isolate_mcp(self):
         root, directory, runtime = (
             Path("/home/test/repo"),

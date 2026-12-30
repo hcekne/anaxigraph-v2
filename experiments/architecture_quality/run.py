@@ -191,7 +191,7 @@ def ledger(root: Path) -> list[dict]:
     path = root / ".anaxigraph-v2" / "trial.sqlite"
     if not path.is_file():
         return []
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+    with sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True) as db:
         return [
             {"id": row[0], "kind": row[1], "payload": json.loads(row[2])}
             for row in db.execute("SELECT id,kind,payload FROM events ORDER BY id")

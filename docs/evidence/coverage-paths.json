@@ -1,0 +1,43 @@
+{
+  "baseline": "bd34177",
+  "python": [
+    "3.11.17",
+    "3.12.15"
+  ],
+  "method": "Local CLI replay with relative paths. Two passing pytest runs exchanged which test exercised lib/calc.py. The earlier run supplied the neighboring database. Changing increment from x + 1 to x + 2 broke only test_b in the full suite.",
+  "failed": "tests/test_b.py::test_value",
+  "per_version": {
+    "all_records_verified": true,
+    "both_databases_unchanged": true,
+    "substituted_coverage_rejected_previous_record_kept": true,
+    "source_bound_comparisons": true,
+    "misses_before": 3,
+    "misses_after": 0,
+    "selected_test_by_filename": [
+      {
+        "coverage": "file with spaces.db",
+        "neighbor": "other",
+        "before": "tests/test_b.py",
+        "after": "tests/test_b.py"
+      },
+      {
+        "coverage": "report#2",
+        "neighbor": "report",
+        "before": "tests/test_a.py",
+        "after": "tests/test_b.py"
+      },
+      {
+        "coverage": "test?2",
+        "neighbor": "test",
+        "before": "tests/test_a.py",
+        "after": "tests/test_b.py"
+      },
+      {
+        "coverage": "saved%20db",
+        "neighbor": "saved db",
+        "before": "tests/test_a.py",
+        "after": "tests/test_b.py"
+      }
+    ]
+  }
+}

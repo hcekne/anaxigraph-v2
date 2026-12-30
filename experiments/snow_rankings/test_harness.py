@@ -39,7 +39,7 @@ class EvidenceTests(unittest.TestCase):
                 sys.executable,
                 str(HERE / "trial.py"),
                 "--database",
-                str(root / "trial.sqlite"),
+                str(root / "trial #2%20.sqlite"),
             ]
             result = subprocess.run(
                 command

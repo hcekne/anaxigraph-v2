@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -360,6 +361,41 @@ def unread(coverage_only: Path, tmp_path: Path) -> Path:
 def picked(root: Path) -> dict:
     [suite] = Application(root).tests_for_change()["suites"]
     return suite
+
+
+@pytest.mark.parametrize(
+    "name,neighbor",
+    [("report#2", "report"), ("run?2", "run"), ("run%20two", "run two")],
+)
+def test_record_tests_reads_the_exact_verified_coverage_file(
+    checkout, run, tmp_path, monkeypatch, name, neighbor
+):
+    reports = tmp_path / "saved reports"
+    reports.mkdir()
+    current = reports / name
+    other = reports / neighbor
+    shutil.copyfile(run.parent / "shop.coverage", current)
+    shutil.copyfile(current, other)
+    with sqlite3.connect(other) as db:
+        db.execute("DELETE FROM line_bits")
+        db.execute("DELETE FROM arc")
+    db.close()
+    original = other.read_bytes()
+    saved = checkout / ".anaxigraph-v2/test-records/shop.json"
+    expected = json.loads(saved.read_bytes())
+    monkeypatch.chdir(tmp_path)
+    result = Application(checkout).record_tests(
+        current.relative_to(tmp_path),
+        "shop",
+        ["shop/"],
+        run_root="shop",
+        recorded_root=str(run),
+        junit=[run.parent / "junit.xml"],
+        reads=run.parent / "reads.json",
+    )
+    assert result["provenance"]["status"] == "verified"
+    assert json.loads(saved.read_bytes()) == expected
+    assert original == other.read_bytes()
 
 
 @pytest.mark.parametrize("edit_at", ["statistics", "record-read"])

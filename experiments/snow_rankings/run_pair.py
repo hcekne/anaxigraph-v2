@@ -390,7 +390,7 @@ def preflight(directory: Path, runtime: Path, minutes: float = 3) -> dict[str, A
         ledger = root / ".anaxigraph-v2/trial.sqlite"
         kinds: set[str] = set()
         if ledger.is_file():
-            with sqlite3.connect(f"file:{ledger}?mode=ro", uri=True) as db:
+            with sqlite3.connect(f"{ledger.resolve().as_uri()}?mode=ro", uri=True) as db:
                 kinds = {row[0] for row in db.execute("SELECT kind FROM events")}
                 with sqlite3.connect(directory / "server-evidence.sqlite") as saved:
                     db.backup(saved)

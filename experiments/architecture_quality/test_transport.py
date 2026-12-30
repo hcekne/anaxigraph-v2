@@ -96,7 +96,7 @@ def test_fake_subprocess_preflight_freeze_reviews_coding_checks_and_provenance(t
     )
     runtime.chmod(0o755)
     agent.chmod(0o755)
-    state = tmp_path / "state"
+    state = tmp_path / "state #2%20"
     config = run.parser().parse_args(
         [
             "--live",

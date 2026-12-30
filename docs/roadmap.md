@@ -203,6 +203,7 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial),
    [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests),
+   [coverage filenames](verification-plan.md#did-we-read-the-coverage-file-we-verified),
    [pytest reporting cases](verification-plan.md#can-reporting-a-failure-hide-another-test)
    and [shared workflow changes](verification-plan.md#can-a-workflow-call-hide-a-failing-test)
    passing before trying any narrower selection.

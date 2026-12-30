@@ -33,7 +33,7 @@ def _executions(
     pairs: set[tuple[int, int]] = set()
     lines: dict[int, set[int]] = {}
     try:
-        db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+        db = sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True)
         try:
             files = dict(db.execute("SELECT id, path FROM file"))
             contexts = dict(db.execute("SELECT id, context FROM context"))

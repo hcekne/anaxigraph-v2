@@ -228,7 +228,7 @@ def ledger_rows(root: Path, *, after: int = 0):
     path = root / ".anaxigraph-v2/trial.sqlite"
     if not path.is_file():
         return []
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+    with sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True) as db:
         return [
             {"id": row[0], "task_id": row[1], "kind": row[2], "payload": json.loads(row[3])}
             for row in db.execute(
