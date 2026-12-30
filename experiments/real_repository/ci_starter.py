@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import tomllib
 from dataclasses import dataclass
 from difflib import unified_diff
@@ -58,6 +59,19 @@ def _requirements(nodes, provider, consumer, previous):
     return groups
 
 
+def _required_files(requirements, *reports):
+    paths = sorted({node.partition("::")[0] for name in reports for node in requirements[name]})
+    if not paths:
+        return ""
+    return f"""
+          for required in {shlex.join(paths)}; do
+            if [ ! -f "$required" ] || [ -L "$required" ]; then
+              echo "Missing or linked required test file $required" >&2
+              exit 1
+            fi
+          done"""
+
+
 def _tests(paths, requirements, report="tests"):
     command = ".venv/bin/python -m pytest"
     if report != "tests":
@@ -75,8 +89,9 @@ def _tests(paths, requirements, report="tests"):
                      if observed.get(key) != [True] or not Path(key[0]).is_file()]
           if missing:
               sys.exit("Expected one passing result for " + ", ".join(missing))"""
-    return f"""          {command} -o junit_family=xunit1 --junitxml="$RUNNER_TEMP/{report}.xml"
-          python -I - "$RUNNER_TEMP/{report}.xml" <<'PY'
+    return f"""          reports=$(mktemp -d "$RUNNER_TEMP/pytest.XXXXXXXX")
+          {command} -o junit_family=xunit1 --junitxml="$reports/{report}.xml"
+          python -I - "$reports/{report}.xml" <<'PY'
           import sys, tomllib
           from pathlib import Path
           from xml.etree import ElementTree
@@ -85,7 +100,10 @@ def _tests(paths, requirements, report="tests"):
           declared = tool.get("pytest", {{}}).get("ini_options", {{}}).get("testpaths")
           if declared != expected:
               sys.exit("Declared testpaths changed. Review the required checks.")
-          tests = ElementTree.parse(sys.argv[1]).findall(".//testcase")
+          report = Path(sys.argv[1])
+          if report.is_symlink() or not report.is_file():
+              sys.exit("pytest did not write a fresh " + report.name + ". Check the test command and options.")
+          tests = ElementTree.parse(report).findall(".//testcase")
           if any(case.find(tag) is not None for case in tests for tag in ("error", "failure")):
               sys.exit("The report contains failing tests"){check}
           passed = [Path(t.get("file")) for t in tests if t.get("file") and t.find("skipped") is None]
@@ -116,7 +134,7 @@ def _consumer_step(provider, consumer, requirements, revision=None):
       - name: Verify the consumer revision
         run: |
           test -d .previous/.git
-          test "$(git -C .previous rev-parse HEAD)" = "{revision}"'''
+          test "$(git -C .previous rev-parse HEAD)" = "{revision}"{_required_files(requirements, "previous-consumer")}'''
     lint = "\n          .venv/bin/ruff check ." if consumer.lint else ""
     return f"""{checkout}
       - name: Test the installed wheel with {title}
@@ -167,7 +185,7 @@ jobs:
         with:
           python-version: "{python}"
       - name: Install locked dependencies
-        run: |
+        run: |{_required_files(requirements, "tests", "consumer")}
           python -I - <<'PY'
           import subprocess, tomllib
           from pathlib import Path

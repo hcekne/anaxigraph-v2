@@ -1,0 +1,102 @@
+{
+  "baseline": "42d6b95",
+  "methods": [
+    "Local disposable invoice clones on Python 3.12.15 with pytest 8.4.2 and locked offline uv installs. Apply the generated workflow. Execute its shell steps with the same temporary directory for the job. Reverse the patch at the end. No external runner or upload.",
+    "For stale and default, first run the test step successfully. Change money precision from two decimals to one. Repeat the step with PYTEST_ADDOPTS=--version. Default omits named requirements. Stale names both tests. Absent starts without a prior report. Rerun runs real pytest after the edit. Good keeps the original source. Check the broken test directly without the override.",
+    "In a second fixture, build and check the compatible wheel against current and pinned receipt packages. Repeat the three test steps individually with the version option. Confirm all three passing reports and the wheel bytes were preserved.",
+    "Remove the required receipt file before setup and leave a passing neighbor. Sum local shell step elapsed times until the workflow stops. Old detection followed dependency installation and pytest. New detection precedes both. Pair one used the original reproduction and later replay. The last three pairs used consecutive attempts on a shared machine."
+  ],
+  "single_package": [
+    {
+      "case": "stale",
+      "old_exit": 0,
+      "new_exit": 1,
+      "old_reports": 1,
+      "new_reports": 1,
+      "direct_test_exit": 1
+    },
+    {
+      "case": "default",
+      "old_exit": 0,
+      "new_exit": 1,
+      "old_reports": 1,
+      "new_reports": 1,
+      "direct_test_exit": 1
+    },
+    {
+      "case": "absent",
+      "old_exit": 1,
+      "new_exit": 1,
+      "old_reports": 0,
+      "new_reports": 0,
+      "direct_test_exit": 1
+    },
+    {
+      "case": "rerun",
+      "old_exit": 1,
+      "new_exit": 1,
+      "old_reports": 1,
+      "new_reports": 2,
+      "direct_test_exit": 1
+    },
+    {
+      "case": "good",
+      "old_exit": 0,
+      "new_exit": 0,
+      "old_reports": 1,
+      "new_reports": 1,
+      "direct_test_exit": null
+    }
+  ],
+  "installed_repeats": {
+    "steps": [
+      "provider",
+      "current consumer",
+      "pinned consumer"
+    ],
+    "exit_codes": {
+      "old": [
+        0,
+        0,
+        0
+      ],
+      "new": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "missing_file": [
+    {
+      "pair": 1,
+      "first": "old",
+      "old_s": 4.628,
+      "new_s": 0.014,
+      "saved_s": 4.614
+    },
+    {
+      "pair": 2,
+      "first": "new",
+      "old_s": 5.472,
+      "new_s": 0.013,
+      "saved_s": 5.459
+    },
+    {
+      "pair": 3,
+      "first": "old",
+      "old_s": 6.565,
+      "new_s": 0.006,
+      "saved_s": 6.559
+    },
+    {
+      "pair": 4,
+      "first": "new",
+      "old_s": 5.425,
+      "new_s": 0.005,
+      "saved_s": 5.42
+    }
+  ],
+  "median_earlier_s": 5.4395,
+  "limitation": "These exercises give no hosted timing estimate. A test can still supply misleading output during its own run."
+}

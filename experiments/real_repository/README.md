@@ -193,7 +193,9 @@ uv run python -m experiments.real_repository.ci_starter "$project" \
 ```
 
 The proposal checks the files against the declared test directories without
-importing project code. The generated job runs the same full command once.
+importing project code. The generated job checks for missing or linked required
+files before installing dependencies. It checks files from a pinned consumer
+immediately after verifying that checkout. Each suite runs its full command once.
 Its JUnit report must contain exactly one passing result for each required
 file, class and case. A skip, a renamed case or a different parameter cannot
 replace that pass. A test can still pass with a missing assertion.
@@ -203,6 +205,11 @@ Use simple ASCII paths and names. Quote a specific parameter such as
 letters, digits, underscores, dots or hyphens. Check the actual collection
 names in a trusted environment. Custom JUnit prefixes and reporting plugins
 may change them. Review intentional renames in the workflow as well.
+
+Every invocation writes JUnit in its own `pytest.*` folder under `RUNNER_TEMP`.
+Use the path in the current pytest output when investigating a rerun. A successful
+exit with [no new report](../../docs/verification-plan.md#can-an-old-test-report-pass-a-new-run)
+stops the job. Check the command, pytest configuration and `PYTEST_ADDOPTS`.
 
 After reviewing the proposal, apply it in a trusted disposable checkout.
 Omit `--require-test` for directory checks alone.

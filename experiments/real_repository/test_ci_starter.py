@@ -131,7 +131,7 @@ def test_actual_embedded_report_check_detects_empty_or_broken_runs(root, junit, 
     assert result.returncode == (0 if ok else 1)
 
 
-def _run_tests(root, step):
+def _run_tests(root, step, **options):
     """Exercise the generated pytest and report commands with the local installation."""
     python = root / ".venv/bin/python"
     python.parent.mkdir(parents=True, exist_ok=True)
@@ -145,11 +145,37 @@ def _run_tests(root, step):
             "TEST_PYTHON": sys.executable,
             "RUNNER_TEMP": str(root),
             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+            **options,
         },
         text=True,
         capture_output=True,
         timeout=30,
     )
+
+
+def _consumer_tests(step):
+    # Include setup between the installed metadata check and pytest itself.
+    return step.split("\nPY\n", 1)[1].rsplit('test "$(sha256sum', 1)[0]
+
+
+def _reject_reused_report(root, step, report):
+    assert _run_tests(root, step).returncode == 0
+    [first] = root.rglob(report)
+    before = first.read_bytes()
+    version = _run_tests(root, step, PYTEST_ADDOPTS="--version")
+    assert version.returncode and "pytest did not write" in version.stderr
+    assert first.read_bytes() == before
+
+
+@pytest.mark.parametrize("required", [[], ["tests/test_amount.py::test_amount"]])
+def test_an_earlier_green_report_cannot_stand_in_for_a_new_invocation(root, required):
+    plan = propose(root, "3.12", "invoice", required_tests=required)
+    assert apply(root, plan["patch"]).returncode == 0
+    job = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]
+    step = next(s["run"] for s in job["steps"] if "junitxml" in s.get("run", ""))
+    _reject_reused_report(root, step, "tests.xml")
+    assert _run_tests(root, step).returncode == 0
+    assert len(list(root.rglob("tests.xml"))) == 2
 
 
 def test_one_pytest_run_must_exercise_both_consumers_of_the_same_schema(root):
@@ -426,8 +452,7 @@ def test_installed_consumer_ignores_local_sources_and_keeps_its_own_obligations(
     (root / "src/checkout_only.py").write_text("amount = 5\n")
     test = receipt / "tests/test_receipt.py"
     test.write_text("from checkout_only import amount\ndef test_receipt(): assert amount == 5\n")
-    command = ".venv/bin/python -I -m pytest"
-    script = command + step.split(command)[1].rsplit('test "$(sha256sum', 1)[0]
+    script = _consumer_tests(step)
     assert _run_tests(receipt, script.replace(" -o pythonpath=", "")).returncode == 0
     broken = _run_tests(receipt, script)
     assert broken.returncode and "No module named 'checkout_only'" in broken.stdout
@@ -576,14 +601,63 @@ def test_named_checks_stay_with_the_reviewed_consumer_and_revision(root, receipt
     for node, step in zip((current, earlier), consumers, strict=True):
         target = root / node.partition("::")[0]
         folder = target.parents[1]
-        command = ".venv/bin/python -I -m pytest"
-        assert step.count(command) == 1
-        test = command + step.split(command)[1].rsplit('test "$(sha256sum', 1)[0]
-        assert _run_tests(folder, test).returncode == 0
+        assert step.count(".venv/bin/python -I -m pytest") == 1
+        test = _consumer_tests(step)
+        report = "consumer.xml" if node == current else "previous-consumer.xml"
+        _reject_reused_report(folder, test, report)
         target.write_text("def test_unrelated(): pass\n")
         result = _run_tests(folder, test)
         assert result.returncode and node in result.stderr
     assert apply(root, patch, "-R").returncode == 0
+
+
+def test_check_required_files_as_soon_as_their_checkout_is_available(root, receipt):
+    git(root, "init", "-q")
+    space = root / "tests/paid bills.py"
+    space.write_text("def test_paid(): pass\n")
+    previous = _commit(root)
+    current = "receipt/tests/test_receipt.py"
+    old = ".previous/" + current
+    plan = propose(
+        root,
+        "3.12",
+        "invoice",
+        consumer="receipt",
+        consumer_baseline=previous,
+        required_tests=[
+            "tests/paid bills.py::test_paid",
+            current + "::test_receipt",
+            old + "::test_receipt",
+        ],
+    )
+    assert apply(root, plan["patch"]).returncode == 0
+    steps = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]["steps"]
+    commands = {s["name"]: s["run"] for s in steps if "run" in s}
+    early = commands["Install locked dependencies"].split("python -m pip install", 1)[0]
+    pinned = commands["Verify the consumer revision"]
+
+    def run(command):
+        return subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", command], cwd=root, capture_output=True, text=True
+        )
+
+    # The previous checkout does not exist yet during the first check.
+    assert run(early).returncode == 0
+    git(root, "clone", "-q", "--no-hardlinks", ".", ".previous")
+    assert run(pinned).returncode == 0
+    for relative, command in [("tests/paid bills.py", early), (current, early), (old, pinned)]:
+        path = root / relative
+        saved = path.read_bytes()
+        path.unlink()
+        missing = run(command)
+        assert missing.returncode and relative in missing.stderr
+        path.symlink_to(root / "tests/test_amount.py")
+        linked = run(command)
+        assert linked.returncode and relative in linked.stderr
+        path.unlink()
+        path.write_bytes(saved)
+        assert run(command).returncode == 0
+    assert apply(root, plan["patch"], "-R").returncode == 0
 
 
 def test_consumer_baseline_refuses_an_unknown_or_unreviewed_revision(root, receipt):

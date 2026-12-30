@@ -235,6 +235,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Requiring a named test](verification-plan.md#did-the-critical-test-itself-pass)
    caught five missing receipt checks and two hidden compatibility failures
    using the existing pytest runs. Try this on a project with real required cases.
+   [A fresh report for each invocation](verification-plan.md#can-an-old-test-report-pass-a-new-run)
+   stopped three stale step results. Checking for missing required test files
+   before installation surfaced the problem 5.44 seconds earlier locally.
    [Restarting V2 across builds](verification-plan.md#what-survives-an-interrupted-mapping-run)
    preserved saved work in 35 trials and exposed stale export status on retry.
    [Reserving a checkout before queueing](verification-plan.md#can-two-clients-resume-the-same-job)

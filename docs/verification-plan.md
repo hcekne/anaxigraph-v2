@@ -2877,6 +2877,35 @@ check that their tests fail when those promises break. Keep all other tests.
 These local runs used disposable clones in place of hosted checkout actions.
 They establish no improvement in hosted time and uploaded no packages.
 
+### Can an old test report pass a new run?
+
+Yes. In the [local step replay](evidence/fresh-junit.json), we saved a passing
+report, broke receipt formatting and repeated the test step in the same
+temporary directory with `PYTEST_ADDOPTS=--version`. Pytest printed its
+version and exited successfully. At `42d6b95` the generated step accepted
+the previous report and the job built the broken wheel. This happened both
+with and without named tests. The receipt assertion failed when run directly.
+
+Each invocation now gets a fresh report folder. Both repeats stopped before
+packaging. A genuine rerun produced a second report, preserved the original
+and caught the failing assertion. The healthy application still passed.
+
+We also installed a compatible wheel for two receipt versions. After the
+successful job we repeated the package, current app and pinned app test
+steps individually with the same version option. All three previously
+accepted stale results. All three now stopped with the missing report name.
+The wheel and original reports stayed intact.
+
+In four more pairs, we removed the required receipt test file and left
+another passing test in the same directory. Checking for that file before
+installation reported the problem in 5–14 milliseconds instead of
+4.63–6.57 seconds. The median improvement was 5.44 seconds of local shell
+time. This excludes checkout, runner setup and queue time.
+
+**Decision.** Keep the early file check and require a fresh report on every
+run. File presence cannot prove execution. Review changes to the test
+command and keep the checks on the contents of the new report.
+
 ### Will the installed wheel work for a separate consumer?
 
 An invoice package can calculate a total correctly while returning it under a new
