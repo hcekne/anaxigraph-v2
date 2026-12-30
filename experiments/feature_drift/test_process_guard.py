@@ -7,7 +7,9 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -18,7 +20,8 @@ import process_guard as guard  # noqa: E402
 def running(pid: int) -> bool:
     try:
         return (Path("/proc") / str(pid) / "stat").read_text().rpartition(")")[2].split()[0] != "Z"
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
+        # A child can exit before opening stat or between opening it and reading it.
         return False
 
 
@@ -32,7 +35,27 @@ def assert_stopped(pid: int) -> None:
 def cleanup_test_children(pids: list[int]) -> None:
     for pid in pids:
         if running(pid):
-            os.kill(pid, signal.SIGKILL)
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+
+
+def test_child_exits_during_status_read():
+    with patch.object(Path, "read_text", side_effect=ProcessLookupError):
+        assert_stopped(123)
+    with (
+        patch.object(Path, "read_text", side_effect=PermissionError),
+        pytest.raises(PermissionError),
+    ):
+        running(123)
+
+
+def test_child_exits_between_status_read_and_cleanup_signal():
+    with (
+        patch.object(Path, "read_text", return_value="123 (child) S"),
+        patch.object(os, "kill", side_effect=ProcessLookupError) as kill,
+    ):
+        cleanup_test_children([123])
+    kill.assert_called_once_with(123, signal.SIGKILL)
 
 
 def test_normal_result_retains_arguments_text_stdin_environment_and_exit_status(tmp_path):
