@@ -290,7 +290,14 @@ def test_wrong_revision_unverified_failure_and_stale_checkout_are_rejected(recor
     checkout, path = recorded
     app = Application(checkout)
     record = json.loads(path.read_text())
-    for change in ({"revision": "stale"}, {"provenance": {}}, {"failed": [0]}, {"files": {}}):
+    for change in (
+        {"revision": "stale"},
+        {"provenance": {}},
+        {"failed": [0]},
+        {"files": {}},
+        {"cases": {}},
+        {"skipped_files": [record["tests"][0]]},
+    ):
         with pytest.raises(ValueError, match="verified"):
             rank(app, "orders", record | change)
     for index in (-1, True, len(record["tests"])):

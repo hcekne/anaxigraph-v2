@@ -22,6 +22,7 @@ else:
 _SESSION = uuid.uuid4().hex
 _WORKERS: list[str] = []
 _FINISHED: set[str] = set()
+_FILTERED = False
 FORMAT = audit.FORMAT
 
 
@@ -83,6 +84,11 @@ def pytest_configure(config: Any) -> None:
         children.install(_SESSION, _RECORDING["run_id"], not hasattr(config, "workerinput"))
 
 
+def pytest_deselected(items: list[Any]) -> None:
+    global _FILTERED
+    _FILTERED = _FILTERED or bool(items)
+
+
 def pytest_runtest_logreport(report: Any) -> None:
     if report.when == "teardown":
         _FINISHED.add(report.nodeid)
@@ -116,6 +122,7 @@ def pytest_sessionfinish(session: Any, exitstatus: int) -> Any:
         "children": dict(children.expected),
         "observed_until": observed_until,
         "worker": worker,
+        "filtered": _FILTERED or any("::" in arg for arg in session.config.args),
         "collected_tests": session.testscollected,
         "finished_tests": len(_FINISHED),
         "environment": {"python": sys.version, "executable": sys.executable},

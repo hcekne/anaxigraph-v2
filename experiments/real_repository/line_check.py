@@ -15,7 +15,7 @@ from coverage.exceptions import CoverageException
 
 from anaxigraph.contracts import Graph
 from anaxigraph.indexing.discovery import discover
-from anaxigraph.indexing.test_record import READS, _reports, junit_cases
+from anaxigraph.indexing.test_record import READS, junit_cases, read_reports
 from anaxigraph.indexing.test_run import digest, verify
 
 from .keyword_search import bm25, toks
@@ -80,11 +80,11 @@ class Recording:
         if manifest["revision"] != self.revision or manifest["root"] != str(root):
             raise ValueError("Need the original recording checkout and revision")
         # Verification only consumes the snapshot. It needs no symbols or edges.
-        proof = verify(reads, Graph(snapshot, (), ()), coverage, [junit])
-        _reports(reads)  # Reconcile worker identities and completion as when saving the record.
+        proof = verify(read_reports(reads), Graph(snapshot, (), ()), coverage, [junit])
         paths, failed = junit_cases([junit], run_root, snapshot.files)
         if (
             proof.get("status") != "verified"
+            or not proof.get("unfiltered")
             or proof.get("observations") != READS
             or failed
             or not paths

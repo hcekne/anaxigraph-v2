@@ -2381,6 +2381,40 @@ Keep full main and nightly runs. On a miss, revert to full verification, retain 
 case, fix the cause and requalify the rule. A green comparison never cancels another required
 job, deployment check or consumer obligation.
 
+### Can all files appear while the failing test is missing?
+
+Yes. In the [four-case CLI replay](evidence/suite-completeness.json),
+`test_b.py` checked two calculations. After we broke one calculation,
+pytest could still report a pass in every file by running only the other
+case in `test_b.py`. The whole suite failed.
+
+| Follow-up invocation | Exit | Comparison at `840bc54` | With case fingerprints and filter reports |
+| --- | --- | --- | --- |
+| Exclude the failing case with `-k` | 0 | Source-bound | Incomplete |
+| Name just the passing case in that file | 0 | Source-bound | Incomplete |
+| Skip the failing case at runtime | 0 | Source-bound | Incomplete |
+| Deselect the passing case and keep the failure | 1 | Source-bound | Incomplete, failure visible |
+| Run the whole suite | 1 | Source-bound | Source-bound, failure visible |
+
+Python 3.11 and 3.12 gave the same result with one process and with two
+xdist workers. The partial reports all named the same three files. The new
+comparison identified `test_b.py` in all 16 partial runs. The serial selection
+caught the failure whenever it ran. The parallel prediction already required
+every file, so it earned no credit for catching the failure.
+
+We also tried to replace the passing record before breaking the calculation.
+Using `-k`, naming one case, skipping that case or leaving the file off the
+command all produced a verified record that missed the failure in serial
+pytest. On each Python version all four replacement attempts now preserve the
+previous record, which picks the failing file. A clean runner has no previous
+inventory to check for omitted directories. Review the suite command too.
+
+Keep [failure and replacement checks](../tests/test_test_selection.py)
+for both missing and substituted cases. A genuinely additional passing case
+must still allow a complete comparison. Keep the full suite for older
+recordings and for skipped cases. These repetitions of one defect add no
+qualifying pull requests.
+
 ### Did we read the coverage file we verified?
 
 At `bd34177`, `record-tests` checked the contents of `report#2` and then

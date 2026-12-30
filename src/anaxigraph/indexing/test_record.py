@@ -9,12 +9,13 @@ like then, so a later checkout can be compared against it.
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import posixpath
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from xml.etree import ElementTree
 
 from anaxigraph.contracts import Graph
@@ -62,13 +63,28 @@ def _executions(
     return files, contexts, pairs, lines
 
 
-def junit_cases(
-    reports: list[Path], run_root: str, known: dict[str, str]
-) -> tuple[dict[str, float], dict[str, set[str]]]:
-    """Seconds per file and failed testcase identities, from JUnit reports; tests
-    that touch no source are known this way too."""
+class JUnit(NamedTuple):
+    seconds: dict[str, float]
+    failed: dict[str, set[str]]
+    ran: dict[str, set[str]]
+    skipped: set[str]
+
+    def evidence(self, position: dict[str, int]) -> dict:
+        return {
+            "seconds": [round(self.seconds.get(test, 0.0), 3) for test in position],
+            "failed": sorted(position[test] for test in self.failed),
+            "failed_cases": {path: sorted(cases) for path, cases in self.failed.items()},
+            "cases": {path: sorted(cases) for path, cases in self.ran.items()},
+            "skipped_files": sorted(self.skipped),
+        }
+
+
+def junit_report(reports: list[Path], run_root: str, known: dict[str, str]) -> JUnit:
+    """Keep failures readable. Compare other cases without storing parameter values."""
     seconds: dict[str, float] = {}
     failed: dict[str, set[str]] = {}
+    ran: dict[str, set[str]] = {}
+    skipped: set[str] = set()
     for report in reports:
         for case in ElementTree.parse(report).getroot().iter("testcase"):
             parts = (case.get("classname") or "").split(".")
@@ -76,16 +92,28 @@ def junit_cases(
                 path = posixpath.normpath(posixpath.join(run_root, "/".join(parts[:end]) + ".py"))
                 if path in known:
                     seconds[path] = seconds.get(path, 0.0) + float(case.get("time") or 0)
+                    identity = f"{case.get('classname')}::{case.get('name')}"
                     if case.find("failure") is not None or case.find("error") is not None:
-                        identity = f"{case.get('classname')}::{case.get('name')}"
                         failed.setdefault(path, set()).add(identity)
+                    if case.find("skipped") is not None:
+                        skipped.add(path)
+                    else:
+                        ran.setdefault(path, set()).add(
+                            hashlib.sha256(identity.encode()).hexdigest()
+                        )
                     break
             else:
                 raise ValueError(
                     "JUnit testcase cannot be matched to this checkout: "
                     + (case.get("classname") or "(no classname)")
                 )
-    return seconds, failed
+    return JUnit(seconds, failed, ran, skipped)
+
+
+def junit_cases(
+    reports: list[Path], run_root: str, known: dict[str, str]
+) -> tuple[dict[str, float], dict[str, set[str]]]:
+    return junit_report(reports, run_root, known)[:2]
 
 
 def _executed(
@@ -143,7 +171,9 @@ def _report(part: Path) -> dict[str, Any]:
     return found
 
 
-def _reports(report: Path) -> list[dict[str, Any]]:
+def read_reports(report: Path | None) -> list[dict[str, Any]]:
+    if report is None:
+        return []
     controller = _report(report)
     if not controller.get("recording"):
         parts = sorted(report.parent.glob(report.name + ".*"))
@@ -164,7 +194,7 @@ def _reports(report: Path) -> list[dict[str, Any]]:
             )
         ):
             raise ValueError("Missing, incomplete or mixed recording workers")
-    return _children(report, found)
+    return found
 
 
 def _children(report: Path, parents: list[dict]) -> list[dict]:
@@ -211,7 +241,7 @@ def _completed_child(row: dict, parent: dict) -> bool:
     )
 
 
-def _reads(report: Path, known: dict[str, str]) -> dict[str, dict[str, set[str]]]:
+def _reads(reports: list[dict], known: dict[str, str]) -> dict[str, dict[str, set[str]]]:
     """What was read besides code, per file or folder, from the recorder and its workers."""
     folders = {""}
     for path in known:
@@ -221,7 +251,7 @@ def _reads(report: Path, known: dict[str, str]) -> dict[str, dict[str, set[str]]
             folder = posixpath.dirname(folder)
     kept = {"opened": known, "listed": folders, "started": {""}, "loaded": known}
     merged: dict[str, dict[str, set[str]]] = {kind: {} for kind in kept}
-    for found in _reports(report):
+    for found in reports:
         for kind, paths in merged.items():
             for path in found[kind].keys() & kept[kind]:  # Only what the checkout holds.
                 paths.setdefault(path, set()).update(found[kind][path])
@@ -348,8 +378,8 @@ def _test_files(
     return sorted(found)
 
 
-def _recorded_reads(report: Path | None, known: dict, executed: dict) -> dict | None:
-    read = _reads(report, known) if report else None
+def _recorded_reads(reports: list[dict], known: dict, executed: dict) -> dict | None:
+    read = _reads(reports, known) if reports else None
     for path, readers in (read or {}).get("loaded", {}).items():
         owners = readers & known.keys()
         if owners:
@@ -373,16 +403,19 @@ def record_from_coverage(
     `junit` and `reads` are the JUnit reports and the reads recorder's report of that run.
     """
     known = graph.snapshot.files
-    reports = junit or []
+    reports = read_reports(reads)
+    junit = junit or []
     prefix = (recorded_root or graph.snapshot.root).rstrip("/") + "/"
     folders = tuple("" if item == "." else item + "/" for item in map(posixpath.normpath, scope))
-    provenance = verify(reads, graph, database, reports)
+    provenance = verify(reports, graph, database, junit)
     executed, loaded, measured = _executed(database, known, prefix, folders, run_root)
-    seconds, failed = junit_cases(reports, run_root, known)
-    read = _recorded_reads(reads, known, executed)
+    results = junit_report(junit, run_root, known)
+    if reads and provenance["status"] == "verified":
+        reports = _children(reads, reports)
+    read = _recorded_reads(reports, known, executed)
     idle = _unloaded(Path(graph.snapshot.root), folders, known, set(loaded), measured, read)
     blind, sharing = _beyond_coverage(graph, read, measured | executed.keys())
-    tests = _test_files(seconds, executed, read or {}, known)
+    tests = _test_files(results.seconds, executed, read or {}, known)
     position = {test: index for index, test in enumerate(tests)}
     imports, at_import = _fingerprints(graph, loaded)
     # With reads, a file anywhere in the checkout can be a test's input.
@@ -400,9 +433,7 @@ def record_from_coverage(
         "unloaded": idle,
         "unmeasured": blind,
         "tests": tests,
-        "seconds": [round(seconds.get(test, 0.0), 3) for test in tests],
-        "failed": sorted(position[test] for test in failed),  # Already failing when recorded.
-        "failed_cases": {path: sorted(cases) for path, cases in failed.items()},
+        **results.evidence(position),
         "executed": {path: sorted(map(position.__getitem__, by)) for path, by in executed.items()},
         "reads": _attributed(read, position, known, sharing) if read else None,
     }

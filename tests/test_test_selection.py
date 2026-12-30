@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -9,6 +10,7 @@ import sqlite3
 import subprocess
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -971,6 +973,87 @@ def test_a_whole_suite_run_shows_what_the_selection_would_have_left_out(checkout
     assert T("loader") in suite["shadow"]["missing_recorded_test_files"]
 
 
+@pytest.mark.parametrize("change", ["substitute", "skip", "additional"])
+def test_comparing_individual_cases_preserves_visible_failures(checkout, run, tmp_path, change):
+    # Keep every test file in the report, even when a case changes or stops running.
+    junit = ElementTree.parse(run.parent / "junit.xml")
+    tests = {case.get("name"): case for case in junit.iter("testcase")}
+    target = tests["test_total"]
+    if change == "substitute":
+        target.set("name", "unrelated")
+    elif change == "skip":
+        ElementTree.SubElement(target, "skipped")
+    else:
+        ElementTree.SubElement(
+            junit.find("testsuite"), "testcase", classname=target.get("classname"), name="extra"
+        )
+    ElementTree.SubElement(tests["test_vat"], "failure")
+    xml = tmp_path / "followup.xml"
+    junit.write(xml)
+    report = json.loads((run.parent / "reads.json").read_bytes())
+    report["artifacts"]["junit"] = hashlib.sha256(xml.read_bytes()).hexdigest()
+    reads = tmp_path / "reads.json"
+    reads.write_text(json.dumps(report))
+    [suite] = Application(checkout).tests_for_change(ran=[xml], reads=reads)["suites"]
+    shadow = suite["shadow"]
+    assert shadow["missed"] == [T("taxes")]
+    assert shadow["missing_recorded_test_files"] == []
+    if change == "additional":
+        assert shadow["evidence_status"] == "source-bound"
+    else:
+        assert shadow["evidence_status"] == "incomplete"
+        assert shadow["incomplete_test_files"] == [T("prices")]
+
+
+@pytest.mark.parametrize("omission", ["file", "case", "skip"])
+def test_a_shorter_invocation_cannot_replace_cases_in_unchanged_files(
+    checkout, run, tmp_path, omission
+):
+    reports = tmp_path / "partial"
+    reports.mkdir()
+    shutil.copyfile(run.parent / "shop.coverage", reports / "shop.coverage")
+    junit = ElementTree.parse(run.parent / "junit.xml")
+    suite = junit.find("testsuite")
+    target = suite.find("testcase[@name='test_total']")
+    if omission == "file":
+        suite.remove(target)
+    elif omission == "case":
+        target.set("name", "different")
+    else:
+        ElementTree.SubElement(target, "skipped")
+    xml = reports / "junit.xml"
+    junit.write(xml)
+    report = json.loads((run.parent / "reads.json").read_bytes())
+    report["artifacts"]["junit"] = hashlib.sha256(xml.read_bytes()).hexdigest()
+    (reports / "reads.json").write_text(json.dumps(report))
+    saved = checkout / ".anaxigraph-v2/test-records/shop.json"
+    before = saved.read_bytes()
+    with pytest.raises(ValueError, match="test_prices.py"):
+        record(checkout, run, reads=True, reports=reports)
+    assert saved.read_bytes() == before
+    if omission == "skip":
+        saved.unlink()
+        record(checkout, run, reads=True, reports=reports)
+        (checkout / "shop/pkg/orders.py").write_text("def place(items): return {}\n")
+        assert picked(checkout)["status"] == "all"
+        assert "skipped" in picked(checkout)["everything_because"][0]
+
+
+@pytest.mark.parametrize("missing", ["unfiltered", "cases"])
+def test_refresh_old_records_before_comparing_or_selecting(checkout, run, missing):
+    path = checkout / ".anaxigraph-v2/test-records/shop.json"
+    data = json.loads(path.read_bytes())
+    (data["provenance"] if missing == "unfiltered" else data).pop(missing)
+    path.write_text(json.dumps(data))
+    [suite] = Application(checkout).tests_for_change(
+        ran=[run.parent / "junit.xml"], reads=run.parent / "reads.json"
+    )["suites"]
+    assert suite["shadow"]["evidence_status"] == "incomplete"
+    assert "recorder" in suite["shadow"]["incomplete_because"]
+    (checkout / "shop/pkg/orders.py").write_text("def place(items): return {}\n")
+    assert picked(checkout)["status"] == "all"
+
+
 def test_an_unmatched_junit_case_is_not_silently_treated_as_no_failures(checkout):
     report = checkout.parent / "unknown.xml"
     report.write_text(
@@ -1206,7 +1289,10 @@ def test_completed_and_interrupted_real_runs_have_distinct_recording_status(
     (root / "pkg/__init__.py").write_text("")
     (root / "pkg/engine.py").write_text("def value():\n    return 1\n")
     first = root / "tests/test_first.py"
-    first.write_text("from pkg.engine import value\ndef test_first():\n    assert value() == 1\n")
+    first.write_text(
+        "from pkg.engine import value\ndef test_first():\n    assert value() == 1\n"
+        "def test_extra():\n    assert value() > 0\n"
+    )
     (root / "tests/test_second.py").write_text(
         "from pkg.engine import value\ndef test_second():\n    assert value() > 0\n"
     )
@@ -1254,7 +1340,7 @@ def test_completed_and_interrupted_real_runs_have_distinct_recording_status(
     done = subprocess.run(command, cwd=root, env=environment, text=True, capture_output=True)
     assert done.returncode == 0, done.stdout + done.stderr
     report = json.loads((tmp_path / "reads.json").read_text())
-    assert report["complete"] is True and report["finished_tests"] == 2
+    assert report["complete"] is True and report["finished_tests"] == 3
     assert len(report["workers"]) == (2 if parallel else 0)
     app = Application(root)
     kwargs = {
@@ -1292,8 +1378,21 @@ def test_completed_and_interrupted_real_runs_have_distinct_recording_status(
     assert suite["shadow"]["missing_recorded_test_files"] == []
     saved = root / ".anaxigraph-v2/test-records/engine.json"
     before = saved.read_bytes()
+    done = subprocess.run(
+        [*command, "-k", "not extra"], cwd=root, env=environment, text=True, capture_output=True
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    [suite] = app.tests_for_change(ran=kwargs["junit"], reads=kwargs["reads"])["suites"]
+    assert suite["shadow"]["evidence_status"] == "incomplete"
+    assert suite["shadow"]["missing_recorded_test_files"] == []
+    assert suite["shadow"]["incomplete_test_files"] == ["tests/test_first.py"]
+    with pytest.raises(ValueError, match="filtered"):
+        app.record_tests(tmp_path / ".coverage", **kwargs)
+    assert saved.read_bytes() == before
     if parallel:
         (tmp_path / "reads.json.gw0").unlink()
+        with pytest.raises(ValueError, match="reads report"):
+            app.tests_for_change(ran=kwargs["junit"], reads=kwargs["reads"])
     else:
         first.write_text(first.read_text().replace("== 1", "== 999"))
         Application(root).start_recording("engine")

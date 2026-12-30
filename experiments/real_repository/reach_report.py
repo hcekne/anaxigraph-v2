@@ -139,7 +139,7 @@ class Replay:
             original(path, rule, tests)
 
         base.add = add  # type: ignore[method-assign]
-        limit = getattr(selection, "_recording_limit", lambda record: None)(self.record)
+        limit = selection.recording_limit(self.record)
         selection._unseen(base, [test for test in self.tests if test in self.files])
         return found, [*([limit] if limit else []), *base.everything]
 

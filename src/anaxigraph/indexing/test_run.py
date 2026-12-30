@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from pathlib import Path
 
 from anaxigraph.contracts import Graph
@@ -34,12 +33,17 @@ def _verify_sources(recorded: object, current: dict[str, str]) -> None:
     )
 
 
-def verify(report: Path | None, graph: Graph, coverage: Path | None, junit: list[Path]) -> dict:
-    if report is None:
+def _verify_artifacts(artifacts: dict, coverage: Path | None, junit: list[Path]) -> None:
+    if coverage is not None and artifacts.get("coverage") != digest(coverage):
+        raise ValueError("Coverage does not belong to this completed recording")
+    if len(junit) != 1 or artifacts.get("junit") != digest(junit[0]):
+        raise ValueError("JUnit does not belong to this completed recording")
+
+
+def verify(reports: list[dict], graph: Graph, coverage: Path | None, junit: list[Path]) -> dict:
+    if not reports:
         return {"status": "unverified", "reason": "No source-bound reads recording"}
-    found = json.loads(report.read_text())
-    if not isinstance(found, dict):
-        raise ValueError("Not a reads report")
+    found = reports[0]
     run = found.get("recording")
     if run is None:
         return {"status": "unverified", "reason": "Legacy recording has no source/run binding"}
@@ -48,13 +52,13 @@ def verify(report: Path | None, graph: Graph, coverage: Path | None, junit: list
     _verify_sources(run.get("files"), graph.snapshot.files)
     if not found.get("complete") or found.get("run_id") != run["run_id"]:
         raise ValueError("Recording did not complete against its original source")
-    artifacts = found.get("artifacts", {})
-    if coverage is not None and artifacts.get("coverage") != digest(coverage):
-        raise ValueError("Coverage does not belong to this completed recording")
-    if len(junit) != 1 or artifacts.get("junit") != digest(junit[0]):
-        raise ValueError("JUnit does not belong to this completed recording")
+    _verify_artifacts(found.get("artifacts", {}), coverage, junit)
+    filtered = any(part.get("filtered") for part in reports)
+    if filtered and coverage is not None:
+        raise ValueError("pytest filtered tests. Run the full suite before replacing its record")
     return {
         "status": "verified",
+        "unfiltered": all(part.get("filtered") is False for part in reports),
         "run_id": run["run_id"],
         "environment": found["environment"],
         "observations": found.get("format"),

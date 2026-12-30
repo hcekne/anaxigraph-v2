@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 from anaxigraph.analysis.charter import relations
 from anaxigraph.analysis.guidance import _pytest_example
-from anaxigraph.analysis.test_selection import _recording_limit
+from anaxigraph.analysis.test_selection import recording_limit
 from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
 from anaxigraph.storage import read_parts
@@ -48,7 +48,7 @@ def _observed(record: dict | None, snapshot, owners: list[str]) -> dict[str, lis
     if (
         record.get("format") != FORMAT
         or not record.get("scope")
-        or _recording_limit(record)
+        or recording_limit(record)
         or record.get("revision") != snapshot.revision
         or record.get("files") != snapshot.files
         or record.get("failed") != []

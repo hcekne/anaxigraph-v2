@@ -362,6 +362,14 @@ pytest exit code after a successful save. A setup or recording error fails the s
 A complete recording covers one pytest invocation, including its declared pytest-xdist workers.
 Missing, interrupted or mixed worker reports, source changes detected during recording
 or processing and replaced output files leave the last valid record intact.
+Use the full suite command. The recorder flags individual test IDs (`::`) and
+cases pytest reports as deselected, including through `-k` or `-m`. Such runs
+cannot replace a full recording. A replacement that omits a previously
+recorded case in an unchanged test file also stops before writing. Use a
+separate suite name for a different set of tests. On a first run, or a clean
+runner without a previous record, AnaxiGraph cannot tell that a directory
+was left off the command. Review the collection paths and exclusions.
+
 Early termination such as `--maxfail=1` is
 incomplete even when pytest exits with an ordinary test-failure status. Source identities are
 checked before and after testing and again when saved; this is project-produced evidence,
@@ -419,6 +427,10 @@ none: the one `actions/setup-python` installs in CI, or one from `uv python inst
 Source that Python opens to print a line of a traceback or a warning is not counted as data
 the test read: the code it belongs to ran in the same test.
 Older observation records remain readable but require a fresh recording before narrowing checks.
+Refresh records that lack `provenance.unfiltered` or individual case fingerprints,
+including earlier v3 records. A run with JUnit skips, including expected failures
+reported as skips, also keeps the full suite after edits. Keep the
+normal full verification command even when a selection looks small.
 Observation format v3 records the source filename of executed code as well as importer reads.
 This covers warm bytecode, external cache directories and modules loaded without a persistent
 `sys.modules` entry. V1/v2 recordings are retained, but require full checks after a change until
@@ -586,9 +598,16 @@ Read each suite's `shadow.evidence_status` alongside `shadow.missed`. A `source-
 comparison ties the test results to a completed run on the code being checked. `missed` names
 test files with new failures outside the selection, including new failures in a previously
 failing file. A legacy record without testcase identities subtracts no failures. JUnit alone
-gives an unverified comparison, missing recorded test files make it incomplete, and an
-unmatched testcase raises an error. Count verified comparisons on distinct pull requests
-before using the selection to skip tests.
+gives an unverified comparison and an unmatched testcase raises an error.
+
+Check `incomplete_because` for the next action. `missing_recorded_test_files`
+lists absent files still in the checkout. `incomplete_test_files` lists files
+with skipped cases or a previously recorded case missing from the report.
+Each list shows up to 20 files. A renamed or removed case in a retained file can
+also trigger this check. Review the change and refresh the baseline after a
+full run. A filtered comparison keeps any observed failures visible. Exclude
+incomplete comparisons from the [pull request count](verification-plan.md#when-tests-may-be-skipped)
+even when `missed` is empty.
 
 ## CI/CD and portable records
 

@@ -202,6 +202,7 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial),
+   [partial pytest runs](verification-plan.md#can-all-files-appear-while-the-failing-test-is-missing),
    [dynamic callers of test helpers](verification-plan.md#when-a-test-file-also-serves-other-tests),
    [coverage filenames](verification-plan.md#did-we-read-the-coverage-file-we-verified),
    [pytest reporting cases](verification-plan.md#can-reporting-a-failure-hide-another-test)

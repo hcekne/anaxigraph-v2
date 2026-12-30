@@ -76,6 +76,9 @@ def test_missing_worker_and_wrong_working_directory_are_rejected(recorded, tmp_p
     data = json.loads(reads.read_text())
     data["workers"] = ["gw0"]
     replacement = tmp_path / "reads.json"
+    replacement.write_text(json.dumps(data | {"workers": [], "filtered": True}))
+    with pytest.raises(ValueError, match="filtered"):
+        Recording(root, coverage, replacement, junit, "shop")
     replacement.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="reads report"):
         Recording(root, coverage, replacement, junit, "shop")

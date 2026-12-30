@@ -1,0 +1,60 @@
+{
+  "baseline": "840bc54",
+  "python": [
+    "3.11.17",
+    "3.12.15"
+  ],
+  "method": "Local CLI, per-test coverage and a verified full recording of four cases in three files. test_a checks a positive increment. test_b checks doubling and exact increment. test_c checks halving. Changing increment from x + 1 to x + 2 breaks only tests/test_b.py::test_exact. The prediction is compared against fresh JUnit and reads reports without saving the follow-up.",
+  "comparison_per_python_and_mode": {
+    "pytest": [
+      "serial",
+      "two xdist workers"
+    ],
+    "reported_files": 3,
+    "partial": [
+      {
+        "command": "-k \"not exact\"",
+        "finished": 3,
+        "exit": 0
+      },
+      {
+        "command": "tests/test_a.py tests/test_b.py::test_double tests/test_c.py",
+        "finished": 3,
+        "exit": 0
+      },
+      {
+        "command": "skip test_exact at runtime",
+        "finished": 4,
+        "exit": 0
+      },
+      {
+        "command": "--deselect=tests/test_b.py::test_double",
+        "finished": 3,
+        "exit": 1
+      }
+    ],
+    "status_before": "source-bound",
+    "status_after": "incomplete",
+    "identified_gap": "tests/test_b.py",
+    "full_control": {
+      "finished": 4,
+      "exit": 1,
+      "status_before_and_after": "source-bound"
+    },
+    "serial_caught_when_failing": 1,
+    "xdist": "Full selection throughout. No credit for catching a failure."
+  },
+  "replacement_per_python_serial": {
+    "attempts": [
+      "-k \"not exact\"",
+      "two files without tests/test_b.py",
+      "skip test_exact at runtime",
+      "explicit node ID within test_b.py"
+    ],
+    "previous_record_preserved_before": 0,
+    "previous_record_preserved_after": 4,
+    "full_followup_missed_before": 4,
+    "full_followup_missed_after": 0
+  },
+  "limits": "One planted fault repeated under different invocations. No hosted timing or qualifying pull requests. An initial suite definition still depends on the paths supplied to pytest."
+}

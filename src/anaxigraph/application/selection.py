@@ -10,16 +10,34 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from anaxigraph.analysis.test_selection import reach, select_tests
+from anaxigraph.analysis.test_selection import reach, recording_limit, select_tests
 from anaxigraph.contracts import Graph
 from anaxigraph.indexing import discover, worktrees
 from anaxigraph.indexing.ci_evidence import local_workflows
-from anaxigraph.indexing.test_record import FORMAT, junit_cases, record_from_coverage
+from anaxigraph.indexing.test_record import FORMAT, junit_report, read_reports, record_from_coverage
 from anaxigraph.indexing.test_run import FORMAT as RUN_FORMAT
 from anaxigraph.indexing.test_run import verify
 
 _FOLDER = Path(".anaxigraph-v2") / "test-records"
 _SHOWN = 200
+
+
+def _omitted(record: dict, observed: dict) -> set[str]:
+    """A file may still be present even though one of its cases did not run."""
+    return {
+        path
+        for path, expected in record.get("cases", {}).items()
+        if set(expected).difference(observed.get(path, ()))
+    }
+
+
+def _preserve_tests(previous: dict, current: dict) -> None:
+    for path in sorted(_omitted(previous, current["cases"])):
+        if path in current["files"] and current["files"][path] == previous["files"].get(path):
+            raise ValueError(
+                f"Tests missing from unchanged {path}. Run the full suite or use "
+                "a separate suite name for different tests"
+            )
 
 
 def _save(path: Path, value: dict) -> None:
@@ -30,6 +48,8 @@ def _save(path: Path, value: dict) -> None:
         if folder.is_symlink() or path.is_symlink():
             raise ValueError("Test evidence cannot use symlinked storage")
         folder.mkdir(exist_ok=True)
+    if value["format"] == FORMAT and path.is_file():
+        _preserve_tests(json.loads(path.read_bytes()), value)
     temporary = path.with_name(uuid.uuid4().hex + ".tmp")
     try:
         with temporary.open("xb") as stream:
@@ -189,19 +209,27 @@ def _shadow(
     record: dict[str, Any], picked: dict[str, Any], graph: Any, ran: list[Path], reads: Path | None
 ) -> dict:
     """Would the selection have caught what a whole-suite run of this checkout caught?"""
-    proof = verify(reads, graph, None, ran)
-    seconds, failing = junit_cases(ran, record["run_root"], graph.snapshot.files)
+    proof = verify(read_reports(reads), graph, None, ran)
+    seconds, failing, cases, skipped = junit_report(ran, record["run_root"], graph.snapshot.files)
     missing = sorted(set(record["tests"]).intersection(graph.snapshot.files) - seconds.keys())
+    partial = skipped | _omitted(record, cases).intersection(seconds)
+    reason = recording_limit(record)
+    if proof["status"] == "verified" and not proof["unfiltered"]:
+        reason = "Run the full suite without filters using the current recorder"
+    if missing or partial:
+        reason = "Check missing or skipped tests and rerun the full suite"
     before = record.get("failed_cases", {})
     new = {path for path, cases in failing.items() if cases - set(before.get(path, []))}
     left_out = new - set(picked["test_files"])
     return {
         "evidence_status": "incomplete"
-        if missing
+        if reason
         else "source-bound"
         if proof["status"] == "verified"
         else "unverified",
         "missing_recorded_test_files": missing[:20],
+        "incomplete_test_files": sorted(partial)[:20],
+        "incomplete_because": reason,
         "failing_test_files": len(failing),
         "failing_when_recorded": sum(
             bool(cases & set(before.get(path, []))) for path, cases in failing.items()

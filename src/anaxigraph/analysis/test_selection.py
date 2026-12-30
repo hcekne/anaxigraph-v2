@@ -344,7 +344,7 @@ def _changed(record: dict[str, Any], graph: Graph) -> list[str]:
     return sorted(path for path in paths if recorded.get(path) != current.get(path))
 
 
-def _recording_limit(record: dict[str, Any]) -> str | None:
+def recording_limit(record: dict[str, Any]) -> str | None:
     provenance = record.get("provenance", {})
     if any(re.search(r"(^/|(^|/)\.{1,2}/|//)", folder) for folder in record["scope"]):
         return "Recording scope is not normalized; record the suite again"
@@ -352,6 +352,10 @@ def _recording_limit(record: dict[str, Any]) -> str | None:
         return "Recording source/run is unverified; repeat with --start and the reads recorder"
     if provenance.get("observations") != "anaxigraph-reads-v3":
         return "Older observation rules; update the recorder, then record the suite again"
+    if not provenance.get("unfiltered") or not record.get("cases"):
+        return "Missing full-suite evidence. Update the recorder and record every test again"
+    if record.get("skipped_files"):
+        return "The recording includes skipped tests. Keep the full suite"
     return None
 
 
@@ -371,7 +375,7 @@ def _select(selection: _Selection, graph: Graph) -> dict[str, Any]:
         selection.change(path)
     tests = [test for test in selection.tests if test in graph.snapshot.files]
     if changed or graph.snapshot.dirty or record.get("revision") != graph.snapshot.revision:
-        limitation = _recording_limit(record)
+        limitation = recording_limit(record)
         if limitation:
             selection.everything.append(limitation)
         _unseen(selection, tests)
@@ -404,7 +408,7 @@ def reach(
     change whatever it touches, and per file for a change inside a function and for one at
     its top level."""
     base = _Selection(record, graph, ci)
-    limitation = _recording_limit(record)
+    limitation = recording_limit(record)
     tests = [test for test in base.tests if test in graph.snapshot.files]
     seconds = dict(zip(base.tests, record.get("seconds") or []))
     total = sum(seconds.get(test, 0.0) for test in tests)
