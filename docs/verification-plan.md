@@ -1244,6 +1244,34 @@ spent extra time importing code. The trial says little about that cost on
 a large suite, custom loaders or processes that ignore the environment.
 Exercise the fault experiment itself on a checkout with an existing cache.
 
+### Could the fault experiment miss a real failure?
+
+Yes. We lowered a shop's item limit from three to two, preserving the second
+on the file clock. The selection picked the right two of three test files.
+Old compiled code let both pass. With a fresh cache per suite, both tests
+failed and the third still passed. The local trial took 8.35 seconds for
+the two runs together, up from 2.41 seconds for the misleading pass.
+
+The [same experiment](evidence/planted-reports.json) accepted four invalid
+inputs. It read old XML after a command wrote nothing, accepted an interrupted
+run that left a report, accepted one of three recorded files and reused
+previous results after the command changed. The [revised command](../experiments/real_repository/README.md#does-a-planted-fault-produce-a-new-report)
+rejected all four. The [tests](../experiments/real_repository/test_plant_faults.py)
+also introduce errors after an edit and compare the restored bytes.
+
+Three additional pairs used a fresh cache location with and without writes.
+All six runs detected both faults. Allowing writes was slower twice. Keep
+writes disabled for this experiment. Recheck on a larger project with
+many Python workers.
+
+We then added an existing failure to the third test file, `test_labels.py`.
+The shell read the limit and set an environment variable outside the recorded
+project. When the limit fell, a second case in that file failed. Discounting
+the whole file reported zero missed failures. Comparing individual JUnit
+names correctly exposed `test_limit_label`. The prediction still left out
+the file. Keep the full run for external inputs the map cannot see. Changes
+in parameter names or intermittent failures can also produce new case names.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)

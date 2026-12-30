@@ -31,6 +31,36 @@ rule belongs there only when the replay leaves out no test that executed or read
 file, and the planted faults show no failing test file left out. Results are in
 [the real-repository plan](../../docs/real-repository-plan.md).
 
+## Does a planted fault produce a new report?
+
+Use a trusted disposable clone with exactly one saved test record. Each entry in
+`faults.json` supplies a unique `name`, a relative file `path` and the `old` and
+`new` text for a single replacement, or `create` for a new file. Run from the
+AnaxiGraph repository with a fresh output directory outside the clone.
+
+```bash
+uv run python experiments/real_repository/plant_faults.py /scratch/clone faults.json \
+  --run 'cd backend && python -m pytest tests -q --junitxml={out}/junit.xml' \
+  --out /scratch/faults-01
+```
+
+The shell command executes project code. Write the full suite's JUnit XML files
+directly under `{out}`. Use exit 0 for a pass, 1 for test failures and another
+code for a broken run. The clean run and each edit get separate report folders,
+fresh Python cache prefixes and disabled bytecode writes. Check whether the
+command passes these settings to its workers. [Reusing old reports or code](../../docs/verification-plan.md#could-the-fault-experiment-miss-a-real-failure)
+hid failures in the trial.
+
+Each row of `results.json` names its reports. After an interruption, inspect
+the completed rows and use a new output directory for the next trial. The
+experiment no longer resumes by name alone. `new_cases` compares the JUnit
+class and test names in each file against the clean run. `newly_failing` counts
+files with a new failure even when the whole suite was selected. `missed` lists
+those outside the prediction. A pre-existing failure in the same file cannot
+cancel a different failing test. Use stable case names, including parameter IDs.
+JUnit alone cannot establish which code ran or whether every case in each
+recorded file ran.
+
 ## Can a recorded run use old Python code?
 
 Run `uv run python -m experiments.real_repository.recording_cache` in the dev

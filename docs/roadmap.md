@@ -121,8 +121,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    from 214. The overall wait went from 217 to 197.5 seconds. One failed push
    and repair took 516 seconds. [Reusing compiled Python](verification-plan.md#can-a-verified-recording-miss-an-edit)
    hid three edits on both versions. The settings offered at recording start
-   caught all three. Check the fault experiment on a reused checkout and
-   look for repeated work across the unit suite.
+   caught all three. [Isolating each fault trial](verification-plan.md#could-the-fault-experiment-miss-a-real-failure)
+   exposed two hidden failures and rejected four misleading results.
+   Comparing individual cases exposed a third failure hidden by a known
+   failure in the same file. Keep full checks for unknown inputs. Look for
+   repeated work across the unit suite.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

@@ -1,0 +1,138 @@
+{
+  "baseline": "8f24ac4",
+  "fixture": "Three tests in experiments/real_repository/conftest.py. Fresh copies of the recorded shop. Reduce LIMIT from 3 to 2. Preserve the cached modification second across both runs. Restore the original bytes after each edit.",
+  "python": "3.11.17",
+  "cases": {
+    "same-second": {
+      "before_exit": 0,
+      "before_newly_failing": 0,
+      "after_exit": 0,
+      "selected": 2,
+      "total": 3,
+      "after_newly_failing": 2,
+      "missed": [],
+      "before_s": 2.41,
+      "after_s": 8.35
+    },
+    "missing": {
+      "before_exit": 0,
+      "before_newly_failing": 0,
+      "after_exit": 1,
+      "rejected": "(no fault): the run wrote no JUnit report"
+    },
+    "interrupted": {
+      "before_exit": 0,
+      "before_newly_failing": 0,
+      "after_exit": 1,
+      "rejected": "(no fault): suite command exited 2"
+    },
+    "missing-files": {
+      "before_exit": 0,
+      "before_newly_failing": 0,
+      "after_exit": 1,
+      "rejected": "(no fault): missing recorded test files ['shop/tests/test_labels.py', 'shop/tests/test_orders.py']"
+    },
+    "cached-results": {
+      "before_exit": 0,
+      "before_newly_failing": 0,
+      "after_exit": 1,
+      "rejected": "Existing results could describe a different run. Use a fresh --out folder."
+    }
+  },
+  "cache_pairs": [
+    {
+      "pair": 1,
+      "cache_writes": "off",
+      "seconds": 7.448
+    },
+    {
+      "pair": 1,
+      "cache_writes": "per_suite",
+      "seconds": 7.783
+    },
+    {
+      "pair": 2,
+      "cache_writes": "per_suite",
+      "seconds": 9.126
+    },
+    {
+      "pair": 2,
+      "cache_writes": "off",
+      "seconds": 7.182
+    },
+    {
+      "pair": 3,
+      "cache_writes": "off",
+      "seconds": 8.857
+    },
+    {
+      "pair": 3,
+      "cache_writes": "per_suite",
+      "seconds": 8.617
+    }
+  ],
+  "clock": "Local seconds for clean and edited trials together, including both suite commands. The six timed comparisons all caught both failures and restored the file. Each command used a new cache location. Per-suite allowed writes inside that command. Off disabled writes.",
+  "limits": "Synthetic commands, supplied JUnit. No independent proof of execution. The first two trials used separately recorded copies and the pairs reused one checkout.",
+  "same_file": {
+    "setup": "Run the shop with an additional test that fails whenever the driver sets SHOP_KNOWN. Set that flag on both runs. Set SHOP_NEW only when the shell sees LIMIT = 2. A second test in the same file fails on that external input. The driver is outside the recorded project.",
+    "file_subtraction": {
+      "(no fault)": {
+        "failing_anyway": [
+          "shop/tests/test_labels.py"
+        ],
+        "observed": [
+          "test_known"
+        ]
+      },
+      "cap": {
+        "status": "selected",
+        "selected": 2,
+        "total": 3,
+        "newly_failing": 3,
+        "missed": [],
+        "observed": [
+          "test_known",
+          "test_limit_label",
+          "test_place",
+          "test_total"
+        ]
+      }
+    },
+    "case_subtraction": {
+      "(no fault)": {
+        "failing_anyway": [
+          "shop/tests/test_labels.py"
+        ],
+        "observed": [
+          "test_known"
+        ]
+      },
+      "cap": {
+        "status": "selected",
+        "selected": 2,
+        "total": 3,
+        "newly_failing": 3,
+        "new_cases": {
+          "shop/tests/test_labels.py": [
+            "tests.test_labels::test_limit_label"
+          ],
+          "shop/tests/test_orders.py": [
+            "tests.test_orders::test_place"
+          ],
+          "shop/tests/test_prices.py": [
+            "tests.test_prices::test_total"
+          ]
+        },
+        "missed": [
+          "shop/tests/test_labels.py"
+        ],
+        "observed": [
+          "test_known",
+          "test_limit_label",
+          "test_place",
+          "test_total"
+        ]
+      }
+    }
+  }
+}
