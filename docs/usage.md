@@ -78,13 +78,13 @@ needed to narrow tests after edits. Keep existing CI and consumer checks.
 For a persistent uv tool, replace any old version pin and check the installed command.
 
 ```bash
-uv tool install 'anaxigraph>=1.2.0,<2'
+uv tool install 'anaxigraph>=1.1.0'
 anaxigraph --version
 anaxigraph tests --help
 ```
 
-Look for version 1.2.0 or later and help for the test selector. A successful
-`uv tool upgrade anaxigraph` can leave 1.0.0 installed because [uv keeps the original
+The test selector requires 1.1.0 or later. This command also accepts 1.2.0.
+Running `uv tool upgrade anaxigraph` can leave 1.0.0 installed because [uv keeps the original
 version constraint](https://docs.astral.sh/uv/concepts/tools/#upgrading-tools).
 After the install above, use `uv tool upgrade anaxigraph` for future upgrades.
 
