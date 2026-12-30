@@ -307,24 +307,35 @@ Start a recording before testing, then run your suite with per-test coverage and
 recorder. Starting captures source fingerprints and leaves any saved map alone.
 The recorder fingerprints the finished coverage and JUnit outputs. Saving the
 results refreshes the map and checks the source again before replacing the previous
-record. Keep generated reports outside source inputs.
+record. Keep generated reports outside source inputs. This first example assumes a
+clean checkout without restored Python caches. For a reused checkout, apply the
+[cache settings below](#recording-after-a-quick-edit) before starting pytest.
 
 ```bash
-anaxigraph record-tests --start --suite backend --scope backend/
-anaxi_recording_dir="$PWD/.anaxigraph-v2/recordings"
-export ANAXIGRAPH_RECORDING="$anaxi_recording_dir/backend.json"
-export ANAXIGRAPH_READS="$anaxi_recording_dir/backend-reads.json"
-export COVERAGE_FILE="$anaxi_recording_dir/backend.coverage"
 (
-  cd backend
-  PYTHONPATH="$(anaxigraph tests --recorder)" python -m pytest tests \
-    -p anaxigraph_reads --cov=app --cov=migrations --cov-context=test --cov-report= \
-    --junitxml="$anaxi_recording_dir/backend-junit.xml"
+  anaxigraph record-tests --start --suite backend --scope backend/ || exit 1
+  anaxi_recording_dir="$PWD/.anaxigraph-v2/recordings"
+  export ANAXIGRAPH_RECORDING="$anaxi_recording_dir/backend.json"
+  export ANAXIGRAPH_READS="$anaxi_recording_dir/backend-reads.json"
+  export COVERAGE_FILE="$anaxi_recording_dir/backend.coverage"
+  recorder=$(anaxigraph tests --recorder) || exit 1
+  result=0
+  (
+    cd backend || exit 2
+    PYTHONPATH="$recorder" python -m pytest tests \
+      -p anaxigraph_reads --cov=app --cov=migrations --cov-context=test --cov-report= \
+      --junitxml="$anaxi_recording_dir/backend-junit.xml"
+  ) || result=$?
+  if (( result > 1 )); then exit "$result"; fi
+  anaxigraph record-tests --coverage "$COVERAGE_FILE" \
+    --junit "$anaxi_recording_dir/backend-junit.xml" --reads "$ANAXIGRAPH_READS" \
+    --suite backend --scope backend/ --run-root backend || exit 1
+  exit "$result"
 )
-anaxigraph record-tests --coverage "$COVERAGE_FILE" \
-  --junit "$anaxi_recording_dir/backend-junit.xml" --reads "$ANAXIGRAPH_READS" \
-  --suite backend --scope backend/ --run-root backend
 ```
+
+This Bash example saves completed runs even when a test failed. It returns the
+pytest exit code after a successful save. A setup or recording error fails the step.
 
 A complete recording covers one pytest invocation, including its declared pytest-xdist workers.
 Missing, interrupted or mixed worker reports, source changes detected during recording
@@ -489,6 +500,37 @@ Run the whole suite on your main branch regardless. These are not seen:
   itself;
 - a file AnaxiGraph does not read at all: one that git ignores, a database file, a file over
   2 MB, or anything inside `dist`, `build` or `node_modules`.
+
+### Recording after a quick edit
+
+On a reused checkout, Python can run old compiled code after a same-size edit
+within one second. A [verified recording missed three such edits](verification-plan.md#can-a-verified-recording-miss-an-edit).
+Verification checks that the source and reports belong to the run. It cannot tell
+whether the interpreter read an older copy. Disabling bytecode writes alone
+leaves old copies readable.
+
+`record-tests --start` now offers `fresh_python_env`. Merge those two entries into
+the environment of the pytest process before it starts. The prefix is unique to
+the recording and bytecode writes are disabled. The command leaves the current
+shell and existing caches alone. For example, in Bash with `jq` replace the start
+command above with these two lines.
+
+```bash
+started=$(anaxigraph record-tests --start --suite backend --scope backend/) || exit 1
+prefix=$(jq -er '.fresh_python_env.PYTHONPYCACHEPREFIX' <<<"$started") || exit 1
+```
+
+Inside the subshell, just after `cd backend`, add this line.
+
+```bash
+export PYTHONPYCACHEPREFIX="$prefix" PYTHONDONTWRITEBYTECODE=1
+```
+
+On older versions, point `PYTHONPYCACHEPREFIX` at a new empty directory and set
+`PYTHONDONTWRITEBYTECODE=1`. This can slow imports. Check child commands that
+clear their environment or ignore Python settings. Use a clean checkout when
+those processes might see old files. Apply the same precaution when comparing
+predictions on a reused runner.
 
 ### Compare a prediction with a full pull-request test run
 

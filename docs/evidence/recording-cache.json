@@ -1,0 +1,99 @@
+{
+  "source": "Local disposable project. Four tests. Three single digit edits, fixed size and modification second. One trial per interpreter and mode. Seconds include pytest startup through exit, excluding recording setup and import of results.",
+  "trials": [
+    {
+      "python": "3.11.17",
+      "runs": [
+        {
+          "mode": "warm",
+          "pytest_seconds": 1.18,
+          "status": "verified",
+          "failed_tests": []
+        },
+        {
+          "mode": "disable_writes",
+          "pytest_seconds": 1.479,
+          "status": "verified",
+          "failed_tests": []
+        },
+        {
+          "mode": "isolated",
+          "pytest_seconds": 3.578,
+          "status": "verified",
+          "failed_tests": [
+            "tests/test_assertion.py",
+            "tests/test_child.py",
+            "tests/test_import.py"
+          ]
+        },
+        {
+          "mode": "fresh_python_env",
+          "pytest_seconds": 3.682,
+          "status": "verified",
+          "failed_tests": [
+            "tests/test_assertion.py",
+            "tests/test_child.py",
+            "tests/test_import.py"
+          ]
+        },
+        {
+          "mode": "later_timestamp",
+          "pytest_seconds": 1.565,
+          "status": "verified",
+          "failed_tests": [
+            "tests/test_assertion.py",
+            "tests/test_child.py",
+            "tests/test_import.py"
+          ]
+        }
+      ]
+    },
+    {
+      "python": "3.12.15",
+      "runs": [
+        {
+          "mode": "warm",
+          "pytest_seconds": 1.642,
+          "status": "verified",
+          "failed_tests": []
+        },
+        {
+          "mode": "disable_writes",
+          "pytest_seconds": 1.384,
+          "status": "verified",
+          "failed_tests": []
+        },
+        {
+          "mode": "isolated",
+          "pytest_seconds": 2.957,
+          "status": "verified",
+          "failed_tests": [
+            "tests/test_assertion.py",
+            "tests/test_child.py",
+            "tests/test_import.py"
+          ]
+        },
+        {
+          "mode": "fresh_python_env",
+          "pytest_seconds": 4.021,
+          "status": "verified",
+          "failed_tests": [
+            "tests/test_assertion.py",
+            "tests/test_child.py",
+            "tests/test_import.py"
+          ]
+        },
+        {
+          "mode": "later_timestamp",
+          "pytest_seconds": 1.202,
+          "status": "verified",
+          "failed_tests": [
+            "tests/test_assertion.py",
+            "tests/test_child.py",
+            "tests/test_import.py"
+          ]
+        }
+      ]
+    }
+  ]
+}

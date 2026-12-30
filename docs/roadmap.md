@@ -119,8 +119,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [six passes per schedule](verification-plan.md#how-soon-do-both-package-checks-finish),
    both packages finished in a median 40.5 seconds from workflow creation, down
    from 214. The overall wait went from 217 to 197.5 seconds. One failed push
-   and repair took 516 seconds. Check whether stale compiled code can make a
-   test miss a change. Look for repeated work across the unit suite.
+   and repair took 516 seconds. [Reusing compiled Python](verification-plan.md#can-a-verified-recording-miss-an-edit)
+   hid three edits on both versions. The settings offered at recording start
+   caught all three. Check the fault experiment on a reused checkout and
+   look for repeated work across the unit suite.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

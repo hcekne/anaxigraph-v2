@@ -46,11 +46,12 @@ def start_recording(app: Any, suite: str) -> dict:
     with app._scan_lock:
         snapshot = app.indexer.snapshot()
     target = app.root / ".anaxigraph-v2" / "recordings" / f"{suite}.json"
+    run_id = uuid.uuid4().hex
     _save(
         target,
         {
             "format": RUN_FORMAT,
-            "run_id": uuid.uuid4().hex,
+            "run_id": run_id,
             "root": str(app.root),
             "revision": snapshot.revision,
             "files": snapshot.files,
@@ -58,7 +59,15 @@ def start_recording(app: Any, suite: str) -> dict:
     )
     return {
         "manifest": str(target),
-        "next_step": "Set ANAXIGRAPH_RECORDING to this manifest before running pytest with the reads recorder.",
+        "fresh_python_env": {
+            "PYTHONPYCACHEPREFIX": str(target.parent / run_id),
+            "PYTHONDONTWRITEBYTECODE": "1",
+        },
+        "next_step": (
+            "Set ANAXIGRAPH_RECORDING to this manifest before running pytest with the reads recorder. "
+            "If Python caches may exist, apply fresh_python_env to pytest. "
+            "Cached code can hide a same-size edit made within a second."
+        ),
     }
 
 

@@ -193,6 +193,21 @@ def test_start_captures_current_inputs_without_building_or_replacing_the_map(tmp
     assert updated["baseline_id"] == earlier
 
 
+def test_start_offers_a_fresh_python_cache_for_each_run_without_changing_the_shell(tmp_path):
+    app = Application(tmp_path)
+    before = os.environ.copy()
+    first, second = (app.start_recording("shop") for _ in range(2))
+    assert os.environ == before
+    assert "fresh_python_env" in first["next_step"]
+    assert first["fresh_python_env"] != second["fresh_python_env"]
+    for run in (first, second):
+        env = run["fresh_python_env"]
+        prefix = Path(env["PYTHONPYCACHEPREFIX"])
+        assert prefix.is_absolute() and prefix.parent == Path(run["manifest"]).parent
+        assert not prefix.exists()
+        assert env["PYTHONDONTWRITEBYTECODE"] == "1"
+
+
 def test_recorder_lookup_works_without_importing_the_application(tmp_path):
     check = """
 import sys

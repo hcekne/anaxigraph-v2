@@ -31,6 +31,18 @@ rule belongs there only when the replay leaves out no test that executed or read
 file, and the planted faults show no failing test file left out. Results are in
 [the real-repository plan](../../docs/real-repository-plan.md).
 
+## Can a recorded run use old Python code?
+
+Run `uv run python -m experiments.real_repository.recording_cache` in the dev
+environment. The command creates a temporary project, runs four tests, edits
+three files while preserving size and modification time, then records pytest
+again. Compare the existing cache, disabled writes, a new cache, the settings
+from `record-tests --start` and a later timestamp. Look at the failed files
+alongside the recording status. The unchanged control should pass throughout.
+Times include pytest startup and a child process. The [two-version trial](../../docs/verification-plan.md#can-a-verified-recording-miss-an-edit)
+keeps those timings separate from setup and saving the results. CI checks the
+suggested settings against all three faults in one run after warming the cache.
+
 ## What happens when there is no history to measure?
 
 Run the [pull request replay](replay_tests.py) from V2. Substitute the paths

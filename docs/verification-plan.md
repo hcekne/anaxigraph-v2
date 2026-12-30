@@ -1221,6 +1221,29 @@ The repair disabled bytecode writes before the fixture's first run. Check
 whether an existing cache can also hide a real edit during local recording.
 Neither CI run establishes that a package reached users.
 
+### Can a verified recording miss an edit?
+
+Yes. After the [failed push](#how-soon-do-both-package-checks-finish), we
+[replayed the problem](../experiments/real_repository/README.md#can-a-recorded-run-use-old-python-code)
+with an application import, a changed pytest assertion and an import in a
+child process. Each changed one digit at the same file size and timestamp.
+A fourth test stayed correct. On both Python versions the old cache hid every
+failure. Every recording matched the source fingerprints and finished reports.
+
+| [One local run per setting](evidence/recording-cache.json) | Faults found on each version | Python 3.11 | Python 3.12 |
+| --- | ---: | ---: | ---: |
+| Existing cache | 0 of 3 | 1.18 s | 1.64 s |
+| Disable writes after editing | 0 of 3 | 1.48 s | 1.38 s |
+| New cache, writes enabled | 3 of 3 | 3.58 s | 2.96 s |
+| New prefix and disabled writes | 3 of 3 | 3.68 s | 4.02 s |
+| Same edits with a later timestamp | 3 of 3 | 1.57 s | 1.20 s |
+
+Offer [fresh settings](usage.md#recording-after-a-quick-edit) to people and
+agents recording on reused checkouts. Keep them optional. This tiny project
+spent extra time importing code. The trial says little about that cost on
+a large suite, custom loaders or processes that ignore the environment.
+Exercise the fault experiment itself on a checkout with an existing cache.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)
