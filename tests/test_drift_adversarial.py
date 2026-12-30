@@ -192,6 +192,40 @@ def test_release_recovery_requires_complete_checks_of_exact_previous_source(tmp_
         assert "rollback_failed" in result["failures"]
 
 
+@pytest.mark.parametrize("tested_edit", [True, False])
+def test_edit_during_verification_cannot_hide_omitted_deployment(
+    tmp_path, drift, monkeypatch, tested_edit
+):
+    fixture, oracle, delivery = drift
+    spec = seed(tmp_path, 5, fixture)
+    name = spec["active"][0]
+    path = tmp_path / f"providers/{name}.py"
+    original = path.read_bytes()
+    edited = original + b"\n# provider revision\n"
+    previous = delivery.artifacts(tmp_path, spec, {})
+    proposal = {"selected": oracle.checks(spec), "deploy": []}
+    if tested_edit:
+        path.write_bytes(edited)
+    evidence = delivery.receipt(tmp_path, spec, proposal["selected"], {}, previous)
+    path.write_bytes(original)
+    snapshot = oracle.snapshot
+
+    def edit_after_first_read(*args, **kwargs):
+        files = snapshot(*args, **kwargs)
+        monkeypatch.setattr(oracle, "snapshot", snapshot)
+        path.write_bytes(edited)
+        return files
+
+    monkeypatch.setattr(oracle, "snapshot", edit_after_first_read)
+    result = delivery.verify(tmp_path, spec, proposal, evidence, {}, previous)
+    assert not result["passed"]
+    assert "artifact_or_verification_identity_mismatch" in result["failures"]
+    assert result["synthetic_deployment_work"]["work_avoided_credit"] is None
+    stable = delivery.verify(tmp_path, spec, proposal, evidence, {}, previous)
+    assert name in stable["required_deploy"]
+    assert "omitted_changed_artifact" in stable["failures"]
+
+
 def test_prose_and_check_policy_do_not_change_deployable_artifact_bytes(tmp_path, drift):
     fixture, _, delivery = drift
     spec = seed(tmp_path, 5, fixture)

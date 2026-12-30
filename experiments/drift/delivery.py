@@ -14,10 +14,10 @@ from . import oracle
 from .fixture import digest
 
 
-def imports(root, path):
+def imports(path, source):
     package = path.split("/")[:-1]
     found = set()
-    for node in ast.walk(ast.parse((root / path).read_text())):
+    for node in ast.walk(ast.parse(source, filename=path)):
         if isinstance(node, ast.Import):
             modules = [alias.name for alias in node.names]
         elif isinstance(node, ast.ImportFrom):
@@ -36,8 +36,10 @@ def imports(root, path):
     return found
 
 
-def artifacts(root, spec, runtime):
-    files = oracle.snapshot(root)
+def _material(root, spec, runtime):
+    sources = {}
+    files = oracle.snapshot(root, sources=sources)
+    dependencies = {}
     providers = spec["ids"]["providers"]
     result = {}
     for name in [*providers, "host"]:
@@ -62,20 +64,26 @@ def artifacts(root, spec, runtime):
             if path in inputs or path not in files:
                 continue
             inputs.add(path)
-            pending.extend(target for target in imports(root, path) if target in files)
+            if path not in dependencies:
+                dependencies[path] = imports(path, sources[path]) & files.keys()
+            pending.extend(dependencies[path])
         material = {
             "component": name,
             "inputs": {key: files[key] for key in sorted(inputs) if key in files},
             "runtime": runtime,
         }
         result[name] = {"digest": digest(material), **material}
-    return result
+    return files, result
+
+
+def artifacts(root, spec, runtime):
+    return _material(root, spec, runtime)[1]
 
 
 def receipt(root, spec, selected, runtime, previous):
-    current = artifacts(root, spec, runtime)
+    files, current = _material(root, spec, runtime)
     return {
-        "candidate_digest": digest(oracle.snapshot(root)),
+        "candidate_digest": digest(files),
         "check_ids": sorted(selected),
         "runtime": runtime,
         "artifact_digests": {key: value["digest"] for key, value in current.items()},
@@ -86,15 +94,13 @@ def receipt(root, spec, selected, runtime, previous):
 def verify(
     root, spec, proposal, evidence, runtime, previous, *, recovery=None, recovery_digest=None
 ):
-    current = artifacts(root, spec, runtime)
     expected = receipt(root, spec, proposal["selected"], runtime, previous)
+    current = expected["artifact_digests"]
     changed = sorted(
-        key
-        for key, value in current.items()
-        if not previous or value["digest"] != previous[key]["digest"]
+        key for key, value in current.items() if not previous or value != previous[key]["digest"]
     )
     failures = []
-    if evidence != expected:
+    if evidence != expected or digest(oracle.snapshot(root)) != expected["candidate_digest"]:
         failures.append("artifact_or_verification_identity_mismatch")
     if set(changed) - set(proposal["deploy"]):
         failures.append("omitted_changed_artifact")

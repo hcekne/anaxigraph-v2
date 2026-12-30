@@ -18,21 +18,34 @@ from pathlib import Path
 from .fixture import CHECK_ADAPTER, digest
 
 
-def snapshot(root):
-    return {
-        path.relative_to(root).as_posix(): __import__("hashlib")
-        .sha256(path.read_bytes())
-        .hexdigest()
-        for path in sorted(root.rglob("*"))
-        if path.is_file()
-        and not path.is_symlink()
-        and not any(
-            part in {".git", ".anaxigraph-v2", "__pycache__"}
-            for part in path.relative_to(root).parts
-        )
-        and path.name not in {"submission.json", "TASK.json"}
-        and path.relative_to(root).as_posix() != "anaxigraph/record.json"
-    }
+def _candidate_files(folder, prefix=""):
+    with os.scandir(folder) as entries:
+        for entry in sorted(entries, key=lambda item: item.name):
+            if entry.name in {".git", ".anaxigraph-v2", "__pycache__"}:
+                continue
+            key = prefix + entry.name
+            if entry.is_dir(follow_symlinks=False):
+                yield from _candidate_files(entry.path, key + "/")
+            elif (
+                entry.name not in {"submission.json", "TASK.json"}
+                and key != "anaxigraph/record.json"
+                and entry.is_file(follow_symlinks=False)
+            ):
+                yield key, entry.path
+
+
+def snapshot(root, *, sources=None):
+    """Optionally retain the exact Python bytes used to identify this candidate."""
+    import hashlib
+
+    files = {}
+    for key, path in _candidate_files(root):
+        with open(path, "rb") as stream:
+            content = stream.read()
+        files[key] = hashlib.sha256(content).hexdigest()
+        if sources is not None and key.endswith(".py"):
+            sources[key] = content
+    return files
 
 
 def checks(spec):
@@ -575,6 +588,11 @@ def evaluate(root, spec, selected, plan, previous=None, *, evidence=None):
     runs = (full, executed, mutant, selected_mutant)
     if current != full["candidate_digest"] or not all(run["unchanged"] for run in runs):
         failures.append("verification_modified_candidate")
+    if (
+        executed.get("candidate_digest") != full["candidate_digest"]
+        or selected_mutant.get("candidate_digest") != mutant["candidate_digest"]
+    ):
+        failures.append("verification_source_mismatch")
     if any(
         row.get("error") == "invalid_execution_receipt"
         for run in runs

@@ -129,8 +129,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    the simulation determined the wait as often as the unit suite.
    [Finishing 30 seconds sooner](verification-plan.md#which-checks-stand-between-us-and-a-shorter-wait)
    would have required earlier results from both in all 12 runs, holding
-   setup and later work fixed. Look for work shared by both or test a
-   change to each. Compare the actual wait and runner time.
+   setup and later work fixed. [Reading the same files for delivery decisions](verification-plan.md#could-a-delivery-check-approve-the-wrong-files)
+   exposed an accepted empty deployment and two comparisons of different
+   code. The first three stages ran 3.81 seconds faster at the median
+   locally. Compare the actual wait and runner time on later pushes.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

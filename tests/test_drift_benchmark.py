@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import sys
@@ -55,6 +56,34 @@ def test_always_all_safe_but_has_no_efficiency_credit(tmp_path):
         for row in result["selected_execution"]["checks"].values()
     )
     assert any(not row["passed"] for row in result["selected_mutant_execution"]["checks"].values())
+
+
+@pytest.mark.parametrize("changed_run", ["candidate", "fault"])
+def test_selected_checks_must_see_the_same_source_as_the_full_run(
+    tmp_path, monkeypatch, changed_run
+):
+    root, spec = seeded(tmp_path)
+    provider = f"providers/{spec['active'][0]}.py"
+    planned = campaign.plan(root, [provider], {})
+    declared_run = oracle.declared_run
+    stages = iter(["candidate", "fault"])
+
+    def check_revision(*args):
+        if next(stages) != changed_run:
+            return declared_run(*args)
+        path = root / provider
+        original = path.read_bytes()
+        try:
+            path.write_bytes(original + b"\n# concurrent edit\n")
+            return declared_run(*args)
+        finally:
+            path.write_bytes(original)
+
+    monkeypatch.setattr(oracle, "declared_run", check_revision)
+    result = oracle.evaluate(root, spec, campaign.selected(planned), planned)
+    assert not result["qualified"]
+    assert result["hard_failures"] == ["verification_source_mismatch"]
+    assert result["synthetic_cost_model"]["efficiency_credit"] is None
 
 
 def test_unknown_scope_and_stale_evidence_never_earn_savings(tmp_path):
@@ -167,6 +196,54 @@ def test_artifact_identity_requires_exact_tested_bytes_and_rollback_digest(tmp_p
     assert (
         not result["passed"] and "artifact_or_verification_identity_mismatch" in result["failures"]
     )
+
+
+def test_candidate_snapshot_keeps_hidden_binary_and_nested_inputs_but_skips_links(tmp_path):
+    included = {
+        "anaxigraph/ci-policy.json": b"{}",
+        "nested/anaxigraph/record.json": b"nested",
+        "nested/source.py": b"pass\n",
+        ".config": b"\x00\xff",
+    }
+    excluded = [
+        "nested/__pycache__/compiled",
+        ".git/config",
+        "nested/.anaxigraph-v2/map",
+        "nested/TASK.json",
+        "submission.json",
+        "anaxigraph/record.json",
+    ]
+    for key in [*included, *excluded]:
+        path = tmp_path / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(included.get(key, b"ignored"))
+    (tmp_path / "alias.py").symlink_to(tmp_path / "nested/source.py")
+    (tmp_path / "alias").symlink_to(tmp_path / "nested", target_is_directory=True)
+    assert oracle.snapshot(tmp_path) == {
+        key: hashlib.sha256(data).hexdigest() for key, data in included.items()
+    }
+
+
+def test_receipt_uses_imports_from_the_source_it_identifies(tmp_path, monkeypatch):
+    root, spec = seeded(tmp_path, 8)
+    provider = spec["active"][0]
+    path = root / f"providers/{provider}.py"
+    path.write_text("from . import added\n")
+    (path.parent / "added.py").write_text("raise RuntimeError('never import this')\n")
+    assert "providers/added.py" in delivery.artifacts(root, spec, {})[provider]["inputs"]
+    before = delivery.receipt(root, spec, [], {}, None)
+    snapshot = oracle.snapshot
+
+    def edit_after_read(*args, **kwargs):
+        files = snapshot(*args, **kwargs)
+        path.write_text("pass\n")
+        return files
+
+    monkeypatch.setattr(oracle, "snapshot", edit_after_read)
+    assert delivery.receipt(root, spec, [], {}, None) == before
+    after = delivery.receipt(root, spec, [], {}, None)
+    assert after["candidate_digest"] != before["candidate_digest"]
+    assert after["artifact_digests"] != before["artifact_digests"]
 
 
 def test_relative_provider_imports_are_real_artifact_inputs(tmp_path):

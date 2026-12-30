@@ -627,6 +627,41 @@ simulation 11 seconds earlier and its unit tests three seconds earlier.
 For the larger target, look for work shared by both suites or test a
 change to each. Measure the actual wait and runner time with all checks retained.
 
+### Could a delivery check approve the wrong files?
+
+Yes. We gave the [simulation](../experiments/drift/README.md) a test
+receipt for an edited provider. Verification read the previous version
+when deciding what to deploy. We switched to the edited version before
+it checked the receipt. The old verifier accepted an empty deployment.
+
+Now the list of changed components, their imports and the receipt come
+from the same bytes. Verification reads the project again before accepting
+the result. We also changed a provider for the duration of the selected
+checks and restored it afterwards. Previously this passed on both the
+working copy and the copy with a planted fault. The evaluator now compares
+the full and selected source identities for each copy. These checks can
+still miss an edit made and undone between observations.
+
+In [four local pairs](evidence/delivery-reads.json) on Python 3.11 and
+3.12, all 338 component results across 26 stages matched with the same
+runtime labels. Preparing and verifying those results needed 104 project
+reads instead of 156 and 4,896 import analyses instead of 9,264.
+This part alone took a median 7.20 seconds less. We deliberately supplied
+no recovery result here and checked that rollout stages rejected it.
+
+We separately timed the first three stages through the command line,
+including the control runs and isolated workers. The reading change saved
+a median 3.81 seconds. All 498 check results per run matched, including
+failures. This trial preceded the extra comparison of the two source
+identities. The times overlap with the work measured above.
+
+The two local test files went from 35 to 41 cases. They took 0.21 to
+3.56 seconds longer across four pairs, a median increase of 1.67 seconds.
+Keep the extra cases for the false passes they catch. We have no evidence
+yet of a shorter end-to-end CI wait. Use the new review inputs in
+`delivery-reads.json` for later builds. The previous recording fails that
+comparison because the delivery code changed.
+
 ### Can a caller point to an earlier failure?
 
 The [first-check experiment](../experiments/real_repository/README.md#which-tests-use-the-function-i-plan-to-change)

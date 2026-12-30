@@ -1,0 +1,270 @@
+{
+  "baseline": "83e858926976ef9585e9bd4acfd6f84267472184",
+  "interpreters": {
+    "311": "3.11.17",
+    "312": "3.12.15"
+  },
+  "environment": "Fresh processes on one shared Linux machine. Paired old minus new differences in seconds. Some local experiments overlapped. No hosted CI, deployment, publication or model calls in these measurements.",
+  "artifacts": {
+    "method": [
+      "Use the same runtime label containing only the Python version in both variants. Start from reference stage -1 with 12 provider slots, 48 clients, seed 7103. Advance all 26 stages in order as qualify does.",
+      "Time receipt, artifacts, the deployment proposal and verify for each stage, summing across stages. Exclude planning, real check execution and recovery. Expect rollback_not_executed at rollout stages only. Count snapshot and import resolver calls inside the timed region.",
+      "Compare the JSON digest of stage, snapshot, full artifact inputs and identities, proposal, receipt and verification result on every stage. Count each component once per stage."
+    ],
+    "pairs": [
+      {
+        "trial": 1,
+        "first": "new",
+        "new": {
+          "python": "3.11.17",
+          "wall_s": 2.337,
+          "cpu_s": 1.739,
+          "trees": 104,
+          "imports": 4896,
+          "count": 338,
+          "behavior": "b663a80663a8c6492d63b27f33b1a09caf901ebfb672b88a948c7c98ac8ce4f9"
+        },
+        "old": {
+          "python": "3.11.17",
+          "wall_s": 6.197,
+          "cpu_s": 5.098,
+          "trees": 156,
+          "imports": 9264,
+          "count": 338,
+          "behavior": "b663a80663a8c6492d63b27f33b1a09caf901ebfb672b88a948c7c98ac8ce4f9"
+        }
+      },
+      {
+        "trial": 2,
+        "first": "old",
+        "old": {
+          "python": "3.12.15",
+          "wall_s": 13.304,
+          "cpu_s": 9.822,
+          "trees": 156,
+          "imports": 9264,
+          "count": 338,
+          "behavior": "e4e8c89bddf767080ca426019c2d5a768059f71deb117ef233601917691e2077"
+        },
+        "new": {
+          "python": "3.12.15",
+          "wall_s": 3.093,
+          "cpu_s": 1.925,
+          "trees": 104,
+          "imports": 4896,
+          "count": 338,
+          "behavior": "e4e8c89bddf767080ca426019c2d5a768059f71deb117ef233601917691e2077"
+        }
+      },
+      {
+        "trial": 3,
+        "first": "old",
+        "old": {
+          "python": "3.11.17",
+          "wall_s": 6.82,
+          "cpu_s": 5.053,
+          "trees": 156,
+          "imports": 9264,
+          "count": 338,
+          "behavior": "b663a80663a8c6492d63b27f33b1a09caf901ebfb672b88a948c7c98ac8ce4f9"
+        },
+        "new": {
+          "python": "3.11.17",
+          "wall_s": 2.623,
+          "cpu_s": 1.79,
+          "trees": 104,
+          "imports": 4896,
+          "count": 338,
+          "behavior": "b663a80663a8c6492d63b27f33b1a09caf901ebfb672b88a948c7c98ac8ce4f9"
+        }
+      },
+      {
+        "trial": 4,
+        "first": "new",
+        "new": {
+          "python": "3.12.15",
+          "wall_s": 3.242,
+          "cpu_s": 1.978,
+          "trees": 104,
+          "imports": 4896,
+          "count": 338,
+          "behavior": "e4e8c89bddf767080ca426019c2d5a768059f71deb117ef233601917691e2077"
+        },
+        "old": {
+          "python": "3.12.15",
+          "wall_s": 14.864,
+          "cpu_s": 10.061,
+          "trees": 156,
+          "imports": 9264,
+          "count": 338,
+          "behavior": "e4e8c89bddf767080ca426019c2d5a768059f71deb117ef233601917691e2077"
+        }
+      }
+    ]
+  },
+  "campaign": {
+    "method": [
+      "Time python -m experiments.drift.campaign qualify --state NEW --episodes 3 through process exit with the same defaults. Includes the three additional first-stage controls and all child processes. CPU seconds include children. This pair isolates the reading change, before adding the independent comparison of full and selected source receipts.",
+      "Compare qualification.json, three episode files and three controls. Count individual check results across full, selected and both fault runs. Require matching candidate digests for each full and selected pair and an unchanged tree for both.",
+      "Strip elapsed measurements, normalize command interpreter and state directory paths, omit the evaluator source digest, retain the presence of cache keys and component names for runtime-dependent tested and rollback digests. The separate artifact experiment compares full identities with fixed runtime labels."
+    ],
+    "pairs": [
+      {
+        "trial": 1,
+        "python": 311,
+        "first": "old",
+        "old": {
+          "wall_s": 36.84,
+          "cpu_s": 23.75
+        },
+        "new": {
+          "wall_s": 33.98,
+          "cpu_s": 22.6
+        },
+        "results": 498,
+        "behavior": "1aa22f159fdae693cf58baa6b2dc46bec0ac5a8b67c3158bfce349038e9ca4b9"
+      },
+      {
+        "trial": 2,
+        "python": 312,
+        "first": "new",
+        "new": {
+          "wall_s": 37.28,
+          "cpu_s": 22.73
+        },
+        "old": {
+          "wall_s": 41.57,
+          "cpu_s": 26.62
+        },
+        "results": 498,
+        "behavior": "5eb5fa86fa2172a578e8efb1f99d62e74af99d23bc79179c4f1a44ff37411c81"
+      },
+      {
+        "trial": 3,
+        "python": 311,
+        "first": "new",
+        "new": {
+          "wall_s": 39.14,
+          "cpu_s": 22.95
+        },
+        "old": {
+          "wall_s": 42.47,
+          "cpu_s": 23.95
+        },
+        "results": 498,
+        "behavior": "1aa22f159fdae693cf58baa6b2dc46bec0ac5a8b67c3158bfce349038e9ca4b9"
+      },
+      {
+        "trial": 4,
+        "python": 312,
+        "first": "old",
+        "old": {
+          "wall_s": 45.23,
+          "cpu_s": 27.45
+        },
+        "new": {
+          "wall_s": 38.09,
+          "cpu_s": 23.14
+        },
+        "results": 498,
+        "behavior": "5eb5fa86fa2172a578e8efb1f99d62e74af99d23bc79179c4f1a44ff37411c81"
+      }
+    ]
+  },
+  "tests": {
+    "method": [
+      "Time python -m pytest -q tests/test_drift_benchmark.py tests/test_drift_adversarial.py --disable-warnings through exit, including children. Compare the original 35 cases with all 41, including the separate full and selected source check. Timed before one extra assertion about the relative import."
+    ],
+    "pairs": [
+      {
+        "trial": 1,
+        "python": 311,
+        "first": "old",
+        "old": {
+          "wall_s": 49.64,
+          "cpu_s": 28.54
+        },
+        "new": {
+          "wall_s": 51.87,
+          "cpu_s": 29.55
+        }
+      },
+      {
+        "trial": 2,
+        "python": 312,
+        "first": "new",
+        "new": {
+          "wall_s": 48.79,
+          "cpu_s": 29.23
+        },
+        "old": {
+          "wall_s": 45.23,
+          "cpu_s": 29.95
+        }
+      },
+      {
+        "trial": 3,
+        "python": 311,
+        "first": "new",
+        "new": {
+          "wall_s": 41.56,
+          "cpu_s": 27.08
+        },
+        "old": {
+          "wall_s": 41.35,
+          "cpu_s": 27.14
+        }
+      },
+      {
+        "trial": 4,
+        "python": 312,
+        "first": "old",
+        "old": {
+          "wall_s": 46.41,
+          "cpu_s": 30.14
+        },
+        "new": {
+          "wall_s": 47.51,
+          "cpu_s": 29.72
+        }
+      }
+    ]
+  },
+  "review": {
+    "repository": "hcekne/anaxigraph-v2",
+    "workflow": ".github/workflows/ci.yml",
+    "step": "Run suites and check the installed package",
+    "suite": "unit",
+    "jobs": {
+      "V2 Python 3.11": {
+        "peers": [
+          "experiments",
+          "package"
+        ],
+        "python": "3.11",
+        "artifact": "unit-test-record-3.11"
+      },
+      "V2 Python 3.12": {
+        "peers": [
+          "experiments",
+          "drift",
+          "package"
+        ],
+        "python": "3.12",
+        "artifact": "unit-test-record-3.12"
+      }
+    },
+    "sha256": "687d7dbd02d5ee6156cb5cf1dc5a58fa33e10f614bb43fe44463aef86d93b968",
+    "runner_inputs": {
+      "experiments/declared_ci/ci_policy.py": "6850538b62fa7fdd148ccc5866369633f04414e88a198b35cfc4e94efad1bde7",
+      "experiments/drift/campaign.py": "521fe3df2ac2b0deb99afe125ea277003424ee2895ce7bcf8d3dcc207fb331fc",
+      "experiments/drift/delivery.py": "266cc24e579cfcc0af130e331308e9b89d64ef1abe8f036eaa5cea128bf121e6",
+      "experiments/drift/fixture.py": "2945c7f28b8f1af3f75a747fb6ff90d7c959c173c2d30b9a7a3451b3bb605f99",
+      "experiments/drift/oracle.py": "9e7ea2bfbde104f519b66a94fc37c6880daba3928dc6cb01b793c95bb16601bf",
+      "scripts/ci/early_failure.py": "401b7ef85c730c844848e3e5f3a45841b5b9c41cb3976b074c782b073e587d29",
+      "scripts/ci/run_suites.sh": "960b233623d2bce84a174a778b007f0dbbd1f938a56d12382c19a107b7e63cff",
+      "scripts/release_artifacts.py": "f84c404226e9a947f38686d7088a77898ba64616c61e7a8773c19949eadb880a",
+      "uv.lock": "f26c6a9254494281228cfe5e0fbcaefa7b5c516816ecb8e333fd4dd9cebfd135"
+    }
+  }
+}
