@@ -63,8 +63,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    reproduced a failure before its job finished. Most earlier failures left
    little time after the failed step. The [static check trial](verification-plan.md#can-we-use-the-time-before-the-job-ends)
    found a longer window, but all nine local checks ran faster than the GitHub
-   lookup alone. Try identifying the local commands before a push.
-   Measure how soon a developer can use the result and the edits to fix it.
+   lookup alone. The [offline trial](verification-plan.md#what-can-we-catch-before-pushing)
+   found and ran all nine in a median 4.03 seconds. In three other projects
+   it found files to inspect but no direct commands. Compare the effort of
+   reviewing suggestions with reading the workflow during a real repair.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
    simulation to a separate job. Running the suites together on each existing runner
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)

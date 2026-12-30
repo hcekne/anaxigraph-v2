@@ -619,6 +619,30 @@ directly for other formats, missing commands, unmatched reports or a different
 revision such as a merge commit. Keep all consumer and delivery checks.
 See the [replays and costs](../../docs/verification-plan.md#can-we-reproduce-the-failure-locally).
 
+### Which checks could I run before pushing?
+
+From this V2 checkout, inspect a workflow in the project you are editing.
+This works offline and includes local edits.
+
+```bash
+uv run --offline python -m experiments.real_repository.local_checks . .github/workflows/ci.yml
+```
+
+Replace the first dot with the checkout path. The workflow path is relative
+to that checkout. Read `steps` in declaration order. Open the workflow at
+`line` and review any `argv` before running a check from the project root.
+The reader keeps repeated checks, marks explicit conditions and matrices,
+and reports why other steps need inspection. An `inspect` path points to
+a possible definition such as `tox.ini`. It does not establish what will run.
+
+The reader shares the [failed step](#which-static-checks-failed) rules.
+It also recognizes the starter's `.venv/bin/ruff` spelling and `.venv/bin/mypy`.
+It does not install tools, run project commands or contact GitHub.
+Check `partial_evidence` and the omitted job and step counts. Even with
+all steps listed, a long script may be incomplete. A literal command can
+run project code, change files or require setup. Keep the full CI checks.
+See the [local trials](../../docs/verification-plan.md#what-can-we-catch-before-pushing).
+
 ### Which static checks failed?
 
 Add `--steps` to a GitHub lookup to request the workflow location and a

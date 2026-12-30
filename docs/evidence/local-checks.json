@@ -1,0 +1,214 @@
+{
+  "method": "Local workflow inspection with uv run --offline. Timed V2 commands were reviewed separately and run sequentially in warm locked checkouts, reversing order on repeat. First error was the first command. All durations in seconds. External source inspection only.",
+  "v2": {
+    "revisions": {
+      "candidate": "b504e47b6ce3262361cde33f13a63987e9e2bb54",
+      "clean": "966079a90cc5363555194a1d36855037af2d1361"
+    },
+    "workflow": ".github/workflows/ci.yml",
+    "steps": 19,
+    "partial": true,
+    "step_lines": [
+      34,
+      37,
+      40,
+      43,
+      46,
+      49,
+      52,
+      55,
+      58
+    ],
+    "candidate_failure_lines": [
+      34,
+      37,
+      40,
+      43,
+      58
+    ],
+    "clean_failure_lines": [],
+    "observations": [
+      {
+        "source": "candidate-3.12",
+        "lookup_s": 0.522,
+        "first_s": 0.127,
+        "all_s": 3.563
+      },
+      {
+        "source": "clean-3.12",
+        "lookup_s": 0.603,
+        "first_s": 0.097,
+        "all_s": 3.246
+      },
+      {
+        "source": "clean-3.11",
+        "lookup_s": 0.698,
+        "first_s": 0.11,
+        "all_s": 3.437
+      },
+      {
+        "source": "candidate-3.11",
+        "lookup_s": 0.439,
+        "first_s": 0.089,
+        "all_s": 3.514
+      },
+      {
+        "source": "clean-3.12",
+        "lookup_s": 0.659,
+        "first_s": 0.073,
+        "all_s": 3.321
+      },
+      {
+        "source": "candidate-3.12",
+        "lookup_s": 0.606,
+        "first_s": 0.096,
+        "all_s": 3.629
+      },
+      {
+        "source": "candidate-3.11",
+        "lookup_s": 0.724,
+        "first_s": 0.173,
+        "all_s": 3.605
+      },
+      {
+        "source": "clean-3.11",
+        "lookup_s": 0.486,
+        "first_s": 0.085,
+        "all_s": 3.482
+      }
+    ],
+    "medians_s": {
+      "lookup": 0.6045,
+      "commands": 3.498,
+      "combined": 4.0325,
+      "first_error_including_lookup": 0.6755
+    }
+  },
+  "grouped": {
+    "source": "control",
+    "workflow": ".github/workflows/ci.yml",
+    "sha": "f007b9ffbab44b2a6185ee00955784f91861cbf1",
+    "dirty": false,
+    "partial": true,
+    "steps": 11,
+    "suggestions": [],
+    "inspect": [],
+    "lookup_s": 0.577
+  },
+  "starter": [
+    {
+      "source": "starter",
+      "workflow": ".github/workflows/verify.yml",
+      "sha": "77bdfde2a4969a8a21b26f841106d19a7654ccda",
+      "dirty": true,
+      "partial": true,
+      "steps": 8,
+      "suggestions": [
+        22
+      ],
+      "inspect": [],
+      "lookup_s": 0.231,
+      "phase": "fault",
+      "ruff_s": 0.022,
+      "ruff_error": "F401",
+      "pytest_exit": 0
+    },
+    {
+      "source": "starter",
+      "workflow": ".github/workflows/verify.yml",
+      "sha": "77bdfde2a4969a8a21b26f841106d19a7654ccda",
+      "dirty": false,
+      "partial": true,
+      "steps": 8,
+      "suggestions": [
+        22
+      ],
+      "inspect": [],
+      "lookup_s": 0.235,
+      "phase": "repair",
+      "ruff_s": 0.042,
+      "ruff_error": null,
+      "pytest_exit": 0
+    }
+  ],
+  "regenerated": {
+    "base": "8ccc5dceab971d4946f3da0d5fb80cbf7380d5a5",
+    "patch_sha256": "552f9707e0ca4c707ac0b62e2c2292029cbcb082fae12654abd6bf290ac57b4e",
+    "workflow": ".github/workflows/verify.yml",
+    "partial": true,
+    "suggestions": [
+      {
+        "job_line": 7,
+        "line": 35,
+        "conditional": false,
+        "matrix": false,
+        "argv": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ]
+      }
+    ],
+    "ruff_exit": 0,
+    "pytest_exit": 0,
+    "rollback_clean": true
+  },
+  "read_only": [
+    {
+      "source": "click",
+      "workflow": ".github/workflows/tests.yaml",
+      "sha": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "dirty": false,
+      "partial": false,
+      "steps": 9,
+      "suggestions": [],
+      "inspect": [
+        [
+          51,
+          "tox.ini"
+        ]
+      ],
+      "lookup_s": 0.211
+    },
+    {
+      "source": "flask",
+      "workflow": ".github/workflows/tests.yaml",
+      "sha": "ab8149664182b662453a563161aa89013c806dc9",
+      "dirty": false,
+      "partial": false,
+      "steps": 9,
+      "suggestions": [],
+      "inspect": [
+        [
+          51,
+          "tox.ini"
+        ]
+      ],
+      "lookup_s": 0.477
+    },
+    {
+      "source": "httpx",
+      "workflow": ".github/workflows/test-suite.yml",
+      "sha": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "dirty": false,
+      "partial": false,
+      "steps": 7,
+      "suggestions": [],
+      "inspect": [
+        [
+          27,
+          "scripts/check"
+        ],
+        [
+          31,
+          "scripts/test"
+        ],
+        [
+          33,
+          "scripts/coverage"
+        ]
+      ],
+      "lookup_s": 0.371
+    }
+  ]
+}

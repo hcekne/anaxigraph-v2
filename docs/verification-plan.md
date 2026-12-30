@@ -424,6 +424,52 @@ median per pair cannot cover the lookup time. Keep the GitHub option for
 understanding a reported problem. Try finding the local checks directly in
 the workflow before pushing, without adding a mandatory hook.
 
+### What can we catch before pushing?
+
+We gave the [local reader](../experiments/real_repository/README.md#which-checks-could-i-run-before-pushing)
+only the checkout and workflow path. We compared its suggestions with the
+nine commands reviewed for the five-error trial and ran the reviewed commands
+in order, continuing after failures. The earlier grouped workflow yielded
+zero suggestions. The separate steps yielded nine on both revisions. The
+reader flagged partial evidence in both workflows because some scripts
+exceeded the capture limits.
+
+Across [eight local runs](evidence/local-checks.json) we repeated both
+revisions on Python 3.11 and 3.12, reversing order on the second pass. The
+four broken runs showed the same five diagnostics. The four repaired runs
+passed every check.
+
+| Local measurement | Median |
+| --- | ---: |
+| Start the tool and find the commands | 0.60 s |
+| Find the commands and see the first error, broken runs only | 0.68 s |
+| Run the nine commands alone | 3.50 s |
+| Find and run all nine | 4.03 s |
+
+Each median uses individual runs. The first check happened to fail. These
+times include command startup on warm checkouts with locked dependencies
+and Node 18, while Actions used Node 22. They exclude installation, review
+and repair. The reader cannot predict the cost or order of future failures.
+
+In the invoice starter project, an unused import passed pytest and failed
+the suggested Ruff check. Removing the import made both pass. We also
+generated a fresh starter workflow, applied it, repeated the checks and
+reversed the patch. The checkout was clean again. Replaying four recorded
+GitHub jobs returned the same answers after sharing the reader.
+
+We inspected three other projects without executing them. In
+[Click](https://github.com/pallets/click/blob/934813e4d421071a1b3db3973c02fe2721359a6e/.github/workflows/tests.yaml#L51) and
+[Flask](https://github.com/pallets/flask/blob/ab8149664182b662453a563161aa89013c806dc9/.github/workflows/tests.yaml#L51), the reader pointed to
+`tox.ini` for the typing environment and left the matrix command unresolved.
+In [HTTPX](https://github.com/encode/httpx/blob/26d48e0634e6ee9cdc0533996db289ce4b430177/.github/workflows/test-suite.yml#L27-L34) it pointed to the check,
+test and coverage scripts. It offered no command in any of the three projects.
+
+**Decision.** Keep this optional. For a developer who already knows the
+commands it adds a lookup. For a new contributor the next trial should
+compare time to a correct check against simply opening the workflow. Include
+projects that delegate to other files and measure the time spent reviewing
+the suggestions.
+
 ### When can someone name the failing test?
 
 In the normal pytest log, a developer can see an `F` beside a filename and

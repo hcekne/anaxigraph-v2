@@ -6,6 +6,7 @@ import subprocess
 import pytest
 
 from . import failed_checks
+from .conftest import git
 
 WORKFLOW = ".github/workflows/checks.yml"
 COMMAND = "uv run ruff check src tests"
@@ -23,13 +24,10 @@ def _checkout(root, source):
         (root / file).parent.mkdir(exist_ok=True)
         (root / file).write_text("raise RuntimeError('must not run')\n")
 
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
-
-    git("init", "-q")
-    git("add", ".")
-    git("-c", "user.name=local", "-c", "user.email=test@example.org", "commit", "-qm", "workflow")
-    return git("rev-parse", "HEAD")
+    git(root, "init", "-q")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "workflow")
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
 
 
 def _log(*lines):
@@ -96,6 +94,7 @@ def _check(root):
     [
         COMMAND,
         "ruff format --check .",
+        ".venv/bin/ruff check .",
         "uv run mypy",
         "python scripts/quality.py",
         "node --check ui.test.js",
@@ -110,6 +109,18 @@ def test_declaration_position_and_header_agree_on_a_literal_check(tmp_path, monk
     )
     data[JOB] = json.dumps(meta).encode()
     assert _check(tmp_path)["argv"] == command.split()
+
+
+@pytest.mark.parametrize("logged", ["scripts/check", "mypy"])
+def test_delegated_script_needs_a_matching_header_even_for_inspection(
+    tmp_path, monkeypatch, logged
+):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/check").write_text("exit 1\n")
+    _setup(tmp_path, monkeypatch, "scripts/check", logged)
+    step = _check(tmp_path)
+    assert step["argv"] is None
+    assert step.get("inspect") == ("scripts/check" if logged == "scripts/check" else None)
 
 
 @pytest.mark.parametrize(

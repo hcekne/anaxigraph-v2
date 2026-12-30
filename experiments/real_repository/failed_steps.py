@@ -4,38 +4,9 @@ from __future__ import annotations
 
 import re
 from datetime import timedelta
-from pathlib import Path
-
-from anaxigraph.indexing.ci_evidence import capture_ci_evidence
-from anaxigraph.indexing.redaction import redact
 
 from .ci_timing import _time
-
-
-def _arguments(command, files):
-    """Only recognize conventional checks and mapped paths. Never interpret shell syntax."""
-    if not isinstance(command, str) or command != redact(command):
-        return None
-    parts = command.split(" ")
-    args = parts[2:] if parts[:2] == ["uv", "run"] else parts
-    match args:
-        case ["ruff", "check", *paths] | ["ruff", "format", "--check", *paths] | ["mypy", *paths]:
-            for path in paths:
-                if path == ".":
-                    continue
-                if not re.fullmatch(r"[\w][\w./-]*", path):
-                    return None
-                if path not in files and not any(p.startswith(path + "/") for p in files):
-                    return None
-        case ["node", "--test" | "--check", path]:
-            if path not in files or not re.fullmatch(r"[\w][\w./-]*\.[cm]?js", path):
-                return None
-        case ["python", path]:
-            if path not in files or not re.fullmatch(r"scripts/(?:quality|check_\w+)\.py", path):
-                return None
-        case _:
-            return None
-    return parts
+from .local_checks import local_check, read_workflow
 
 
 def _logged(raw, step):
@@ -69,15 +40,13 @@ def _check(step, jobs, checkout, log, files):
     if len(candidates) != 1:
         return {"reason": "Cannot identify a single matching job and step"}
     [entry] = candidates
-    if entry["working_directory"] != "." or entry.get("inputs_partial"):
-        return {"reason": "Incomplete inputs or a different working directory"}
+    result = local_check(entry, files)
+    if "reason" in result and "inspect" not in result:
+        return result
     command = _logged(log, step)
     if not command or entry.get("run") != command:
         return {"reason": "No matching single command in the Bash step header"}
-    args = _arguments(entry["run"], files)
-    if not args:
-        return {"reason": "Outside the supported local checks"}
-    return {"line": entry["line"], "argv": args}
+    return {"line": entry["line"]} | result
 
 
 def match_checks(snapshot, job, run, logs):
@@ -88,19 +57,9 @@ def match_checks(snapshot, job, run, logs):
     ):
         raise ValueError("Run attempt differs from the checkout or job")
     workflow = run["path"]
-    if (
-        not re.fullmatch(r"\.github/workflows/[\w.-]+\.ya?ml", workflow)
-        or redact(workflow) != workflow
-    ):
-        raise ValueError("Expected a mapped local workflow")
-    captured = capture_ci_evidence(Path(snapshot.root), snapshot.files, [workflow])
-    [pipeline] = captured["pipelines"]
-    jobs = pipeline.get("jobs", [])
-    if (
-        pipeline["status"] != "parsed"
-        or pipeline["jobs_truncated"]
-        or any(item["steps_truncated"] for item in jobs)
-    ):
+    pipeline, _ = read_workflow(snapshot, workflow)
+    jobs = pipeline["jobs"]
+    if pipeline["jobs_truncated"] or any(item["steps_truncated"] for item in jobs):
         raise ValueError("Need a complete step inventory")
     [checkout] = [s for s in job["steps"] if s["number"] == min(logs)]
     checks = []
