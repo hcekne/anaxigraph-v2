@@ -495,3 +495,26 @@ def test_hidden_configuration_file_contents_stay_out_of_the_whole_ci_request(app
     request = json.dumps(application.analysis_request("delivery"))
     assert "private marker" not in request
     assert "visible marker" in request
+
+
+def test_review_keeps_the_module_gaps_and_invalidates_on_helper_edit(application, tmp_path):
+    root = application.root
+    write(root, "scripts/ci.sh", "python -m jobs.verify\npython -m tool_from_runner\n")
+    write(root, "jobs/verify.py", "from . import totals\nfrom . import secret_settings\n")
+    write(root, "jobs/totals.py", "raise AssertionError('unpaid invoice')\n")
+    write(root, "jobs/secret_settings.py", "value = 'private marker'\n")
+    request = application.analysis_request("delivery")
+    assert "private marker" not in json.dumps(request)
+    assert "unpaid invoice" in json.dumps(request)
+    application.submit_analysis(request["request_id"], answer(request))
+    application.export_record()
+    other = tmp_path / "clone"
+    shutil.copytree(root, other, ignore=shutil.ignore_patterns(".anaxigraph-v2", ".git"))
+    clone = Application(other)
+    assert clone.scan()["portable_import"]["analyses_imported"] == 1
+    review = clone.reviews("delivery")["items"][0]
+    assert "Python module tool_from_runner" in review["coverage_note"]
+    summary = clone.analysis_reconcile("delivery", [review["id"]])
+    assert summary["capture_coverage"]["unresolved_modules"] == ["tool_from_runner"]
+    write(other, "jobs/totals.py", "assert True\n")
+    assert clone.prepare_change("repair the CI check")["delivery"]["status"] == "stale"

@@ -1,0 +1,173 @@
+{
+  "baseline": "3789f28abebb606909a14d2f31e84e1245389d8d",
+  "python": "3.11.17",
+  "method": [
+    "Generate seven local projects each with one GitHub Actions run step. Use Application.analysis_request for delivery, submit a synthetic unknown answer, export and copy the project without its database. All seven reviews imported and reconciled with matching coverage on each version.",
+    "Compare the portable input identities. Import an earlier export in another fresh copy with the new reader. An interim version added empty fields and changed the scope description on all seven. No old reviews were reusable in that version. Only include new fields when there is new evidence.",
+    "The two controls use python ci.py and python helper.py importing runner.py. The invoice examples run python -m task.check from invoice or call it from bash jobs/start.sh. The package example runs python -m cases.invoice and imports tax from the parent package. The external example declares python -m installed without a local file.",
+    "The limit example runs eight scripts and python -m totals from a shell script. The prior omission count was one with check7.py first. Both versions open at most eight files. The new reader names up to eight additional paths without copying their contents.",
+    "Separately run the four commands with a failing tax assertion and again with it fixed. Exit codes are for broken then repaired. Assertion visibility and partial evidence compare before then after. Only search captured CI evidence for the failure text. No timed developer trial, model calls or hosted changes.",
+    "On V2, use the same baseline checkout for both readers, select .github/workflows/ci.yml and compare the referenced files, limits and unresolved commands. Old omitted lists and unresolved module names were unavailable and shown as empty."
+  ],
+  "projects": {
+    "plain": {
+      "before": [
+        "ci.py"
+      ],
+      "after": [
+        "ci.py"
+      ],
+      "same_identity": true,
+      "previous_review_imported": true
+    },
+    "import": {
+      "before": [
+        "helper.py",
+        "runner.py"
+      ],
+      "after": [
+        "helper.py",
+        "runner.py"
+      ],
+      "same_identity": true,
+      "previous_review_imported": true
+    },
+    "module": {
+      "before": [],
+      "after": [
+        "invoice/task/__init__.py",
+        "invoice/task/check.py",
+        "invoice/task/tax.py"
+      ],
+      "same_identity": false,
+      "previous_review_imported": false,
+      "assertion_visible": [
+        false,
+        true
+      ],
+      "exit_codes": [
+        1,
+        0
+      ]
+    },
+    "shell": {
+      "before": [
+        "invoice/jobs/start.sh"
+      ],
+      "after": [
+        "invoice/jobs/start.sh",
+        "invoice/task/check.py",
+        "invoice/task/tax.py"
+      ],
+      "same_identity": false,
+      "previous_review_imported": false,
+      "assertion_visible": [
+        false,
+        true
+      ],
+      "exit_codes": [
+        1,
+        0
+      ]
+    },
+    "package": {
+      "before": [],
+      "after": [
+        "cases/__init__.py",
+        "cases/invoice/__init__.py",
+        "cases/invoice/__main__.py",
+        "cases/tax.py"
+      ],
+      "same_identity": false,
+      "previous_review_imported": false,
+      "assertion_visible": [
+        false,
+        true
+      ],
+      "exit_codes": [
+        1,
+        0
+      ]
+    },
+    "external": {
+      "before": [],
+      "after": [],
+      "same_identity": false,
+      "previous_review_imported": false,
+      "partial": [
+        false,
+        true
+      ],
+      "unresolved_modules": [
+        "installed"
+      ],
+      "omitted_paths": []
+    },
+    "limit": {
+      "before": [
+        "show.sh",
+        "check0.py",
+        "check1.py",
+        "check2.py",
+        "check3.py",
+        "check4.py",
+        "check5.py",
+        "check6.py"
+      ],
+      "after": [
+        "show.sh",
+        "check0.py",
+        "check1.py",
+        "check2.py",
+        "check3.py",
+        "check4.py",
+        "check5.py",
+        "check6.py"
+      ],
+      "same_identity": false,
+      "previous_review_imported": false,
+      "assertion_visible": [
+        false,
+        false
+      ],
+      "exit_codes": [
+        1,
+        0
+      ],
+      "partial": [
+        true,
+        true
+      ],
+      "unresolved_modules": [],
+      "omitted_paths": [
+        "check7.py",
+        "totals.py"
+      ]
+    }
+  },
+  "V2": {
+    "files": [
+      "experiments/dashboard_evals/assets/evals.js",
+      "experiments/dashboard_evals/validation.test.cjs",
+      "scripts/ci/run_suites.sh",
+      "scripts/quality.py",
+      "src/anaxigraph/interfaces/assets/app.js",
+      "src/anaxigraph/interfaces/assets/ci.js",
+      "src/anaxigraph/interfaces/assets/workspace.js",
+      "scripts/release_artifacts.py"
+    ],
+    "partial": true,
+    "omitted": [
+      "tests/test_child_recording.py",
+      "experiments/drift/__init__.py",
+      "experiments/drift/campaign.py",
+      "quality-budget.json"
+    ],
+    "total": 4,
+    "first": "tests/test_child_recording.py",
+    "unresolved": [
+      "pip"
+    ],
+    "previous_omitted_count": 2
+  }
+}

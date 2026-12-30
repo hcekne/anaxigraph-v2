@@ -600,6 +600,16 @@ In the saved review, check `delivery_coverage.incomplete_declarations` for the a
 workflows and actions. Check `package_scripts_partial` for redacted or unreadable root
 `package.json` scripts. A project without that file needs no special configuration.
 
+For a command such as `uv run python -m invoice.check` the reader looks in the
+declared working directory for `invoice/check.py`, package initializers and
+`invoice/check/__main__.py`. It follows visible local imports, including
+relative imports. It recognizes simple lines beginning with `python -m` or
+`uv run python -m`, including Python 3 version suffixes, in steps, package scripts
+and referenced `.sh` and `.bash` files. It does not interpret shell state,
+changes of directory, installed packages or dynamic names. Check the CI
+environment for names in `delivery_coverage.unresolved_modules`. A module
+can be installed even if the checkout contains no matching file.
+
 For a filtered review, `prepare` shows `delivery.scope_status` as `filtered`. Read
 `delivery.coverage.partial_evidence` separately to see if any selected inputs were incomplete.
 The dashboard, saved review list, workflow result and `prepare` share a `coverage_note`.
@@ -608,8 +618,9 @@ step. Open the file at that line to check the action path. The full saved review
 `delivery_coverage.first_incomplete_input` when a job or step can be located.
 
 The reader examines at most eight referenced files. When it reaches that limit,
-`first_omitted_script` names the next mapped file and `omitted_scripts_total` counts
-distinct paths still waiting. Check the other paths too. The count excludes unresolved
+`first_omitted_script` names the next mapped file, `omitted_scripts` lists up
+to eight of the remaining paths and `omitted_scripts_total` counts distinct
+paths still waiting. Check the other paths too. The count excludes unresolved
 paths and files the reader could only discover by opening an omitted file. Redacted
 references do not supply file contents. The same file may still be referenced elsewhere
 or appear by name in the component map. A project without a recognized workflow keeps

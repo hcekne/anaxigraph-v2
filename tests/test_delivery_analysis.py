@@ -247,6 +247,7 @@ def test_capture_coverage_keeps_policy_and_component_projection_limits_visible(
         ({"script_paths_unresolved": True}, "scripts"),
         ({"script_bodies_partial": True}, "scripts"),
         ({"script_references_truncated": True}, "scripts"),
+        ({"unresolved_modules": ["invoice.check"]}, "Python module invoice.check"),
         ({"first_omitted_script": "ci/run.py"}, "omitted file ci/run.py"),
         (
             {

@@ -1503,6 +1503,35 @@ previously brought file contents back into the review. The
 private marker reaches the request and that a visible import still does.
 These changes added 21 production lines, bringing the total to 15,384.
 
+### Can a CI review find a Python module command?
+
+We [compared seven small projects](evidence/ci-module-commands.json)
+with `3789f28`. Four contained a broken tax calculation. We ran each
+declared command separately and verified that it failed on the planted
+assertion and passed after repair.
+
+| How the check starts | What the earlier reviewer could see | What the new reviewer can see |
+| --- | --- | --- |
+| `python -m task.check` from the invoice folder | No script | The check and the assertion in its helper |
+| A shell script launching the same command | Shell script only | The script, check and helper |
+| `python -m cases.invoice` | No script | Package entry point and the assertion imported from the parent package |
+| Shell script running eight scripts before `python -m totals` | First omitted script | Both omitted paths, including `totals.py`. The assertion stays outside the eight-file limit. |
+
+With no local file, `python -m installed` now prompts a check of the CI
+environment. That tells us nothing about whether the runner has the package.
+On V2 itself the same eight files were selected. The list of remaining
+paths grew from two to four, including `experiments/drift/campaign.py`.
+
+We saved a synthetic assessment for each example and imported it into
+a fresh folder. All seven transferred within each version. A first attempt
+changed the input identity of all seven. Omitting empty fields from the
+request kept both unchanged reviews reusable. The five changed requests
+need a new review. The [application tests](../tests/test_delivery_application.py)
+also check that editing a helper makes its saved review stale.
+
+This change added 55 production lines, bringing V2 to 15,563. The trial
+shows which files reach the reviewer. It does not measure time to repair.
+
 ## Shorten the development cycle
 
 ### How much time passes before the first push?

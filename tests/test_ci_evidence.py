@@ -234,6 +234,138 @@ def test_script_capture_follows_local_selector_import_and_redacts_credentials(tm
     assert capture_coverage(result)["partial_evidence"]
 
 
+@pytest.mark.parametrize(
+    "command",
+    ["python -m ci.check", "uv run python3.12 -m ci.check arg", "bash jobs/start.sh"],
+)
+def test_local_module_command_finds_the_check_and_its_helper_in_the_job_directory(
+    tmp_path, command
+):
+    files = write(
+        tmp_path,
+        {
+            ".github/workflows/ci.yml": f"""jobs:
+  verify:
+    steps:
+      - run: {command}
+        working-directory: invoice
+""",
+            "invoice/jobs/start.sh": "uv run python -m ci.check verify \\\n  --all\n",
+            "invoice/ci/__init__.py": "raise RuntimeError('do not import')\n",
+            "invoice/ci/check.py": "from . import contract\nfrom .helpers import run\n",
+            "invoice/ci/contract.py": "assert False, 'wrong invoice total'\n",
+            "invoice/ci/helpers.py": "def run(): pass\n",
+            "ci/check.py": "raise RuntimeError('unrelated module')\n",
+        },
+    )
+    result = capture_ci_evidence(tmp_path, files)
+    paths = {row["path"] for row in result["script_references"]["files"]}
+    expected = {name for name in files if name.startswith("invoice/ci/")}
+    if command.startswith("bash"):
+        expected.add("invoice/jobs/start.sh")
+    assert paths == expected
+    assert "wrong invoice total" in json.dumps(result)
+    assert not capture_coverage(result)["partial_evidence"]
+
+
+def test_python_package_command_includes_its_entry_point_and_nested_initializers(tmp_path):
+    files = write(
+        tmp_path,
+        {
+            ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: python3 -m tools.verify\n",
+            "tools/__init__.py": "",
+            "tools/verify/__init__.py": "",
+            "tools/verify/__main__.py": "from ..settings import MODE\nfrom . import taxes\n",
+            "tools/verify/taxes/__init__.py": "raise AssertionError('wrong totals')\n",
+            "tools/settings.py": "MODE = 'full'\n",
+        },
+    )
+    refs = capture_ci_evidence(tmp_path, files)["script_references"]
+    assert {row["path"] for row in refs["files"]} == set(files) - {".github/workflows/ci.yml"}
+
+
+@pytest.mark.parametrize("start", ["run.sh", "wrapper.sh"])
+def test_two_jobs_can_launch_different_local_modules_through_the_same_script(tmp_path, start):
+    files = write(
+        tmp_path,
+        {
+            ".github/workflows/ci.yml": f"""jobs:
+  first:
+    steps:
+      - run: bash tools/run.sh
+  second:
+    steps:
+      - run: bash {start}
+        working-directory: tools
+""",
+            "tools/run.sh": "python -m checks\n",
+            "tools/wrapper.sh": "bash run.sh\n",
+            "tools/checks.py": "import invoice\n",
+            "checks.py": "import payment\n",
+            "tools/invoice.py": "raise RuntimeError('invoice')\n",
+            "payment.py": "raise RuntimeError('payment')\n",
+            "invoice.py": "raise RuntimeError('unrelated')\n",
+            "tools/payment.py": "raise RuntimeError('unrelated')\n",
+        },
+    )
+    refs = capture_ci_evidence(tmp_path, files)["script_references"]
+    assert len({row["path"] for row in refs["files"]}) == len(refs["files"])
+    assert {row["path"] for row in refs["files"]} == {
+        f"tools/{start}",
+        "tools/run.sh",
+        "tools/checks.py",
+        "checks.py",
+        "tools/invoice.py",
+        "payment.py",
+    }
+
+
+def test_only_visible_literal_module_commands_supply_local_evidence(tmp_path):
+    files = write(
+        tmp_path,
+        {
+            ".github/workflows/ci.yml": """jobs:
+  test:
+    steps:
+      - run: |
+          python -m hidden  # credential
+      - run: |
+          echo python -m hidden
+          python -m hidden${suffix}
+          python -m visible
+          python -m installed
+""",
+            "hidden.py": "raise RuntimeError('private marker')\n",
+            "visible.py": "raise RuntimeError('visible marker')\n",
+        },
+    )
+    result = capture_ci_evidence(tmp_path, files)
+    refs = result["script_references"]
+    assert [row["path"] for row in refs["files"]] == ["visible.py"]
+    assert refs["unresolved_modules"] == ["installed"]
+    assert capture_coverage(result)["script_modules_unresolved"]
+    assert "private marker" not in json.dumps(result)
+
+
+def test_module_entries_beyond_the_script_limit_stay_bounded_and_named(tmp_path):
+    files = write(
+        tmp_path,
+        {
+            ".github/workflows/ci.yml": "jobs:\n  build:\n    steps:\n      - run: bash launch.sh\n",
+            "launch.sh": "python -m checks.run\n" * 2
+            + "".join(f"python check{i:02}.py\n" for i in range(17)),
+            "checks/run.py": "raise RuntimeError('omitted')\n",
+            **{f"check{i:02}.py": "" for i in range(17)},
+        },
+    )
+    result = capture_ci_evidence(tmp_path, files)
+    coverage = capture_coverage(result)
+    assert coverage["omitted_scripts_total"] == 11
+    assert coverage["omitted_scripts"] == [f"check{i:02}.py" for i in range(7, 15)]
+    assert len(result["script_references"]["files"]) == 8
+    assert "raise RuntimeError" not in json.dumps(result)
+
+
 def test_script_capture_budgets_and_symlinks_remain_explicit(tmp_path):
     files = write(
         tmp_path,

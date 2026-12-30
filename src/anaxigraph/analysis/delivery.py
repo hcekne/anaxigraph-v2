@@ -174,6 +174,7 @@ def capture_coverage(context: dict) -> dict:
         or any(item.get("command_projected") for item in package.get("scripts", [])),
         "script_references_truncated": bool(scripts.get("truncated")),
         "script_paths_unresolved": bool(scripts.get("unresolved_paths_total")),
+        "script_modules_unresolved": bool(scripts.get("unresolved_modules_total")),
         "script_bodies_partial": any(
             item.get("status") != "captured" or item.get("redacted")
             for item in scripts.get("files", [])
@@ -190,7 +191,10 @@ def capture_coverage(context: dict) -> dict:
         "incomplete_declarations": [item["id"] for item in incomplete],
         "first_incomplete_input": _input_location(incomplete),
         "first_omitted_script": scripts.get("first_omitted_path"),
+        "omitted_scripts": scripts.get("omitted_paths", []),
         "omitted_scripts_total": scripts.get("omitted_paths_total", 0),
+        "unresolved_modules": scripts.get("unresolved_modules", []),
+        "unresolved_modules_total": scripts.get("unresolved_modules_total", 0),
         **flags,
         "partial_evidence": bool(incomplete) or any(flags.values()),
     }
@@ -233,6 +237,8 @@ def _first_gap(coverage: dict) -> str:
     paths = coverage.get("incomplete_declarations")
     if paths:
         return f"the full declaration in {field_checks.short(paths[0], 140)}"
+    if modules := coverage.get("unresolved_modules"):
+        return f"how CI provides the Python module {field_checks.short(modules[0], 100)}"
     for flags, subject in (
         (("package_scripts_partial", "package_scripts_truncated"), "scripts in package.json"),
         (

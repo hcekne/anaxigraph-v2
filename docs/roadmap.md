@@ -53,7 +53,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    A [current review can still be incomplete](verification-plan.md#can-a-current-ci-review-still-be-incomplete).
    The dashboard and agent brief now flag missing inputs before a developer acts on a proposal.
    [Naming the first omitted file](verification-plan.md#which-files-did-the-ci-review-leave-out)
-   led to one planted failure and missed another. Keep the count of remaining files.
+   led to one planted failure and missed another. [Following Python module commands](verification-plan.md#can-a-ci-review-find-a-python-module-command)
+   exposed three broken assertions and named a fourth file beyond the limit.
+   Keep the count of remaining files.
    Measure whether this helps someone locate and fix a broken check sooner.
    [V2's own CI](../.github/workflows/ci.yml) now surfaces static failures earlier.
    In [seven earlier recoveries](verification-plan.md#how-long-until-the-build-passed-again)

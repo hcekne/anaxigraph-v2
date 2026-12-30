@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import re
+from collections import deque
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -18,6 +19,10 @@ MAX_FILES, MAX_LOCAL_FILES, MAX_BYTES, MAX_JOBS, MAX_STEPS = 16, 8, 65_536, 30, 
 PROJECT_ID = "project"
 _SCRIPT_PATH = re.compile(
     r"(?<![\w./-])(?:\./)?[A-Za-z0-9_./-]+\.(?:py|sh|bash|js|ts|mjs|cjs|json)\b"
+)
+_PYTHON_MODULE = re.compile(
+    r"(?m)^[ \t]*(?:uv[ \t]+run[ \t]+)?python(?:3(?:\.\d+)?)?[ \t]+-m[ \t]+"
+    r"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?=[ \t]|$)"
 )
 _UNSUPPORTED = {
     ".gitlab-ci.yml",
@@ -364,14 +369,47 @@ def _scripts(root: Path, files: dict[str, str], sources: list[dict]) -> dict:
     return result
 
 
-def _script_imports(path: str, source: str, files: dict[str, str]) -> set[str]:
+def _module_files(command: str, directory: str, files: dict, unknown: set[str]) -> set[str]:
+    paths: set[str] = set()
+    for module in _PYTHON_MODULE.findall(command):
+        parent = PurePosixPath(directory)
+        for part in module.split("."):
+            parent /= part
+            paths.add(str(parent / "__init__.py"))
+        targets = {str(parent) + ".py", str(parent / "__main__.py")}
+        if not targets & files.keys():
+            unknown.add(module)
+        paths.update(targets)
+    return paths & files.keys()
+
+
+def _import_paths(
+    node: ast.Import | ast.ImportFrom, folder: PurePosixPath, directory: str
+) -> set[str]:
+    root = PurePosixPath(directory)
+    bases = [root, folder]
+    if isinstance(node, ast.Import):
+        names = [alias.name for alias in node.names]
+    else:
+        if node.level:
+            if node.level > len(folder.relative_to(root).parts):
+                return set()
+            bases = [folder if node.level == 1 else folder.parents[node.level - 2]]
+        names = [node.module] if node.module else []
+        names.extend(".".join(filter(None, (node.module, alias.name))) for alias in node.names)
+    paths = {base / name.replace(".", "/") for name in names for base in bases}
+    return {str(path) + ".py" for path in paths} | {str(path / "__init__.py") for path in paths}
+
+
+def _script_imports(path: str, source: str, directory: str) -> set[str]:
     if not path.endswith(".py"):
         return set()
     try:
         tree = ast.parse(source)
     except (SyntaxError, RecursionError):
         return set()
-    names: set[str] = set()
+    paths: set[str] = set()
+    folder = PurePosixPath(path).parent
     lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     for node in ast.walk(tree):
         if not isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -379,17 +417,11 @@ def _script_imports(path: str, source: str, files: dict[str, str]) -> set[str]:
         # Parse the original syntax, but never follow imports hidden in the projection.
         if any(redact(line, 1000) != line for line in lines[node.lineno - 1 : node.end_lineno]):
             continue
-        if isinstance(node, ast.Import):
-            names.update(alias.name for alias in node.names)
-        elif node.module and not node.level:
-            names.add(node.module)
-            names.update(node.module + "." + alias.name for alias in node.names)
-    candidates = {name.replace(".", "/") + ".py" for name in names}
-    candidates.update(str(PurePosixPath(path).parent / name) for name in tuple(candidates))
-    return candidates & files.keys()
+        paths.update(_import_paths(node, folder, directory))
+    return paths
 
 
-def _command_scripts(items: list[dict], scripts: dict, files: dict) -> tuple[list[str], list[str]]:
+def _commands(items: list[dict], scripts: dict) -> list[tuple[str, str]]:
     commands = [(script["command"], script["working_directory"]) for script in scripts["scripts"]]
     for item in items:
         steps = item.get("steps", []) + [
@@ -400,63 +432,80 @@ def _command_scripts(items: list[dict], scripts: dict, files: dict) -> tuple[lis
             for step in steps
             if isinstance(step.get("run"), str)
         )
-    paths = {
-        str(PurePosixPath(directory) / path)
-        for command, directory in commands
-        for path in _SCRIPT_PATH.findall(command)
-    }
-    present = {path for path in paths if path in files and ".." not in PurePosixPath(path).parts}
-    return sorted(present), sorted(paths - present)
+    return commands
+
+
+def _read_script(root: Path, path: str, files: dict, sources: list) -> tuple[dict, str]:
+    item = {"path": path, "fingerprint": files[path], "status": "unknown"}
+    if (root / path).lstat().st_size > 16_384:
+        item["reason"] = "Script exceeds its 16 KiB source capture budget."
+        return item, ""
+    source = capture_sources(root, [path], files, maximum=16_384)[path]
+    projected = "\n".join(redact(line, 1000) for line in source.splitlines())
+    item.update(status="captured", source=projected, redacted=projected != source.rstrip("\n"))
+    sources.append(
+        {"path": path, "fingerprint": files[path], "line_count": max(1, len(source.splitlines()))}
+    )
+    return item, source
 
 
 def _script_references(
     root: Path, items: list[dict], scripts: dict, files: dict, sources: list
 ) -> dict:
-    captured: list[dict] = []
-    seen: set[str] = set()
-    pending, unresolved = _command_scripts(items, scripts, files)
-    while pending and len(captured) < 8:
-        path = pending.pop(0)
-        if path in seen:
-            continue
-        seen.add(path)
-        item = {"path": path, "fingerprint": files[path], "status": "unknown"}
-        if (root / path).lstat().st_size <= 16_384:
-            source = capture_sources(root, [path], files, maximum=16_384)[path]
-            projected = "\n".join(redact(line, 1000) for line in source.splitlines())
-            item |= {
-                "status": "captured",
-                "source": projected,
-                "redacted": projected != source.rstrip("\n"),
-            }
-            sources.append(
-                {
-                    "path": path,
-                    "fingerprint": files[path],
-                    "line_count": max(1, len(source.splitlines())),
-                }
-            )
-            children = _script_imports(path, source, files) | {
-                child.removeprefix("./")
-                for child in _SCRIPT_PATH.findall(projected)
-                if child.removeprefix("./") in files
-            }
-            pending.extend(sorted(children - seen))
+    captured: dict[str, tuple[dict, str]] = {}
+    seen: set[tuple[str, str]] = set()
+    pending: deque[tuple[str, str]] = deque()
+    omitted: dict[str, None] = {}
+    unresolved: set[str] = set()
+    unknown: set[str] = set()
+
+    def follow(command: str, directory: str, path: str = "", source: str = "") -> None:
+        paths = {str(PurePosixPath(directory) / ref) for ref in _SCRIPT_PATH.findall(command)}
+        if path:
+            paths.update(_script_imports(path, source, directory))
         else:
-            item["reason"] = "Script exceeds its 16 KiB source capture budget."
-        captured.append(item)
-    omitted = list(dict.fromkeys(path for path in pending if path not in seen))
-    limit = (
-        {"first_omitted_path": omitted[0], "omitted_paths_total": len(omitted)} if omitted else {}
-    )
-    return {
-        "files": captured,
+            unresolved.update(paths - files.keys())
+        modules = set()
+        if not path or path.endswith((".bash", ".sh")):
+            modules = _module_files(command, directory, files, unknown)
+        for child in sorted(paths & files.keys()) + sorted(modules - paths):
+            if (child, directory) not in seen and ".." not in PurePosixPath(child).parts:
+                seen.add((child, directory))
+                pending.append((child, directory))
+
+    for command, directory in _commands(items, scripts):
+        follow(command, directory)
+    pending = deque(sorted(pending))
+    # Two jobs can start the same script in different working directories.
+    while pending:
+        path, directory = pending.popleft()
+        if path not in captured:
+            if len(captured) >= 8:
+                omitted[path] = None
+                continue
+            captured[path] = _read_script(root, path, files, sources)
+        item, source = captured[path]
+        if source:
+            follow(item["source"], directory, path, source)
+    result = {
+        "files": [item for item, _ in captured.values()],
         "truncated": bool(omitted),
-        **limit,
-        "unresolved_paths": unresolved[:10],
+        "unresolved_paths": sorted(unresolved)[:10],
         "unresolved_paths_total": len(unresolved),
         "scope": "Bounded literal scripts and local Python imports; redacted text and dynamic references remain unresolved.",
     }
+    # Unchanged requests retain their portable identity.
+    if omitted:
+        result.update(
+            first_omitted_path=next(iter(omitted)),
+            omitted_paths=list(omitted)[:8],
+            omitted_paths_total=len(omitted),
+        )
+    if unknown:
+        result.update(
+            unresolved_modules=sorted(unknown)[:10], unresolved_modules_total=len(unknown)
+        )
+    return result
 
 
 def capture_ci_evidence(
