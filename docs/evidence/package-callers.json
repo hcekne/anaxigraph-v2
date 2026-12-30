@@ -1,0 +1,147 @@
+{
+  "method": [
+    "Compare clean checkout maps from f2d56a6 and the Python package caller change using Python 3.11.17. Match every captured file, non-external node ID and diagnostic. Count unique call edges including source symbol, path and line. Check all earlier resolved links that changed.",
+    "Independently parse each newly resolved external project call site. Match the previously unresolved dotted name to a call at that line and an import of its root or submodule. Follow relative imports and literal __all__ lists through package initializers. Require one supplier per requested member. Check the class or function definition and any preceding overloads. Compare the resulting set of call targets to the new map. Do not import the projects or run their tests.",
+    "For one known function per external project, compare first_check --symbol results using identical requests. These are examples, not a random sample or a behavioral coverage measure. Cache sizes sum UTF-8 bytes of the per-file state strings, excluding nodes, edges and database overhead.",
+    "In a separate temporary package, use inspect on the same SQLite path in four new processes. Request the price function through the old reader, the new reader, a supplier change excluding the function, and a change putting it back. Count incoming calls and tests from test_api.py."
+  ],
+  "projects": [
+    {
+      "project": "click",
+      "revision": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "files": 147,
+      "new_resolved_calls": 1084,
+      "new_caller_paths": 37,
+      "new_call_targets": 41,
+      "resolved_to_ambiguous": 11,
+      "affected_targets": [
+        "symbol:src/click/_compat.py#_get_argv_encoding@558",
+        "symbol:src/click/_compat.py#auto_wrap_for_ansi",
+        "symbol:src/click/_termui_impl.py#getchar@780",
+        "symbol:src/click/_termui_impl.py#raw_terminal@754"
+      ],
+      "cache_bytes": [
+        973318,
+        996976
+      ],
+      "example": {
+        "symbol": "symbol:src/click/utils.py#echo",
+        "task": "Preserve callers of echo after changing the accepted arguments",
+        "before": {
+          "resolved_calls": 27,
+          "caller_paths": 6,
+          "candidate_tests": 8,
+          "pytest_files": [
+            "tests/test_commands.py",
+            "tests/test_context.py",
+            "tests/test_options.py"
+          ]
+        },
+        "after": {
+          "resolved_calls": 279,
+          "caller_paths": 34,
+          "candidate_tests": 18,
+          "pytest_files": [
+            "tests/test_arguments.py",
+            "tests/test_basic.py",
+            "tests/test_chain.py"
+          ]
+        }
+      }
+    },
+    {
+      "project": "flask",
+      "revision": "ab8149664182b662453a563161aa89013c806dc9",
+      "files": 249,
+      "new_resolved_calls": 291,
+      "new_caller_paths": 15,
+      "new_call_targets": 18,
+      "resolved_to_ambiguous": 0,
+      "affected_targets": [],
+      "cache_bytes": [
+        773622,
+        800541
+      ],
+      "example": {
+        "symbol": "symbol:src/flask/templating.py#render_template",
+        "task": "Preserve callers of render_template after changing the accepted arguments",
+        "before": {
+          "resolved_calls": 13,
+          "caller_paths": 7,
+          "candidate_tests": 0,
+          "pytest_files": []
+        },
+        "after": {
+          "resolved_calls": 41,
+          "caller_paths": 10,
+          "candidate_tests": 3,
+          "pytest_files": [
+            "tests/test_blueprints.py",
+            "tests/test_signals.py",
+            "tests/test_templating.py"
+          ]
+        }
+      }
+    },
+    {
+      "project": "httpx",
+      "revision": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "files": 124,
+      "new_resolved_calls": 879,
+      "new_caller_paths": 29,
+      "new_call_targets": 32,
+      "resolved_to_ambiguous": 0,
+      "affected_targets": [],
+      "cache_bytes": [
+        836555,
+        875536
+      ],
+      "example": {
+        "symbol": "symbol:httpx/_api.py#get",
+        "task": "Preserve callers of get after changing the accepted arguments",
+        "before": {
+          "resolved_calls": 0,
+          "caller_paths": 0,
+          "candidate_tests": 0,
+          "pytest_files": []
+        },
+        "after": {
+          "resolved_calls": 6,
+          "caller_paths": 3,
+          "candidate_tests": 3,
+          "pytest_files": [
+            "tests/test_api.py",
+            "tests/test_config.py",
+            "tests/test_exceptions.py"
+          ]
+        }
+      }
+    },
+    {
+      "project": "v2",
+      "revision": "f2d56a63a851c4524c12b59b0052679ff1eba745",
+      "files": 589,
+      "new_resolved_calls": 8,
+      "new_caller_paths": 3,
+      "new_call_targets": 4,
+      "resolved_to_ambiguous": 0,
+      "affected_targets": [],
+      "cache_bytes": [
+        4443388,
+        4581256
+      ]
+    }
+  ],
+  "stored_map": {
+    "old": [],
+    "new": [
+      "calls",
+      "tests"
+    ],
+    "hidden": [],
+    "visible": [
+      "calls",
+      "tests"
+    ]
+  }
+}

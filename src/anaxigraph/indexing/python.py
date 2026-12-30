@@ -192,6 +192,8 @@ def _export_metadata(module: Module) -> dict[str, Any]:
             for name in module.bound[""] | set(module.bindings[""]) | set(module.definitions)
             if not name.startswith("_") and "." not in name and name != "*"
         }
+    if not star_import and module.export_basis == "naming-convention":
+        module.exports = names
     return {
         "basis": "unresolved-star-import" if star_import else module.export_basis,
         "count": None if star_import else len(names),
@@ -426,6 +428,26 @@ def _function_metadata(node: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[st
     )
 
 
+def _overload(module: Module, previous: Node) -> bool:
+    """Only a known typing decorator can distinguish a signature from a competing body."""
+    for decorator in previous.data["decorators"]:
+        name, _, member = decorator.partition(".")
+        bindings = module.bindings[""].get(name, [])
+        if (
+            len(bindings) != 1
+            or name in module.bound[""]
+            or ("", name) in module.conditional_bindings
+        ):
+            continue
+        kind, origin, imported = bindings[0]
+        if origin in {"typing", "typing_extensions"} and (kind, imported, member) in {
+            ("symbol", "overload", ""),
+            ("module", "", "overload"),
+        }:
+            return True
+    return False
+
+
 class _Definitions(ast.NodeVisitor):
     def __init__(self, module: Module):
         self.module = module
@@ -466,7 +488,7 @@ class _Definitions(ast.NodeVisitor):
         candidates = self.module.bindings[self.scope].setdefault(name, [])
         if binding not in candidates:
             candidates.append(binding)
-        if self.conditional:
+        if self.conditional or (not self.scope and name in self.module.definitions):
             self.module.conditional_bindings.add((self.scope, name))
 
     def _symbol(self, node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> None:
@@ -477,8 +499,10 @@ class _Definitions(ast.NodeVisitor):
         )
         data.update(details)
         data["truncated_fields"].extend(truncated)
-        # Overloads/redefinitions remain separate observations; resolution will be ambiguous.
+        # Keep each declaration, even when overloads refer to one implementation.
         previous = self.module.definitions.get(qualified)
+        if self.conditional or (previous and not _overload(self.module, previous)):
+            self.module.conditional_bindings.add((self.scope, node.name))
         identity = symbol_id(self.module.path, qualified) + (f"@{node.lineno}" if previous else "")
         observed = Node(identity, kind, node.name, self.module.path, node.lineno, data)
         self.module.nodes.append(observed)

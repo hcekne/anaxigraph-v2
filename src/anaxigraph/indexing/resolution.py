@@ -23,13 +23,6 @@ from anaxigraph.indexing.facts import (
 _REEXPORT_HOPS = 4
 
 
-def _member(module: Module, name: str, status: str) -> tuple[str | None, str]:
-    if not name:
-        return module_id(module.path), status
-    node = module.definitions.get(name)
-    return (node.id, status) if node else (None, "unresolved")
-
-
 def _rank(anchor: str, here: list[str]) -> tuple[bool, int]:
     """Prefer a root above the importing file, deepest first; then the closest other root."""
     parts = anchor.split("/") if anchor else []
@@ -105,15 +98,54 @@ class Resolver:
             return name.startswith(".") and target.partition("?")[0] not in self.files
         return bool(self._candidates(name.partition(".")[0], source))
 
+    def _forwarded(self, module: Module, name: str) -> tuple[list[Binding], bool]:
+        """A package may expose the name itself or receive it through a star import."""
+        top = module.bindings[""]
+        bindings = list(top.get(name, []))
+        uncertain = len(bindings) > 1 or name in module.uncertain or "*" in module.uncertain
+        for kind, origin, _member in top.get("*", []):
+            if module.language == "python":
+                supplier, _ = self.find_module(origin, module)
+                if supplier is None or supplier.exports is None:
+                    uncertain = True
+                    continue
+                if name not in supplier.exports:
+                    continue
+                if bindings:
+                    uncertain = True
+            bindings.append((kind, origin, name))
+        return bindings, uncertain
+
+    def _member(self, module: Module, parts: list[str], hops: int) -> tuple[str | None, str]:
+        if not parts:
+            return module_id(module.path), "resolved"
+        name = parts[0]
+        node = module.definitions.get(".".join(parts))
+        if node:
+            uncertain = name in module.uncertain
+            if module.language == "python" and "*" in module.bindings[""]:
+                forwarded, possible = self._forwarded(module, name)
+                uncertain = possible or bool(forwarded)
+            return node.id, "ambiguous" if uncertain else "resolved"
+        if hops and name != "*":
+            bindings, uncertain = self._forwarded(module, name)
+            for binding in bindings:
+                target, status = self.import_target(binding, parts[1:], module, hops=hops - 1)
+                if target:
+                    return target, "ambiguous" if uncertain else status
+        return None, "unresolved"
+
     def _module_import(
-        self, module_name: str, suffix: list[str], source: Module
+        self, module_name: str, suffix: list[str], source: Module, hops: int
     ) -> tuple[str | None, str]:
         # import package.module binds package; consume the longest observed module prefix.
         for length in range(len(suffix), -1, -1):
             name = ".".join([module_name, *suffix[:length]])
-            module, status = self.find_module(name, source)
+            module, _ = self.find_module(name, source)
             if module:
-                return _member(module, ".".join(suffix[length:]), status)
+                return self._member(
+                    module, suffix[length:], hops if module.language == "python" else 0
+                )
         return None, "unresolved"
 
     def _symbol_import(
@@ -127,25 +159,13 @@ class Resolver:
     ) -> tuple[str | None, str]:
         module, status = self.find_module(module_name, source)
         if module:
-            node = module.definitions.get(".".join([imported, *suffix]))
-            if node:
-                return node.id, status
-            bindings = module.bindings.get("", {}).get(imported, []) if hops else []
-            for binding in bindings:  # The module imported this name itself: a re-export.
-                target, found = self.import_target(binding, suffix, module, hops=hops - 1)
-                if target:
-                    return target, found if len(bindings) == 1 else "ambiguous"
-            for kind, origin, _all in module.bindings.get("", {}).get("*", []) if hops else []:
-                # Everything another module exports is re-exported here.
-                target, found = self.import_target(
-                    (kind, origin, imported), suffix, module, hops=hops - 1
-                )
-                if target:
-                    return target, found
+            target, found = self._member(module, [imported, *suffix], hops)
+            if target:
+                return target, found
         # `from package import member` can name a submodule instead of a symbol.
-        submodule, substatus = self.find_module(f"{module_name}.{imported}".strip("."), source)
+        submodule, _ = self.find_module(f"{module_name}.{imported}".strip("."), source)
         if submodule:
-            return _member(submodule, ".".join(suffix), substatus)
+            return self._member(submodule, suffix, hops if submodule.language == "python" else 0)
         if module and module_fallback:
             return module_id(module.path), status  # The module is certain; the member is a value.
         return None, status if status == "ambiguous" else "unresolved"
@@ -161,7 +181,7 @@ class Resolver:
     ) -> tuple[str | None, str]:
         kind, module_name, imported = binding
         if kind == "module":
-            return self._module_import(module_name, suffix, source)
+            return self._module_import(module_name, suffix, source, hops)
         return self._symbol_import(module_name, imported, suffix, source, module_fallback, hops)
 
 

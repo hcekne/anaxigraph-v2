@@ -459,6 +459,44 @@ The original CI failure appeared after 129 seconds. These measurements
 do not predict an exact saving on GitHub. Keep exercising the commands
 as well. The type checker cannot tell whether a report is correct.
 
+### What if callers use the public package name?
+
+The first-check experiment found no callers for `httpx.get`, although three
+test files call it. The old map followed a function imported by name but
+could stop at the package for `import httpx` followed by `httpx.get(url)`.
+The Python reader now follows the name from the package to its definition.
+The caller still depends on the package that exposed it.
+
+We repeated [three requests](evidence/package-callers.json) on the same
+checkouts as the [workflow trial](#what-can-we-catch-before-pushing).
+Each request supplied one known function ID. Only the final column counts
+new call links across the whole project, including calls to classes.
+
+| Example | Files calling it before → after | Candidate test files before → after | New calls resolved in project |
+| --- | ---: | ---: | ---: |
+| Click `echo` | 6 → 34 | 8 → 18 | 1,084 |
+| Flask `render_template` | 7 → 10 | 0 → 3 | 291 |
+| HTTPX `get` | 0 → 3 | 0 → 3 | 879 |
+
+An independent syntax check matched the call location, spelling and
+definition for all 2,254 new links. No external project code ran. This
+does not measure runtime dispatch or whether the suggested tests would
+catch a mistake. The first attempt treated type overloads as competing
+definitions. After accounting for those signatures, 11 existing Click
+links became uncertain. All point to platform-dependent definitions.
+The V2 comparison found eight more resolved calls and two possible calls.
+
+The [regression tests](../tests/test_package_callers.py) cover aliases,
+wildcard imports, conflicts, changes in import order, cycles and reuse of
+saved facts. A CLI check opened a database made by the previous reader,
+found the previously missing test and tracked removal and restoration of
+the export. The per-file cache state grew by 3.1% on V2. The change
+added 64 production lines, bringing the total to 15,294.
+
+**Keep the map correction.** Treat uncertain results as a reason to inspect
+the caller. Keep the ranking experiment separate and retain all required
+checks. Measure whether the corrected links improve advice on past edits.
+
 ### Can the simulation run faster and still catch bad checks?
 
 The simulation deliberately breaks working code, then asks whether the selected

@@ -83,11 +83,12 @@ class Module:
     pending: list[list[Any]] = field(default_factory=list)  # Decided by resolution.link.
     interface: str = ""  # Identity of what other files can resolve against.
     language: str = "python"
+    exports: set[str] | None = None
+    uncertain: set[str] = field(default_factory=set)
     # Used while reading the file, then emptied.
     conditional_bindings: set[tuple[str, str]] = field(default_factory=set)
     bound: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     scopes: dict[int, str] = field(default_factory=dict)
-    exports: set[str] | None = None
     export_basis: str = "naming-convention"
 
     @property
@@ -102,10 +103,17 @@ class Module:
         """Keep what linking needs; drop the working state of one read."""
         self.edges = list(dict.fromkeys(self.edges))
         self.bindings = defaultdict(dict, {"": self.bindings.get("", {})})
+        top = self.bindings[""]
+        self.uncertain = {name for scope, name in self.conditional_bindings if not scope}
+        for name in self.bound[""]:
+            if name in top or name in self.definitions or "*" in top:
+                self.uncertain.add(name)
         self.conditional_bindings, self.bound, self.scopes = set(), defaultdict(set), {}
         surface = [
             sorted((name, node.id) for name, node in self.definitions.items()),
-            sorted((name, sorted(map(list, found))) for name, found in self.bindings[""].items()),
+            sorted(top.items()),  # Keep binding order within each name for ambiguous links.
+            sorted(self.exports) if self.exports is not None else None,
+            sorted(self.uncertain),
         ]
         self.interface = hashlib.sha256(json.dumps(surface).encode()).hexdigest()
 
@@ -155,6 +163,8 @@ class Indexed:
                 "error": self.error,
                 "split": [len(nodes), len(module.edges)],
                 "top": module.bindings.get("", {}),
+                "exports": sorted(module.exports) if module.exports is not None else None,
+                "uncertain": sorted(module.uncertain),
                 "aliases": {
                     name: node.id
                     for name, node in module.definitions.items()
@@ -184,6 +194,32 @@ class Indexed:
         return self.part
 
 
+def _restore_module(part: FilePart, state: dict, observed: Node) -> Module | None:
+    """Recover the definitions, imports and local observations used to link other files."""
+    if observed.data.get("parse_status") != "parsed":
+        return None
+    if part.path.endswith(SCRIPT_SUFFIXES):
+        module = Module(part.path, observed.name, "", script_names(part.path))
+        module.language = "javascript"
+    else:
+        module = Module(part.path, *module_names(part.path, state["identity"][1]))
+    nodes_end, edges_end = state["split"]
+    facts = part.nodes[1:nodes_end]
+    module.nodes = [node for node in facts if node.kind != "external"]
+    module.definitions = {node.data["qualified_name"]: node for node in module.nodes}
+    known = {node.id: node for node in module.nodes}
+    module.definitions.update({name: known[of] for name, of in state["aliases"].items()})
+    module.external = {node.id: node for node in facts if node.kind == "external"}
+    module.edges = list(part.edges[:edges_end])
+    module.bindings[""] = {
+        name: [tuple(found) for found in bindings] for name, bindings in state["top"].items()
+    }
+    module.exports = set(state["exports"]) if state["exports"] is not None else None
+    module.uncertain = set(state["uncertain"])
+    module.pending, module.interface = state["pending"], state["interface"]
+    return module
+
+
 def restore(part: FilePart, version: str) -> Indexed | None:
     """Rebuild a file's facts from its saved part.
 
@@ -196,26 +232,10 @@ def restore(part: FilePart, version: str) -> Indexed | None:
             return None
         identity = (state["identity"][0], state["identity"][1])
         nodes_end, edges_end = state["split"]
-        observed, facts = part.nodes[0], part.nodes[1:nodes_end]
+        observed = part.nodes[0]
+        module = _restore_module(part, state, observed)
     except (ValueError, KeyError, IndexError, TypeError):
         return None
-    module = None
-    if observed.data.get("parse_status") == "parsed":
-        if part.path.endswith(SCRIPT_SUFFIXES):
-            module = Module(part.path, observed.name, "", script_names(part.path))
-            module.language = "javascript"
-        else:
-            module = Module(part.path, *module_names(part.path, identity[1]))
-        module.nodes = [node for node in facts if node.kind != "external"]
-        module.definitions = {node.data["qualified_name"]: node for node in module.nodes}
-        known = {node.id: node for node in module.nodes}
-        module.definitions.update({name: known[of] for name, of in state["aliases"].items()})
-        module.external = {node.id: node for node in facts if node.kind == "external"}
-        module.edges = list(part.edges[:edges_end])
-        module.bindings[""] = {
-            name: [tuple(found) for found in bindings] for name, bindings in state["top"].items()
-        }
-        module.pending, module.interface = state["pending"], state["interface"]
     return Indexed(
         identity,
         module,

@@ -212,3 +212,18 @@ def test_caller_choices_show_bounds_and_do_not_run_untrusted_paths(tmp_path):
     assert result["eligible_files"] == 23
     assert result["files_pytest"][5:] == [f"test_order_{i:02}.py" for i in (1, 2, 3)]
     assert set(result["files_pytest"][5:]) <= {c["path"] for c in result["callers"]}
+
+
+def test_public_package_call_leads_to_a_direct_check_of_the_implementation(tmp_path):
+    (tmp_path / "project").mkdir()
+    (tmp_path / "project" / "__init__.py").write_text("from .api import *\n")
+    (tmp_path / "project" / "api.py").write_text("__all__ = ['get']\ndef get(url): pass\n")
+    (tmp_path / "test_api.py").write_text(
+        "import project\ndef test_get(): project.get('example')\n"
+    )
+    result = rank(Application(tmp_path), "get", symbols=["symbol:project/api.py#get"])[
+        "caller_checks"
+    ]
+    assert result["files_pytest"][5:] == ["test_api.py"]
+    assert result["without_test_link"] == 0
+    assert result["callers"][0]["line"] == 2

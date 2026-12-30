@@ -100,6 +100,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    A [direct test for the third command](verification-plan.md#can-we-catch-the-broken-replay-command-directly)
    now catches that fault too. Measure how often caller advice helps with
    fresh edits, including the effort to identify which functions changed.
+   [Following calls through Python packages](verification-plan.md#what-if-callers-use-the-public-package-name)
+   resolved 2,254 more calls in three projects. Check how often the
+   additional links change the first test someone would run.
    [Knowing the line](verification-plan.md#does-knowing-the-line-help)
    caught one extra reversion in 15 tries. [Earlier edits](verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
    often pointed to one slow test file. [Reusing its initial setup](verification-plan.md#can-we-make-that-file-faster)
