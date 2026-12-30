@@ -80,7 +80,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    unit recording finishes [saved 58 and 93 seconds](verification-plan.md#starting-drift-checks-during-the-unit-run)
    in two more pairs. The [test cost replay](verification-plan.md#how-much-would-a-faster-test-shorten-the-build)
    estimates that cutting 10% from the slowest test file alone would save about two
-   seconds of waiting. [Removing repeated Git calls](verification-plan.md#can-mapping-ask-git-fewer-questions)
+   seconds of waiting. [Simplifying the review test data](verification-plan.md#can-faster-review-tests-catch-more-errors)
+   saved 3.51 seconds locally and strengthened detection from two to five planted
+   errors. In five of eight builds the simulation would still determine the wait.
+   [Removing repeated Git calls](verification-plan.md#can-mapping-ask-git-fewer-questions)
    saved a median 30.9 seconds across 95 local tests and 9.6 milliseconds on one
    small Git edit. [Checking for repository markers](verification-plan.md#does-a-plain-folder-need-a-git-process)
    saved another 23.36 seconds at the median in a local group of 98 tests

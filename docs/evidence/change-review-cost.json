@@ -1,0 +1,235 @@
+{
+  "source": "cc78ab5f51e6b6efab4f7fd203254ba9afae35d6",
+  "method": [
+    "Time new processes running python -m pytest -q tests/test_change_observations.py --tb=short --junitxml REPORT on a shared Linux machine. Use Python 3.11.17 and 3.12.15, locked dependencies, hash seed 131, bytecode writes and activity logging disabled. Switch order and replace only this test file in the same checkout. No coverage or reads recording in this timing.",
+    "Each file still contributes 601 nonblank, non-comment lines. Use one tuple of 599 values in place of 601 separate bindings. All eight cases passed each time. Elapsed seconds include Python and pytest startup. The cases columns sum JUnit seconds for the eight tests.",
+    "Separately edit the return value of change_review in an isolated copy. Run the named case for each fault and test version. Each detection required a failure in the expected case with no collection or setup errors. Both interpreters produced the same results.",
+    "For the eight consecutive successful pushes through the baseline use the ci_test_cost review from ci-test-cost.json with the matching workflow digest here. Hold all starts and other work fixed. Model removing 60% of the recorded test file time from both jobs. Per-run files show original seconds. Finish offsets use the same step start for each suite on the last job to finish. These projections are not measured savings."
+  ],
+  "pairs": [
+    {
+      "repetition": 1,
+      "python": "3.11",
+      "first": "before",
+      "before": 8.094,
+      "before_cases": 5.438,
+      "after": 4.412,
+      "after_cases": 1.982,
+      "saved": 3.682
+    },
+    {
+      "repetition": 1,
+      "python": "3.12",
+      "first": "after",
+      "after": 5.128,
+      "after_cases": 2.214,
+      "before": 8.47,
+      "before_cases": 5.505,
+      "saved": 3.342
+    },
+    {
+      "repetition": 2,
+      "python": "3.11",
+      "first": "after",
+      "after": 4.675,
+      "after_cases": 1.987,
+      "before": 8.596,
+      "before_cases": 5.825,
+      "saved": 3.921
+    },
+    {
+      "repetition": 2,
+      "python": "3.12",
+      "first": "before",
+      "before": 8.095,
+      "before_cases": 5.226,
+      "after": 4.968,
+      "after_cases": 2.106,
+      "saved": 3.127
+    }
+  ],
+  "names": [
+    "test_new_boundary_regressions_survive_more_than_fifty_existing_warnings",
+    "test_many_new_findings_advertise_truncation_and_allow_complete_expansion",
+    "test_changed_boundary_evidence_is_not_hidden_when_the_violation_count_stays_equal",
+    "test_unchanged_findings_expand_through_each_real_transport[python]",
+    "test_unchanged_findings_expand_through_each_real_transport[cli]",
+    "test_unchanged_findings_expand_through_each_real_transport[mcp]",
+    "test_unchanged_findings_expand_through_each_real_transport[http]",
+    "test_dashboard_validation_toggle_uses_the_real_http_payloads"
+  ],
+  "faults": [
+    {
+      "fault": "drop_notice",
+      "case": "test_many_new_findings_advertise_truncation_and_allow_complete_expansion",
+      "before": true,
+      "after": true
+    },
+    {
+      "fault": "expansion_cut_off",
+      "case": "test_new_boundary_regressions_survive_more_than_fifty_existing_warnings",
+      "before": true,
+      "after": true
+    },
+    {
+      "fault": "repeat_last",
+      "case": "test_many_new_findings_advertise_truncation_and_allow_complete_expansion",
+      "before": false,
+      "after": true
+    },
+    {
+      "fault": "incorrect_size",
+      "case": "test_new_boundary_regressions_survive_more_than_fifty_existing_warnings",
+      "before": false,
+      "after": true
+    },
+    {
+      "fault": "reverse_preview",
+      "case": "test_many_new_findings_advertise_truncation_and_allow_complete_expansion",
+      "before": false,
+      "after": true
+    }
+  ],
+  "scenario": {
+    "runs": [
+      52651120660,
+      52653243682,
+      52654709594,
+      52655752523,
+      52656925593,
+      52658128690,
+      52659557373,
+      52660290114
+    ],
+    "observed_median_wait_s": 217.0,
+    "observed_median_runner_s": 362.0,
+    "fraction_removed": 0.6,
+    "excluded_files": [
+      "tests/test_package_callers.py"
+    ],
+    "files": [
+      {
+        "path": "tests/test_change_observations.py",
+        "modelled_wait_reduction_s": 0.0,
+        "modelled_runner_reduction_s": 4.184,
+        "modelled_test_reduction_s": 8.451,
+        "runs_finishing_sooner": 3
+      }
+    ],
+    "measured_saving_s": null,
+    "assumptions": "Independent jobs with fixed starts, serial tests, other work unchanged. Scenarios overlap and cannot be added. All checks remain required.",
+    "observations": [
+      {
+        "run": 52651120660,
+        "files": {
+          "3.11": 8.098,
+          "3.12": 9.204
+        },
+        "wait_reduction_s": 3.0,
+        "last_job": "V2 Python 3.12",
+        "finish_offsets": {
+          "experiments": 106,
+          "drift": 179,
+          "unit": 182
+        }
+      },
+      {
+        "run": 52653243682,
+        "files": {
+          "3.11": 6.767,
+          "3.12": 5.655
+        },
+        "wait_reduction_s": 0.0,
+        "last_job": "V2 Python 3.12",
+        "finish_offsets": {
+          "experiments": 82,
+          "unit": 125,
+          "drift": 136
+        }
+      },
+      {
+        "run": 52654709594,
+        "files": {
+          "3.11": 7.178,
+          "3.12": 5.561
+        },
+        "wait_reduction_s": 4.0,
+        "last_job": "V2 Python 3.11",
+        "finish_offsets": {
+          "experiments": 92,
+          "unit": 153
+        }
+      },
+      {
+        "run": 52655752523,
+        "files": {
+          "3.11": 11.158,
+          "3.12": 10.493
+        },
+        "wait_reduction_s": 0.0,
+        "last_job": "V2 Python 3.12",
+        "finish_offsets": {
+          "experiments": 122,
+          "unit": 203,
+          "drift": 211
+        }
+      },
+      {
+        "run": 52656925593,
+        "files": {
+          "3.11": 9.691,
+          "3.12": 7.873
+        },
+        "wait_reduction_s": 5.815,
+        "last_job": "V2 Python 3.11",
+        "finish_offsets": {
+          "experiments": 104,
+          "unit": 171
+        }
+      },
+      {
+        "run": 52658128690,
+        "files": {
+          "3.12": 9.253,
+          "3.11": 6.178
+        },
+        "wait_reduction_s": 0.0,
+        "last_job": "V2 Python 3.12",
+        "finish_offsets": {
+          "experiments": 120,
+          "unit": 202,
+          "drift": 207
+        }
+      },
+      {
+        "run": 52659557373,
+        "files": {
+          "3.11": 5.874,
+          "3.12": 5.766
+        },
+        "wait_reduction_s": 0.0,
+        "last_job": "V2 Python 3.12",
+        "finish_offsets": {
+          "experiments": 111,
+          "unit": 174,
+          "drift": 185
+        }
+      },
+      {
+        "run": 52660290114,
+        "files": {
+          "3.11": 3.322,
+          "3.12": 4.303
+        },
+        "wait_reduction_s": 0.0,
+        "last_job": "V2 Python 3.12",
+        "finish_offsets": {
+          "experiments": 86,
+          "unit": 134,
+          "drift": 139
+        }
+      }
+    ],
+    "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4"
+  }
+}

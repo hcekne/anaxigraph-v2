@@ -18,12 +18,21 @@ from anaxigraph.interfaces.mcp import create_mcp
 
 
 def large_module(root, name):
-    (root / name).write_text("\n".join(f"value_{i} = {i}" for i in range(601)) + "\n")
+    # The warning depends on source lines. A table needs just one binding per file.
+    rows = "".join(f"    {i},\n" for i in range(599))
+    (root / name).write_text(f"VALUES = (\n{rows})\n")
+
+
+def assert_large_modules(findings, files):
+    assert {(row["kind"], row["entity"], row["measured"]) for row in findings} == {
+        ("large-module", f"module:{name}", 601) for name in files
+    }
 
 
 def test_new_boundary_regressions_survive_more_than_fifty_existing_warnings(tmp_path):
-    for i in range(60):
-        large_module(tmp_path, f"legacy_{i:02}.py")
+    files = [f"legacy_{i:02}.py" for i in range(60)]
+    for name in files:
+        large_module(tmp_path, name)
     (tmp_path / "a.py").write_text("from z import run\ndef _secret():\n    return 1\n")
     (tmp_path / "z.py").write_text("def run():\n    return 1\n")
     app = Application(tmp_path)
@@ -44,6 +53,7 @@ def test_new_boundary_regressions_survive_more_than_fifty_existing_warnings(tmp_
     assert full["base_snapshot_id"] == baseline
     assert full["candidate_snapshot_id"] == compact["candidate_snapshot_id"]
     assert len(full["findings"]) == 63 and full["findings"][:3] == compact["findings"]
+    assert_large_modules(full["findings"][3:], files)
     assert len(json.dumps(compact["findings"])) < len(json.dumps(full["findings"])) / 10
     assert full["tests"] == compact["tests"] and full["checks"] == compact["checks"]
 
@@ -51,14 +61,17 @@ def test_new_boundary_regressions_survive_more_than_fifty_existing_warnings(tmp_
 def test_many_new_findings_advertise_truncation_and_allow_complete_expansion(tmp_path):
     (tmp_path / "anchor.py").write_text("value = 1\n")
     before = index(tmp_path)
-    for i in range(55):
-        large_module(tmp_path, f"new_{i}.py")
+    files = [f"new_{i}.py" for i in range(55)]
+    for name in files:
+        large_module(tmp_path, name)
     graph = index(tmp_path)
     compact = change_review(graph, before, None)
     assert len(compact["findings"]) == 50 and compact["findings_truncated"]
     assert compact["findings_summary"] == {"introduced": 55}
     full = change_review(graph, before, None, full=True)
     assert len(full["findings"]) == 55 and not full["findings_truncated"]
+    assert_large_modules(full["findings"], files)
+    assert full["findings"][:50] == compact["findings"]
     assert full["findings_total"] == compact["findings_total"] == 55
 
 

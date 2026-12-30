@@ -285,6 +285,29 @@ file can be worth improving for local development even if CI gains only seconds.
 a larger reduction, investigate shared costs across many tests. The three pushes per
 version have different code, load and queue times. They cannot establish actual savings.
 
+### Can faster review tests catch more errors?
+
+The [change review tests](../tests/test_change_observations.py) check that a
+new problem remains visible among 60 old warnings and that a developer can
+expand a preview of 50 new warnings to see all 55. The warning depends on
+source length. We kept all 601 lines per file and replaced individual
+assignments with a single table. We also check which files appear, their
+reported sizes and whether the preview matches the start of the full list.
+
+The [four local pairs](evidence/change-review-cost.json) ran all eight cases
+on Python 3.11 and 3.12. Including startup, the new tests finished 3.13 to
+3.92 seconds sooner, with a median saving of **3.51 seconds**. Time inside
+the cases fell by a median 62%. Both versions detected a missing truncation
+notice and a cut-off full list. Only the revised tests detected a repeated
+warning replacing another, a wrong line count and a reversed preview.
+
+**Keep the stronger tests.** In the eight pushes through `cc78ab5`, reducing
+this file's recorded time by 60% on both jobs would have brought three
+builds forward. The estimated median saving is 4.18 runner seconds and zero
+seconds of developer wait. In the other five builds, the simulation finished
+5 to 11 seconds after the unit recording on the last runner. Investigate
+the time to start and run the simulation's checks.
+
 ### Can mapping ask Git fewer questions?
 
 Every request checks the current checkout. It used to launch Git four times for
