@@ -233,10 +233,10 @@ def parse_module(
     try:
         tree = ast.parse(source, filename=path, type_comments=True)
         module = Module(path, name, origin, names)
-        _populate(module, data, tree)
+        shared = _populate(module, data, tree)
         _References(module).visit(tree)
         module.seal()
-        data["import_fingerprint"] = _import_fingerprint(tree)
+        data["import_fingerprint"] = _import_fingerprint(tree, shared)
     except (SyntaxError, ValueError, RecursionError) as exc:
         data["parse_status"] = "error"
         return (
@@ -247,13 +247,18 @@ def parse_module(
     return module, Node(module_id(path), "module", name, path, 1, data), None
 
 
-def _outlives_its_call(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+def _outlives_its_call(
+    node: ast.FunctionDef | ast.AsyncFunctionDef, check_shared: bool = True
+) -> bool:
     """A cached result or a module-level value set here is seen by callers that never run this."""
     cached = any("cache" in ast.dump(item).lower() for item in node.decorator_list)
-    return cached or any(isinstance(item, (ast.Global, ast.Nonlocal)) for item in ast.walk(node))
+    return cached or (
+        check_shared
+        and any(isinstance(item, (ast.Global, ast.Nonlocal)) for item in ast.walk(node))
+    )
 
 
-def _import_fingerprint(tree: ast.Module) -> str:
+def _import_fingerprint(tree: ast.Module, check_shared: bool) -> str:
     """Identity of what a test can depend on without running it: all that runs at import, and
     the bodies of functions whose effect outlives the call (cached, or setting shared state).
 
@@ -266,7 +271,7 @@ def _import_fingerprint(tree: ast.Module) -> str:
     while pending:
         for node in ast.iter_child_nodes(pending.pop()):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if _outlives_its_call(node):
+                if _outlives_its_call(node, check_shared):
                     continue  # Kept whole, with the helpers nested in it.
                 node.body = []
             pending.append(node)
@@ -298,7 +303,8 @@ def runs_bodies(source: bytes, lines: set[int]) -> bool:
     return False
 
 
-def _populate(module: Module, data: dict, tree: ast.Module) -> None:
+def _populate(module: Module, data: dict, tree: ast.Module) -> bool:
+    """Record definitions and report whether any scope declared global or nonlocal state."""
     data["inert_module"] = _inert_module(tree)
     # A dependency's comments, whitespace and source locations do not change its
     # semantics. Preserve behavior-sensitive invalidation without fanning out model
@@ -307,8 +313,8 @@ def _populate(module: Module, data: dict, tree: ast.Module) -> None:
         ast.dump(tree, annotate_fields=True, include_attributes=False).encode()
     ).hexdigest()
     data["interface_fingerprint"] = interface_fingerprint(tree)
-    module.exports, module.export_basis = _declared_exports(tree)
-    _Definitions(module).visit(tree)
+    definitions = _Definitions(module)
+    definitions.visit(tree)
     functions = [n.data["qualified_name"] for n in module.nodes if n.kind == "function"]
     if not data["is_test"] and any(name.startswith("test_") for name in functions):
         fixtures = any(
@@ -325,6 +331,7 @@ def _populate(module: Module, data: dict, tree: ast.Module) -> None:
     data["class_count"] = sum(node.kind in {"class", "interface"} for node in module.nodes)
     data["docstring"] = (ast.get_docstring(tree) or "")[:600]
     data["truncated_fields"] = ["docstring"] if len(ast.get_docstring(tree) or "") > 600 else []
+    return definitions.shared_state
 
 
 def import_module(module: Module, node: ast.ImportFrom) -> str:
@@ -354,7 +361,7 @@ def _annotation_children(node: ast.AST) -> list[ast.AST]:
     return list(ast.iter_child_nodes(node))
 
 
-def _common_metadata(module: Module, node, qualified: str) -> dict:
+def _common_metadata(node, qualified: str) -> dict:
     docstring = ast.get_docstring(node) or ""
     truncated = ["docstring"] if len(docstring) > 400 else []
     if len(node.decorator_list) > 10 or any(
@@ -363,13 +370,6 @@ def _common_metadata(module: Module, node, qualified: str) -> dict:
         truncated.append("decorators")
     return {
         "qualified_name": qualified,
-        "public": (
-            qualified.split(".")[0] in module.exports
-            and ("." not in qualified or not node.name.startswith("_"))
-            if module.exports is not None
-            else not node.name.startswith("_")
-        ),
-        "public_basis": module.export_basis,
         "basis": "observed",
         "end_line": node.end_lineno,
         "lines_of_code": (node.end_lineno or node.lineno) - node.lineno + 1,
@@ -430,6 +430,28 @@ class _Definitions(ast.NodeVisitor):
         self.module = module
         self.scope = ""
         self.conditional = 0
+        self.shared_state = False
+
+    def visit_Module(self, tree: ast.Module) -> None:
+        self.generic_visit(tree)
+        module = self.module
+        # Every __all__ assignment has a Store name, including normalized Unicode spellings.
+        if any("__all__" in names for names in module.bound.values()):
+            module.exports, module.export_basis = _declared_exports(tree)
+        for node in module.nodes:
+            qualified = node.data["qualified_name"]
+            node.data["public"] = (
+                qualified.split(".")[0] in module.exports
+                and ("." not in qualified or not node.name.startswith("_"))
+                if module.exports is not None
+                else not node.name.startswith("_")
+            )
+            node.data["public_basis"] = module.export_basis
+
+    def visit_Global(self, node: ast.Global | ast.Nonlocal) -> None:
+        self.shared_state = True
+
+    visit_Nonlocal = visit_Global
 
     def _conditional(self, node: ast.AST) -> None:
         self.conditional += 1
@@ -448,7 +470,7 @@ class _Definitions(ast.NodeVisitor):
 
     def _symbol(self, node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> None:
         qualified = f"{self.scope}.{node.name}".strip(".")
-        data = _common_metadata(self.module, node, qualified)
+        data = _common_metadata(node, qualified)
         kind, details, truncated = (
             _class_metadata(node) if isinstance(node, ast.ClassDef) else _function_metadata(node)
         )

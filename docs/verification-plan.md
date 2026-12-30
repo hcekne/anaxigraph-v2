@@ -250,6 +250,45 @@ cover subdirectories, unusual names, changing Git status and failure handling.
 Production grew by 10 lines to 15,167. The sample favors temporary folders. Measure
 hosted builds separately and keep the full validation checks.
 
+### How long until the first coding brief?
+
+When a developer opens a checkout for the first time, AnaxiGraph reads
+the source before it can suggest an owner or test. The [Python reader](../src/anaxigraph/indexing/python.py)
+used to walk through every module again to find assignments to `__all__`
+and through ordinary function bodies to find `global` or `nonlocal`.
+The pass that finds definitions can already tell when those searches
+are unnecessary. Keep checking decorators for cached results in every file.
+
+We timed the [same prepare request](evidence/python-walks.json) at `be43fd1`
+with a new CLI process and empty database each time. The measurements
+include reading the checkout, computing and saving the map, and returning
+the brief. We alternated the order on a shared machine.
+
+| Python | Ran first | Before | After | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 3.12 | After | 15.766 s | 12.460 s | 3.306 s |
+| 3.11 | Before | 16.953 s | 16.478 s | 0.475 s |
+| 3.12 | Before | 14.481 s | 14.404 s | 0.077 s |
+| 3.11 | After | 16.543 s | 15.035 s | 1.508 s |
+| 3.12 | After | 15.719 s | 13.132 s | 2.587 s |
+| 3.11 | Before | 18.289 s | 15.879 s | 2.410 s |
+
+Each pair returned the same brief apart from the task ID and stored
+identical facts for all 366 source files, including 24,801 nodes and
+58,953 links. In a separate count, visits through Python's `ast.walk`
+fell from 1,084,480 to 45,760. Other passes still read the syntax tree.
+
+Both readers also agreed on the graphs, diagnostics and saved parts in
+the three [other packages](#what-can-we-catch-before-pushing) and through
+11 successive states of a supplier and its consumer on each Python version.
+The [regression tests](../tests/test_python_dependency_facts.py) include
+Unicode names, nested writes and cached functions.
+
+**Keep the change.** It saved 1.96 seconds at the median per pair on this
+first request. It added 22 production lines, bringing the total to 15,209.
+An existing session can reuse prior work. Measure repeated requests and
+CI separately.
+
 ### Can the simulation run faster and still catch bad checks?
 
 The simulation deliberately breaks working code, then asks whether the selected

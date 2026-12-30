@@ -137,3 +137,68 @@ def test_unresolved_conditional_alternative_remains_visible_beside_the_known_can
     assert len(calls) == 2 and all(edge.resolution == "ambiguous" for edge in calls)
     assert any(edge.target == "symbol:first.py#run" for edge in calls)
     assert any(edge.target.startswith("external:") for edge in calls)
+
+
+def test_ordinary_functions_do_not_need_separate_export_and_state_walks(tmp_path, monkeypatch):
+    import ast
+
+    walk = ast.walk
+    extra = []
+
+    def observe(node):
+        extra.append(type(node).__name__)
+        return walk(node)
+
+    write(tmp_path, "orders.py", "def total(prices):\n    return sum(prices)\n")
+    monkeypatch.setattr(ast, "walk", observe)
+    graph = index(tmp_path)
+    assert any(node.name == "total" for node in graph.nodes)
+    assert extra == []
+
+
+@pytest.mark.parametrize(
+    "exports,basis,public",
+    [
+        ("", "naming-convention", True),
+        ("__all__ = ['_other']", "literal-__all__", False),
+        ("__ａｌｌ__: list[str] = ['_other']", "literal-__all__", False),
+        ("if condition:\n    __all__ = []", "dynamic-__all__", True),
+        ("__all__ = []\n__all__.append('total')", "dynamic-__all__", True),
+        ("def nested():\n    __all__ = []", "dynamic-__all__", True),
+    ],
+)
+def test_export_evidence_applies_to_earlier_definitions(tmp_path, exports, basis, public):
+    write(tmp_path, "orders.py", f"def total(): pass\ndef _other(): pass\n{exports}\n")
+    nodes = {node.name: node.data for node in index(tmp_path).nodes}
+    assert nodes["total"]["public"] is public
+    assert nodes["_other"]["public"] is not public
+    assert nodes["total"]["public_basis"] == basis
+    assert nodes["orders"]["public_surface"]["basis"] == basis
+
+
+@pytest.mark.parametrize(
+    "source,shared",
+    [
+        ("def run():\n    return 8\n", False),
+        ("@lru_cache\nasync def run():\n    return 8\n", True),
+        ("async def run():\n    global value\n    value = 8\n", True),
+        (
+            "def run():\n    value = 8\n    def reset():\n        nonlocal value\n        value = 0\n",
+            True,
+        ),
+        ("def run():\n    value = 8\n    class Nested:\n        global value\n", True),
+        ("global count\ndef run():\n    return 8\n", False),
+    ],
+)
+def test_import_identity_preserves_shared_state_even_in_nested_scopes(tmp_path, source, shared):
+    session = IndexSession(tmp_path)
+
+    def identities(text):
+        write(tmp_path, "orders.py", text)
+        module = next(n for n in session.scan().nodes if n.kind == "module")
+        return module.data["import_fingerprint"], module.data["semantic_fingerprint"]
+
+    before = identities(source)
+    after = identities(source.replace("8", "9"))
+    assert (before[0] != after[0]) is shared
+    assert before[1] != after[1]

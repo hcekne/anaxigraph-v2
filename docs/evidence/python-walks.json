@@ -1,0 +1,129 @@
+{
+  "source": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+  "method": [
+    "Start the installed CLI in a new process for each run, using the same checkout, empty SQLite database per sample, locked development environment, fixed Python hash seed and optional activity logging off. Time the process through receiving its JSON output. No model calls. Python 3.11.17 and 3.12.15 on a shared Linux host.",
+    "Compare canonical JSON of the prepared brief excluding task_id. Compare every stored part including path, key, nodes, edges and saved index state in order, within each Python version. The brief contains an identity tied to the checkout path.",
+    "Separately compare full Graph and FilePart values with only the creation timestamp excluded. Count items yielded by ast.walk during indexing, excluding other forms of traversal. Counts and sizes matched between Python versions. No target code was run.",
+    "Use a consumer importing all symbols from a supplier. Compare successive scans with ordinary body, literal export, normalized Unicode identifier, mutated and conditional export lists, global and nested nonlocal writes, cached function, syntax error and repair."
+  ],
+  "task": "Review local checks and protect developer feedback before pushing a new workflow",
+  "observations": [
+    {
+      "repetition": 1,
+      "python": "3.12",
+      "first": "after",
+      "after": 12.46,
+      "before": 15.766,
+      "saved": 3.306
+    },
+    {
+      "repetition": 1,
+      "python": "3.11",
+      "first": "before",
+      "before": 16.953,
+      "after": 16.478,
+      "saved": 0.475
+    },
+    {
+      "repetition": 2,
+      "python": "3.12",
+      "first": "before",
+      "before": 14.481,
+      "after": 14.404,
+      "saved": 0.077
+    },
+    {
+      "repetition": 2,
+      "python": "3.11",
+      "first": "after",
+      "after": 15.035,
+      "before": 16.543,
+      "saved": 1.508
+    },
+    {
+      "repetition": 3,
+      "python": "3.12",
+      "first": "after",
+      "after": 13.132,
+      "before": 15.719,
+      "saved": 2.587
+    },
+    {
+      "repetition": 3,
+      "python": "3.11",
+      "first": "before",
+      "before": 18.289,
+      "after": 15.879,
+      "saved": 2.41
+    }
+  ],
+  "facts": {
+    "3.12": {
+      "brief": "68bcbf4df72f3e43fba6be15fdb9873d24dbd4f652a1f679fb028c5956b993cf",
+      "graph": {
+        "nodes": 24801,
+        "edges": 58953,
+        "files": 583,
+        "parts": 366,
+        "diagnostics": [],
+        "sha256": "33dec5a03946bd83ebb28685e0e25ba47942911ef3af3d569e8cb8e0030f44b7"
+      }
+    },
+    "3.11": {
+      "brief": "68bcbf4df72f3e43fba6be15fdb9873d24dbd4f652a1f679fb028c5956b993cf",
+      "graph": {
+        "nodes": 24801,
+        "edges": 58953,
+        "files": 583,
+        "parts": 366,
+        "diagnostics": [],
+        "sha256": "e275b582f6dafa98c9cf79fc0a3b8365bac443ecc7356f9cb768b69239f0e921"
+      }
+    }
+  },
+  "median_paired_seconds_saved": 1.959,
+  "graph_comparisons": [
+    {
+      "source": "click",
+      "revision": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "nodes": 5129,
+      "edges": 11225,
+      "parts": 70,
+      "diagnostics": 0,
+      "before_visits": 152792,
+      "after_visits": 18569
+    },
+    {
+      "source": "flask",
+      "revision": "ab8149664182b662453a563161aa89013c806dc9",
+      "nodes": 5299,
+      "edges": 9237,
+      "parts": 83,
+      "diagnostics": 0,
+      "before_visits": 129969,
+      "after_visits": 3024
+    },
+    {
+      "source": "httpx",
+      "revision": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "nodes": 5053,
+      "edges": 9578,
+      "parts": 60,
+      "diagnostics": 0,
+      "before_visits": 178623,
+      "after_visits": 61142
+    },
+    {
+      "source": "anaxigraph-v2",
+      "revision": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+      "nodes": 24801,
+      "edges": 58953,
+      "parts": 366,
+      "diagnostics": 0,
+      "before_visits": 1084480,
+      "after_visits": 45760
+    }
+  ],
+  "successive_states_per_version": 11,
+  "differences": 0
+}
