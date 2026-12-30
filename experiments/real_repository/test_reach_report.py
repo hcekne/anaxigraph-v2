@@ -76,3 +76,10 @@ def test_patterns_and_parts():
     assert parts["app/services/pay_3.py"] == "app/services/pay_*"
     assert parts["app/services/solo.py"] == "app/services/ (other files)"
     assert parts["app/models/user.py"] == "app/models/"
+
+
+def test_two_unreadable_revisions_do_not_prove_a_local_change(recorded, monkeypatch):
+    root, path = recorded
+    replay = reach_report.Replay(root, json.loads(path.read_text()))
+    monkeypatch.setattr(reach_report, "git", lambda *_: "def broken(:")
+    assert not replay.unchanged_at_import("parent", "head", "shop/pkg/orders.py")

@@ -402,6 +402,31 @@ in experiments, add a check for the uncovered command and try the advice
 on fresh changes. One replay cannot show how often it would prevent a
 repair push. Keep all CI and consumer checks.
 
+### Can we catch the broken replay command directly?
+
+We recorded a real three-file pytest suite and built three local merge
+commits ending at the same source. The [command test](../experiments/real_repository/test_replay_tests.py)
+runs the script and reads back its JSON. A change inside one function
+picked one test file. Changing a shared setting picked two. Changing a
+setting and a test together picked all three. Reintroducing the original
+required argument in a disposable copy broke this test in 2.24 seconds.
+Restoring the compatible call made it pass in 2.38 seconds.
+
+The replay now shares its history reader, import comparison and selection
+with the reach report. On the earlier two-merge example, invoking the
+script directly and as a Python module both produced the same text and JSON
+as before, byte for byte. Three additional cases failed on the old code.
+
+| Input | Previous result | Required result |
+| --- | --- | --- |
+| No matching merges | Crashed while calculating a median | Write an empty list and report zero changes |
+| No durations or verified reads | Division by zero | Mark time unknown and show the reason for keeping every test |
+| Both historical versions fail to parse | Treated as unchanged at import | Keep the wider check |
+
+An additional test covers the whole checkout as the scope and rejects a
+source change after recording. These fixtures check the [replay tool](../experiments/real_repository/README.md#what-happens-when-there-is-no-history-to-measure).
+They do not count as pull requests in the evaluation of narrower test selection.
+
 ### Can the simulation run faster and still catch bad checks?
 
 The simulation deliberately breaks working code, then asks whether the selected

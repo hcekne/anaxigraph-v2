@@ -31,6 +31,26 @@ rule belongs there only when the replay leaves out no test that executed or read
 file, and the planted faults show no failing test file left out. Results are in
 [the real-repository plan](../../docs/real-repository-plan.md).
 
+## What happens when there is no history to measure?
+
+Run the [pull request replay](replay_tests.py) from V2. Substitute the paths
+to the checkout and artifacts of the same test run.
+
+```bash
+uv run python -m experiments.real_repository.replay_tests "$clone" \
+  --suite shop --scope shop --run-root shop --recorded-root "$original" \
+  --coverage "$run/shop.coverage" --reads "$run/reads.json" \
+  --junit "$run/junit.xml" --json "$run/changes.json"
+```
+
+The command checks the latest 600 merges along the first parent and reports
+up to 200 matching changes by default. Use `--scope .` for the entire checkout.
+Check the exit status before reading the output. A successful run with no
+matching merges writes `[]`. A failed run can leave a previous file in place.
+Without measured durations, the time shares are `null`. Unverified evidence
+cannot justify a narrower run. The replay simulates selection from a single
+recording. It cannot tell whether the historical tests would have passed.
+
 ## Can an owner have a test filename?
 
 Use [owner_candidates.py](owner_candidates.py) to compare the current owner suggestions

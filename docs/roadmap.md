@@ -94,8 +94,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    saved a median 1.96 seconds when preparing a first brief on V2.
    In [one replay of a failed push](verification-plan.md#can-a-caller-point-to-an-earlier-failure),
    tests found through callers caught four failures the task suggestions missed.
-   One more broken command had no linked test. Check the command directly
-   and measure how often caller advice helps before the next push.
+   A [direct test for the third command](verification-plan.md#can-we-catch-the-broken-replay-command-directly)
+   now catches that fault too. Measure how often caller advice helps with
+   fresh edits, including the effort to identify which functions changed.
    [Knowing the line](verification-plan.md#does-knowing-the-line-help)
    caught one extra reversion in 15 tries. [Earlier edits](verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
    often pointed to one slow test file. [Reusing its initial setup](verification-plan.md#can-we-make-that-file-faster)

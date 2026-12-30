@@ -40,6 +40,7 @@ from typing import Any
 
 from anaxigraph.analysis import test_selection as selection
 from anaxigraph.application.selection import ci_workflows
+from anaxigraph.contracts import Graph
 from anaxigraph.indexing import index
 from anaxigraph.indexing.python import _import_fingerprint
 
@@ -103,9 +104,9 @@ def summary(values: list[float]) -> dict[str, Any]:
 class Replay:
     """One record and its checkout, and the selection after a simulated change."""
 
-    def __init__(self, repo: Path, record: dict[str, Any]):
+    def __init__(self, repo: Path, record: dict[str, Any], *, graph: Graph | None = None):
         self.repo, self.record = repo, record
-        self.graph = index(repo)
+        self.graph = graph if graph is not None else index(repo)
         self.files = self.graph.snapshot.files
         self.tests: list[str] = record["tests"]
         self.seconds = dict(zip(self.tests, record["seconds"]))
@@ -213,11 +214,12 @@ class Replay:
         def at(revision: str) -> str | None:
             try:
                 tree = ast.parse(git(self.repo, "show", f"{revision}:{path}"))
-            except (subprocess.CalledProcessError, SyntaxError, ValueError):
+                return ast.dump(tree) if path in self.whole else _import_fingerprint(tree)
+            except (subprocess.CalledProcessError, SyntaxError, ValueError, RecursionError):
                 return None
-            return ast.dump(tree) if path in self.whole else _import_fingerprint(tree)
 
-        return at(parent) == at(commit)
+        before = at(parent)
+        return before is not None and before == at(commit)
 
     def kind(self, change: Change) -> str:
         kind, path, same = change
@@ -264,11 +266,20 @@ def parts_of(sources: list[str]) -> dict[str, str]:
     return found
 
 
-def past_changes(replay: Replay, history: str, limit: int) -> list[dict[str, Any]]:
+def past_changes(
+    replay: Replay,
+    history: str,
+    limit: int,
+    *,
+    scan_limit: int | None = None,
+    imports_only: bool = False,
+) -> list[dict[str, Any]]:
     """Past changes that touched the suite's folders, newest first."""
     rows = []
     form = "--format=%H%x1f%P%x1f%cs%x1f%s%x1e"
     merges = ["--merges"] if history == "pulls" else []
+    if scan_limit is not None:
+        merges.extend(["-n", str(scan_limit)])
     for line in git(replay.repo, "log", "--first-parent", *merges, form).split("\x1e"):
         if not line.strip("\n"):
             continue
@@ -283,8 +294,10 @@ def past_changes(replay: Replay, history: str, limit: int) -> list[dict[str, Any
             continue
         files = []
         for kind, path in named:
-            compared = kind != "A" and path.endswith(".py") and path.startswith(replay.scope)
-            same = compared and path in replay.files
+            compared = (
+                path in replay.record["imports"] if imports_only else path.startswith(replay.scope)
+            )
+            same = compared and kind != "A" and path.endswith(".py") and path in replay.files
             files.append((kind, path, same and replay.unchanged_at_import(parent, commit, path)))
         label = f"#{pull.group(1)}" if history == "pulls" and pull else commit[:9]
         rows.append(
