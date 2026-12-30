@@ -174,7 +174,7 @@ def test_saved_plan_rejects_missing_maps_wrong_checkouts_and_ignored_options(
 
     options = ["--changed", "store.py"]
     rejected("requires --changed")
-    for flag in ("--record", "--symbol", "--before"):
+    for flag in ("--symbol", "--before"):
         rejected("excludes", *options, flag, "unused")
     rejected("readable", *options)
     assert not db.exists()
@@ -284,6 +284,87 @@ def test_suggestion_reports_the_observed_owner_from_a_verified_record(recorded):
     assert "shop/pkg/prices.py" in report["observed_owners_for_first"]
     assert len(set(report["combined"])) == len(report["combined"])
     assert rank(app, "unknown_currency", record)["first_pytest"] is None
+
+
+def test_observed_plan_keeps_name_order_and_runs_from_the_recorded_folder(
+    recorded, tmp_path, monkeypatch, capsys
+):
+    root, evidence = recorded
+    record = json.loads(evidence.read_bytes())
+    source = "shop/pkg/prices.py"
+    order = "shop/tests/test_orders.py"
+    price = "shop/tests/test_prices.py"
+    record["seconds"][record["tests"].index(order)] = 7.5
+    saved = tmp_path / "timed.json"
+    saved.write_text(json.dumps(record))
+    db = tmp_path / "map.sqlite"
+    app = Application(root, db)
+    original = rank(app, "prices orders", changed=[source])
+    before = db.read_bytes()
+    args = ["first_check", str(root), "prices orders", "--changed", source, "--record", str(saved)]
+    monkeypatch.setattr(sys, "argv", [*args, "--plan-from", str(db)])
+    main()
+    result = json.loads(capsys.readouterr().out)
+    assert db.read_bytes() == before
+    monkeypatch.setattr(sys, "argv", args)
+    main()
+    assert result["planned"] == json.loads(capsys.readouterr().out)["planned"]
+    plan = result["planned"]
+    observed = plan.pop("observed")
+    assert plan == original["planned"]
+    assert observed["run_root"] == "shop" and observed["suite"] == "shop"
+    assert observed["run_id"] == record["provenance"]["run_id"]
+    matches = observed["matches"]
+    assert {row["path"] for row in matches} == {order, price}
+    assert [row["path"] for row in matches] == original["names"] == [order, price]
+    assert [row["recorded_seconds"] for row in matches] == [7.5, 1]
+    for row in matches:
+        assert row["sources"] == [source]
+        assert row["pytest"] == [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "--",
+            row["path"].removeprefix("shop/"),
+        ]
+        subprocess.run(
+            [sys.executable, *row["pytest"][1:]],
+            cwd=root / observed["run_root"],
+            check=True,
+            capture_output=True,
+            env=os.environ | {"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
+        )
+
+
+def test_observed_plan_checks_times_identities_and_checkout_before_suggesting_commands(recorded):
+    checkout, path = recorded
+    record = json.loads(path.read_bytes())
+    app = Application(checkout)
+    source = "shop/pkg/prices.py"
+    for change in (
+        {"revision": "old"},
+        {"suite": ""},
+        {"provenance": {}},
+        {"scope": [None]},
+        {"reads": None},
+        {"executed": {source: [False, 0]}},
+        {"executed": {source: [0, False]}},
+        {"executed": {source: "invalid"}},
+        {"cases": dict(list(record["cases"].items())[1:])},
+        {"cases": dict.fromkeys(record["tests"], ["missing"])},
+        {"seconds": []},
+        {"seconds": [True] * len(record["tests"])},
+        {"seconds": [float("nan")] * len(record["tests"])},
+        {"tests": [record["tests"][0]] * len(record["tests"])},
+        {"run_root": "../shop"},
+        {"run_root": "/"},
+        {"run_root": "elsewhere"},
+    ):
+        with pytest.raises(ValueError):
+            rank(app, "prices orders", record | change, changed=[source])
+    plan = rank(app, "uniqueunknownname", record, changed=[source])["planned"]
+    assert plan["observed"]["matches"] == [] and plan["first_pytest"] is None
 
 
 def test_wrong_revision_unverified_failure_and_stale_checkout_are_rejected(recorded):

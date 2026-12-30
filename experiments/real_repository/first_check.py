@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from collections import Counter, defaultdict
 from collections.abc import Container
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
 from anaxigraph.analysis.charter import relations
@@ -17,6 +18,7 @@ from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
 from anaxigraph.storage import read_parts
 
+from .ci_test_cost import file_times
 from .cochange import capture_history, cochange_advice
 from .edited_checks import command_for_pytest, function_edits, unsupported_path
 from .keyword_search import bm25, toks
@@ -41,29 +43,56 @@ def _names(graph) -> dict[str, Counter]:
     return documents
 
 
-def _observed(record: dict | None, snapshot, owners: list[str]) -> dict[str, list[str]]:
-    """Accept a complete record for exactly the checkout being queried."""
-    if record is None:
-        return {}
+def _timings(record, snapshot):
+    """Accept a complete passing recording of this checkout."""
+    scope = record.get("scope")
+    provenance = record.get("provenance")
     if (
         record.get("format") != FORMAT
-        or not record.get("scope")
+        or not scope
+        or not isinstance(scope, list)
+        or not all(isinstance(p, str) for p in scope)
+        or not isinstance(provenance, dict)
+        or not isinstance(provenance.get("run_id"), str)
+        or not provenance["run_id"]
+        or not isinstance(record.get("suite"), str)
+        or not record["suite"]
         or recording_limit(record)
         or record.get("revision") != snapshot.revision
         or record.get("files") != snapshot.files
         or record.get("failed") != []
         or record.get("failed_cases") != {}
-        or not record.get("tests")
         or not isinstance(record.get("executed"), dict)
+        or not isinstance(record.get("reads"), dict)
+        or not isinstance(record["reads"].get("opened"), dict)
     ):
         raise ValueError("Need a verified passing record of this exact checkout")
+    times = file_times(record)
+    cases = record["cases"]
+    if (
+        not isinstance(cases, dict)
+        or cases.keys() != times.keys()
+        or any(not ids or not isinstance(ids, list) for ids in cases.values())
+        or any(
+            not isinstance(case, str) or not re.fullmatch(r"[0-9a-f]{64}", case)
+            for ids in cases.values()
+            for case in ids
+        )
+    ):
+        raise ValueError("Need recorded test cases for every timed file")
+    return times
+
+
+def _observed(record, owners):
     observed = defaultdict(list)
     for path in owners:
-        executed = set(record["executed"].get(path, []))
-        opened = (record.get("reads") or {}).get("opened", {}).get(path, [])
-        for index in executed.union(opened):
-            if type(index) is not int or not 0 <= index < len(record["tests"]):
-                raise ValueError("Invalid observed test index")
+        executed = record["executed"].get(path, [])
+        opened = record["reads"]["opened"].get(path, [])
+        if not isinstance(executed, list) or not isinstance(opened, list):
+            raise ValueError("Invalid observation lists")
+        if any(type(i) is not int or not 0 <= i < len(record["tests"]) for i in executed + opened):
+            raise ValueError("Invalid observed test index")
+        for index in set(executed).union(opened):
             observed[record["tests"][index]].append(path)
     return observed
 
@@ -118,6 +147,37 @@ def _call_example(graph, path, sources):
     }
 
 
+def _observed_plan(record, times, paths, names):
+    """Preserve name order among observed files. Keep the static comparison separate."""
+    observed = _observed(record, sorted(set(paths)))
+    folder = record.get("run_root")
+    if not isinstance(folder, str) or not folder or "\\" in folder:
+        raise ValueError("Invalid recorded working directory")
+    root = PurePosixPath(folder)
+    if root.is_absolute() or ".." in root.parts:
+        raise ValueError("Expected a working directory inside the checkout")
+    matches = []
+    for path in [p for p in names if p in observed and not unsupported_path(p)][:3]:
+        relative = PurePosixPath(path).relative_to(root).as_posix()
+        if unsupported_path(relative):
+            raise ValueError("Unsupported path inside the recorded working directory")
+        matches.append(
+            {
+                "path": path,
+                "sources": observed[path],
+                "recorded_seconds": times[path],
+                "pytest": command_for_pytest([relative]),
+            }
+        )
+    return {
+        "suite": record["suite"],
+        "run_id": record["provenance"]["run_id"],
+        "run_root": root.as_posix(),
+        "matches": matches,
+        "limits": "Run these commands from run_root. Recorded file time excludes startup. Execution or a direct read does not prove fault detection. Keep full CI and consumer checks.",
+    }
+
+
 def planned_check(graph, paths, names):
     """Start from known source modules. Never treat proposed test paths as evidence."""
     modules, links = relations(graph)
@@ -134,15 +194,21 @@ def planned_check(graph, paths, names):
     }
 
 
-def _matches(graph, task, changed):
+def _matches(graph, task, changed, record):
     documents = _names(graph)
     paths = set(changed or ())
     if not paths <= graph.snapshot.files.keys() or paths.intersection(documents):
         raise ValueError("Choose source paths in this checkout, excluding candidate tests")
-    return documents, [path for path, _ in bm25(documents, task)]
+    names = [path for path, _ in bm25(documents, task)]
+    plan = planned_check(graph, paths, names) if paths else None
+    if record is not None:
+        times = _timings(record, graph.snapshot)
+        if plan is not None:
+            plan["observed"] = _observed_plan(record, times, paths, names)
+    return documents, names, plan
 
 
-def _plan_from(app, database, task, changed):
+def _plan_from(app, database, task, changed, record=None):
     """Reuse structural facts only. Recheck the files without saving the result."""
     if not task.strip() or len(task) > 4000:
         raise ValueError("task must be nonempty text of at most 4,000 characters")
@@ -151,14 +217,14 @@ def _plan_from(app, database, task, changed):
         raise ValueError("Expected a readable AnaxiGraph map of this checkout")
     app.indexer.seed(lambda: parts)
     graph = app.indexer.scan()
-    _, names = _matches(graph, task, changed)
+    _, _, plan = _matches(graph, task, changed, record)
     return {
         "revision": graph.snapshot.revision,
         "snapshot_id": graph.snapshot.id,
         "task": task,
         "indexing": app.indexer.last_scan,
-        "planned": planned_check(graph, changed, names),
-        "limits": "Static hints only. Keep full CI and consumer checks.",
+        "planned": plan,
+        "limits": "Suggestions only. Keep full CI and consumer checks.",
     }
 
 
@@ -238,8 +304,8 @@ def rank(
     if brief["snapshot_id"] != graph.snapshot.id:
         raise ValueError("The map changed while preparing this task")
     owners = [item["path"] for item in brief["likely_owners"]]
-    documents, names = _matches(graph, task, changed)
-    observed = _observed(record, graph.snapshot, owners)
+    documents, names, plan = _matches(graph, task, changed, record)
+    observed = _observed(record, owners) if record is not None else {}
     combined = _combined(names, observed)
     first = combined[0] if combined else None
     result = {
@@ -256,7 +322,7 @@ def rank(
     }
     if changed:
         result["history"] = _history(app.root, graph.snapshot, changed, documents, names)
-        result["planned"] = planned_check(graph, changed, names)
+        result["planned"] = plan
     selected = set(symbols or ())
     if before is not None:
         edits = function_edits(
@@ -288,8 +354,8 @@ def main():
     parser.add_argument("--symbol", action="append", help="Look for calls to this function ID")
     parser.add_argument("--before", type=Path, help="Compare functions with this earlier checkout")
     args = parser.parse_args()
-    if args.plan_from and (not args.changed or args.record or args.symbol or args.before):
-        parser.error("--plan-from requires --changed and excludes --record, --symbol and --before")
+    if args.plan_from and (not args.changed or args.symbol or args.before):
+        parser.error("--plan-from requires --changed and excludes --symbol and --before")
     os.environ["ANAXIGRAPH_EVIDENCE"] = "off"
     try:
         record = json.loads(args.record.read_text()) if args.record else None
@@ -298,7 +364,7 @@ def main():
         with TemporaryDirectory() as folder:
             app = Application(args.checkout.resolve(), Path(folder) / "check.sqlite")
             if args.plan_from:
-                result = _plan_from(app, args.plan_from, args.task, args.changed)
+                result = _plan_from(app, args.plan_from, args.task, args.changed, record)
             else:
                 result = rank(
                     app,

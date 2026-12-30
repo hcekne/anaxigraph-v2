@@ -1971,6 +1971,44 @@ name, SQLite opened a shorter path and created an empty file. Encoding the
 path as a file URI kept the lookup read-only and restored reuse for a
 directory containing `#`, `%20` and `?`.
 
+### Should I run the fastest observed test first?
+
+Keep the time visible and start with the closest relevant test. In a
+[replay at e5f465f](evidence/timed-first-check.json) we supplied both the
+request and the planned source path. An observed match means a test file
+ran that source or read it directly in a matching full run. We froze each
+first choice before reintroducing the [ten earlier faults](#first-check-results).
+
+| First file | Faults detected | Median local command | Slowest command |
+| --- | ---: | ---: | ---: |
+| Existing plan from names and direct references | 8/10 | 2.87 s | 35.00 s |
+| Closest name among observed files | 10/10 | 2.87 s | 35.00 s |
+| Quickest observed file in the original three | 9/10 | 2.65 s | 35.00 s |
+| Quickest of the first three observed name matches | 7/10 | 2.35 s | 5.41 s |
+
+The last rule led to a useful failure in 4.98 seconds for retry counting,
+down from 20.86. For a cached input it led to a pass in 5.41 seconds
+while a file taking 35 seconds caught the mistake. It also missed a
+signature change and duplicate designs. A quick pass can leave the
+developer looking in the wrong place.
+
+All 437 cases in the 15 candidate files passed before editing. We ran 17
+distinct first commands across the faults, checking case identities against
+that control. A hit means a previously passing case failed. These are familiar
+tasks, and three gained specific regression tests after the original trial.
+The request now includes the source path. The results cannot establish a
+gain for an unfamiliar task.
+
+The [saved-map command](../experiments/real_repository/README.md#can-i-use-a-map-i-already-have)
+keeps the original suggestion. It can also show up to three observed matches
+and the time each took in a supplied run. Across ten local pairs the median
+lookup took 2.46 seconds without a recording and 2.36 with one. The database
+stayed identical. Both Python recordings from [the same GitHub run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52714511425)
+gave the same ten lists. In a separate sample, both commands failed to
+import the package from the checkout root and passed from the recorded
+folder. A source edit invalidated the old report. Keep this comparison in
+experiments and test on fresh requests before changing the default.
+
 ### Did the extra links help choose a test?
 
 We [repeated the same 180 requests](evidence/edited-callers.json) immediately

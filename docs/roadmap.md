@@ -195,6 +195,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    Keep the whole file. [Reusing a map for the planned check](verification-plan.md#does-an-existing-map-get-me-a-test-result-sooner)
    brought the median wait for a result from 18.96 to 7.27 seconds on one
    repeated task. Creating a map just for the first lookup took longer.
+   [Combining the planned path with a full run](verification-plan.md#should-i-run-the-fastest-observed-test-first)
+   caught ten familiar faults on the first try. Choosing the fastest of
+   three observed files caught seven. Show times alongside the suggestions.
    Try the faster command on fresh work and count how often it helps.
    Once tests changed,
    [running edited examples first](verification-plan.md#what-if-the-developer-has-already-edited-a-test)

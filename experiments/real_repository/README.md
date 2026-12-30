@@ -758,22 +758,26 @@ The record must be verified, passing and match the revision and captured files. 
 `--record` to try search alone. The experiment proposes a pytest argument list. It never
 runs that command. Check the project's test environment and working directory before using it.
 
-Replay the retry example while GitHub retains the record. The final command in the disposable
-checkout runs the suggested test on the good implementation.
+Replay the retry example while GitHub retains the record. The original trial
+predates individual case fingerprints. Use the later [ten-fault replay](../../docs/evidence/timed-first-check.json)
+for a complete record. The final command runs the first observed file in the
+disposable checkout on working code.
 
 ```bash
 set -eu
 out=$(mktemp -d)
-gh run download 52569407920 -R hcekne/anaxigraph-v2 \
-  -n unit-test-record-3.12 -D "$out"
-git worktree add --detach "$out/source" cab7960
+gh run download 52714511425 -R hcekne/anaxigraph-v2 \
+  -n unit-test-record-3.11 -D "$out"
+git clone -q --local --no-checkout . "$out/source"
+git -C "$out/source" checkout -q --detach e5f465f
 task=$(jq -r '.[] | select(.name == "retry-count") | .task' \
   experiments/real_repository/first-check-cases.json)
+uv run anaxigraph prepare "$task" --repo "$out/source" --database "$out/map.sqlite" > "$out/task.json"
 uv run python -m experiments.real_repository.first_check "$out/source" "$task" \
+  --changed src/anaxigraph/workflows/progress.py --plan-from "$out/map.sqlite" \
   --record "$out/unit.json" > "$out/ranking.json"
-jq '{brief, names, combined, observed_owners_for_first, first_pytest}' "$out/ranking.json"
-(cd "$out/source" && uv run --locked --extra dev python -m pytest -q -- tests/test_workflow_observability.py)
-git worktree remove "$out/source"
+jq '.planned | {first_pytest, observed}' "$out/ranking.json"
+(cd "$out/source" && uv run --locked --extra dev python -m pytest -q -- tests/test_workflow_recovery.py)
 ```
 
 To repeat the measurements, pin a clean revision and freeze the requests before checking the
@@ -1104,9 +1108,19 @@ modules needed parsing. Your database and task baseline stay as they were.
 The experiment uses the default file scope, even if you excluded files
 when creating the map.
 
+Add `--record path/to/unit.json` to compare against a passing full run
+of the same revision and files, including case fingerprints. The
+[retry example](#which-check-would-actually-catch-a-bug) shows the complete command.
+`planned.observed.matches` lists up to three test files that ran or read
+one of the named sources, in order of how closely the names match the task.
+Each `pytest` array starts in `planned.observed.run_root` relative to the
+checkout. The reported seconds measure cases in that suite. A separate
+test command also pays for startup. Keep the static suggestions and
+follow up with all required checks, including separate consumers.
+
 A missing map, an unreadable schema or a map for another path produces
 an error. Omit `--plan-from` to start fresh or to compare owners, history,
-a recording, specific functions or an earlier checkout. The
+specific functions or an earlier checkout. The
 [timing trial](../../docs/verification-plan.md#does-an-existing-map-get-me-a-test-result-sooner)
 includes the cost of creating the map.
 

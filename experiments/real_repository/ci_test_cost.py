@@ -102,15 +102,23 @@ def _times(record, revision, suite, python, seen):
     ):
         raise ValueError("Need distinct passing test records matching the revision and runtime")
     seen.add(identity)
-    times = dict(zip(record["tests"], record["seconds"], strict=True))
+    return file_times(record)
+
+
+def file_times(record):
+    """Associate each recorded test file with one finite duration from that run."""
+    names, seconds = record.get("tests"), record.get("seconds")
     if (
-        not times
-        or len(times) != len(record["tests"])
-        or any(not name or name not in record["files"] for name in times)
-        or not all(map(_duration, times.values()))
+        not names
+        or not isinstance(names, list)
+        or not isinstance(seconds, list)
+        or any(not isinstance(p, str) or not p or p not in record["files"] for p in names)
+        or len(set(names)) != len(names)
+        or len(names) != len(seconds)
+        or not all(map(_duration, seconds))
     ):
         raise ValueError("Missing, duplicated or invalid file times")
-    return times
+    return dict(zip(names, seconds, strict=True))
 
 
 def _validate_inputs(review):
