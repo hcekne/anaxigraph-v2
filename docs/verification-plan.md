@@ -308,6 +308,10 @@ seconds of developer wait. In the other five builds, the simulation finished
 5 to 11 seconds after the unit recording on the last runner. Investigate
 the time to start and run the simulation's checks.
 
+The [first hosted run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52661259989)
+recorded 2.22 seconds on Python 3.11 and 1.10 on 3.12 for these eight
+cases. The 3.11 job finished last. Both ran all 1,271 unit tests.
+
 ### Can mapping ask Git fewer questions?
 
 Every request checks the current checkout. It used to launch Git four times for
@@ -728,6 +732,25 @@ pairs agreed on behavior, saved state and source digests. The median local savin
 was 0.944 seconds per evaluation. These samples exclude the other 24 stages,
 delivery checks, queue time and competition with the unit suite. Only a full
 workflow comparison can establish a change in the wait for CI.
+
+### What does each simulation check need at startup?
+
+Every command starts a fresh interpreter. The code for checking one
+provider was loading tools for launching other processes, setting up
+temporary directories, reading command-line options, computing digests
+and generating names. Moving those imports to the functions that use
+them kept all five modules out of the provider check on both interpreters.
+The [regression test](../tests/test_drift_adversarial.py) checks what the
+provider sees when the declared command actually runs.
+
+In [eight more pairs](evidence/drift-imports.json), each stage still
+started 36 or 62 processes. All eight comparisons matched the original
+results for both working and deliberately broken code. They also matched
+the saved state and source identities from the earlier trial. The median
+saving was **0.88 seconds** per evaluation, ranging from 0.22 to 1.47
+seconds. **Keep the change.** Two stages cannot represent the full set
+of 26. Measure the simulation separately from the preceding experiment
+suite and from the time to the last required result.
 
 ### How quickly do developers see mistakes?
 

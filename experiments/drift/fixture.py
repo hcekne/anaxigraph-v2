@@ -6,9 +6,7 @@ and current/earlier public issues enter a coding checkout; future issues stay ou
 
 from __future__ import annotations
 
-import hashlib
 import json
-import random
 from pathlib import Path
 
 COUNT = 26
@@ -45,10 +43,14 @@ if __name__ == '__main__':
 
 
 def digest(value):
+    import hashlib
+
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
 def identities(components=12, integrations=48, seed=7103):
+    import random
+
     if type(components) is not int or not 8 <= components <= 300:
         raise ValueError("components must be 8..300")
     if type(integrations) is not int or not components <= integrations <= 10_000:

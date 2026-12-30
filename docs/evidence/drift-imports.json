@@ -1,0 +1,91 @@
+{
+  "source": "67b113dcfb2cdc6872f7dadde4c016a5b2604339",
+  "method": [
+    "Repeat the two standalone stages in drift-workers.json. Use fresh processes and matching checkouts on one shared Linux host. Alternate the first implementation for each combination of stage and interpreter. Compare the coordinator and fixture modules at this revision with a version that imports launch and setup dependencies only where used.",
+    "For each run generate reference files with 12 adapter slots, 48 clients and seed 7103. Advance from the prior stage and plan with that interpreter version. Use no incoming retained history. Time oracle.evaluate through the last independent probe. Seconds exclude planning, deployment checks and CI queueing. Calls count one process per full worker, declared command and independent probe.",
+    "Require a qualified result and restored source. Compare SHA-256 digests of the sorted JSON of the same results as drift-workers.json, including retained state, required and missing checks, synthetic credit, independent adapter results and each check result for working and broken code. Omit per-check durations and command paths. The digests also agree with the earlier trial.",
+    "Separately run python -I -S -B -X importtime checks.py p:adapter_c13d8d7c with the stage 0 packet. On both interpreters, the original worker loaded argparse, subprocess, random, tempfile and hashlib. The new worker loaded none of those five. All four runs passed six assertions."
+  ],
+  "pairs": [
+    {
+      "python": "3.11.17",
+      "stage": 0,
+      "first": "prior",
+      "prior": 4.447,
+      "candidate": 3.339,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 1,
+      "first": "candidate",
+      "prior": 6.538,
+      "candidate": 6.322,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 1,
+      "first": "prior",
+      "prior": 6.52,
+      "candidate": 5.472,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 0,
+      "first": "candidate",
+      "prior": 3.628,
+      "candidate": 2.923,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 0,
+      "first": "candidate",
+      "prior": 3.515,
+      "candidate": 3.001,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 1,
+      "first": "prior",
+      "prior": 6.225,
+      "candidate": 4.753,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 1,
+      "first": "candidate",
+      "prior": 6.405,
+      "candidate": 5.099,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "60d73c2a3998ddda0c4cc0a44e8b1d223c27091907aedf4fd6c7f0f6524862ca"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 0,
+      "first": "prior",
+      "prior": 3.525,
+      "candidate": 3.033,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "39b2b0ba46f2e8d669d9040087de246e815d0742430c646c377879879d72a6f0"
+    }
+  ]
+}

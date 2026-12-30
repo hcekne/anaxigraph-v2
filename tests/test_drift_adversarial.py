@@ -28,6 +28,21 @@ def assert_passed(result):
     assert result["unchanged"]
 
 
+def test_declared_check_starts_without_loading_the_launcher_tools(tmp_path, drift):
+    fixture, oracle, _ = drift
+    spec = seed(tmp_path, 0, fixture)
+    name = spec["active"][0]
+    provider = tmp_path / f"providers/{name}.py"
+    provider.write_text(
+        "import sys\n"
+        "assert {'argparse', 'subprocess', 'tempfile'}.isdisjoint(sys.modules)\n"
+        + provider.read_text()
+    )
+    result = oracle.declared_run(tmp_path, spec, ["p:" + name])
+    assert_passed(result)
+    assert result["checks"]["p:" + name]["assertions"] > 0
+
+
 @pytest.mark.parametrize(
     "row,exit_code",
     [

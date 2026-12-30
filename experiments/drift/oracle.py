@@ -6,14 +6,11 @@ containers for hostile candidates; public oracle source is not a held-out datase
 
 from __future__ import annotations
 
-import argparse
 import copy
 import importlib
 import json
 import os
-import subprocess
 import sys
-import tempfile
 import time
 import unicodedata
 from pathlib import Path
@@ -306,6 +303,9 @@ def gate(root, spec):
 
 def independence(root, spec):
     """Run public adapter contracts with every neighboring implementation unavailable."""
+    # Each declared check imports this module too. Load launchers only in the coordinator.
+    import subprocess
+
     result = {}
     for name in spec["active"]:
         code = """import sys
@@ -358,6 +358,9 @@ def declared_run(root, spec, selected, previous=None):
     Unknown commands are rejected, never executed as arbitrary shell. The adapter
     bytes and commands are part of gate and candidate fingerprints.
     """
+    import subprocess
+    import tempfile
+
     policy = json.loads((root / "anaxigraph/ci-policy.json").read_text())
     commands = {row["id"]: row["command"] for row in policy["targets"]}
     if (root / "checks.py").read_text() != CHECK_ADAPTER or any(
@@ -431,6 +434,9 @@ def worker(root, spec, selected, previous):
 
 
 def run(root, spec, selected, previous=None):
+    import subprocess
+    import tempfile
+
     if len(set(selected)) != len(selected) or not set(selected) <= set(checks(spec)):
         raise ValueError("Unknown or repeated oracle checks")
     before = snapshot(root)
@@ -633,6 +639,8 @@ def evaluate(root, spec, selected, plan, previous=None, *, evidence=None):
 
 
 def main():
+    import argparse
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", type=Path, required=True)
     parser.add_argument("--packet", type=Path, required=True)
