@@ -148,7 +148,11 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    put an edited file in the top three on 13 more of 60 changes. Two files accounted for all the gains.
    In [three other packages](verification-plan.md#does-a-direct-link-pick-a-better-test)
    name search found an edited test first on 30 of 71 changes, versus 10 for the brief
-   and 27 after favoring a link to the leading owner. Once tests changed,
+   and 27 after favoring a link to the leading owner. After locating the code,
+   [using known source paths](verification-plan.md#what-if-we-know-which-file-will-change)
+   raised first matches from 17 to 26 on 32 V2 tasks and from 30 to 32 on the
+   same 71 public changes. Check whether a match helps write a regression test.
+   Once tests changed,
    [running edited examples first](verification-plan.md#what-if-the-developer-has-already-edited-a-test)
    caught the same 48 failures as their files in seven replays. One more stopped
    during collection. [Using the working folder alone](verification-plan.md#do-i-need-a-second-checkout-to-try-the-edited-tests)

@@ -70,10 +70,36 @@ def test_test_like_production_modules_and_nested_helpers_are_not_pytest_commands
     assert report["first_pytest"] is None
     assert report["history"]["status"] == "unavailable"
     assert report["history"]["reranked"] == []
+    assert report["planned"]["first_pytest"] is None
+    assert report["planned"]["basis"] == "no_match"
     assert rank(app, "invoice")["names"] == ["test_invoice.py"]
     for target in ["test_invoice.py", "../elsewhere.py", "missing.py"]:
         with pytest.raises(ValueError, match="source paths"):
             rank(app, "invoice", changed=[target])
+
+
+def test_known_sources_promote_a_direct_test_and_leave_the_other_comparisons_intact(tmp_path):
+    (tmp_path / "pricing.py").write_text("def rate(): return 3\n")
+    (tmp_path / "tax.py").write_text("def amount(): return 4\n")
+    (tmp_path / "test_dollars.py").write_text("def test_dollars(): assert True\n")
+    direct = "test_checkout.py"
+    (tmp_path / direct).write_text(
+        "import pricing, tax\ndef test_dollars(): assert pricing.rate() + tax.amount() == 7\n"
+    )
+    app = Application(tmp_path)
+    row = rank(app, "dollars", changed=["tax.py", "pricing.py"])
+    assert row["first_pytest"][-1] == "test_dollars.py"
+    assert row["observed_owners_for_first"] == []
+    plan = row["planned"]
+    assert plan["basis"] == "direct_reference"
+    assert plan["ranked"] == [direct, "test_dollars.py"]
+    assert plan["direct_sources"] == ["pricing.py", "tax.py"]
+    command = plan["first_pytest"]
+    assert command == ["python", "-m", "pytest", "-q", "--", direct]
+    subprocess.run([sys.executable, *command[1:]], cwd=tmp_path, check=True)
+    (tmp_path / "pricing.py").write_text("def rate(): return 5\n")
+    failed = subprocess.run([sys.executable, *command[1:]], cwd=tmp_path)
+    assert failed.returncode == 1
 
 
 def test_history_is_bounded_by_the_checkout_and_only_reorders_name_matches(tmp_path):
@@ -94,6 +120,9 @@ def test_history_is_bounded_by_the_checkout_and_only_reorders_name_matches(tmp_p
     baseline = rank(app, query)
     current = rank(app, query, changed=["price.py"])
     history = current.pop("history")
+    fallback = current.pop("planned")
+    assert fallback["basis"] == "names_only"
+    assert fallback["ranked"] == baseline["names"] and fallback["direct_sources"] == []
     assert current == baseline
     assert history["through_revision"] == current["revision"]
     assert current["names"] == [first, second]

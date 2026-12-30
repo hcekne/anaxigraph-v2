@@ -1,0 +1,389 @@
+{
+  "base": "96b7eea",
+  "unit": "Each score is [edited file ranked first, edited file in first three] among tasks modifying a previously recognized test. A plan can supply known source paths even when predicted owners are wrong.",
+  "saved": {
+    "heads": [
+      "b73885caabc1",
+      "c1bc58b87fc8",
+      "b69ee6dd7870",
+      "1ab51be177ed",
+      "944a783629d5",
+      "14bb9e1774f2",
+      "af57410d5e14",
+      "9b97bccd197c",
+      "17dc87dc2e60",
+      "82b20b14321a",
+      "0868980e1c59",
+      "cef594c5b563",
+      "0d08800ae84b",
+      "ca058929d0a8",
+      "96c4a73a78c7",
+      "6bdc1ac5fdb0",
+      "1d86a4baea9b",
+      "a4a511a0539e",
+      "feafc3a2c1ba",
+      "275d83f1aa35",
+      "7ead6b4af3b9",
+      "0a94b306ec92",
+      "463e936b32ab",
+      "de4aecb50f50",
+      "c5812959668b",
+      "cf0edcfa63a8",
+      "f3cbf9f9d2e4",
+      "2cfdeefea024",
+      "c8eb27b814e2",
+      "ee0a81753fe7",
+      "9e4ed528d21d",
+      "17a01562fb6a",
+      "2cf922d7ee54",
+      "c258ccdbce41",
+      "431f40189eeb",
+      "9b5bfdceaf44",
+      "be43fd1a1f34",
+      "0490f2281997",
+      "4bf4eefdd7dd",
+      "4506f1e7a5b3",
+      "7f800d992377",
+      "f2d56a63a851",
+      "e6a001464ca0",
+      "c9c4c7f566e2",
+      "b78eb18515d3",
+      "c32729e3cf06",
+      "ba48ff46d871",
+      "02d50b99d45c",
+      "cc78ab5f51e6",
+      "67b113dcfb2c",
+      "6eba998c79e7",
+      "4e77b1f1d36f",
+      "bb6d814da6ac",
+      "4a00895e2ceb",
+      "ef67fab9d982",
+      "fcd76d38efce",
+      "92998e4a8fb4",
+      "bd9fc99b33b2",
+      "5399c88e5a98"
+    ],
+    "truncated_task_text": 40,
+    "excluded": "One of 60 saved pairs had a different snapshot at plan assessment. Task text is the bounded copy in the original brief. Plan excludes test modules. The original brief could use the full task.",
+    "with_sources_and_test_edit": [
+      "1ab51be177ed",
+      "9b97bccd197c",
+      "0868980e1c59",
+      "ca058929d0a8",
+      "6bdc1ac5fdb0",
+      "1d86a4baea9b",
+      "a4a511a0539e",
+      "feafc3a2c1ba",
+      "c5812959668b",
+      "cf0edcfa63a8",
+      "c8eb27b814e2",
+      "ee0a81753fe7",
+      "431f40189eeb",
+      "be43fd1a1f34",
+      "0490f2281997",
+      "4bf4eefdd7dd",
+      "4506f1e7a5b3",
+      "f2d56a63a851",
+      "e6a001464ca0",
+      "c9c4c7f566e2",
+      "b78eb18515d3",
+      "ba48ff46d871",
+      "02d50b99d45c",
+      "6eba998c79e7",
+      "4e77b1f1d36f",
+      "bb6d814da6ac",
+      "4a00895e2ceb",
+      "ef67fab9d982",
+      "fcd76d38efce",
+      "92998e4a8fb4",
+      "bd9fc99b33b2",
+      "5399c88e5a98"
+    ],
+    "direct_first": 29
+  },
+  "public": "Same 60 first-parent changes per project and digests as first-linked.json. Only the extra ordering knows the future modified package paths. No project code executed.",
+  "results": {
+    "click": {
+      "cases": 60,
+      "with_edit": 19,
+      "scores": {
+        "brief": [
+          4,
+          9
+        ],
+        "names": [
+          7,
+          10
+        ],
+        "linked_first": [
+          8,
+          11
+        ],
+        "linked_any": [
+          7,
+          10
+        ],
+        "planned": [
+          7,
+          10
+        ]
+      },
+      "first_gained_over_names": 0,
+      "first_lost_against_names": 0
+    },
+    "flask": {
+      "cases": 60,
+      "with_edit": 21,
+      "scores": {
+        "brief": [
+          0,
+          0
+        ],
+        "names": [
+          7,
+          12
+        ],
+        "linked_first": [
+          7,
+          13
+        ],
+        "linked_any": [
+          8,
+          12
+        ],
+        "planned": [
+          9,
+          13
+        ]
+      },
+      "first_gained_over_names": 2,
+      "first_lost_against_names": 0
+    },
+    "httpx": {
+      "cases": 60,
+      "with_edit": 31,
+      "scores": {
+        "brief": [
+          5,
+          10
+        ],
+        "names": [
+          16,
+          20
+        ],
+        "linked_first": [
+          14,
+          21
+        ],
+        "linked_any": [
+          15,
+          20
+        ],
+        "planned": [
+          16,
+          20
+        ]
+      },
+      "first_gained_over_names": 1,
+      "first_lost_against_names": 1
+    },
+    "pooled": {
+      "cases": 180,
+      "with_edit": 71,
+      "scores": {
+        "brief": [
+          9,
+          19
+        ],
+        "names": [
+          30,
+          42
+        ],
+        "linked_first": [
+          29,
+          45
+        ],
+        "linked_any": [
+          30,
+          42
+        ],
+        "planned": [
+          32,
+          43
+        ]
+      },
+      "first_gained_over_names": 3,
+      "first_lost_against_names": 1
+    },
+    "saved": {
+      "cases": 59,
+      "with_edit": 45,
+      "scores": {
+        "brief": [
+          6,
+          10
+        ],
+        "names": [
+          22,
+          33
+        ],
+        "linked_first": [
+          8,
+          31
+        ],
+        "linked_any": [
+          14,
+          34
+        ],
+        "planned": [
+          31,
+          37
+        ]
+      },
+      "first_gained_over_names": 10,
+      "first_lost_against_names": 1
+    },
+    "source_paths_available": {
+      "cases": 38,
+      "with_edit": 32,
+      "scores": {
+        "brief": [
+          5,
+          7
+        ],
+        "names": [
+          17,
+          25
+        ],
+        "linked_first": [
+          7,
+          25
+        ],
+        "linked_any": [
+          9,
+          25
+        ],
+        "planned": [
+          26,
+          29
+        ]
+      },
+      "first_gained_over_names": 10,
+      "first_lost_against_names": 1
+    }
+  },
+  "reversions": [
+    {
+      "revision": "9b97bccd197c",
+      "first": "tests/test_workflow_limits.py",
+      "source_linked": true,
+      "reused_reports": true,
+      "cases": 25,
+      "failed": 10,
+      "new_failure_names": 10,
+      "seconds": 5.413
+    },
+    {
+      "revision": "931cf7ae1e94",
+      "first": "tests/test_test_selection.py",
+      "source_linked": false,
+      "reused_reports": true,
+      "cases": 86,
+      "failed": 2,
+      "new_failure_names": 2,
+      "seconds": 63.169
+    },
+    {
+      "revision": "f61366c860a6",
+      "first": "tests/test_incremental_map.py",
+      "source_linked": true,
+      "reused_reports": false,
+      "cases": 6,
+      "failed": 0,
+      "new_failure_names": 0,
+      "seconds": 3.271
+    },
+    {
+      "revision": "c6b0846ab680",
+      "first": "tests/test_test_selection.py",
+      "source_linked": true,
+      "reused_reports": true,
+      "cases": 83,
+      "failed": 31,
+      "new_failure_names": 2,
+      "seconds": 53.12
+    },
+    {
+      "revision": "a777587f5a23",
+      "first": "tests/test_real_layouts.py",
+      "source_linked": true,
+      "reused_reports": true,
+      "cases": 11,
+      "failed": 0,
+      "new_failure_names": 0,
+      "seconds": 1.963
+    },
+    {
+      "revision": "ad4497edf6ed",
+      "first": "tests/test_task_freshness.py",
+      "source_linked": true,
+      "reused_reports": false,
+      "cases": 20,
+      "failed": 0,
+      "new_failure_names": 0,
+      "seconds": 10.337
+    },
+    {
+      "revision": "4f59124a3eb1",
+      "first": "tests/test_ci_context.py",
+      "source_linked": true,
+      "reused_reports": true,
+      "cases": 4,
+      "failed": 0,
+      "new_failure_names": 0,
+      "seconds": 4.019
+    },
+    {
+      "revision": "c2dcd2315c54",
+      "first": "tests/test_owner_retrieval.py",
+      "source_linked": true,
+      "reused_reports": true,
+      "cases": 19,
+      "failed": 5,
+      "new_failure_names": 5,
+      "seconds": 1.984
+    }
+  ],
+  "next_task": {
+    "head": "96b7eeaed327835d90c578d3e7f3812d3dfc02ef",
+    "base": "5399c88e5a980c382280d705a8cc8cb99c72a057",
+    "plan": [
+      "src/anaxigraph/indexing/ci_evidence.py",
+      "src/anaxigraph/analysis/delivery.py"
+    ],
+    "targets": [
+      "tests/test_ci_evidence.py",
+      "tests/test_delivery_analysis.py",
+      "tests/test_delivery_application.py"
+    ],
+    "check": {
+      "ranked": [
+        "experiments/real_repository/test_ci_starter.py",
+        "experiments/real_repository/test_local_checks.py",
+        "experiments/real_repository/test_failed_steps.py"
+      ],
+      "direct_sources": [
+        "src/anaxigraph/indexing/ci_evidence.py"
+      ],
+      "first_pytest": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--",
+        "experiments/real_repository/test_ci_starter.py"
+      ]
+    }
+  },
+  "replay_method": "Reuse the eight V2 package reversions from test-history.json. Use parent names and links, the commit subject, and the changed source paths. Require the parent and new versions to pass. With updated tests and old package, compare failure names against the parent. Times are local seconds for that last command. Reuse 18 runs and collect six more."
+}

@@ -1386,6 +1386,41 @@ separately from supporting fixtures. Investigate the ten public cases where sear
 returned nothing. Compare with simple search on fresh tasks. Test that the first
 command collects a check and catches the intended fault. Preserve wider obligations.
 
+### What if we know which file will change?
+
+After locating the code, try [naming the source files](../experiments/real_repository/README.md#can-earlier-commits-suggest-a-test).
+Promote the first test name match that directly references one of them.
+If none does, keep the name search order.
+
+We [replayed 59 V2 plans](evidence/first-planned.json) against their clean
+starting maps. One further plan was assessed after the checkout changed and
+was excluded. We hid the planned test files. Of 38 plans with a recognized
+source module, 32 went on to modify an existing test file. The searches
+used the task text visible in the saved brief, shortened in 40 of 59 tasks.
+The original brief could use the full description. The public replay used
+the same 180 changes as above with the current map reader. It used commit
+titles and the eventual package paths as a substitute for a plan.
+
+| First match on an edited test | V2, 32 tasks | Click, 19 | Flask, 21 | HTTPX, 31 |
+| --- | ---: | ---: | ---: | ---: |
+| Saved or replayed brief | 5 | 4 | 0 | 5 |
+| Name search | 17 | 7 | 7 | 16 |
+| Known source with name fallback | 26 | 7 | 9 | 16 |
+
+The source rule gained ten first matches and lost one on V2. Across the
+public projects it gained three and lost one. On the next V2 task, `96b7eea`,
+it suggested a CI starter test that imported the reader. None of its three
+suggestions pointed to the edited review tests.
+
+In the [eight earlier package reversions](#can-earlier-edits-point-to-a-useful-first-test)
+this rule picked files that caught four faults, compared with two for name
+search. One of those four came from the name fallback. We checked 18 saved
+runs against the package and test versions and ran six more locally. Both
+clean versions passed. On the old package, the median test command took
+4.72 seconds. Three detections depended entirely on cases with new names.
+Keep this as a way to find a place to write a check. Try the edited examples
+first when available. Keep the full suite.
+
 ### Did the extra links help choose a test?
 
 We [repeated the same 180 requests](evidence/edited-callers.json) immediately

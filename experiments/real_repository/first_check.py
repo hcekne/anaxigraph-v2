@@ -82,6 +82,21 @@ def _linked(graph, owners, names):
     }
 
 
+def planned_check(graph, paths, names):
+    """Start from known source modules. Never treat proposed test paths as evidence."""
+    modules, links = relations(graph)
+    sources = {p for p in paths if p in modules and not modules[p].data.get("is_test")}
+    consumers = set().union(*(links[p]["consumers"] for p in sources))
+    ranked = _combined([p for p in names if not unsupported_path(p)], consumers)
+    direct = links[ranked[0]]["dependencies"] & sources if ranked else set()
+    return {
+        "ranked": ranked,
+        "basis": "direct_reference" if direct else "names_only" if ranked else "no_match",
+        "direct_sources": sorted(direct),
+        "first_pytest": command_for_pytest(ranked[:1]),
+    }
+
+
 def _history(root, snapshot, changed, documents, names):
     """Compare prior joint edits with the same three text matches, keeping ties stable."""
     paths = set(changed)
@@ -174,11 +189,12 @@ def rank(
         **_linked(graph, owners, names),
         "combined": combined,
         "observed_owners_for_first": observed.get(first, []),
-        "first_pytest": ["python", "-m", "pytest", "-q", "--", first] if first else None,
+        "first_pytest": command_for_pytest(combined[:1]),
         "limits": "A file execution or read does not establish which behavior was checked. Keep full CI and consumer checks.",
     }
     if changed:
         result["history"] = _history(app.root, graph.snapshot, changed, documents, names)
+        result["planned"] = planned_check(graph, changed, names)
     selected = set(symbols or ())
     if before is not None:
         edits = function_edits(

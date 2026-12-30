@@ -111,3 +111,4 @@ def test_check_replay_hides_new_tests_and_new_names_until_scoring(tmp_path):
     assert row == plain
     assert checks["targets"] == ["test_existing.py"]
     assert checks["names"] == checks["linked_first"] == checks["linked_any"] == []
+    assert checks["planned"] == []

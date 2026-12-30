@@ -86,7 +86,7 @@ out=$(mktemp -d)
 uv run python -m experiments.real_repository.owner_candidates "$CLICK" src/click \
   --through 934813e4d421071a1b3db3973c02fe2721359a6e --count 60 --checks > "$out/click-checks.jsonl"
 jq -s '[.[].checks | select(.targets | length > 0)] as $rows |
-  ["brief", "names", "linked_first", "linked_any"] | map(. as $method |
+  ["brief", "names", "linked_first", "linked_any", "planned"] | map(. as $method |
   {method: $method, cases: ($rows | length),
    first: ([$rows[] | .[$method][0] as $file | select(.targets | index($file))] | length)})' \
   "$out/click-checks.jsonl"
@@ -94,12 +94,16 @@ jq -s '[.[].checks | select(.targets | length > 0)] as $rows |
 
 Inside `checks`, the targets are existing files that the parent map recognizes as
 pytest candidates and the next commit modifies. The brief uses the product's
-current suggestions. The other three start with [test name search](first_check.py).
+current suggestions. The other methods start with [test name search](first_check.py).
 `linked_first` promotes the first search match with a resolved reference to the
 leading owner. `linked_any` accepts a reference to any of the three owners.
 Both keep the remaining order. Neither changes the proposed pytest command or
 counts a reference as a recorded execution. The [comparison](../../docs/verification-plan.md#does-a-direct-link-pick-a-better-test)
 includes the cases without a target and the limitations of this measure.
+`planned` gives the search the existing package paths later modified. This
+[separate comparison](../../docs/verification-plan.md#what-if-we-know-which-file-will-change)
+simulates having located the source. It cannot measure how well the tool
+discovers the owner.
 
 ## How can I add a first pipeline?
 
@@ -910,7 +914,7 @@ git worktree add --detach "$out/source" b012597
 uv run python -m experiments.real_repository.first_check "$out/source" \
   "Keep navigation and cached consumers when a file appears or disappears" \
   --changed src/anaxigraph/analysis/test_selection.py > "$out/prior.json"
-jq '{revision, names, history, first_pytest}' "$out/prior.json"
+jq '{revision, names, history, planned, first_pytest}' "$out/prior.json"
 git worktree remove "$out/source"
 ```
 
@@ -920,6 +924,15 @@ reads up to 1,000 non-merge commits through the checkout's revision and ignores
 commits touching over 30 files. Check `status` and `through_revision`. A shallow clone
 can hide earlier changes. `history.reranked` sorts the first three name matches by
 the same counts, keeping search order for ties. Neither changes `first_pytest`.
+
+When you know which source files will change, pass them with `--changed`.
+`planned.first_pytest` gives a separate command. Among the test name matches,
+it promotes one file with a direct reference to a supplied source module.
+Check `planned.direct_sources` to see which ones. The map excludes modules it
+classifies as tests from the source list. This can exclude some libraries too.
+If no direct reference matches, `basis` says `names_only`. With no usable match
+it says `no_match` and the command is null. Run it yourself if appropriate.
+The reference does not prove execution or replace checks other components need.
 
 The [history trial](../../docs/verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
 exposed production modules named like tests. Since the ten-fault trial, name search

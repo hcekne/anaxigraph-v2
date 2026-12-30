@@ -15,7 +15,7 @@ from anaxigraph.analysis.guidance import _candidates
 from anaxigraph.analysis.retrieval import rank_owners
 from anaxigraph.application import Application
 
-from .first_check import _names
+from .first_check import _names, planned_check
 from .first_check import rank as rank_checks
 from .keyword_search import bm25, toks
 
@@ -124,8 +124,10 @@ def replay(root, package, through, count, *, checks=False):
                 if suggestions["revision"] != parent or suggestions["owners"] != result["brief"]:
                     raise ValueError("The first checks must use the same revision and owners")
                 tests = _names(app._current())
+                names = [path for path, _ in bm25(tests, task)]
                 result["checks"] = {
                     "targets": sorted(tests.keys() & set(paths)),
+                    "planned": planned_check(app._current(), targets, names)["ranked"],
                     **{k: suggestions[k] for k in ("brief", "names", "linked_first", "linked_any")},
                 }
             yield {"head": head, "task": task, "targets": targets, **result}
