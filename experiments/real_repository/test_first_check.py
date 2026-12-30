@@ -1,6 +1,7 @@
 """Behavior of a proposed first pytest check on a real checkout and a verified recording."""
 
 import json
+import os
 import subprocess
 import sys
 
@@ -78,8 +79,12 @@ def test_test_like_production_modules_and_nested_helpers_are_not_pytest_commands
             rank(app, "invoice", changed=[target])
 
 
-def test_known_sources_promote_a_direct_test_and_leave_the_other_comparisons_intact(tmp_path):
-    (tmp_path / "pricing.py").write_text("def rate(): return 3\n")
+def test_known_sources_promote_a_direct_test_and_leave_the_other_comparisons_intact(
+    tmp_path, monkeypatch
+):
+    pricing = tmp_path / "pricing.py"
+    pricing.write_text("def rate(): return 3\n")
+    timestamp = pricing.stat().st_mtime_ns
     (tmp_path / "tax.py").write_text("def amount(): return 4\n")
     (tmp_path / "test_dollars.py").write_text("def test_dollars(): assert True\n")
     direct = "test_checkout.py"
@@ -96,10 +101,15 @@ def test_known_sources_promote_a_direct_test_and_leave_the_other_comparisons_int
     assert plan["direct_sources"] == ["pricing.py", "tax.py"]
     command = plan["first_pytest"]
     assert command == ["python", "-m", "pytest", "-q", "--", direct]
+    # Even a same-size edit within one second must reach the second interpreter.
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
     subprocess.run([sys.executable, *command[1:]], cwd=tmp_path, check=True)
-    (tmp_path / "pricing.py").write_text("def rate(): return 5\n")
-    failed = subprocess.run([sys.executable, *command[1:]], cwd=tmp_path)
-    assert failed.returncode == 1
+    pricing.write_text("def rate(): return 5\n")
+    os.utime(pricing, ns=(timestamp, timestamp))
+    failed = subprocess.run(
+        [sys.executable, *command[1:]], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert failed.returncode == 1 and "test_checkout.py::test_dollars" in failed.stdout
 
 
 def test_history_is_bounded_by_the_checkout_and_only_reorders_name_matches(tmp_path):

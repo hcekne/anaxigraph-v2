@@ -1421,6 +1421,16 @@ clean versions passed. On the old package, the median test command took
 Keep this as a way to find a place to write a check. Try the edited examples
 first when available. Keep the full suite.
 
+The [first hosted run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52674645704)
+exposed a problem in the new test itself. Changing a return value from 3 to 5
+left the same file size. Python 3.12 ran the earlier code and the broken
+example passed. We reproduced that false pass on both 3.11 and 3.12 by
+holding the timestamp fixed. Disabling bytecode writes only after the
+first run also missed it. In a fresh temporary project, disabling writes
+before either run or using separate cache directories gave the expected
+pass, failure and pass after repair. The regression test now holds the
+timestamp fixed and disables writes from the start of the trial.
+
 ### Did the extra links help choose a test?
 
 We [repeated the same 180 requests](evidence/edited-callers.json) immediately
