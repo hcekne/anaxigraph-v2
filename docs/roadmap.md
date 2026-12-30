@@ -32,6 +32,9 @@ reach. A lower fraction can also hide a growing suite. Compare absolute work and
 as well. Measure from the request to a correct result, then through delivery when applicable.
 A passing build alone tells us nothing about whether the new version reached a user.
 
+Compare each file's estimate with [the checks already needed](verification-plan.md#how-much-of-the-test-suite-does-this-checkout-need).
+A recording may predate changes to CI setup, shared code or the tests themselves.
+
 Bring that advice into daily work. Before an edit, show which design keeps a change local.
 After the edit, show what widened the checks and why. After a run, identify the delay that
 most affected the developer and offer a concrete improvement. Leave a working pipeline alone

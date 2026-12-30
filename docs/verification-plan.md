@@ -1798,6 +1798,42 @@ the checkout to check the result. The local projects demonstrate actual failures
 setup can include extra tests when ordinary helpers share that module. Unrecognized
 aliases and indirect calls can still hide an input. Continue running every test in CI.
 
+### How much of the test suite does this checkout need?
+
+**Look at the accumulated changes as well as the next edit.** On V2 at
+`ef67fab` we [compared five recordings](evidence/reach-state.json) against
+the same checkout. The new `current_checkout` summary in
+[preparation and plan assessment](usage.md#tests-for-a-change) agreed with
+the full selector on each. A verified recording can still be old.
+
+| Unit recording | Inputs that differed | Share common to any edit | Selection for this checkout |
+| --- | ---: | ---: | --- |
+| November, Python 3.11 | 187 | 78.1% | All, including a change to CI setup |
+| Previous commit, Python 3.11 | 6 | 50.1% | All, including a new file whose existence a test could check |
+| Previous commit, Python 3.12 | 6 | 45.4% | All for the same reason |
+| Same commit, Python 3.11 | 0 | 48.6% | No changed inputs |
+| Same commit, Python 3.12 | 0 | 48.3% | No changed inputs |
+
+We also changed the checkout itself and compared the CLI plan, brief and test
+selection using the matching 3.11 record. Editing the body of a function in
+`application/selection.py` selected 38 files and 68.5% of measured time.
+Adding a module name instead selected 73 files and 96.4%. Adding a workflow
+edit required all 88 files. The wider selection included 14 additional test
+paths without timings in the 74-file record. Shares cannot price those paths.
+The summary added a median 16 ms per comparison of five files on an existing map.
+
+We found a separate underestimate. A shop test reads a price table built by
+a function during import. With equal file costs the plan predicted six of
+29 test files for an edit to that function. A real edit selected seven.
+The estimate now includes the consumer. Across 26 simulated changes to
+modules whose bodies ran outside tests, six estimates increased. All 26
+matched the unchanged selector using a map built with the recording's
+Python minor version. Reading the same source with a different Python
+version can affect this comparison. Check map reuse across versions next.
+
+An unverified record can no longer promise a narrower plan, and missing time
+gives an unknown share. These are predictions. Keep the full CI runs.
+
 ## Make a rebuild safe and the next change cheaper
 
 Use the [architecture discovery exercises](../experiments/architecture_quality/README.md)

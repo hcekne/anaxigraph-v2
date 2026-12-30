@@ -1,0 +1,246 @@
+{
+  "checkout": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+  "repository": "hcekne/anaxigraph-v2",
+  "hosted_runs": [
+    52665079169,
+    52666514584
+  ],
+  "method": [
+    "Compare the saved 17 November unit record and four verified records from the two recent hosted runs. In a local isolated clone use one record at a time in .anaxigraph-v2/test-records. All five have verified provenance. The comparison under Python 3.11.17 uses the same 606 inputs and the same map.",
+    "Time five calls to application.selection.test_reach with an existing graph per recording. Report the median milliseconds on the previous version then the revised one. Exclude mapping and CLI startup. Paired difference is the median across recordings on a shared host.",
+    "Require unchanged estimates on the five listed paths and an exact match with tests_for_snapshot on the same checkout, including the first reason. Recorded seconds sum test durations on surviving paths. New test paths do not contribute to the time share.",
+    "With the matching 3.11 recording, compare assess --include-brief and tests on an isolated checkout. Start clean. Change a string inside observed_tests. Undo that edit and append a module constant. Keep the constant and add a comment in .github/workflows/ci.yml. Confirm each brief, plan and tests agree before restoring the original inputs.",
+    "For the two matching records, use a map built on the same Python minor version, 3.11.17 or 3.12.15 locally. For each ran_at_import path compare the two inside_function estimates with a simulated edit changing both file and semantic fingerprints. Require identical full selection results across implementations. List all changed estimates. The selectors were evaluated on a fixed graph, without executing the suite.",
+    "The independent shop regression in tests/test_test_selection.py uses a recorded suite with unit weights and changes the book price returned by a function that runs at import. Equal weights make a fast missing test visible.",
+    "These measurements do not authorize skipping tests or predict elapsed CI time."
+  ],
+  "paths": [
+    "src/anaxigraph/analysis/test_selection.py",
+    "src/anaxigraph/application/selection.py",
+    "src/anaxigraph/interfaces/mcp.py",
+    "tests/test_test_selection.py",
+    "src/anaxigraph/application/core.py"
+  ],
+  "paired_overhead_ms": 16.331,
+  "rows": [
+    {
+      "python": "3.11.18",
+      "record_sha256": "63a71da00ec2ef4a3d5c3701d6506d18343102537f80cb569a36ff49edc57e66",
+      "recorded_paths": 73,
+      "recorded_seconds": 196.203,
+      "every_change": 0.781,
+      "current_checkout": {
+        "recorded_revision": "15225470f1a343c6e0c488a3c9d5c93a64cb33ad",
+        "changed_since_record": 187,
+        "status": "all",
+        "selected": 108,
+        "total": 108,
+        "time_share": 1.0,
+        "everything_because": [
+          ".github/workflows/ci.yml: shared installation or CI setup changed"
+        ]
+      },
+      "before_ms": 97.705,
+      "after_ms": 131.156
+    },
+    {
+      "python": "3.11.18",
+      "record_sha256": "0ffdc64e2a471301ff5ab971fdaf0af3498479a1713ba4a74e6f77f12eab21a9",
+      "recorded_paths": 74,
+      "recorded_seconds": 155.712,
+      "every_change": 0.501,
+      "current_checkout": {
+        "recorded_revision": "4a00895e2cebc6e97df4812fdf3424c962d95913",
+        "changed_since_record": 6,
+        "status": "all",
+        "selected": 75,
+        "total": 75,
+        "time_share": 1.0,
+        "everything_because": [
+          "docs/evidence/head-checks.json: added or removed, file existence checks are unobserved"
+        ]
+      },
+      "before_ms": 78.888,
+      "after_ms": 95.219
+    },
+    {
+      "python": "3.12.16",
+      "record_sha256": "35ce1bfdbd056897b452d758bcdf64aecca6993f6ed5e25cc47b779c892ea7e7",
+      "recorded_paths": 74,
+      "recorded_seconds": 183.527,
+      "every_change": 0.454,
+      "current_checkout": {
+        "recorded_revision": "4a00895e2cebc6e97df4812fdf3424c962d95913",
+        "changed_since_record": 6,
+        "status": "all",
+        "selected": 75,
+        "total": 75,
+        "time_share": 1.0,
+        "everything_because": [
+          "docs/evidence/head-checks.json: added or removed, file existence checks are unobserved"
+        ]
+      },
+      "before_ms": 90.608,
+      "after_ms": 98.61
+    },
+    {
+      "python": "3.11.18",
+      "record_sha256": "9158e88785df2aa86978913232c9ce2df63b57d785f08aeea9107f2c521ad2df",
+      "recorded_paths": 74,
+      "recorded_seconds": 146.82,
+      "every_change": 0.486,
+      "current_checkout": {
+        "recorded_revision": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+        "changed_since_record": 0,
+        "status": "nothing_to_run",
+        "selected": 0,
+        "total": 74,
+        "time_share": 0.0,
+        "everything_because": []
+      },
+      "before_ms": 70.734,
+      "after_ms": 93.367
+    },
+    {
+      "python": "3.12.16",
+      "record_sha256": "83de6b484a0a1a7e2c176b26ceaf044bc3930db196dfa811376757700ba307c3",
+      "recorded_paths": 74,
+      "recorded_seconds": 114.782,
+      "every_change": 0.483,
+      "current_checkout": {
+        "recorded_revision": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+        "changed_since_record": 0,
+        "status": "nothing_to_run",
+        "selected": 0,
+        "total": 74,
+        "time_share": 0.0,
+        "everything_because": []
+      },
+      "before_ms": 92.702,
+      "after_ms": 75.803
+    }
+  ],
+  "cli": [
+    {
+      "edit": "unchanged",
+      "estimates": {
+        "path": "src/anaxigraph/application/selection.py",
+        "inside_function": 0.685,
+        "top_level": 0.964
+      },
+      "current_checkout": {
+        "recorded_revision": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+        "changed_since_record": 0,
+        "status": "nothing_to_run",
+        "selected": 0,
+        "total": 74,
+        "time_share": 0.0,
+        "everything_because": []
+      }
+    },
+    {
+      "edit": "body",
+      "estimates": {
+        "path": "src/anaxigraph/application/selection.py",
+        "inside_function": 0.685,
+        "top_level": 0.964
+      },
+      "current_checkout": {
+        "recorded_revision": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+        "changed_since_record": 1,
+        "status": "selected",
+        "selected": 38,
+        "total": 74,
+        "time_share": 0.685,
+        "everything_because": []
+      }
+    },
+    {
+      "edit": "top_level",
+      "estimates": {
+        "path": "src/anaxigraph/application/selection.py",
+        "inside_function": 0.964,
+        "top_level": 0.964
+      },
+      "current_checkout": {
+        "recorded_revision": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+        "changed_since_record": 1,
+        "status": "selected",
+        "selected": 73,
+        "total": 88,
+        "time_share": 0.964,
+        "everything_because": []
+      }
+    },
+    {
+      "edit": "top_level_and_workflow",
+      "estimates": {
+        "path": "src/anaxigraph/application/selection.py",
+        "inside_function": 0.964,
+        "top_level": 0.964
+      },
+      "current_checkout": {
+        "recorded_revision": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+        "changed_since_record": 2,
+        "status": "all",
+        "selected": 88,
+        "total": 88,
+        "time_share": 1.0,
+        "everything_because": [
+          ".github/workflows/ci.yml: shared installation or CI setup changed"
+        ]
+      }
+    }
+  ],
+  "simulations": 26,
+  "changed_estimates": [
+    {
+      "python": "3.11",
+      "path": "src/anaxigraph/analysis/cache.py",
+      "earlier": 0.921,
+      "revised": 0.955,
+      "selected": 68,
+      "total": 77
+    },
+    {
+      "python": "3.11",
+      "path": "src/anaxigraph/analysis/validation.py",
+      "earlier": 0.888,
+      "revised": 0.942,
+      "selected": 63,
+      "total": 76
+    },
+    {
+      "python": "3.11",
+      "path": "src/anaxigraph/workflows/engine.py",
+      "earlier": 0.8,
+      "revised": 0.939,
+      "selected": 61,
+      "total": 77
+    },
+    {
+      "python": "3.12",
+      "path": "src/anaxigraph/analysis/cache.py",
+      "earlier": 0.921,
+      "revised": 0.955,
+      "selected": 68,
+      "total": 77
+    },
+    {
+      "python": "3.12",
+      "path": "src/anaxigraph/analysis/validation.py",
+      "earlier": 0.885,
+      "revised": 0.944,
+      "selected": 63,
+      "total": 76
+    },
+    {
+      "python": "3.12",
+      "path": "src/anaxigraph/workflows/engine.py",
+      "earlier": 0.804,
+      "revised": 0.94,
+      "selected": 61,
+      "total": 77
+    }
+  ]
+}

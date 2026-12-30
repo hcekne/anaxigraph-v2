@@ -160,16 +160,17 @@ def observed_tests(app: Any, graph: Any, path: str, limit: int, offset: int) -> 
 
 _MEASURE = "Name those folders with --cov, and with --scope where they lie outside the suite's folders, then record again."
 _REACH = (
-    "Share of the suite's recorded time a change would pick; every_change is picked whatever "
-    "changes. Where top_level is well above inside_function, a new or changed name in that "
-    "file reaches the tests of every file that uses it: keep the change inside functions, or "
-    "put the new name in the part that uses it."
+    "Each estimate considers edits to one file. every_change is the common share of recorded "
+    "time. A higher top_level share suggests keeping new names near their users. "
+    "current_checkout accounts for all differences since recording. Use tests_for_change "
+    "for details and keep required CI checks."
 )
 
 
 def test_reach(app: Any, graph: Graph, paths: list[str]) -> list[dict[str, Any]]:
     """What a change to each of these files would cost in tests, per recorded suite."""
-    rows = [reach(record, graph, paths) for record in _records(app)]
+    ci = ci_workflows(app.root)
+    rows = [reach(record, graph, paths, ci) for record in _records(app)]
     return [row | {"advice": _REACH} for row in rows if row.get("files")]
 
 

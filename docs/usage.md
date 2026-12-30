@@ -122,10 +122,19 @@ migrate an already running legacy service.
    families near the task (see [component principles](component-architecture-principles.md)).
    It then names likely owners, contracts, test links and relevant saved recommendations.
    Where a test run was recorded (see [Tests for a change](#tests-for-a-change)), `test_reach`
-   says what share of the suite's time a change to each likely owner would pick: inside a
-   function, at its top level, and the share picked whatever changes. A file whose top-level
-   share is far above the other is a shared one; a new name is cheaper to test in the part
-   that uses it. `assess_plan` says the same for the files a plan names.
+   estimates the share of recorded test time for an edit inside a function or at the
+   top level of each likely owner. Where the second figure is much higher, introducing a
+   name closer to its users may cost less to test. `assess_plan` does the same for named files.
+   Each estimate includes existing changes to that file. When a function ran during import,
+   its effects can reach other modules. In that case even a body edit counts like a top-level
+   change. Changes to cached results or other shared state can also widen the actual selection.
+
+   Read `current_checkout` alongside those estimates. It gives the recorded Git revision
+   when available, the number of inputs that differ and the selection across **all** those
+   differences. A shared setup edit can require every test even when the planned function
+   edit alone looks cheap. See `everything_because` for the first reason and `tests` for
+   the full selection. An unchanged checkout can have no tests selected even when the
+   next edit will need many. Keep the required CI checks in either case.
    Use `inspect` to expand a module or saved review; `inspect("charter")` returns the general principles.
    Entity inspection starts compact; follow `next_offset` to page relationships, or pass `full=true`
    for complete entity annotations and contracts. Plan assessment returns changes and decisions;
@@ -310,9 +319,12 @@ incomplete even when pytest exits with an ordinary test-failure status. Source i
 checked before and after testing and again when saved; this is project-produced evidence,
 not independent attestation of execution or complete behavioral coverage.
 
-`record-tests` answers with what the record is worth. `every_change` is the share of the
-suite's time that any change will pick, and `whole_suite_because` says why when that is all of
-it. `loaded_but_not_measured` counts, per folder, the code other than tests that the run loaded
+`record-tests` answers with what the record is worth. `every_change` estimates the share of
+test time common to any edit. `whole_suite_because` explains rules that force all tests,
+including an unverified recording. The denominator, `recorded_seconds`, adds the recorded
+durations of test files still present. New tests have no recorded cost yet. With no
+measured time, shares are null. Runner setup and parallelism also affect the actual wait.
+`loaded_but_not_measured` counts, per folder, the code other than tests that the run loaded
 without coverage measuring it; name those folders with `--cov`, and with `--scope` where they
 lie outside the suite's folders, and record again. Until then a change to any such file
 selects the whole suite. A test that read the file as text cannot identify all the tests

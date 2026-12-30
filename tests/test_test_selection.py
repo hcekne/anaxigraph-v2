@@ -421,11 +421,21 @@ def test_a_cached_function_counts_as_import_time_code(checkout):
 
 
 def test_a_function_that_ran_at_import_counts_as_import_time_code(checkout):
-    target = checkout / "shop/pkg/catalog.py"
+    # Equal costs keep even a very fast missed consumer visible in the share.
+    path = checkout / ".anaxigraph-v2/test-records/shop.json"
+    saved = json.loads(path.read_text())
+    saved["seconds"] = [1] * len(saved["tests"])
+    path.write_text(json.dumps(saved))
+    source = "shop/pkg/catalog.py"
+    [estimate] = Application(checkout).assess_plan("Change book prices", [source])["test_reach"]
+    [row] = estimate["files"]
+    target = checkout / source
     target.write_text(target.read_text().replace("'book': 4", "'book': 5"))
     # _build ran while catalog.py was imported, outside any test. The test of shelf.py reads
     # the table it built and would fail, though it never ran a line of catalog.py.
-    assert picked(checkout)["test_files"] == chosen("shelf")
+    result = picked(checkout)
+    assert result["test_files"] == chosen("shelf")
+    assert row["inside_function"] == row["top_level"] == result["time_share"]
 
 
 def test_what_a_module_derives_at_import_reaches_the_tests_of_its_users(checkout):
@@ -1212,6 +1222,9 @@ def test_reach_of_a_file_is_what_a_real_edit_then_picks(checkout):
     )
     [suite] = app.prepare_change("Change how an order label is written")["test_reach"]
     assert suite["suite"] == "shop" and suite["every_change"] == found["every_change"]
+    assert suite["current_checkout"]["changed_since_record"] == 0
+    assert suite["current_checkout"]["status"] == "nothing_to_run"
+    assert suite["recorded_seconds"] > 0
     # A plan is told the same for the files it names, also one that is no likely owner.
     [planned] = app.assess_plan("Raise the limit", ["shop/pkg/settings.py"])["test_reach"]
     assert planned["files"] == [rows["shop/pkg/settings.py"]]
@@ -1223,6 +1236,57 @@ def test_reach_of_a_file_is_what_a_real_edit_then_picks(checkout):
     settings.write_text("LIMIT = 3\n")
     labels.write_text(labels.read_text().replace("Order", "Ordre"))
     assert picked(checkout)["time_share"] == rows["shop/pkg/labels.py"]["inside_function"]
+
+
+def test_planning_distinguishes_a_single_edit_from_accumulated_changes(checkout, monkeypatch):
+    app = Application(checkout)
+    path = "shop/pkg/labels.py"
+    record = checkout / ".anaxigraph-v2/test-records/shop.json"
+    saved = json.loads(record.read_text())
+    saved["revision"] = "a" * 40
+    record.write_text(json.dumps(saved))
+    (checkout / path).write_text("def label(order): return 'ready'\n")
+    workflows = checkout / ".github/workflows"
+    workflows.mkdir(exist_ok=True, parents=True)
+    (workflows / "extra.yml").write_text("name: Unrelated\n")
+
+    def compare(status):
+        [row] = app.assess_plan("Edit the order label", [path])["test_reach"]
+        now = row["current_checkout"]
+        [selection] = app.tests_for_change()["suites"]
+        assert now["recorded_revision"] == "a" * 40 and now["changed_since_record"] == 2
+        assert now["status"] == status
+        for key in "status", "selected", "total", "time_share":
+            assert now[key] == selection[key]
+        assert now["everything_because"] == selection["everything_because"][:1]
+        assert "test_files" not in now and "provenance" not in now
+        return row
+
+    row = compare("all")
+    assert row["files"][0]["inside_function"] < row["current_checkout"]["time_share"] == 1
+    assert "extra.yml" in row["current_checkout"]["everything_because"][0]
+    monkeypatch.setenv("GITHUB_WORKFLOW_REF", "org/repo/.github/workflows/test.yml@main")
+    compare("selected")
+
+
+def test_reach_cannot_promise_savings_without_trusted_observations_or_time(checkout):
+    app = Application(checkout)
+    path = "shop/pkg/labels.py"
+    record = checkout / ".anaxigraph-v2/test-records/shop.json"
+    saved = json.loads(record.read_text())
+    saved.pop("provenance")
+    record.write_text(json.dumps(saved))
+    [row] = app.assess_plan("Edit the order label", [path])["test_reach"]
+    assert row["every_change"] == row["files"][0]["inside_function"] == 1
+    assert "unverified" in row["whole_suite_because"][0]
+    assert row["current_checkout"]["status"] == "nothing_to_run"
+    saved["provenance"] = {"status": "verified", "observations": "anaxigraph-reads-v3"}
+    saved["seconds"] = [0] * len(saved["tests"])
+    record.write_text(json.dumps(saved))
+    [row] = app.assess_plan("Edit the order label", [path])["test_reach"]
+    assert row["recorded_seconds"] == 0
+    assert row["every_change"] is row["files"][0]["inside_function"] is None
+    assert row["current_checkout"]["time_share"] is None
 
 
 def test_reach_is_empty_without_a_record(tmp_path):

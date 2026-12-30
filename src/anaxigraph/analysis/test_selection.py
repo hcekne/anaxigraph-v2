@@ -360,7 +360,12 @@ def select_tests(
 ) -> dict[str, Any]:
     """The test files of one recorded suite that the current checkout needs. `ci` names the
     workflow files that define the job running the suite, when that is known."""
-    selection = _Selection(record, graph, ci)
+    return _select(_Selection(record, graph, ci), graph)
+
+
+def _select(selection: _Selection, graph: Graph) -> dict[str, Any]:
+    """Apply all differences once, using the same dependency links as the estimates."""
+    record = selection.record
     changed = _changed(record, graph)
     for path in changed:
         selection.change(path)
@@ -392,35 +397,58 @@ def select_tests(
     }
 
 
-def reach(record: dict[str, Any], graph: Graph, paths: list[str]) -> dict[str, Any]:
+def reach(
+    record: dict[str, Any], graph: Graph, paths: list[str], ci: set[str] | None = None
+) -> dict[str, Any]:
     """Test reach: the share of the recorded suite's time a change would pick. For every
     change whatever it touches, and per file for a change inside a function and for one at
     its top level."""
-    base = _Selection(record, graph)
+    base = _Selection(record, graph, ci)
+    limitation = _recording_limit(record)
     tests = [test for test in base.tests if test in graph.snapshot.files]
     seconds = dict(zip(base.tests, record.get("seconds") or []))
-    total = sum(seconds.get(test, 0.0) for test in tests) or 1.0
+    total = sum(seconds.get(test, 0.0) for test in tests)
 
-    def after(path: str | None, imports: dict[str, Any]) -> tuple[float, list[str]]:
+    def after(path: str | None, imports: dict[str, Any]) -> tuple[float | None, list[str]]:
+        if limitation:
+            return (1.0 if total else None), [limitation]
         one = copy.copy(base)
         one.record = record | {"imports": imports}
         one.picked, one.reasons, one.everything = set(), [], []
         if path:
             one.change(path)
         _unseen(one, tests)
+        if not total:
+            return None, one.everything[:3]
         spent = sum(seconds.get(test, 0.0) for test in one.picked & set(tests))
         return (1.0 if one.everything else round(spent / total, 3)), one.everything[:3]
 
     known = record["imports"]
-    rows = [
-        {
-            "path": path,
-            "inside_function": after(path, known)[0],
-            "top_level": after(path, known | {path: "changed"})[0],
-        }
-        for path in paths
-        if path in record["files"] and (path.startswith(base.scope) or path in known)
-    ]
+    rows = []
+    for path in paths:
+        if path in record["files"] and (path.startswith(base.scope) or path in known):
+            top = after(path, known | {path: "changed"})[0]
+            # The recorder compares the entire module if a body ran outside a test.
+            body = top if path in record["ran_at_import"] else after(path, known)[0]
+            rows.append({"path": path, "inside_function": body, "top_level": top})
     share, why = after(None, known)
-    found = {"suite": record["suite"], "every_change": share, "whole_suite_because": why}
+    found = {
+        "suite": record["suite"],
+        "recorded_seconds": round(total, 3),
+        "every_change": share,
+        "whole_suite_because": why,
+    }
+    if rows:
+        picked = _select(base, graph)
+        keys = (
+            "recorded_revision",
+            "changed_since_record",
+            "status",
+            "selected",
+            "total",
+            "time_share",
+        )
+        found["current_checkout"] = {key: picked[key] for key in keys} | {
+            "everything_because": picked["everything_because"][:1]
+        }
     return found | {"files": rows} if paths else found
