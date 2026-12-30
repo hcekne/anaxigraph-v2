@@ -67,6 +67,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    found and ran all nine in a median 4.03 seconds. In three other projects
    it found files to inspect but no direct commands. Compare the effort of
    reviewing suggestions with reading the workflow during a real repair.
+   [Including three callers in the type check](verification-plan.md#would-an-earlier-type-check-have-caught-the-broken-call)
+   caught six planted mistakes for a median extra half second with an empty
+   cache. Try helping other projects find similar gaps in their fast checks.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
    simulation to a separate job. Running the suites together on each existing runner
    [saved 61 seconds at the median](verification-plan.md#running-two-suites-on-one-runner)

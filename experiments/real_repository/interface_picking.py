@@ -30,14 +30,15 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from anaxigraph.analysis import test_selection as selection
 from anaxigraph.indexing.python import _outlives_its_call
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import reach_report  # noqa: E402
+if TYPE_CHECKING or __package__:
+    from . import reach_report
+else:
+    import reach_report
 
 PLAIN = {
     "staticmethod", "classmethod", "property", "dataclass", "abstractmethod", "contextmanager",
@@ -170,11 +171,10 @@ def _members(item: ast.ClassDef) -> tuple[dict[str, str], str] | None:
         return None
     members, rest = {}, []
     for part in item.body:
-        named = isinstance(part, ast.AnnAssign) and isinstance(part.target, ast.Name)
-        if named and part.value is not None:
+        if isinstance(part, ast.AnnAssign) and isinstance(part.target, ast.Name):
+            if part.value is None:
+                return None
             members[part.target.id] = ast.dump(part)
-        elif named:
-            return None
         else:
             rest.append(ast.dump(part))
     return members, "".join(rest)
@@ -320,8 +320,12 @@ class Uses:
                         found.add(chain[len(dotted)])
                         inside.add(id(value))
         for node in ast.walk(tree):
-            bare = isinstance(node, ast.Name) and node.id == dotted[0] and id(node) not in inside
-            if bare and isinstance(node.ctx, ast.Load):
+            if (
+                isinstance(node, ast.Name)
+                and node.id == dotted[0]
+                and id(node) not in inside
+                and isinstance(node.ctx, ast.Load)
+            ):
                 return None
         return found
 
@@ -442,13 +446,10 @@ class Trial:
     def __exit__(self, *_: Any) -> None:
         selection._Selection.consumers, selection._Selection.source = self._original  # type: ignore[method-assign]
 
-    def names_for(self, path: str, before: str | None, after: str, strict: bool) -> set[str] | str:
-        return changed_names(before, after, path in self.replay.whole, strict)
-
     def pick(
         self,
         files: list,
-        sources: dict[str, tuple],
+        sources: dict[str, tuple[str | None, str]],
         strict: bool,
         fields: bool = False,
         **what_if: Any,
@@ -460,8 +461,9 @@ class Trial:
             top_level = kind != "A" and not same and path in sources and path in self.replay.files
             helper = self.replay.test_like(path)  # A helper's own tests are found by import.
             if top_level and not helper and path in self.replay.record["imports"]:
-                members = changed_fields(*sources[path]) if fields else None
-                names = self.names_for(path, *sources[path], strict)
+                before, after = sources[path]
+                members = changed_fields(before, after) if fields else None
+                names = changed_names(before, after, path in self.replay.whole, strict)
                 if members is not None:
                     self.members[path] = members
                     self.outcomes["followed by member"] += 1
@@ -476,13 +478,15 @@ class Trial:
             self.narrow, self.members = {}, {}
 
 
-def sources_of(replay: reach_report.Replay, change: dict[str, Any]) -> dict[str, tuple]:
+def sources_of(
+    replay: reach_report.Replay, change: dict[str, Any]
+) -> dict[str, tuple[str | None, str]]:
     """Text before and after a past change, for each Python file whose top level it changed."""
-    found = {}
+    found: dict[str, tuple[str | None, str]] = {}
     for kind, path, same in change["files"]:
         if kind == "A" or same or not path.endswith(".py") or path not in replay.files:
             continue
-        texts = []
+        texts: list[str | None] = []
         for revision in (change["parent"], change["commit"]):
             try:
                 texts.append(reach_report.git(replay.repo, "show", f"{revision}:{path}"))

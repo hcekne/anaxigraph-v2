@@ -54,7 +54,8 @@ Change = tuple[str, str, bool]  # Added or modified, the path, import-time code 
 def remembered_users():
     """The selection works out who uses whom on every call; between replays of one checkout
     that never changes, so it is kept. The graphs are held, so no identity is reused."""
-    original, known = selection._users, []
+    original = selection._users
+    known: list[tuple[Graph, set[str], Any]] = []
 
     def users(graph, inside):
         for held, files, found in known:

@@ -1,5 +1,10 @@
 """The trial rule: follow the names that changed, and fall back when they cannot be told."""
 
+import ast
+import json
+import subprocess
+import sys
+
 import pytest
 
 from . import interface_picking
@@ -42,6 +47,26 @@ def test_only_the_files_that_take_a_changed_name_are_followed(recorded, capsys):
     assert found["outcomes"]["by name, strict"] == {"followed by name": 2}
     assert found["left_out"] == 0
     assert "by name, strict" in capsys.readouterr().out
+
+
+def test_module_alias_passed_to_other_code_keeps_all_names_in_play():
+    attributes = interface_picking.Uses._attributes
+    source = "import shop as store\norder = store.cart.new()\n"
+    assert attributes(ast.parse(source), "store") == {"cart"}
+    assert attributes(ast.parse(source + "register(store)\n"), "store") is None
+
+
+def test_standalone_script_writes_the_same_replay_as_the_imported_command(recorded, tmp_path):
+    root, record = recorded
+    options = [str(root), "--suite", "shop", "--record", str(record), "--history", "commits"]
+    output = tmp_path / "comparison.json"
+    subprocess.run(
+        [sys.executable, interface_picking.__file__, *options, "--json", output],
+        cwd=tmp_path,
+        check=True,
+        timeout=30,
+    )
+    assert json.loads(output.read_text()) == interface_picking.main(options)
 
 
 def test_a_change_that_only_adds_plain_fields_names_them():

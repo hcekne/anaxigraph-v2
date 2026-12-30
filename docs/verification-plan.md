@@ -427,6 +427,38 @@ An additional test covers the whole checkout as the scope and rejects a
 source change after recording. These fixtures check the [replay tool](../experiments/real_repository/README.md#what-happens-when-there-is-no-history-to-measure).
 They do not count as pull requests in the evaluation of narrower test selection.
 
+### Would an earlier type check have caught the broken call?
+
+The [failed push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52645083578)
+passed its type check. Our [configuration](../pyproject.toml) named the package and
+the quality script. The tools that called the changed function lived outside
+both paths. We repeated the check on clean copies of the broken revision
+and its repair using the locked mypy 1.20.2.
+
+Adding the three history commands to the [files setting](https://mypy.readthedocs.io/en/stable/config_file.html#confval-files)
+exposed two calls missing the new argument. Both diagnostics disappeared
+on the repair. Seven unrelated diagnostics remained on both old revisions.
+The current commands now use explicit types for the before and after source
+pair, check syntax node kinds before reading their fields and share the same
+module when imported. We kept the original type rules and added no ignores.
+
+We then [tested one mistake per tool](evidence/history-types.json) on Python
+3.11 and 3.12. The original configuration passed all six broken examples.
+The expanded check caught all six, identifying the correct call in each
+case. Each repair passed. Script and module invocation produced identical
+standard output and JSON on each Python version.
+
+| Six local pairs on the same candidate | Median extra time | Range |
+| --- | ---: | ---: |
+| Fresh cache | 0.53 s | −0.51 to +1.55 s |
+| Repeat with the same cache | −0.009 s | −0.060 to +0.095 s |
+
+**Keep the wider check.** The normal `uv run mypy` now checks 72 files
+instead of 69. A local run with a fresh cache took about 18 seconds.
+The original CI failure appeared after 129 seconds. These measurements
+do not predict an exact saving on GitHub. Keep exercising the commands
+as well. The type checker cannot tell whether a report is correct.
+
 ### Can the simulation run faster and still catch bad checks?
 
 The simulation deliberately breaks working code, then asks whether the selected

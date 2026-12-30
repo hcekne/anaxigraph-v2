@@ -17,11 +17,12 @@ import collections
 import json
 import statistics
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from anaxigraph.indexing import index
 from anaxigraph.indexing.test_record import record_from_coverage
 
-if __package__:
+if TYPE_CHECKING or __package__:
     from . import reach_report
 else:
     import reach_report
@@ -129,7 +130,7 @@ def summarize(rows):
         "pull requests where a test that executed or read a changed file, or a changed test, was left out:",
         sum(r["missed"] > 0 for r in rows),
     )
-    reasons = collections.Counter()
+    reasons: collections.Counter[str] = collections.Counter()
     for row in rows:
         for why in row["why"][:1]:
             path, separator, reason = why.partition(": ")

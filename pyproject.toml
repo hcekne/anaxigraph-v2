@@ -59,7 +59,13 @@ target-version = "py311"
 select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.mypy]
-files = ["src/anaxigraph", "scripts/quality.py"]
+files = [
+    "src/anaxigraph",
+    "scripts/quality.py",
+    "experiments/real_repository/reach_report.py",
+    "experiments/real_repository/interface_picking.py",
+    "experiments/real_repository/replay_tests.py",
+]
 python_version = "3.11"
 check_untyped_defs = true
 warn_unused_ignores = true
