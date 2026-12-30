@@ -10,7 +10,7 @@ import pytest
 from anaxigraph.application import Application
 
 from .conftest import git
-from .first_check import _combined, _linked, rank
+from .first_check import _combined, _linked, main, rank
 
 
 def test_search_uses_names_not_bodies_and_has_no_command_for_no_match(tmp_path):
@@ -110,6 +110,81 @@ def test_known_sources_promote_a_direct_test_and_leave_the_other_comparisons_int
         [sys.executable, *command[1:]], cwd=tmp_path, capture_output=True, text=True
     )
     assert failed.returncode == 1 and "test_checkout.py::test_dollars" in failed.stdout
+
+
+def test_saved_plan_follows_current_calls_without_updating_the_original_map(
+    tmp_path, monkeypatch, capsys
+):
+    root = tmp_path / "app"
+    root.mkdir()
+    price = root / "price.py"
+    price.write_text("def total(): return 3\n")
+    (root / "other.py").write_text(price.read_text())
+    test = root / "test_invoice.py"
+    test.write_text("from price import total\ndef test_invoice(): assert total() == 3\n")
+    database = tmp_path / "my#map%20?.sqlite"
+    saved = Application(root, database).prepare_change("invoice")
+    original = database.read_bytes()
+    monkeypatch.setenv("ANAXIGRAPH_EVIDENCE", "off")
+    command = ["first_check", str(root), "invoice", "--changed", "price.py"]
+
+    def compare():
+        monkeypatch.setattr(sys, "argv", command)
+        main()
+        fresh = json.loads(capsys.readouterr().out)
+        monkeypatch.setattr(sys, "argv", [*command, "--plan-from", str(database)])
+        main()
+        row = json.loads(capsys.readouterr().out)
+        assert row["planned"] == fresh["planned"]
+        assert "history" not in row and "owners" not in row
+        assert database.read_bytes() == original and not (tmp_path / "my").exists()
+        return row
+
+    first = compare()
+    assert first["indexing"]["modules_parsed"] == 0
+    assert first["snapshot_id"] == saved["snapshot_id"]
+    assert first["planned"]["call_example"]["target"] == "symbol:price.py#total"
+    timestamp = test.stat().st_mtime_ns
+    test.write_text(test.read_text().replace("price", "other"))
+    os.utime(test, ns=(timestamp, timestamp))
+    edited = compare()
+    assert edited["snapshot_id"] != first["snapshot_id"]
+    assert edited["indexing"]["modules_parsed"] == 1
+    assert edited["planned"]["call_example"] is None
+    assert edited["planned"]["basis"] == "names_only"
+    test.unlink()
+    assert compare()["planned"]["first_pytest"] is None
+
+
+def test_saved_plan_rejects_missing_maps_wrong_checkouts_and_ignored_options(
+    tmp_path, monkeypatch, capsys
+):
+    root = tmp_path / "app"
+    root.mkdir()
+    (root / "store.py").write_text("value = 1\n")
+    db = tmp_path / "facts.sqlite"
+    monkeypatch.setenv("ANAXIGRAPH_EVIDENCE", "off")
+
+    def rejected(message, *extra):
+        argv = ["first_check", str(root), "store", "--plan-from", str(db), *extra]
+        monkeypatch.setattr(sys, "argv", argv)
+        with pytest.raises(SystemExit) as error:
+            main()
+        assert error.value.code == 2 and message in capsys.readouterr().err
+
+    options = ["--changed", "store.py"]
+    rejected("requires --changed")
+    for flag in ("--record", "--symbol", "--before"):
+        rejected("excludes", *options, flag, "unused")
+    rejected("readable", *options)
+    assert not db.exists()
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "store.py").write_text("value = 2\n")
+    Application(other, db).scan()
+    rejected("readable", *options)
+    Application(root, db).scan()
+    rejected("source paths", "--changed", "deleted.py")
 
 
 def test_call_example_shows_a_real_case_inside_the_planned_file(tmp_path, monkeypatch):

@@ -1006,6 +1006,33 @@ requires a `test_*.py` file with an indexed `test_` function at module level or 
 a name starting with `Test`. This approximation can miss generated tests or custom
 discovery rules. Check actual collection before relying on a command.
 
+## Can I use a map I already have?
+
+If you know the source paths and have a trusted local AnaxiGraph database
+for this checkout, request just the planned test. For example, from V2
+after `prepare` using the default database, run
+
+```bash
+uv run python -m experiments.real_repository.first_check . \
+  "Keep file size and encoding checks during source capture" \
+  --changed src/anaxigraph/indexing/discovery.py \
+  --plan-from .anaxigraph-v2/knowledge.sqlite
+```
+
+Use `planned.first_pytest` to try the whole file. The experiment never
+runs the tests. It reads the checkout again and reuses compatible
+structural facts in memory. Look at `snapshot_id` and
+`indexing.modules_parsed` to see which version it checked and how many
+modules needed parsing. Your database and task baseline stay as they were.
+The experiment uses the default file scope, even if you excluded files
+when creating the map.
+
+A missing map, an unreadable schema or a map for another path produces
+an error. Omit `--plan-from` to start fresh or to compare owners, history,
+a recording, specific functions or an earlier checkout. The
+[timing trial](../../docs/verification-plan.md#does-an-existing-map-get-me-a-test-result-sooner)
+includes the cost of creating the map.
+
 ## Which test reached the line I plan to edit?
 
 Before editing an existing line, compare tests that ran any line of its file with tests

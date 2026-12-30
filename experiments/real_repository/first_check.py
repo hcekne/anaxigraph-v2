@@ -15,6 +15,7 @@ from anaxigraph.analysis.guidance import _pytest_example
 from anaxigraph.analysis.test_selection import _recording_limit
 from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
+from anaxigraph.storage import read_parts
 
 from .cochange import capture_history, cochange_advice
 from .edited_checks import command_for_pytest, function_edits, unsupported_path
@@ -133,11 +134,37 @@ def planned_check(graph, paths, names):
     }
 
 
+def _matches(graph, task, changed):
+    documents = _names(graph)
+    paths = set(changed or ())
+    if not paths <= graph.snapshot.files.keys() or paths.intersection(documents):
+        raise ValueError("Choose source paths in this checkout, excluding candidate tests")
+    return documents, [path for path, _ in bm25(documents, task)]
+
+
+def _plan_from(app, database, task, changed):
+    """Reuse structural facts only. Recheck the files without saving the result."""
+    if not task.strip() or len(task) > 4000:
+        raise ValueError("task must be nonempty text of at most 4,000 characters")
+    parts = read_parts(database, app.root, app.store.max_bytes)
+    if not parts:
+        raise ValueError("Expected a readable AnaxiGraph map of this checkout")
+    app.indexer.seed(lambda: parts)
+    graph = app.indexer.scan()
+    _, names = _matches(graph, task, changed)
+    return {
+        "revision": graph.snapshot.revision,
+        "snapshot_id": graph.snapshot.id,
+        "task": task,
+        "indexing": app.indexer.last_scan,
+        "planned": planned_check(graph, changed, names),
+        "limits": "Static hints only. Keep full CI and consumer checks.",
+    }
+
+
 def _history(root, snapshot, changed, documents, names):
     """Compare prior joint edits with the same three text matches, keeping ties stable."""
     paths = set(changed)
-    if not paths <= snapshot.files.keys() or paths.intersection(documents):
-        raise ValueError("Choose source paths in this checkout, excluding candidate tests")
     history = capture_history(root, snapshot.revision, paths.union(documents))
     advice = cochange_advice(history, paths, limit=len(documents))
     counts = {row["path"]: row["cochange_commits"] for row in advice["suggestions"]}
@@ -211,8 +238,7 @@ def rank(
     if brief["snapshot_id"] != graph.snapshot.id:
         raise ValueError("The map changed while preparing this task")
     owners = [item["path"] for item in brief["likely_owners"]]
-    documents = _names(graph)
-    names = [path for path, _ in bm25(documents, task)]
+    documents, names = _matches(graph, task, changed)
     observed = _observed(record, graph.snapshot, owners)
     combined = _combined(names, observed)
     first = combined[0] if combined else None
@@ -256,9 +282,14 @@ def main():
     parser.add_argument("task")
     parser.add_argument("--record", type=Path)
     parser.add_argument("--changed", nargs="+", help="Known repository-relative source paths")
+    parser.add_argument(
+        "--plan-from", type=Path, help="Show only the planned check using a trusted local map"
+    )
     parser.add_argument("--symbol", action="append", help="Look for calls to this function ID")
     parser.add_argument("--before", type=Path, help="Compare functions with this earlier checkout")
     args = parser.parse_args()
+    if args.plan_from and (not args.changed or args.record or args.symbol or args.before):
+        parser.error("--plan-from requires --changed and excludes --record, --symbol and --before")
     os.environ["ANAXIGRAPH_EVIDENCE"] = "off"
     try:
         record = json.loads(args.record.read_text()) if args.record else None
@@ -266,14 +297,17 @@ def main():
             parser.error("Expected a test record object")
         with TemporaryDirectory() as folder:
             app = Application(args.checkout.resolve(), Path(folder) / "check.sqlite")
-            result = rank(
-                app,
-                args.task,
-                record,
-                changed=args.changed,
-                symbols=args.symbol,
-                before=args.before,
-            )
+            if args.plan_from:
+                result = _plan_from(app, args.plan_from, args.task, args.changed)
+            else:
+                result = rank(
+                    app,
+                    args.task,
+                    record,
+                    changed=args.changed,
+                    symbols=args.symbol,
+                    before=args.before,
+                )
             print(json.dumps(result, indent=2))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

@@ -167,7 +167,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    now shows directly linked tests with matching filenames. It offered examples
    on 23 of 60 V2 plans. [A direct call inside the suggested file](verification-plan.md#where-in-the-suggested-file-should-i-look)
    pointed to a check that caught a size error and missed an encoding bug.
-   Keep the whole file. Measure the time to a useful check with an existing map.
+   Keep the whole file. [Reusing a map for the planned check](verification-plan.md#does-an-existing-map-get-me-a-test-result-sooner)
+   brought the median wait for a result from 18.96 to 7.27 seconds on one
+   repeated task. Creating a map just for the first lookup took longer.
+   Try the faster command on fresh work and count how often it helps.
    Once tests changed,
    [running edited examples first](verification-plan.md#what-if-the-developer-has-already-edited-a-test)
    caught the same 48 failures as their files in seven replays. One more stopped

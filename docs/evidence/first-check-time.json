@@ -1,0 +1,147 @@
+{
+  "checkout": "081fc0048792e1c4cffc7bf178aee9298e2a5d6e",
+  "python": "Python 3.11.17",
+  "task": "Reduce repeated filesystem work when capturing regular source files in a real checkout and the test selection suite. Share the existing file checks, keep symlink and file size boundaries, and reject changes during capture. Measure first and repeated scans and document whether the result is worth keeping.",
+  "source": "src/anaxigraph/indexing/discovery.py",
+  "method": [
+    "Disposable V2 checkout. One prepare with the recorded task. Each pair uses the same unedited saved map.",
+    "Run first_check with --changed and repeat with --plan-from, alternating the order. Time each command as a separate process. Run planned.first_pytest after each suggestion in the target environment with bytecode writes disabled.",
+    "Check the entire planned object, the test result and every failing test identifier for equality within each pair. Reject any change to the saved database bytes.",
+    "The totals add the two command times. They exclude the one-time preparation and the full CI run."
+  ],
+  "prepare_s": 14.526,
+  "edits": {
+    "clean": "Unchanged source",
+    "size_limit": "Pass maximum + 1 to _read_input in capture_sources",
+    "encoding": "Always decode captured bytes as UTF-8"
+  },
+  "first_pytest": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "--",
+    "tests/test_indexing.py"
+  ],
+  "failures_by_state": {
+    "clean": [],
+    "size_limit": [
+      "tests/test_indexing.py::test_source_capture_over100kb_uses_requested_budget_without_truncation",
+      "tests/test_indexing.py::test_source_capture_rejects_drift_unmapped_paths_and_oversized_packets"
+    ],
+    "encoding": [
+      "tests/test_indexing.py::test_source_capture_preserves_full_source_and_python_encoding[# coding: cp1252\\nvalue = '\\x80'\\n-# coding: cp1252\\nvalue = '\\u20ac'\\n]",
+      "tests/test_indexing.py::test_source_capture_preserves_full_source_and_python_encoding[# coding: latin-1\\nvalue = 'caf\\xe9'\\n-# coding: latin-1\\nvalue = 'caf\\xe9'\\n]",
+      "tests/test_indexing.py::test_source_capture_preserves_full_source_and_python_encoding[\\xef\\xbb\\xbfvalue = 1\\n-value = 1\\n]"
+    ]
+  },
+  "medians": {
+    "fresh": {
+      "suggestion_s": 14.173,
+      "pytest_s": 4.632,
+      "total_s": 18.962
+    },
+    "from_map": {
+      "suggestion_s": 2.345,
+      "pytest_s": 4.822,
+      "total_s": 7.274
+    },
+    "saved": {
+      "suggestion_s": 11.526,
+      "pytest_s": -0.103,
+      "total_s": 11.5675
+    }
+  },
+  "pairs": [
+    {
+      "state": "clean",
+      "first": "fresh",
+      "parsed_from_map": 0,
+      "fresh": {
+        "suggestion_s": 13.216,
+        "pytest_s": 4.498,
+        "total_s": 17.714
+      },
+      "from_map": {
+        "suggestion_s": 2.271,
+        "pytest_s": 4.535,
+        "total_s": 6.806
+      }
+    },
+    {
+      "state": "size_limit",
+      "first": "from_map",
+      "parsed_from_map": 1,
+      "fresh": {
+        "suggestion_s": 13.92,
+        "pytest_s": 4.988,
+        "total_s": 18.908
+      },
+      "from_map": {
+        "suggestion_s": 2.875,
+        "pytest_s": 4.736,
+        "total_s": 7.611
+      }
+    },
+    {
+      "state": "encoding",
+      "first": "fresh",
+      "parsed_from_map": 1,
+      "fresh": {
+        "suggestion_s": 14.638,
+        "pytest_s": 4.682,
+        "total_s": 19.32
+      },
+      "from_map": {
+        "suggestion_s": 2.226,
+        "pytest_s": 4.908,
+        "total_s": 7.134
+      }
+    },
+    {
+      "state": "clean",
+      "first": "from_map",
+      "parsed_from_map": 0,
+      "fresh": {
+        "suggestion_s": 14.434,
+        "pytest_s": 4.582,
+        "total_s": 19.016
+      },
+      "from_map": {
+        "suggestion_s": 2.183,
+        "pytest_s": 4.41,
+        "total_s": 6.593
+      }
+    },
+    {
+      "state": "size_limit",
+      "first": "fresh",
+      "parsed_from_map": 1,
+      "fresh": {
+        "suggestion_s": 14.426,
+        "pytest_s": 4.826,
+        "total_s": 19.252
+      },
+      "from_map": {
+        "suggestion_s": 2.419,
+        "pytest_s": 4.995,
+        "total_s": 7.414
+      }
+    },
+    {
+      "state": "encoding",
+      "first": "from_map",
+      "parsed_from_map": 1,
+      "fresh": {
+        "suggestion_s": 13.823,
+        "pytest_s": 4.012,
+        "total_s": 17.835
+      },
+      "from_map": {
+        "suggestion_s": 2.844,
+        "pytest_s": 5.272,
+        "total_s": 8.116
+      }
+    }
+  ]
+}

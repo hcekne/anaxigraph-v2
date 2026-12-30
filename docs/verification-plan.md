@@ -1641,8 +1641,39 @@ two failures in 2.64 seconds. With a second fault that assumed UTF-8 for
 all source, the example passed in 2.01 seconds while the file found three
 failures in 3.12 seconds. Both passed before editing and after restoration.
 We ran only V2 code. Use the line to find an example. Keep the file and
-consumer checks. Measure how much of the wait comes from building the map
-again when the developer already has one.
+consumer checks.
+
+### Does an existing map get me a test result sooner?
+
+At `081fc00` we [repeated the file-reader task](evidence/first-check-time.json)
+on clean code and with each fault above. Each pair compared the full first-check
+experiment with [requesting just the planned test from a saved map](../experiments/real_repository/README.md#can-i-use-a-map-i-already-have).
+We reversed the order on the second pass and ran the recommended file after
+each request. The figures are medians of six local runs per column.
+
+| Wait in seconds | Fresh comparison | Planned test with existing map |
+| --- | ---: | ---: |
+| Ask for a suggestion | 14.17 | 2.35 |
+| Run the suggested file | 4.63 | 4.82 |
+| Both commands together | 18.96 | 7.27 |
+
+All six pairs agreed on the entire suggestion, including the call example,
+and every failing case. Both caught two failures for the size bug and three
+for the encoding bug. The faster command read the current files and parsed
+one module after each edit. It skipped owner ranking and Git history as
+well as repeated parsing. The saved database stayed byte-for-byte identical.
+
+Creating the map with `prepare` took 14.53 seconds. Including that step,
+the first request cost 21.33 seconds against 17.71. Across the first two,
+the totals were 28.94 and 36.62. **Reuse an existing map** for this task.
+Keep the full comparison when you need the other suggestions. This was
+one repeated task on one checkout. Measure whether a developer finds a
+useful check sooner on a new task before promoting this option.
+
+The worktree regression also exposed a path bug. With `#` in a directory
+name, SQLite opened a shorter path and created an empty file. Encoding the
+path as a file URI kept the lookup read-only and restored reuse for a
+directory containing `#`, `%20` and `?`.
 
 ### Did the extra links help choose a test?
 

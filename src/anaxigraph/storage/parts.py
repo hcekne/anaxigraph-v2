@@ -22,7 +22,7 @@ _CURRENT = (
 def read_parts(database: Path, root: Path, maximum: int) -> tuple[FilePart, ...] | None:
     """Another checkout's current parts, read without writing to or migrating its store."""
     try:
-        db = sqlite3.connect(f"file:{database}?mode=ro", uri=True, timeout=2)
+        db = sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True, timeout=2)
         try:
             if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
                 return None

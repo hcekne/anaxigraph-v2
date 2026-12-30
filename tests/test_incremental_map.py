@@ -148,7 +148,7 @@ def test_a_new_worktree_starts_from_the_facts_another_worktree_saved(tmp_path):
     def git(root: Path, *arguments: str) -> None:
         subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True)
 
-    main = checkout(tmp_path / "main")
+    main = checkout(tmp_path / "main#topic%20branch?")
     (main / ".gitignore").write_text(".anaxigraph-v2/\n")
     git(main, "init", "-q")
     git(main, "config", "user.email", "fixture@example.test")
@@ -161,6 +161,7 @@ def test_a_new_worktree_starts_from_the_facts_another_worktree_saved(tmp_path):
     git(main, "worktree", "add", "-q", str(linked), "-b", "feature")
     (linked / "report.py").write_text("def render():\n    return 'feature report'\n")
     result = Application(linked).scan()
+    assert not (tmp_path / "main").exists()
     # Only the file that differs is read; the rest comes from the main checkout's saved facts.
     assert result["indexing"]["modules_parsed"] == 1
     assert result["modules"] == 4
