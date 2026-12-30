@@ -42,6 +42,7 @@ import collect_evidence as collector  # noqa: E402
 import executor_policy  # noqa: E402
 import metrics  # noqa: E402
 import preparation  # noqa: E402
+from fault_evidence import fault_evidence  # noqa: E402
 
 try:
     from experiments.feature_drift import scenarios
@@ -489,6 +490,8 @@ def ci_gate(collected: dict) -> dict:
     failures, incomplete = [], []
     if report is None:
         incomplete.append(collected.get("error") or "Missing fresh external CI evidence")
+        if quality.get("omitted_execution_pairs"):
+            failures.append("Observed consumers omitted")
     else:
         audited = collector.audit_selection(report, report["inputs"], report["environment"])
         if audited["status"] in {"reported_gap", "reported_fault_miss"}:
@@ -500,10 +503,10 @@ def ci_gate(collected: dict) -> dict:
         failures.append("Actual multi-file change omits observed obligations")
     elif changes.get("status") != "passed":
         incomplete.append("Actual multi-file selection is unverified")
-    mutations = quality.get("mutants", {})
-    if mutations.get("missed_by_selection"):
+    sample = fault_evidence(quality.get("mutants"))
+    if sample.missed:
         failures.append("Selected checks missed a reference-detected fault")
-    if not mutations.get("caught_by_suite") or mutations.get("unverified"):
+    if not sample.complete:
         incomplete.append("Positive fully verified caught-mutant evidence required")
     return {
         "status": "failed" if failures else "incomplete" if incomplete else "passed",
@@ -1282,6 +1285,7 @@ def provenance(config) -> dict:
                     HERE / "scenarios.py",
                     HERE / "charter.md",
                     HERE / "collect_evidence.py",
+                    HERE / "fault_evidence.py",
                     HERE / "continuation.py",
                     HERE / "mutation_state.py",
                     HERE / "process_guard.py",

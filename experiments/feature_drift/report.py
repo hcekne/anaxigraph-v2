@@ -12,8 +12,10 @@ from statistics import mean
 
 try:
     from experiments.feature_drift import scenarios
+    from experiments.feature_drift.fault_evidence import fault_evidence
 except ModuleNotFoundError:
     import scenarios
+    from fault_evidence import fault_evidence
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -92,16 +94,11 @@ def verification(rows: list[dict], probes: list[dict], scenario: dict | None = N
                 incomplete.append("Missing final CI measurement")
             continue
         measured.append(row["step"])
-        mutants = ci.get("mutants") or {}
-        if not {"planted", "caught_by_suite", "missed_by_selection"} <= mutants.keys() or any(
-            type(mutants.get(key)) is not int or mutants[key] < 0
-            for key in ("planted", "caught_by_suite", "missed_by_selection")
-        ):
-            incomplete.append(label + ": missing mutation evidence")
-        elif mutants["missed_by_selection"]:
+        sample = fault_evidence(ci.get("mutants"))
+        if sample.missed:
             failed.append(label + ": selected checks missed a required mutant")
-        elif not 0 < mutants["caught_by_suite"] <= mutants["planted"]:
-            incomplete.append(label + ": no valid caught-mutant obligation")
+        if not sample.complete:
+            incomplete.append(label + ": missing, inconsistent or unverified mutation evidence")
         coverage = ci.get("coverage_run") or {}
         if (
             ci.get("selector") in {None, "missing"}
@@ -160,7 +157,7 @@ def chain_summary(chain: Path) -> dict:
         new = hidden.get(f"step_{row['step']:02d}", {"passed": 0, "total": 0})
         usage = (row.get("agent") or {}).get("usage") or {}
         ci = row.get("ci") or {}
-        mutants = ci.get("mutants") or {}
+        sample = fault_evidence(ci.get("mutants"))
         steps.append(
             {
                 "step": row["step"],
@@ -194,9 +191,11 @@ def chain_summary(chain: Path) -> dict:
                 "ci_executing_fraction": ci.get("mean_executing_fraction"),
                 "ci_executing_recall": ci.get("executing_recall"),
                 "ci_files_selecting_all": ci.get("files_selecting_all"),
-                "mutants_caught_by_suite": mutants.get("caught_by_suite"),
-                "mutants_planted": mutants.get("planted"),
-                "mutants_missed_by_selection": mutants.get("missed_by_selection"),
+                "mutants_caught_by_suite": sample.caught,
+                "mutants_planted": sample.planted,
+                "mutants_missed_by_selection": sample.missed,
+                "mutants_unverified": sample.unverified,
+                "mutants_complete": sample.complete,
                 "agent_status": (row.get("agent") or {}).get("status"),
                 "agent_seconds": (row.get("agent") or {}).get("seconds"),
                 "known_agent_seconds": (row.get("agent") or {}).get(
@@ -561,17 +560,19 @@ def render(summary: dict) -> str:
     for chain in summary["chains"]:
         lines.append(f"### {chain['chain']}")
         lines.append(
-            "| step | new | cumulative | regressions | edited files | LOC | CI selected | missed bugs | agent min |"
+            "| step | new | cumulative | regressions | edited files | LOC | CI selected | missed faults | unverified | agent min |"
         )
-        lines.append("| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+        lines.append("| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
         for s in chain["steps"]:
             minutes = (
                 round(s["agent_seconds"] / 60, 1) if s["agent_seconds"] is not None else "unknown"
             )
+            missed, unverified = s["mutants_missed_by_selection"], s["mutants_unverified"]
             lines.append(
                 f"| {s['step']} | {s['new_pass']} | {s['cumulative_rate']:.2f} | {s['regressions']}"
                 f" | {s['existing_prod_files_edited']} | {s['prod_loc']} | {s['ci_selected_fraction']}"
-                f" | {s['mutants_missed_by_selection']} | {minutes} |"
+                f" | {missed if missed is not None else 'unknown'}"
+                f" | {unverified if unverified is not None else 'unknown'} | {minutes} |"
             )
         for p in chain["probes"]:
             lines.append(

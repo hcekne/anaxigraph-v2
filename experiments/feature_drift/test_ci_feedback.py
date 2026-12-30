@@ -17,6 +17,40 @@ import metrics  # noqa: E402
 import runner  # noqa: E402
 
 
+@pytest.mark.parametrize(
+    "mutants,status",
+    [
+        (None, "incomplete"),
+        (["unknown"], "incomplete"),
+        ({"caught_by_suite": 1}, "incomplete"),
+        ({"planted": 1, "caught_by_suite": 2, "missed_by_selection": 0}, "incomplete"),
+        ({"planted": 1, "caught_by_suite": 1, "missed_by_selection": 0}, "passed"),
+        ({"planted": 2, "caught_by_suite": 1, "missed_by_selection": 1, "unverified": 1}, "failed"),
+    ],
+)
+def test_incomplete_samples_keep_known_misses(mutants, status):
+    ci = {"mutants": mutants, "change_selection": {"status": "passed"}}
+    report = {
+        "version": 1,
+        "inputs": {"lib.py": "frozen"},
+        "environment": {"python": "fixture"},
+        "tests": ["tests/test_lib.py::test_one"],
+        "files": [{"path": "lib.py", "executing": [0], "selected": [0]}],
+        "suite": {"returncode": 0, "tests": 1, "passed": 1},
+    }
+    gate = runner.ci_gate({"ci": ci, "report": report})
+    assert gate["status"] == status
+    assert bool(gate["incomplete"]) == (status != "passed")
+
+
+def test_incomplete_fault_collection_still_reports_observed_consumers():
+    ci = {"change_selection": {"status": "passed"}, "omitted_execution_pairs": 1}
+    gate = runner.ci_gate({"ci": ci, "report": None, "error": "Incomplete fault trial"})
+    assert gate["status"] == "failed"
+    assert "consumers" in gate["failures"][0]
+    assert "Incomplete fault trial" in gate["incomplete"]
+
+
 def test_empty_selection_executes_no_tests_and_only_collection_errors_are_detected_faults(
     monkeypatch, tmp_path
 ):
@@ -265,7 +299,7 @@ def test_feedback_requires_every_module_and_gates_only_new_behavioral_failures(
         "ci": {
             "change_selection": {"status": "passed"},
             "coverage_run": report["suite"],
-            "mutants": {"caught_by_suite": 1},
+            "mutants": {"planted": 1, "caught_by_suite": 1, "missed_by_selection": 0},
         },
         "error": None,
     }

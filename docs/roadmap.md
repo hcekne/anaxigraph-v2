@@ -130,6 +130,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    exposed two hidden failures and rejected four misleading results.
    Comparing individual cases exposed a third failure hidden by a known
    failure in the same file. Keep full checks for unknown inputs.
+   [Ten saved histories](verification-plan.md#can-an-unfinished-fault-check-make-a-pipeline-win)
+   exposed six unjustified wins. Require the live decision and saved
+   comparison to agree on missed and unfinished fault checks.
    In [12 more successful pushes](verification-plan.md#how-much-could-a-faster-test-selection-file-save-in-ci)
    the simulation determined the wait as often as the unit suite.
    [Finishing 30 seconds sooner](verification-plan.md#which-checks-stand-between-us-and-a-shorter-wait)

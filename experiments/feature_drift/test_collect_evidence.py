@@ -282,6 +282,37 @@ def test_canonical_refresh_keeps_last_valid_report_on_failure(candidate, monkeyp
     assert list(output.parent.iterdir()) == [output]
 
 
+def test_interrupted_mutant_keeps_the_last_report_and_raw_observations(candidate, monkeypatch):
+    observed(monkeypatch)
+    (candidate / "ci.json").write_text("{}")
+    output = candidate / REPORT_PATH
+    caught = {"file": "lib.py", "caught_by_suite": True, "caught_by_selection": True}
+    sample = {
+        "planted": 2,
+        "caught_by_suite": 2,
+        "missed_by_selection": 0,
+        "unverified": 0,
+        "details": [caught, caught],
+    }
+    monkeypatch.setattr(metrics, "plant_bugs", lambda *args: copy.deepcopy(sample))
+
+    def collect():
+        return collector.quality_report(candidate, output, seed=1, mutants=2, changed=["lib.py"])
+
+    assert collect()["error"] is None
+    previous = output.read_bytes()
+    sample["details"][1] = {**caught, "caught_by_selection": None, "verification_error": True}
+    for count in (1, 0):  # Even a misleading zero cannot suppress a recorded error.
+        sample["unverified"] = count
+        result = collect()
+        assert result["ci"]["mutants"] == sample and result["report"] is None
+        assert "fault" in result["error"].lower()
+        assert output.read_bytes() == previous
+    sample.pop("details")
+    assert collect()["report"] is None
+    assert output.read_bytes() == previous
+
+
 def test_large_observation_fixture_is_published_and_read_by_the_runtime(candidate, monkeypatch):
     """A scaled fixture exercises real file publication/read without running candidate code."""
     tests = [f"tests/test_lib.py::test_a[{n}]" for n in range(2000)]
@@ -301,7 +332,10 @@ def test_large_observation_fixture_is_published_and_read_by_the_runtime(candidat
         "selector": "ok",
         "selector_failures": 0,
         "mutants": {
-            "details": [{"file": "lib.py", "caught_by_suite": True, "caught_by_selection": True}]
+            "planted": 1,
+            "caught_by_suite": 1,
+            "missed_by_selection": 0,
+            "details": [{"file": "lib.py", "caught_by_suite": True, "caught_by_selection": True}],
         },
         "change_selection": {"selected_tests": tests},
         "observations": {

@@ -1,0 +1,236 @@
+{
+  "baseline": "18768eb57d750eea1e9bef9aa39810b44f652cfc",
+  "python": "3.11.17",
+  "method": [
+    "Use ten synthetic histories. Each has three matched replicates of both charter and anaxigraph, each with 20 steps, three probes and one final CI checkpoint. Set the treatment to edit one existing file instead of ten and select one of three tests instead of all three. Keep acceptance and own tests green. Supply no separate stored CI gate decision.",
+    "Vary the first treatment replicate only. Start from 4 planted faults, 2 detected and 0 missed. Compare the live decision function with a fixed passing consumer report against the report.py and audit.py command lines. Each command reads the same saved evidence. Check SHA-256 of 24 files per history before and after both readers.",
+    "The historical control has counts only. The verified control includes every detail. Try an unverified count of 1, a miss alongside an unavailable result, 8 detected out of 4, a negative unverified count, a detail with an error despite a zero summary, a detail with a miss despite a zero summary, one of four details, and an absent selection outcome.",
+    "Independently use the real collector, a temporary Python project, a selector returning ALL and two mutations of a function returning value + 1. Verify both before adding pytest.exit(returncode=124) only for the mutation returning None. This simulates an unavailable result without waiting for a timeout. Re-read the saved evidence against the new inputs. Assert the original function bytes survive each collection."
+  ],
+  "limits": "No coding agent or model calls. The history comparison tests the decision rule. It measures neither real coding benefits nor escaped production bugs. A prior record for unchanged inputs can remain current. The failed attempt does not qualify on that basis.",
+  "observations": [
+    {
+      "case": "historical",
+      "before": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      }
+    },
+    {
+      "case": "verified",
+      "before": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      }
+    },
+    {
+      "case": "unverified",
+      "before": {
+        "gate": "incomplete",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "incomplete",
+        "audit": "unknown",
+        "report": "incomplete",
+        "misses": null,
+        "comparison": "incomplete"
+      }
+    },
+    {
+      "case": "miss_with_unknown",
+      "before": {
+        "gate": "failed",
+        "audit": "selection_missed_reference_detected_sample",
+        "report": "failed",
+        "misses": 1,
+        "comparison": "not shown"
+      },
+      "after": {
+        "gate": "failed",
+        "audit": "selection_missed_reference_detected_sample",
+        "report": "failed",
+        "misses": 1,
+        "comparison": "not shown"
+      }
+    },
+    {
+      "case": "impossible",
+      "before": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "incomplete",
+        "misses": 0,
+        "comparison": "incomplete"
+      },
+      "after": {
+        "gate": "incomplete",
+        "audit": "unknown",
+        "report": "incomplete",
+        "misses": null,
+        "comparison": "incomplete"
+      }
+    },
+    {
+      "case": "negative",
+      "before": {
+        "gate": "incomplete",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "incomplete",
+        "audit": "unknown",
+        "report": "incomplete",
+        "misses": null,
+        "comparison": "incomplete"
+      }
+    },
+    {
+      "case": "detail_error",
+      "before": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "incomplete",
+        "audit": "unknown",
+        "report": "incomplete",
+        "misses": null,
+        "comparison": "incomplete"
+      }
+    },
+    {
+      "case": "detail_miss",
+      "before": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "failed",
+        "audit": "selection_missed_reference_detected_sample",
+        "report": "failed",
+        "misses": 1,
+        "comparison": "not shown"
+      }
+    },
+    {
+      "case": "truncated",
+      "before": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "incomplete",
+        "audit": "unknown",
+        "report": "incomplete",
+        "misses": null,
+        "comparison": "incomplete"
+      }
+    },
+    {
+      "case": "no_selection",
+      "before": {
+        "gate": "passed",
+        "audit": "caught_all_reference_detected_samples",
+        "report": "passed",
+        "misses": 0,
+        "comparison": "treatment better"
+      },
+      "after": {
+        "gate": "incomplete",
+        "audit": "unknown",
+        "report": "incomplete",
+        "misses": null,
+        "comparison": "incomplete"
+      }
+    }
+  ],
+  "unchanged_files_per_history": 24,
+  "collection": {
+    "before": [
+      {
+        "stage": "complete",
+        "reference_hits": 2,
+        "misses": 0,
+        "unverified": 0,
+        "current_gate": "passed",
+        "collector_error": null,
+        "supplied_rows": 2,
+        "published": true,
+        "stored_report_status": "reported_passed"
+      },
+      {
+        "stage": "one_interruption",
+        "reference_hits": 1,
+        "misses": 0,
+        "unverified": 1,
+        "current_gate": "incomplete",
+        "collector_error": null,
+        "supplied_rows": 1,
+        "published": true,
+        "stored_report_status": "reported_passed",
+        "prior_report_unchanged": false
+      }
+    ],
+    "after": [
+      {
+        "stage": "complete",
+        "reference_hits": 2,
+        "misses": 0,
+        "unverified": 0,
+        "current_gate": "passed",
+        "collector_error": null,
+        "supplied_rows": 2,
+        "published": true,
+        "stored_report_status": "reported_passed"
+      },
+      {
+        "stage": "one_interruption",
+        "reference_hits": 1,
+        "misses": 0,
+        "unverified": 1,
+        "current_gate": "incomplete",
+        "collector_error": "Incomplete sampled fault evidence. See the raw CI measurement.",
+        "supplied_rows": null,
+        "published": false,
+        "stored_report_status": "stale",
+        "prior_report_unchanged": true
+      }
+    ]
+  }
+}

@@ -102,6 +102,53 @@ def test_sampled_mutations_do_not_establish_completeness_of_omitted_consumers():
 
 
 @pytest.mark.parametrize(
+    "update,status",
+    [
+        ({"unverified": 1}, "incomplete"),
+        ({"unverified": 1, "missed_by_selection": 1}, "failed"),
+        ({"unverified": False}, "incomplete"),
+        ({"caught_by_suite": True}, "incomplete"),
+        ({"missed_by_selection": -1}, "incomplete"),
+        ({"details": []}, "incomplete"),
+        ({"details": "missing"}, "incomplete"),
+        ({"details": [None] * 4}, "incomplete"),
+    ],
+)
+def test_unresolved_sample_cannot_win_even_with_a_saved_pass(update, status):
+    rows, probes = records()
+    rows[-1]["ci_gate"] = {"status": "passed"}
+    rows[-1]["ci"]["mutants"].update(update)
+    result = report.verification(rows, probes)
+    assert result["status"] == status
+    assert result["incomplete"]
+    summary = arms()
+    summary["anaxigraph"]["verification_status"] = result["status"]
+    assert report.decide(summary)["verdict"] != "treatment better"
+
+
+@pytest.mark.parametrize(
+    "last,status",
+    [
+        ({"caught_by_suite": True, "caught_by_selection": True}, "passed"),
+        ({"caught_by_suite": True, "caught_by_selection": False}, "failed"),
+        ({"caught_by_suite": True}, "incomplete"),
+        ({"caught_by_suite": True, "caught_by_selection": 1}, "incomplete"),
+        ({"caught_by_suite": False}, "incomplete"),
+        ({"caught_by_suite": False, "verification_error": True}, "incomplete"),
+    ],
+)
+def test_per_fault_results_must_support_recorded_totals(last, status):
+    rows, probes = records()
+    rows[-1]["ci"]["mutants"]["details"] = [
+        {"caught_by_suite": True, "caught_by_selection": True},
+        {"caught_by_suite": False},
+        {"caught_by_suite": False},
+        last,
+    ]
+    assert report.verification(rows, probes)["status"] == status
+
+
+@pytest.mark.parametrize(
     "fault",
     [
         "missed",

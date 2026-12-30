@@ -169,3 +169,21 @@ def test_absent_inventory_and_unsampled_faults_remain_unknown():
         "step-01",
     )
     assert observed["coverage_completeness"] == "unknown"
+
+
+@pytest.mark.parametrize("value", [1, -1, False, 0.0, None, "0"])
+def test_unverified_faults_cannot_claim_full_detection(tmp_path, value):
+    state = fixture_state(tmp_path)
+    path = state / "anaxigraph-r0/eval/step-20/ci.json"
+    ci = json.loads(path.read_bytes())
+    ci["mutants"]["unverified"] = value
+    save(path, ci)
+    before = frozen_bytes(state)
+    output = tmp_path / "audit.json"
+    audit.write_new_output(state, output)
+    [chain] = json.loads(output.read_bytes())["arms"]["anaxigraph"]["chains"]
+    sample = chain["checkpoints"][0]["sampled_mutants"]
+    assert sample["status"] == "unknown"
+    assert sample["unverified"] == (1 if value == 1 else None)
+    assert sample["missed_by_selection"] is None
+    assert frozen_bytes(state) == before

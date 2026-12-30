@@ -15,6 +15,11 @@ from collections import Counter
 from pathlib import Path
 from statistics import mean
 
+try:
+    from experiments.feature_drift.fault_evidence import fault_evidence
+except ModuleNotFoundError:
+    from fault_evidence import fault_evidence
+
 
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -96,16 +101,12 @@ def checkpoint(ci: dict, row: dict, label: str) -> dict:
         complete = complete and len(measured) == production
     else:
         complete = False
-    mutants = ci.get("mutants") or {}
-    counts = {
-        key: mutants.get(key) for key in ("planted", "caught_by_suite", "missed_by_selection")
-    }
-    valid_mutants = all(numeric(value) for value in counts.values())
+    sample = fault_evidence(ci.get("mutants"))
     sampled_status = (
         "selection_missed_reference_detected_sample"
-        if valid_mutants and counts["missed_by_selection"]
+        if sample.missed
         else "caught_all_reference_detected_samples"
-        if valid_mutants and counts["caught_by_suite"]
+        if sample.complete
         else "unknown"
     )
     return {
@@ -135,7 +136,14 @@ def checkpoint(ci: dict, row: dict, label: str) -> dict:
         "exact_omitted_test_ids": None,
         "omitted_identity_evidence": "not_recorded: saved per_file rows contain counts only",
         "contract_substitution_evidence": "unknown: counts and sampled mutants do not demonstrate substitution",
-        "sampled_mutants": counts | {"status": sampled_status},
+        "sampled_mutants": {
+            "planted": sample.planted,
+            "caught_by_suite": sample.caught,
+            "missed_by_selection": sample.missed,
+            "unverified": sample.unverified,
+            "complete": sample.complete,
+            "status": sampled_status,
+        },
         "historical_escaped_bug": "not_established",
         "selector_failures": selector_failures,
         "coverage_run_seconds": ci.get("coverage_run", {}).get("seconds"),

@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 import metrics
+from fault_evidence import fault_evidence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -257,6 +258,9 @@ def quality_report(
             raise ValueError(
                 "Complete successful coverage, selector and nonempty suite evidence required"
             )
+        sample = quality.get("mutants")
+        if mutants and (not fault_evidence(sample).complete or "details" not in sample):
+            raise ValueError("Incomplete sampled fault evidence. See the raw CI measurement.")
         tests = observed["tests"]
         indices = {test: n for n, test in enumerate(tests)}
         value = {
@@ -279,7 +283,6 @@ def quality_report(
                     "selection_detected": row.get("caught_by_selection") is True,
                 }
                 for row in quality.get("mutants", {}).get("details", [])
-                if not row.get("verification_error")
             ],
             # The whole raw suite passed above; count it in the same (possibly per-function)
             # identities as the inventory so the checker compares like with like.

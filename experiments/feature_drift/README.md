@@ -101,6 +101,14 @@ Observed consumer omissions also leave verification incomplete until the propose
 assurance is established. Passing sampled mutations alone does not qualify omitted consumers.
 This is an interpretation of available evidence, not proof that a historical regression escaped.
 
+The live decision, saved comparison and read-only audit use the
+[same sample rules](fault_evidence.py). A missing selection outcome or an unavailable check
+leaves the sample incomplete. A confirmed miss still fails, even alongside an unfinished
+check. Counts alone remain readable for older histories. When supplied, individual results
+must support the totals. The collector retains the raw measurements and skips replacing the
+last supplied report if it cannot verify the requested sample. A separate consumer-only
+collection with zero fault trials does not qualify a benchmark win.
+
 The comparative verdict requires at least three matched, complete replicates. Partial pilots
 retain their descriptive measurements and an incomplete verdict. Historical raw records remain
 unchanged; the amendment does not turn a pilot into full-run evidence.

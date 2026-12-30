@@ -1452,6 +1452,32 @@ names correctly exposed `test_limit_label`. The prediction still left out
 the file. Keep the full run for external inputs the map cannot see. Changes
 in parameter names or intermittent failures can also produce new case names.
 
+### Can an unfinished fault check make a pipeline win?
+
+Yes. On a [small Python project](evidence/fault-evidence.json) we planted
+two faults. Pytest caught one and returned the timeout code for the other.
+The live runner withheld approval. The saved report dropped the unfinished
+trial, so a second reader accepted the one remaining result. The
+[collector](../experiments/feature_drift/collect_evidence.py) now keeps the
+raw evidence and leaves the previous report untouched. The reader marked
+that report stale because the test had changed.
+
+We also ran both reporting commands against ten synthetic histories. Each
+compared three matched pairs of 20 requests and three later changes. One
+side edited fewer files and selected fewer tests by design. We varied one
+checkpoint without a separate saved approval decision.
+
+| Evidence | Histories | Earlier wins | Revised decisions |
+| --- | ---: | ---: | --- |
+| Complete counts or complete individual trials | 2 | 2 | 2 wins |
+| Missing, impossible or unverified measurements | 6 | 5 | 6 incomplete |
+| Confirmed miss, including one hidden by a zero total | 2 | 1 | 2 failures |
+
+The live decision, saved comparison and audit agreed in all ten cases.
+The 240 input files stayed byte-identical. These tests establish how we
+score the evidence. They say nothing about which coding approach wins
+on real development work.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)
