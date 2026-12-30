@@ -102,6 +102,7 @@ pre { max-height: 420px; overflow: auto; padding: .9rem; border: 1px solid var(-
 .step { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid #547862; border-radius: 7px; color: var(--accent); font: .7rem ui-monospace, monospace; }
 .change-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
 #change-baseline, #architecture-decisions { overflow-wrap: anywhere; }
+.map-actions { display: contents; }
 label { display: block; margin: .8rem 0 .35rem; color: var(--text); font-size: .75rem; }
 label span { font-size: .68rem; }
 textarea { display: block; width: 100%; resize: vertical; padding: .7rem; border: 1px solid #3c514c; border-radius: 6px; color: var(--text); background: #111b1d; font-size: .8rem; }

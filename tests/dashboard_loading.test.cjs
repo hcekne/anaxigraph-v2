@@ -66,6 +66,11 @@ class Document {
       button.dataset.page = name;
       return button;
     });
+    this.mapActions = [...html.matchAll(/<fieldset class="map-actions"[^>]*>/g)].map(([tag]) => {
+      const group = new Element(this, "fieldset");
+      group.disabled = /\bdisabled\b/.test(tag);
+      return group;
+    });
     this.querySelector("#graph").className = "graph-empty";
   }
   querySelector(selector) {
@@ -73,6 +78,7 @@ class Document {
     return this.elements.get(selector);
   }
   querySelectorAll(selector) {
+    if (selector === ".map-actions") return this.mapActions;
     return selector === ".page" ? this.pages : selector === "[data-page]" ? this.navigation : [];
   }
   createElement(name) { return new Element(this, name); }
@@ -174,7 +180,7 @@ test("startup starts one background refresh and waits before reading modules", a
   const f = await load();
   assert.equal(f.backend.starts, 1);
   assert.equal(f.backend.requests.filter((r) => r.url.startsWith("/api/modules?")).length, 0);
-  assert.ok(f.document.pages.every((page) => page.inert));
+  assert.ok(f.document.pages.every((page) => page.inert === (page.id !== "page-change")));
   assert.equal(f.get("#module-total").textContent, "Loading modules…");
   assert.equal(f.get("#module-empty").hidden, true);
   await f.click("#refresh");
@@ -184,6 +190,37 @@ test("startup starts one background refresh and waits before reading modules", a
   assert.equal(f.get("#module-total").textContent, "1 modules");
   assert.ok(f.document.pages.every((page) => !page.inert));
   assert.equal(f.timers.size, 0, "Completion started another refresh or left a poll active");
+});
+
+test("drafting a change stays available while map actions wait through a retry", async () => {
+  const unopened = new Document();
+  assert.equal(unopened.querySelector("#page-change").inert, false);
+  assert.ok(unopened.mapActions.length && unopened.mapActions.every((group) => group.disabled));
+  const f = await load();
+  const task = f.get("#change-task");
+  const files = f.get("#planned-files");
+  task.value = "Fix a rounding error";
+  files.value = "bill.py";
+  function verifyDraft(loading) {
+    assert.equal(f.get("#page-change").inert, false);
+    assert.ok(f.document.mapActions.every((group) => group.disabled === loading));
+    assert.equal(f.get("#draft-status").hidden, !loading);
+    assert.equal(task.value, "Fix a rounding error");
+    assert.equal(files.value, "bill.py");
+  }
+  verifyDraft(true);
+  f.backend.jobs.set("left", { status: "failed", error: "Could not read checkout" });
+  await f.poll();
+  verifyDraft(true);
+  await f.click("#scan");
+  verifyDraft(true);
+  await f.complete();
+  verifyDraft(false);
+  await f.click("#refresh");
+  verifyDraft(true);
+  await f.complete();
+  verifyDraft(false);
+  assert.ok(!f.backend.requests.some(({url}) => /^\/api\/(prepare|assess|validate)/.test(url)));
 });
 
 test("lost progress reconnects to the same job and failure supports an explicit retry", async () => {

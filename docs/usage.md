@@ -37,6 +37,12 @@ and their source lines, excluding blank lines and comments. Structural refresh r
 background; reopening the page reconnects to its progress and the previous map remains available
 until a new scan is saved. It does not start a semantic Mapping workflow or make model calls.
 
+Open **Make a change** to draft a task and file list while the map loads.
+The draft stays in this page through a retry or manual refresh. Actions
+become available once the map is ready. Use **Prepare change brief** to
+submit your task. Reloading the page or switching repositories can lose
+an unsent draft.
+
 Evals & Benchmarks is a maintainer facility for developing AnaxiGraph. Its assets live under
 `experiments/dashboard_evals`, outside the distributed application. It appears when a trusted
 AnaxiGraph source installation analyses an AnaxiGraph checkout; ordinary project dashboards and

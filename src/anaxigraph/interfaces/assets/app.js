@@ -145,15 +145,18 @@ function renderModulePage(data = {}) {
     entityGeneration++;
     for (const [selector, template] of emptySelection) $(selector).replaceWith(template.cloneNode(true));
   }
-  document.querySelectorAll(".page").forEach((page) => { page.inert = data.total === undefined; });
+  const loading = data.total === undefined;
+  document.querySelectorAll(".page").forEach((page) => { page.inert = loading && page.id !== "page-change"; });
+  document.querySelectorAll(".map-actions").forEach((group) => { group.disabled = loading; });
+  $("#draft-status").hidden = !loading;
   document.querySelectorAll("[data-sort]").forEach((button) => {
     button.closest("th").setAttribute("aria-sort", button.dataset.sort === state.sort
       ? (state.descending ? "descending" : "ascending") : "none");
   });
-  $("#module-total").textContent = data.total === undefined ? "Loading modules…" : `${data.total} modules`;
+  $("#module-total").textContent = loading ? "Loading modules…" : `${data.total} modules`;
   $("#module-rows").replaceChildren(...items.map(moduleRow));
-  $("#module-empty").hidden = data.total === undefined || items.length > 0;
-  $("#page-label").textContent = data.total === undefined ? "Reading checkout…" : `${items.length ? state.offset + 1 : 0}–${state.offset + items.length} of ${data.total}`;
+  $("#module-empty").hidden = loading || items.length > 0;
+  $("#page-label").textContent = loading ? "Reading checkout…" : `${items.length ? state.offset + 1 : 0}–${state.offset + items.length} of ${data.total}`;
   $("#previous").disabled = state.offset === 0;
   $("#next").disabled = state.offset + items.length >= (data.total || 0);
 }

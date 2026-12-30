@@ -391,6 +391,23 @@ owner, test and edit and withheld completion without check reports.
 bringing the total to 15,230. We have no consistent speed improvement for
 normal Git checkouts. Track the effect on the full pipeline separately.
 
+### Can I start drafting during a refresh?
+
+The change form looked ready while the map was loading. In Chromium at
+390 and 1,280 pixels, focusing the task field and typing during startup
+left the field empty. An existing draft survived a manual refresh. The
+page was ignoring keystrokes during loading.
+
+We kept the fields editable and disabled the actions that need the map.
+At both widths the browser now accepted a task and path during startup.
+We supplied one failed progress response, edited the draft, retried
+against the local server and submitted the task. The prepared brief
+included the edited text. A second edit during manual refresh survived.
+Each browser sent one explicit preparation, one assessment and no
+validation. The [loading tests](../tests/dashboard_loading.test.cjs)
+also cover an empty map and reconnection. The draft lives in the page.
+We measured no change in the time to build the map.
+
 ### How long until the first coding brief?
 
 When a developer opens a checkout for the first time, AnaxiGraph reads

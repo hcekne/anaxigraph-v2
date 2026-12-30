@@ -103,14 +103,29 @@
       <section class="panel"><div class="panel-heading"><h2>Saved reviews</h2><button id="load-reviews" class="quiet">Refresh reviews</button></div><div id="saved-reviews" class="empty">No reviews loaded.</div><button id="more-reviews" class="secondary" hidden>Load more reviews</button></section>
     </section>
 
-    <section id="page-change" class="page" hidden inert>
+    <section id="page-change" class="page" hidden>
+      <p id="draft-status" class="section-note" role="status">You can draft a task and file list now. Actions become available when the map is ready.</p>
       <div class="change-grid">
         <section class="panel"><p class="eyebrow">START WITH WHAT ALREADY EXISTS</p><h2>Prepare a change</h2><p class="section-note">Find an owner, reuse opportunities, affected contracts and relevant checks.</p>
-          <form id="prepare-form"><label for="change-task">What are you trying to change?</label><textarea id="change-task" rows="4" required placeholder="Add CSV export of invoices while preserving tenant isolation"></textarea><button class="primary" type="submit">Prepare change brief →</button></form><p id="change-baseline" class="section-note">Preparing a change pins its baseline across subsequent scans.</p><button id="new-change-baseline" class="quiet">Start new change from current files</button>
+          <form id="prepare-form">
+            <label for="change-task">What are you trying to change?</label>
+            <textarea id="change-task" rows="4" required placeholder="Add CSV export of invoices while preserving tenant isolation"></textarea>
+            <fieldset class="map-actions" disabled><button class="primary" type="submit">Prepare change brief →</button></fieldset>
+          </form>
+          <p id="change-baseline" class="section-note">Preparing a change pins its baseline across subsequent scans.</p>
+          <fieldset class="map-actions" disabled><button id="new-change-baseline" class="quiet">Start new change from current files</button></fieldset>
           <pre id="change-brief">Your change brief will appear here.</pre>
         </section>
-        <section class="panel"><p class="eyebrow">CHECK BEFORE AND AFTER</p><h2>Assess and verify</h2><form id="assess-form"><label for="planned-files">Proposed files, one per line</label><textarea id="planned-files" rows="4" required placeholder="src/billing/export.py"></textarea><button class="secondary" type="submit">Assess placement</button></form><div id="architecture-decisions"></div>
-          <div class="validation-area"><label for="receipts">Optional check receipts JSON array</label><textarea id="receipts" rows="3" spellcheck="false" placeholder="[]"></textarea><button id="validate-change" class="secondary">Compare with change baseline</button></div>
+        <section class="panel"><p class="eyebrow">CHECK BEFORE AND AFTER</p><h2>Assess and verify</h2>
+          <form id="assess-form">
+            <label for="planned-files">Proposed files, one per line</label>
+            <textarea id="planned-files" rows="4" required placeholder="src/billing/export.py"></textarea>
+            <fieldset class="map-actions" disabled><button class="secondary" type="submit">Assess placement</button></fieldset>
+          </form>
+          <fieldset class="map-actions" disabled><div id="architecture-decisions"></div></fieldset>
+          <div class="validation-area"><label for="receipts">Optional check receipts JSON array</label><textarea id="receipts" rows="3" spellcheck="false" placeholder="[]"></textarea>
+            <fieldset class="map-actions" disabled><button id="validate-change" class="secondary">Compare with change baseline</button></fieldset>
+          </div>
           <label class="section-note"><input id="validation-full" type="checkbox"> Include unchanged structural findings</label>
           <p class="section-note">Run project tests through your agent or CI. Supplied results are attributed to their exact source fingerprint.</p><pre id="change-validation">No assessment or comparison yet.</pre>
         </section>
