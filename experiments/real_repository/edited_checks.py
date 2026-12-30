@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
+import io
 import json
+import os
 import re
+import subprocess
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
-from anaxigraph.indexing.discovery import discover
+from anaxigraph.indexing.discovery import MAX_INPUT_BYTES, _excluded, _git, discover
 from anaxigraph.indexing.facts import is_test, symbol_id
 
 
@@ -132,12 +136,82 @@ def unsupported_path(path):
     return None
 
 
-def suggest(baseline: Path, checkout: Path) -> dict:
-    before, previous, old_notes = discover(baseline, ())
+def _blobs(root, batch):
+    """Request only regular blobs by object ID. No checkout filters or path expressions."""
+    try:
+        data = subprocess.check_output(
+            ["git", "--no-replace-objects", "-C", root, "cat-file", "--batch"],
+            input=b"".join(oid + b"\n" for _, oid, _ in batch),
+            timeout=20,
+        )
+    except subprocess.SubprocessError as error:
+        raise ValueError("Cannot read tests at HEAD") from error
+    stream = io.BytesIO(data)
+    for path, oid, size in batch:
+        if stream.readline().split() != [oid, b"blob", str(size).encode()]:
+            raise ValueError(f"Unexpected Git object for {path}")
+        raw = stream.read(size)
+        if len(raw) != size or stream.read(1) != b"\n":
+            raise ValueError(f"Incomplete Git object for {path}")
+        yield path, raw
+
+
+def _test_blobs(after, notes):
+    """Use the captured commit even if HEAD moves during the comparison."""
+    root = Path(after.root)
+    listing = after.revision and _git(
+        root, "--no-replace-objects", "ls-tree", "-rlz", after.revision, "--", "."
+    )
+    if listing is None:
+        raise ValueError("Need a readable Git HEAD or a separate baseline directory")
+    batch, total = [], 0
+    for entry in listing.split(b"\0"):
+        if not entry:
+            continue
+        meta, name = entry.split(b"\t", 1)
+        path = os.fsdecode(name)
+        if _excluded(path, ()) or not is_test(path):
+            continue
+        mode, _, oid, length = meta.split()
+        if mode not in (b"100644", b"100755"):
+            notes.append(f"{path}: not a regular repository input; not analyzed.")
+            continue
+        # Remember deletions and uncomparable earlier files without reading them.
+        size = int(length)
+        if size > MAX_INPUT_BYTES or path not in after.files:
+            if size > MAX_INPUT_BYTES:
+                notes.append(f"{path}: exceeds {MAX_INPUT_BYTES}-byte input limit; not analyzed.")
+            yield path, None
+            continue
+        if total + size > MAX_INPUT_BYTES or len(batch) >= 1024:
+            yield from _blobs(root, batch)
+            batch, total = [], 0
+        batch.append((path, oid, size))
+        total += size
+    if batch:
+        yield from _blobs(root, batch)
+
+
+def suggest(baseline: Path | None, checkout: Path) -> dict:
     after, current, new_notes = discover(checkout, ())
+    if baseline is None:
+        earlier, previous, old_notes = {}, {}, []
+        for path, raw in _test_blobs(after, old_notes):
+            earlier[path] = hashlib.sha256(raw).hexdigest() if raw is not None else "unread"
+            if (
+                raw is not None
+                and earlier[path] != after.files[path]
+                and not unsupported_path(path)
+            ):
+                previous[path] = raw
+        origin = {"baseline": None, "baseline_revision": after.revision}
+    else:
+        before, previous, old_notes = discover(baseline, ())
+        earlier = before.files
+        origin = {"baseline": before.id}
     files, examples, other = [], [], {}
-    for path in sorted(before.files.keys() | after.files.keys()):
-        if before.files.get(path) == after.files.get(path) or not is_test(path):
+    for path in sorted(earlier.keys() | after.files.keys()):
+        if earlier.get(path) == after.files.get(path) or not is_test(path):
             continue
         if path not in after.files:
             other[path] = "absent from candidate map"
@@ -150,14 +224,14 @@ def suggest(baseline: Path, checkout: Path) -> dict:
         else:
             files.append(path)
             old = example_definitions(previous.get(path, ""))
-            if old is None or (path in before.files and path not in previous):
+            if old is None or (path in earlier and path not in previous):
                 other[path] = "cannot compare earlier definitions, use file"
                 continue
             examples.extend(
                 f"{path}::{name}" for name, body in found.items() if old.get(name) != body
             )
     return {
-        "baseline": before.id,
+        **origin,
         "candidate": after.id,
         "edited_pytest": command_for_pytest(examples),
         "files_pytest": command_for_pytest(files),
@@ -173,7 +247,7 @@ def suggest(baseline: Path, checkout: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("baseline", type=Path)
+    parser.add_argument("baseline", type=Path, nargs="?", help="default: checkout's Git HEAD")
     parser.add_argument("checkout", type=Path)
     args = parser.parse_args()
     try:

@@ -139,7 +139,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    and 27 after favoring a link to the leading owner. Once tests changed,
    [running edited examples first](verification-plan.md#what-if-the-developer-has-already-edited-a-test)
    caught the same 48 failures as their files in seven replays. One more stopped
-   during collection. Measure the effect on repairs during fresh tasks.
+   during collection. [Using the working folder alone](verification-plan.md#do-i-need-a-second-checkout-to-try-the-edited-tests)
+   gave the same commands across 15 tasks. Measure the effect on repairs during fresh tasks.
    Show one public entry point, the behavior at risk,
    a runnable check and the wider checks still owed.
    Keep the [file-presence regressions](verification-plan.md#file-presence-trial),

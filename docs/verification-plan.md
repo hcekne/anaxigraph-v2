@@ -1418,6 +1418,34 @@ untouched consumer in the same file failed only in the wider run. Keep the propo
 in experiments. Try it during actual edits, measure time to the first useful failure
 and through repair, and keep the full CI obligations.
 
+### Do I need a second checkout to try the edited tests?
+
+**One working folder was enough in all 15 replays.** The
+[experiment](../experiments/real_repository/README.md#what-should-i-run-after-editing-a-test)
+can read original test files from Git. For the [15 timed tasks](evidence/task-cycle.json)
+we recreated each change on disk, alternating staged and unstaged changes.
+Both methods proposed [the same commands](evidence/head-checks.json) for 57
+edited definitions and 25 file selections. Neither changed Git status.
+The median local time to suggest a command was 0.82 seconds with one folder
+and 1.11 with two ready. The paired saving was 0.22 seconds, or 0.52 seconds
+including creation of the extra local clone. The main benefit is simpler setup.
+
+We then tried two more changes. We applied only the test edits first and
+froze the suggestions. Times include the search and one pytest run through
+exit. Both commands found the same failures on the previous code. All the
+cases passed when repeated with the implementation in place.
+
+| Change | Edited cases | Cases in their files | Failures | Edited tests first | Files first |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Time from task start | 13 | 24 | 13 | 4.46 s | 6.38 s |
+| Identify the first failing case | 17 | 64 | 17 | 4.18 s | 13.92 s |
+
+These tests directly exercised missing features. They tell us little about
+unrelated breakage or time to repair. During development of the comparison
+itself the suggested command exposed an incorrect assumption about a plain
+folder in 3.02 seconds, including the search. The corrected test compared
+two Git checkouts and passed on the next try. Keep measuring fresh changes.
+
 ### Can we reproduce the failure locally?
 
 We used [the first failed job](evidence/failed-checks.json) from each of the

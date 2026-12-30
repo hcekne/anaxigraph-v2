@@ -1,0 +1,259 @@
+{
+  "project": "hcekne/anaxigraph-v2",
+  "base": "4a00895e2cebc6e97df4812fdf3424c962d95913",
+  "experiment_sha256": "973fd2a8b3bb5cd61357fc56e1568675b41fecc056b5643f5042f7e22a075a0c",
+  "method": [
+    "Python 3.11.17 with locked development dependencies. Shared local host. All 15 task IDs refer to base and candidate in task-cycle.json. All times in seconds, one observation per method on each change.",
+    "Create a shared local clone of base. Use git restore from candidate on the whole tree with --worktree and for staged tasks also --staged. Verify that staging everything after the comparison recreates the candidate tree ID.",
+    "Measure git clone --shared --no-checkout and checkout of the extra baseline as clone_s. Measure CLI wall time through exit for python -m experiments.real_repository.edited_checks WORK (one_s) or OLD WORK (two_s). Run one first on zero-based rows 0 and 3 modulo 4.",
+    "Require identical candidate ID, commands, supporting paths, notes and limits, exact baseline_revision for one folder, and unchanged Git status. Count suggested definitions, files and other paths, including repeated paths across tasks.",
+    "Separately restore only the edits to test_ci_recovery.py and test_failed_checks.py for the two replays. Time the one-folder command and freeze its arguments. Run both suggested checks on the previous implementation and after restoring the complete revision. Check the revised Git tree ID.",
+    "Time through pytest exit with --tb=short and JUnit reporting. Use the clone's src on PYTHONPATH. Start with edited cases on the first previous revision, reverse order for the second and reverse again for each revised run. Compare exact class and case names between versions, the subset in the full files, and identical failures without skips or collection errors.",
+    "The fresh test edit was an observed test setup mistake during development. The comparison originally used a plain folder and expected identical inventory notes. The correction used a clone of the original commit. Each run times the one-folder search and suggested pytest command through exit. No earlier failure time or repair duration inferred."
+  ],
+  "rows": [
+    {
+      "id": "python-walks",
+      "mode": "staged",
+      "edited": 3,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.7569,
+      "two_s": 1.1382,
+      "clone_s": 0.2352
+    },
+    {
+      "id": "plain-lookup",
+      "mode": "on_disk",
+      "edited": 4,
+      "files": 1,
+      "other": 0,
+      "one_s": 1.2203,
+      "two_s": 1.1247,
+      "clone_s": 0.2648
+    },
+    {
+      "id": "caller-checks",
+      "mode": "staged",
+      "edited": 3,
+      "files": 5,
+      "other": 0,
+      "one_s": 0.8429,
+      "two_s": 0.8616,
+      "clone_s": 0.2026
+    },
+    {
+      "id": "history-cli",
+      "mode": "on_disk",
+      "edited": 7,
+      "files": 3,
+      "other": 0,
+      "one_s": 0.8292,
+      "two_s": 0.9445,
+      "clone_s": 0.1947
+    },
+    {
+      "id": "history-typecheck",
+      "mode": "staged",
+      "edited": 2,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.8198,
+      "two_s": 0.9249,
+      "clone_s": 0.416
+    },
+    {
+      "id": "package-callers",
+      "mode": "on_disk",
+      "edited": 11,
+      "files": 2,
+      "other": 0,
+      "one_s": 1.1357,
+      "two_s": 0.9602,
+      "clone_s": 0.3059
+    },
+    {
+      "id": "edited-callers",
+      "mode": "staged",
+      "edited": 5,
+      "files": 2,
+      "other": 0,
+      "one_s": 0.7999,
+      "two_s": 1.4818,
+      "clone_s": 0.2741
+    },
+    {
+      "id": "type-callers",
+      "mode": "on_disk",
+      "edited": 5,
+      "files": 2,
+      "other": 0,
+      "one_s": 0.7042,
+      "two_s": 1.1213,
+      "clone_s": 0.2757
+    },
+    {
+      "id": "call-shapes",
+      "mode": "staged",
+      "edited": 7,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.7937,
+      "two_s": 1.0122,
+      "clone_s": 0.2883
+    },
+    {
+      "id": "recording-start",
+      "mode": "on_disk",
+      "edited": 3,
+      "files": 2,
+      "other": 0,
+      "one_s": 1.1852,
+      "two_s": 1.108,
+      "clone_s": 0.3306
+    },
+    {
+      "id": "syntax-path",
+      "mode": "staged",
+      "edited": 2,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.8446,
+      "two_s": 1.4463,
+      "clone_s": 0.3153
+    },
+    {
+      "id": "tool-upgrade",
+      "mode": "on_disk",
+      "edited": 1,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.5806,
+      "two_s": 0.9863,
+      "clone_s": 0.2481
+    },
+    {
+      "id": "large-check",
+      "mode": "staged",
+      "edited": 2,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.7369,
+      "two_s": 1.6109,
+      "clone_s": 0.2307
+    },
+    {
+      "id": "sim-imports",
+      "mode": "on_disk",
+      "edited": 1,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.6143,
+      "two_s": 1.3076,
+      "clone_s": 0.4182
+    },
+    {
+      "id": "wheel-gate",
+      "mode": "staged",
+      "edited": 1,
+      "files": 1,
+      "other": 0,
+      "one_s": 0.8594,
+      "two_s": 0.8817,
+      "clone_s": 0.2298
+    }
+  ],
+  "replays": [
+    {
+      "base": "4e77b1f1d36fc30745500caf8df0b4a4a20a70c5",
+      "revision": "bb6d814da6acd628f01d82c4ae6866a6350e8967",
+      "suggest_s": 0.7457,
+      "edited": [
+        "experiments/real_repository/test_ci_recovery.py::test_cli_times_the_first_pass_from_a_declared_task_start",
+        "experiments/real_repository/test_ci_recovery.py::test_repair_task_keeps_preparation_gaps_and_a_retry_distinct",
+        "experiments/real_repository/test_ci_recovery.py::test_incomplete_required_checks_do_not_become_task_success",
+        "experiments/real_repository/test_ci_recovery.py::test_reject_task_against_another_source_or_clock",
+        "experiments/real_repository/test_ci_recovery.py::test_earliest_completed_failed_step_can_be_on_a_later_overlapping_push"
+      ],
+      "files": [
+        "experiments/real_repository/test_ci_recovery.py"
+      ],
+      "previous": {
+        "edited": {
+          "seconds": 3.7184,
+          "cases": 13,
+          "failed": 13
+        },
+        "files": {
+          "seconds": 5.6378,
+          "cases": 24,
+          "failed": 13
+        }
+      },
+      "revised": {
+        "files": {
+          "seconds": 5.9955,
+          "cases": 24,
+          "failed": 0
+        },
+        "edited": {
+          "seconds": 3.3015,
+          "cases": 13,
+          "failed": 0
+        }
+      }
+    },
+    {
+      "base": "bb6d814da6acd628f01d82c4ae6866a6350e8967",
+      "revision": "4a00895e2cebc6e97df4812fdf3424c962d95913",
+      "suggest_s": 0.8096,
+      "edited": [
+        "experiments/real_repository/test_ci_recovery.py::test_first_case_clock_preserves_failed_status_and_both_start_times",
+        "experiments/real_repository/test_ci_recovery.py::test_require_complete_matching_failed_job_reports",
+        "experiments/real_repository/test_failed_checks.py::test_first_case_needs_a_known_definition_and_uses_the_log_clock"
+      ],
+      "files": [
+        "experiments/real_repository/test_ci_recovery.py",
+        "experiments/real_repository/test_failed_checks.py"
+      ],
+      "previous": {
+        "files": {
+          "seconds": 13.1138,
+          "cases": 64,
+          "failed": 17
+        },
+        "edited": {
+          "seconds": 3.3706,
+          "cases": 17,
+          "failed": 17
+        }
+      },
+      "revised": {
+        "edited": {
+          "seconds": 4.4745,
+          "cases": 17,
+          "failed": 0
+        },
+        "files": {
+          "seconds": 11.5898,
+          "cases": 64,
+          "failed": 0
+        }
+      }
+    }
+  ],
+  "fresh_test_edit": [
+    {
+      "suggest_s": 0.899,
+      "through_exit_s": 3.0233,
+      "passed": 1,
+      "failed": 1
+    },
+    {
+      "suggest_s": 0.8126,
+      "through_exit_s": 2.8753,
+      "passed": 2,
+      "failed": 0
+    }
+  ]
+}

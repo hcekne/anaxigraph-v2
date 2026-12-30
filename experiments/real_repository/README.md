@@ -741,10 +741,25 @@ check leaves the behavior and required consumer checks to verify.
 
 ## What should I run after editing a test?
 
-Give [edited_checks.py](edited_checks.py) the original and edited directories.
-It reads the two checkouts, including untracked inputs, and prints possible
-pytest arguments. It never imports the project or runs a test. For example,
-replay V2's Git inventory edit from two temporary local clones.
+From V2, give [edited_checks.py](edited_checks.py) the working directory. For
+example, after editing a test in V2 itself, run
+
+```bash
+uv run python -m experiments.real_repository.edited_checks .
+```
+
+The experiment compares the files currently on disk with the Git commit in
+`baseline_revision`. It sees staged and unstaged edits together, including
+new untracked files Git would list. It leaves the index alone. Reverting
+an edit on disk can therefore hide a change that would still be committed.
+Review the staged diff separately. It reads original Git blobs directly,
+so checkout filters or line endings can make a file look changed.
+
+The experiment only suggests arguments. It never imports the project or
+runs a test. To compare plain folders, use a different starting point or
+replay a committed edit, give the original directory first. This form
+reports the original snapshot ID in `baseline`. For example, replay V2's
+Git inventory edit from two temporary local clones.
 
 ```bash
 out=$(mktemp -d)
