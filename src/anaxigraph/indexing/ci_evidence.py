@@ -372,10 +372,16 @@ def _script_imports(path: str, source: str, files: dict[str, str]) -> set[str]:
     except (SyntaxError, RecursionError):
         return set()
     names: set[str] = set()
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     for node in ast.walk(tree):
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        # Parse the original syntax, but never follow imports hidden in the projection.
+        if any(redact(line, 1000) != line for line in lines[node.lineno - 1 : node.end_lineno]):
+            continue
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+        elif node.module and not node.level:
             names.add(node.module)
             names.update(node.module + "." + alias.name for alias in node.names)
     candidates = {name.replace(".", "/") + ".py" for name in names}
@@ -432,16 +438,21 @@ def _script_references(
             )
             children = _script_imports(path, source, files) | {
                 child.removeprefix("./")
-                for child in _SCRIPT_PATH.findall(source)
+                for child in _SCRIPT_PATH.findall(projected)
                 if child.removeprefix("./") in files
             }
             pending.extend(sorted(children - seen))
         else:
             item["reason"] = "Script exceeds its 16 KiB source capture budget."
         captured.append(item)
+    omitted = list(dict.fromkeys(path for path in pending if path not in seen))
+    limit = (
+        {"first_omitted_path": omitted[0], "omitted_paths_total": len(omitted)} if omitted else {}
+    )
     return {
         "files": captured,
-        "truncated": bool(set(pending) - seen),
+        "truncated": bool(omitted),
+        **limit,
         "unresolved_paths": unresolved[:10],
         "unresolved_paths_total": len(unresolved),
         "scope": "Bounded literal scripts and local Python imports; redacted text and dynamic references remain unresolved.",

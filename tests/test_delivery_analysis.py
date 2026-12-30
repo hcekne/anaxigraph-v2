@@ -247,6 +247,22 @@ def test_capture_coverage_keeps_policy_and_component_projection_limits_visible(
         ({"script_paths_unresolved": True}, "scripts"),
         ({"script_bodies_partial": True}, "scripts"),
         ({"script_references_truncated": True}, "scripts"),
+        ({"first_omitted_script": "ci/run.py"}, "omitted file ci/run.py"),
+        (
+            {
+                "first_incomplete_input": {
+                    "kind": "local_reference",
+                    "path": ".github/workflows/" + "a" * 200 + ".yml",
+                    "line": 151,
+                },
+                "first_omitted_script": "ci/" + "b" * 200 + ".py",
+            },
+            ":151 and the omitted file ci/",
+        ),
+        (
+            {"first_omitted_script": "ci/run.py", "omitted_scripts_total": 2},
+            "2 omitted files starting with ci/run.py",
+        ),
         ({"pipelines_truncated": True}, "workflow"),
         ({"local_references_may_be_truncated": True}, "local action"),
         ({"component_areas_truncated": True}, "component"),

@@ -165,19 +165,18 @@ def capture_coverage(context: dict) -> dict:
     items = pipelines + context.get("local_references", [])
     incomplete = [item for item in items if _partial_item(item)]
     package = context.get("package_scripts", {})
+    scripts = context.get("script_references", {})
     flags = {
         "pipelines_truncated": bool(context.get("pipelines_truncated")),
         "local_references_may_be_truncated": bool(context.get("local_references_may_be_truncated")),
         "package_scripts_truncated": bool(package.get("truncated")),
         "package_scripts_partial": bool(package.get("partial"))
         or any(item.get("command_projected") for item in package.get("scripts", [])),
-        "script_references_truncated": bool(context.get("script_references", {}).get("truncated")),
-        "script_paths_unresolved": bool(
-            context.get("script_references", {}).get("unresolved_paths_total")
-        ),
+        "script_references_truncated": bool(scripts.get("truncated")),
+        "script_paths_unresolved": bool(scripts.get("unresolved_paths_total")),
         "script_bodies_partial": any(
             item.get("status") != "captured" or item.get("redacted")
-            for item in context.get("script_references", {}).get("files", [])
+            for item in scripts.get("files", [])
         ),
         "policy_targets_truncated": bool(context.get("ci_policy", {}).get("targets_truncated")),
         "component_areas_truncated": bool(context.get("components", {}).get("areas_truncated")),
@@ -190,6 +189,8 @@ def capture_coverage(context: dict) -> dict:
         "pipelines_total": context.get("pipelines_total", len(pipelines)),
         "incomplete_declarations": [item["id"] for item in incomplete],
         "first_incomplete_input": _input_location(incomplete),
+        "first_omitted_script": scripts.get("first_omitted_path"),
+        "omitted_scripts_total": scripts.get("omitted_paths_total", 0),
         **flags,
         "partial_evidence": bool(incomplete) or any(flags.values()),
     }
@@ -217,9 +218,18 @@ def _input_location(items: list[dict]) -> dict | None:
 
 
 def _first_gap(coverage: dict) -> str:
+    omitted = coverage.get("first_omitted_script")
+    count = coverage.get("omitted_scripts_total", 0)
+    label = f"{count} omitted files starting with" if count > 1 else "the omitted file"
     if location := coverage.get("first_incomplete_input"):
         target = "unresolved local reference" if location["kind"] == "local_reference" else "step"
-        return f"the {target} at {field_checks.short(location['path'], 120)}:{location['line']}"
+        path = field_checks.short(location["path"], 60 if omitted else 120)
+        gap = f"the {target} at {path}:{location['line']}"
+        if omitted:
+            return f"{gap} and {label} {field_checks.short(omitted, 60)}"
+        return gap
+    if omitted:
+        return f"{label} {field_checks.short(omitted, 140)}"
     paths = coverage.get("incomplete_declarations")
     if paths:
         return f"the full declaration in {field_checks.short(paths[0], 140)}"

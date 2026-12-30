@@ -254,6 +254,49 @@ def test_script_capture_budgets_and_symlinks_remain_explicit(tmp_path):
         capture_ci_evidence(tmp_path, files)
 
 
+def test_hidden_literal_and_import_cannot_bring_file_contents_back_into_a_review(tmp_path):
+    files = write(
+        tmp_path,
+        {
+            ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: bash run.sh\n",
+            "run.sh": "CONFIG=private.json python check.py\n",
+            "private.json": '{"hidden": "do not share this configuration"}',
+            "check.py": "import secret_settings\nimport visible\n",
+            "secret_settings.py": "raise RuntimeError('hidden import')\n",
+            "visible.py": "raise RuntimeError('visible but never executed')\n",
+        },
+    )
+    context = capture_ci_evidence(tmp_path, files)
+    body = json.dumps(context)
+    assert "private.json" not in body and "do not share" not in body
+    assert "secret_settings" not in body and "hidden import" not in body
+    assert "visible but never executed" in body
+    assert capture_coverage(context)["partial_evidence"]
+
+
+def test_repeated_paths_do_not_use_up_the_script_limit_or_hide_the_next_input(tmp_path):
+    scripts = {f"ci/{i}.sh": "bash ci/1.sh\n" for i in range(8)}
+    scripts["ci/6.sh"] = "python ci/last.py\n"
+    scripts["ci/7.sh"] = "bash ci/1.sh\npython ci/last.py\npython ci/other.py\n"
+    files = write(
+        tmp_path,
+        {
+            ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n"
+            + "".join(f"      - run: bash {path}\n" for path in scripts),
+            **scripts,
+            "ci/last.py": "raise RuntimeError('outside the budget')\n",
+            "ci/other.py": "raise RuntimeError('also outside the budget')\n",
+        },
+    )
+    context = capture_ci_evidence(tmp_path, files)
+    refs = context["script_references"]
+    assert [s["path"] for s in refs["files"]] == list(scripts)
+    assert refs["truncated"] and refs["first_omitted_path"] == "ci/last.py"
+    assert refs["omitted_paths_total"] == 2
+    assert "outside the budget" not in json.dumps(context)
+    assert "ci/last.py" not in {item["path"] for item in context["source_files"]}
+
+
 def test_scripts_resolve_against_working_directory_and_missing_ones_remain_unknown(tmp_path):
     files = write(
         tmp_path,

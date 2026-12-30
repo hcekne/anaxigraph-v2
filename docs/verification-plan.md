@@ -1214,6 +1214,33 @@ locating the first affected step added 68, bringing the package to 15,157 lines.
 These checks establish that the message reaches the developer. A faster repair still
 needs a timed comparison with a developer or agent who has not seen the fault.
 
+### Which files did the CI review leave out?
+
+We created two projects with one command per file and a broken assertion in
+the last file. Each review used a synthetic answer. The earlier warning said
+to check referenced scripts. The new warning reported the first file beyond
+the eight-file limit and the number of distinct paths still waiting. Exporting
+each review and importing it in a second folder preserved the warning.
+
+| Scripts | First omitted | Running that check | Running all checks | After repair |
+| ---: | --- | --- | --- | --- |
+| 9 | `jobs/check_8.py` | Failed | Failed on check nine | All passed |
+| 10 | `jobs/check_8.py` | Passed | Failed on check ten | All passed |
+
+Naming only the first path could hide the need to inspect the tenth check.
+Keep the count and all required checks. The reader never ran the commands.
+We ran them separately. This trial measures which fault the hint led to.
+It cannot establish how much time another developer would save.
+
+On V2 at `5399c88`, the review of CI alone and the review including release
+both flagged two omitted files starting with `tests/test_child_recording.py`.
+The warning retained the workflow location at `.github/workflows/ci.yml:83`.
+In a separate fixture, a hidden shell assignment and a hidden Python import
+previously brought file contents back into the review. The
+[request test](../tests/test_delivery_application.py) checks that neither
+private marker reaches the request and that a visible import still does.
+These changes added 21 production lines, bringing the total to 15,384.
+
 ## Shorten the development cycle
 
 ### How much time passes before the first push?

@@ -530,9 +530,15 @@ For a filtered review, `prepare` shows `delivery.scope_status` as `filtered`. Re
 The dashboard, saved review list, workflow result and `prepare` share a `coverage_note`.
 For example, if a step calls a missing local action, the note points to the start of that
 step. Open the file at that line to check the action path. The full saved review includes
-`delivery_coverage.first_incomplete_input` when a job or step can be located. Other limits
-may also apply. A project without a recognized workflow keeps its project-level assessment
-and counts zero pipelines.
+`delivery_coverage.first_incomplete_input` when a job or step can be located.
+
+The reader examines at most eight referenced files. When it reaches that limit,
+`first_omitted_script` names the next mapped file and `omitted_scripts_total` counts
+distinct paths still waiting. Check the other paths too. The count excludes unresolved
+paths and files the reader could only discover by opening an omitted file. Redacted
+references do not supply file contents. The same file may still be referenced elsewhere
+or appear by name in the component map. A project without a recognized workflow keeps
+its project-level assessment and counts zero pipelines.
 
 AnaxiGraph recalculates coverage when a saved or imported review matches the checkout.
 A workflow run shows what was known at the time. Open the saved review to check whether

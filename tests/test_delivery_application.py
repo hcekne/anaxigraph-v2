@@ -465,3 +465,33 @@ def test_filtered_ci_review_warns_about_gaps_before_suggestions_on_every_surface
     assert stale["status"] == "stale" and not stale.get("coverage_note")
     assert not stale["suggestions"]
     assert not application.reviews("delivery")["items"][0].get("coverage_note")
+
+
+def test_ci_review_locates_a_script_beyond_the_limit_even_with_an_incomplete_step(application):
+    path = ".github/workflows/checks.yml"
+    commands = "jobs:\n  checks:\n    steps:\n      - run: MODE=hidden123 npm test\n"
+    for i in range(9):
+        script = f"jobs/check_{i}.py"
+        write(application.root, script, "raise RuntimeError('never run')\n")
+        commands += f"      - run: python {script}\n"
+    write(application.root, path, commands)
+    request = application.analysis_request("delivery", pipeline_paths=[path])
+    identity = request["request_id"]
+    application.submit_analysis(identity, answer(request))
+    summary = application.analysis_reconcile("delivery", [identity])
+    note = summary["coverage_note"]
+    assert f"{path}:4" in note and "jobs/check_8.py" in note
+    assert "hidden123" not in note and "never run" not in note
+    assert summary["capture_coverage"]["first_omitted_script"] == "jobs/check_8.py"
+    assert application.prepare_change("review pipeline")["delivery"]["coverage_note"] == note
+
+
+def test_hidden_configuration_file_contents_stay_out_of_the_whole_ci_request(application):
+    write(application.root, "scripts/ci.sh", "CONFIG=local.json python checks.py\n")
+    write(application.root, "local.json", '{"value": "private marker"}')
+    write(application.root, "checks.py", "import secret_settings\nimport visible\n")
+    write(application.root, "secret_settings.py", "value = 'private marker'\n")
+    write(application.root, "visible.py", "raise RuntimeError('visible marker')\n")
+    request = json.dumps(application.analysis_request("delivery"))
+    assert "private marker" not in request
+    assert "visible marker" in request
