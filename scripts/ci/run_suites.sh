@@ -3,7 +3,11 @@ set -eo pipefail
 # Run the installed-package checks in their own shell so a failed command
 # stops the check even when its output is piped through a log prefix.
 if [[ ${1:-} == package ]]; then
-  uv build
+  # Setuptools stages a copy of the source while making the tarball.
+  # Keep those transient files outside the checkout being recorded.
+  source_dir=$(mktemp -d "$RUNNER_TEMP/package.XXXXXXXX")
+  git archive "$GITHUB_SHA" | tar -x -C "$source_dir"
+  uv build "$source_dir" --out-dir "$PWD/dist"
   python -I scripts/release_artifacts.py --dist dist --source-commit "$GITHUB_SHA" \
     --output "$RUNNER_TEMP/verified-build"
   expected=$(python -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \

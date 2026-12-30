@@ -859,8 +859,9 @@ def test_a_report_from_another_checkout_is_refused(run, tmp_path):
     )
     report = reports / "reads.json"
     report.write_text(report.read_text().replace("shop/tests/", "elsewhere/"))
-    with pytest.raises(ValueError, match="Recording source differs"):
+    with pytest.raises(ValueError, match="Recording source differs.*elsewhere/") as error:
         record(root, run, reads=True, reports=reports)
+    assert len(str(error.value)) < 400
     report.write_text("{}")
     with pytest.raises(ValueError, match="Not a reads report"):
         record(root, run, reads=True, reports=reports)
@@ -1029,6 +1030,9 @@ def test_an_existing_failure_does_not_hide_another_failure_in_the_same_file(chec
     "problem",
     [
         "source",
+        "added",
+        "transient",
+        "invalid_manifest",
         "coverage",
         "junit",
         "incomplete",
@@ -1052,6 +1056,12 @@ def test_invalid_recording_cannot_replace_the_last_good_record(checkout, run, tm
     report = json.loads(path.read_text())
     if problem == "source":
         (checkout / "shop/pkg/orders.py").write_text("def place(items):\n    return None\n")
+    elif problem == "added":
+        (checkout / "new.py").touch()
+    elif problem == "transient":
+        report["recording"]["files"]["example-1.0/README.md"] = "staged"
+    elif problem == "invalid_manifest":
+        report["recording"]["files"] = []
     elif problem in {"coverage", "junit"}:
         target = reports / ("shop.coverage" if problem == "coverage" else "junit.xml")
         target.write_bytes(target.read_bytes() + b"\n")
@@ -1073,8 +1083,16 @@ def test_invalid_recording_cannot_replace_the_last_good_record(checkout, run, tm
         if problem != "worker_missing":
             (reports / "reads.json.gw0").write_text(json.dumps(worker))
     path.write_text(json.dumps(report))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as error:
         record(checkout, run, reads=True, reports=reports)
+    expected = {
+        "source": "(modified) 'shop/pkg/orders.py'",
+        "added": "(added) 'new.py'",
+        "transient": "(removed) 'example-1.0/README.md'",
+        "invalid_manifest": "Invalid recording manifest",
+    }
+    if problem in expected:
+        assert expected[problem] in str(error.value)
     assert saved.read_bytes() == before
 
 

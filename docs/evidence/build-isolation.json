@@ -1,0 +1,121 @@
+{
+  "revision": "28d2b64a71ddfd96b6b1150ac859bfbd444874e1",
+  "original_runner_sha256": "960b233623d2bce84a174a778b007f0dbbd1f938a56d12382c19a107b7e63cff",
+  "hosted_failure": {
+    "url": "https://github.com/hcekne/anaxigraph-v2/actions/runs/52701882326",
+    "python": "3.12",
+    "day_utc": "2026-12-30",
+    "log_times_utc": {
+      "tarball_started": "07:19:40.2582941",
+      "manifest_reported": "07:19:40.3658064",
+      "staged_copy_removed": "07:19:40.4005293",
+      "record_rejected": "07:21:35.8485241"
+    },
+    "unit_passed": 1362,
+    "experiments_passed": 893,
+    "error": "Recording source differs from this checkout; preserve the original record",
+    "limit": "The job did not retain its failed manifest. The overlap is visible, the differing paths are unknown."
+  },
+  "local_method": [
+    "Run the package branch of scripts/ci/run_suites.sh in a disposable checkout of the same revision. Only substitute the updated script in the isolated variant. Run offline using cached uv packages and the locked developer environment.",
+    "Record immediately before packaging. Pause the package process group while setuptools reports Creating tar archive. Run the actual record-tests --start command. Resume the process group and finish all package checks. Compare source fingerprints after packaging with the initial capture.",
+    "Use that middle manifest for tests/test_package_callers.py with the reads recorder, child tracing, coverage contexts and JUnit. Attempt record-tests for unit against all four source directories. Only the isolated builds may produce verified records. Repeat the old Python 3.12 save using the revised diagnostic.",
+    "Order reversed on Python 3.12. Artificial pause tests correctness, not timing. The hosted manifest and the actual historical path count are unavailable."
+  ],
+  "observations": [
+    {
+      "revision": "28d2b64a71ddfd96b6b1150ac859bfbd444874e1",
+      "python": "3.11.17",
+      "initial_files": 631,
+      "during_build": 791,
+      "temporary_entries": 160,
+      "first_extra": [
+        "anaxigraph-1.1.0/LICENSE",
+        "anaxigraph-1.1.0/MANIFEST.in",
+        "anaxigraph-1.1.0/PKG-INFO"
+      ],
+      "final_files": 631,
+      "installed_package_tests": 10,
+      "recorded_unit_tests": 20,
+      "recording": "rejected"
+    },
+    {
+      "revision": "28d2b64a71ddfd96b6b1150ac859bfbd444874e1",
+      "python": "3.11.17",
+      "initial_files": 631,
+      "during_build": 631,
+      "temporary_entries": 0,
+      "first_extra": [],
+      "final_files": 631,
+      "installed_package_tests": 10,
+      "recorded_unit_tests": 20,
+      "recording": "verified"
+    },
+    {
+      "revision": "28d2b64a71ddfd96b6b1150ac859bfbd444874e1",
+      "python": "3.12.15",
+      "initial_files": 631,
+      "during_build": 631,
+      "temporary_entries": 0,
+      "first_extra": [],
+      "final_files": 631,
+      "installed_package_tests": 10,
+      "recorded_unit_tests": 20,
+      "recording": "verified"
+    },
+    {
+      "revision": "28d2b64a71ddfd96b6b1150ac859bfbd444874e1",
+      "python": "3.12.15",
+      "initial_files": 631,
+      "during_build": 791,
+      "temporary_entries": 160,
+      "first_extra": [
+        "anaxigraph-1.1.0/LICENSE",
+        "anaxigraph-1.1.0/MANIFEST.in",
+        "anaxigraph-1.1.0/PKG-INFO"
+      ],
+      "final_files": 631,
+      "installed_package_tests": 10,
+      "recorded_unit_tests": 20,
+      "recording": "rejected"
+    }
+  ],
+  "diagnostic_replay": "Recording source differs from this checkout. First of 160 (removed) 'anaxigraph-1.1.0/LICENSE'. Preserve the original record",
+  "review": {
+    "repository": "hcekne/anaxigraph-v2",
+    "workflow": ".github/workflows/ci.yml",
+    "step": "Run suites and check the installed package",
+    "suite": "unit",
+    "jobs": {
+      "V2 Python 3.11": {
+        "peers": [
+          "experiments",
+          "package"
+        ],
+        "python": "3.11",
+        "artifact": "unit-test-record-3.11"
+      },
+      "V2 Python 3.12": {
+        "peers": [
+          "experiments",
+          "drift",
+          "package"
+        ],
+        "python": "3.12",
+        "artifact": "unit-test-record-3.12"
+      }
+    },
+    "sha256": "687d7dbd02d5ee6156cb5cf1dc5a58fa33e10f614bb43fe44463aef86d93b968",
+    "runner_inputs": {
+      "experiments/declared_ci/ci_policy.py": "6850538b62fa7fdd148ccc5866369633f04414e88a198b35cfc4e94efad1bde7",
+      "experiments/drift/campaign.py": "521fe3df2ac2b0deb99afe125ea277003424ee2895ce7bcf8d3dcc207fb331fc",
+      "experiments/drift/delivery.py": "266cc24e579cfcc0af130e331308e9b89d64ef1abe8f036eaa5cea128bf121e6",
+      "experiments/drift/fixture.py": "2945c7f28b8f1af3f75a747fb6ff90d7c959c173c2d30b9a7a3451b3bb605f99",
+      "experiments/drift/oracle.py": "9e7ea2bfbde104f519b66a94fc37c6880daba3928dc6cb01b793c95bb16601bf",
+      "scripts/ci/early_failure.py": "401b7ef85c730c844848e3e5f3a45841b5b9c41cb3976b074c782b073e587d29",
+      "scripts/ci/run_suites.sh": "73a5521849102497556f81f1165636c442341c8467b6897b0be49b74927d504f",
+      "scripts/release_artifacts.py": "f84c404226e9a947f38686d7088a77898ba64616c61e7a8773c19949eadb880a",
+      "uv.lock": "f26c6a9254494281228cfe5e0fbcaefa7b5c516816ecb8e333fd4dd9cebfd135"
+    }
+  }
+}

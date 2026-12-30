@@ -1311,6 +1311,29 @@ Compare the full wait, unit completion and runner seconds on subsequent
 pushes. Restore the earlier order from `92998e4` if contention outweighs
 the gain. Keep all suites, the drift check and both package checks.
 
+### Can a package build invalidate the test run?
+
+Yes. In [one push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52701882326)
+all 1,362 Python 3.12 unit tests passed. Saving the recording failed 116
+seconds into the suite because the checkout differed from the starting
+manifest. GitHub logged that manifest while setuptools was building a tarball
+inside the checkout. The temporary folder disappeared 35 milliseconds later.
+The failed manifest was unavailable, so we cannot identify its exact paths.
+
+We paused the real package build at that point in [two local replays](evidence/build-isolation.json).
+Both Python 3.11 and 3.12 saw the same 631 files before and after packaging.
+Midway through the build they counted **791**. All 160 extra files were
+under `anaxigraph-1.1.0/`. The ten installed recorder tests and 20 unit tests
+passed each time. Both saves failed.
+
+The [CI script](../scripts/ci/run_suites.sh) now builds a copy of the Git
+revision in the runner's temporary directory and checks both distributions
+against the checkout. Repeating the pause found 631 files throughout and
+both saves verified. The same guard still rejects a changed source file.
+Replaying the failed save now names the first of 160 removed inputs,
+`anaxigraph-1.1.0/LICENSE`. We kept the parallel schedule. Measure subsequent
+pushes separately because the build command changed.
+
 ### Are we timing the same commands?
 
 Two pushes, `67b113d` and `6eba998`, used identical workflow files. The second

@@ -165,7 +165,15 @@ def test_archive_links_and_size_limit_are_rejected(release, tmp_path, monkeypatc
 # The real build and uvx install run in the workflow on both Python versions.
 COMMANDS = r"""
 uv() {
-    if [[ "$1" == build ]]; then return 0; fi
+    if [[ "$1" == build ]]; then
+        [[ "$2" == "$RUNNER_TEMP/"* && "$2" != "$PWD"* ]] || return 75
+        [[ "$3" == --out-dir && "$4" == "$PWD/dist" ]] || return 76
+        [[ -f "$2/pyproject.toml" && ! -e "$2/untracked.py" ]] || return 77
+        cmp "$2/src/anaxigraph/__init__.py" src/anaxigraph/__init__.py || return 78
+        touch "$2/build-in-progress"
+        if [[ "$FAULT" == build ]]; then return 79; fi
+        return 0
+    fi
     [[ "$1 $2" == "run pytest" && "$ANAXIGRAPH_RECORDER_TEST_PATH" == "$RECORDER" ]] || return 70
     [[ "$*" == *"cache_dir=$RUNNER_TEMP/installed-cache"* ]] || return 73
     touch ran-recorder
@@ -192,13 +200,29 @@ uvx() {
 
 @pytest.mark.parametrize(
     "fault",
-    ["", "missing", "version", "source", "stale", "lookup", "installed", "changed", "extra"],
+    [
+        "",
+        "build",
+        "revision",
+        "missing",
+        "version",
+        "source",
+        "stale",
+        "lookup",
+        "installed",
+        "changed",
+        "extra",
+    ],
 )
 def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes(
     release, tmp_path, fault
 ):
     module, source, dist, _, _, build = release
     build()
+    subprocess.run(["git", "init", "-q"], cwd=source, check=True)
+    subprocess.run(["git", "add", "."], cwd=source, check=True)
+    revision = subprocess.check_output(["git", "write-tree"], cwd=source, text=True).strip()
+    (source / "untracked.py").touch()
     dist.rename(source / "dist")
     (source / "scripts").mkdir()
     shutil.copy(module.__file__, source / "scripts")
@@ -222,7 +246,7 @@ def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes
     )
     assert all("if" not in step and "continue-on-error" not in step for step in (verify, upload))
     env = os.environ | {
-        "GITHUB_SHA": "a" * 40,
+        "GITHUB_SHA": "a" * 40 if fault == "revision" else revision,
         "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
         "RUNNER_TEMP": str(tmp_path),
         "FAULT": fault,
@@ -242,6 +266,7 @@ def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes
         if result.returncode:
             break
     assert (result.returncode == 0) == (not fault), result
+    assert not (source / "build-in-progress").exists()
     reached_scan = fault in {"", "extra", "changed"}
     assert (source / "ran-recorder").exists() == (reached_scan or fault == "installed")
     assert (source / "scanned").exists() == reached_scan

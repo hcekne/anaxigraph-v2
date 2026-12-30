@@ -121,7 +121,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [six passes per schedule](verification-plan.md#how-soon-do-both-package-checks-finish),
    both packages finished in a median 40.5 seconds from workflow creation, down
    from 214. The overall wait went from 217 to 197.5 seconds. One failed push
-   and repair took 516 seconds. [Reusing compiled Python](verification-plan.md#can-a-verified-recording-miss-an-edit)
+   and repair took 516 seconds. [A later failure](verification-plan.md#can-a-package-build-invalidate-the-test-run)
+   exposed temporary packaging files in the test checkout. Keep both jobs
+   running together and build in a separate folder from the same revision.
+   [Reusing compiled Python](verification-plan.md#can-a-verified-recording-miss-an-edit)
    hid three edits on both versions. The settings offered at recording start
    caught all three. [Isolating each fault trial](verification-plan.md#could-the-fault-experiment-miss-a-real-failure)
    exposed two hidden failures and rejected four misleading results.
