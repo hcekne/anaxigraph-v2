@@ -1,0 +1,352 @@
+{
+  "base": "6d3c9c8",
+  "replay": "Local Python 3.11.17 and 3.12.15, synthetic fixtures only. No model, hosted CI or deployment time in these pairs. Other tasks ran concurrently on a shared machine.",
+  "faults": "Compile timestamp-based .pyc files then overwrite the source at the original size and mtime. Each evaluator runs once with these files and once after removing them. The guided compute operation changed multiplication to addition. Separate policy modules changed True to None in a discovery selector, a discovery smoke test, and a guided selector.",
+  "reproductions": {
+    "3.11.17": {
+      "guided": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": false,
+        "ci_after": true,
+        "failed_checks_after": []
+      },
+      "selector": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": true,
+        "ci_after": false,
+        "failed_checks_after": []
+      },
+      "test": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": true,
+        "ci_after": true,
+        "failed_checks_after": [
+          "smoke"
+        ]
+      },
+      "guided-selector": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": true,
+        "ci_after": false,
+        "failed_checks_after": []
+      }
+    },
+    "3.12.15": {
+      "guided": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": false,
+        "ci_after": true,
+        "failed_checks_after": []
+      },
+      "selector": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": true,
+        "ci_after": false,
+        "failed_checks_after": []
+      },
+      "test": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": true,
+        "ci_after": true,
+        "failed_checks_after": [
+          "smoke"
+        ]
+      },
+      "guided-selector": {
+        "before_cached_passed": true,
+        "before_cleared_passed": false,
+        "after_cached_passed": false,
+        "after_cleared_passed": false,
+        "behavior_after": true,
+        "ci_after": false,
+        "failed_checks_after": []
+      }
+    }
+  },
+  "baseline_profile": "The earlier local 3.11 experiment profile took 394.30 s including startup. Architecture cases accounted for 200.729 s of JUnit time. A shell test from the CI starter could not find python when pytest ran outside the uv wrapper. That test passed with uv run. This profile located repeated work and is excluded from the pairs.",
+  "method": "Run both tracks of experiments.architecture_quality.run --synthetic in fresh CLI processes. Alternate order within each Python version. Compare every pair, patch, task outcome, selected check, required check and carried state, excluding elapsed times, unittest timings and absolute state paths. Compare the non-JSON contents of blinded bundles including every patch. The results hashes include both comparisons. The wall_s and cpu_s arrays are [previous, candidate] seconds. Each reduction subtracts the candidate time from the previous time.",
+  "variants": "Each alternative has its own eight paired comparisons against the original. Always preparing a private standard library cache cost time. Checking only for local cache directories missed linked directories. The final version also treats symlinks as requiring isolation.",
+  "always_private": {
+    "wall_s": {
+      "paired_reductions": [
+        -0.1,
+        -0.686,
+        -1.085,
+        -2.647,
+        -2.18,
+        -0.488,
+        -0.322,
+        -6.085
+      ],
+      "median": -0.8855
+    },
+    "cpu_s": {
+      "paired_reductions": [
+        -1.704,
+        -2.828,
+        -1.931,
+        -2.812,
+        -2.331,
+        -2.871,
+        -1.966,
+        -3.369
+      ],
+      "median": -2.5715
+    }
+  },
+  "cache_directories_only": {
+    "wall_s": {
+      "paired_reductions": [
+        0.302,
+        -0.19,
+        0.45,
+        1.492,
+        -0.528,
+        5.143,
+        0.747,
+        1.043
+      ],
+      "median": 0.5985
+    },
+    "cpu_s": {
+      "paired_reductions": [
+        0.287,
+        0.324,
+        0.315,
+        0.941,
+        0.429,
+        1.343,
+        0.445,
+        1.414
+      ],
+      "median": 0.437
+    }
+  },
+  "final": {
+    "pairs": [
+      {
+        "pair": 1,
+        "track": "discovery",
+        "python": "311",
+        "first": "before",
+        "wall_s": [
+          13.853,
+          14.183
+        ],
+        "cpu_s": [
+          13.524,
+          12.866
+        ],
+        "counts": {
+          "tasks": 8,
+          "qualified": 8,
+          "checks": 32,
+          "selector_cases": 96
+        },
+        "results": "b31c05483ac30bdb4bbe6dddf4e03aa8c6fdb3639c0e35f6aa55a6d326185069"
+      },
+      {
+        "pair": 1,
+        "track": "guided",
+        "python": "311",
+        "first": "before",
+        "wall_s": [
+          30.484,
+          29.747
+        ],
+        "cpu_s": [
+          29.656,
+          28.826
+        ],
+        "counts": {
+          "tasks": 24,
+          "qualified": 12,
+          "checks": 72,
+          "selector_cases": 273
+        },
+        "results": "eed14c6389f92ba6326fe4b36edcae88f90dada2fde2ef66ba58ffc6979b4b91"
+      },
+      {
+        "pair": 2,
+        "track": "discovery",
+        "python": "312",
+        "first": "after",
+        "wall_s": [
+          14.488,
+          14.403
+        ],
+        "cpu_s": [
+          13.272,
+          13.107
+        ],
+        "counts": {
+          "tasks": 8,
+          "qualified": 8,
+          "checks": 32,
+          "selector_cases": 96
+        },
+        "results": "b31c05483ac30bdb4bbe6dddf4e03aa8c6fdb3639c0e35f6aa55a6d326185069"
+      },
+      {
+        "pair": 2,
+        "track": "guided",
+        "python": "312",
+        "first": "after",
+        "wall_s": [
+          26.953,
+          28.479
+        ],
+        "cpu_s": [
+          29.59,
+          29.189
+        ],
+        "counts": {
+          "tasks": 24,
+          "qualified": 12,
+          "checks": 72,
+          "selector_cases": 273
+        },
+        "results": "8eed93d06c474a477a20853be9b38ee5d523afffd6ef967cb5cd51fcc4d59386"
+      },
+      {
+        "pair": 3,
+        "track": "discovery",
+        "python": "311",
+        "first": "after",
+        "wall_s": [
+          11.683,
+          12.499
+        ],
+        "cpu_s": [
+          13.213,
+          13.114
+        ],
+        "counts": {
+          "tasks": 8,
+          "qualified": 8,
+          "checks": 32,
+          "selector_cases": 96
+        },
+        "results": "b31c05483ac30bdb4bbe6dddf4e03aa8c6fdb3639c0e35f6aa55a6d326185069"
+      },
+      {
+        "pair": 3,
+        "track": "guided",
+        "python": "311",
+        "first": "after",
+        "wall_s": [
+          28.816,
+          28.528
+        ],
+        "cpu_s": [
+          29.262,
+          28.807
+        ],
+        "counts": {
+          "tasks": 24,
+          "qualified": 12,
+          "checks": 72,
+          "selector_cases": 273
+        },
+        "results": "eed14c6389f92ba6326fe4b36edcae88f90dada2fde2ef66ba58ffc6979b4b91"
+      },
+      {
+        "pair": 4,
+        "track": "discovery",
+        "python": "312",
+        "first": "before",
+        "wall_s": [
+          12.163,
+          11.139
+        ],
+        "cpu_s": [
+          13.598,
+          12.798
+        ],
+        "counts": {
+          "tasks": 8,
+          "qualified": 8,
+          "checks": 32,
+          "selector_cases": 96
+        },
+        "results": "b31c05483ac30bdb4bbe6dddf4e03aa8c6fdb3639c0e35f6aa55a6d326185069"
+      },
+      {
+        "pair": 4,
+        "track": "guided",
+        "python": "312",
+        "first": "before",
+        "wall_s": [
+          24.336,
+          22.404
+        ],
+        "cpu_s": [
+          29.379,
+          28.224
+        ],
+        "counts": {
+          "tasks": 24,
+          "qualified": 12,
+          "checks": 72,
+          "selector_cases": 273
+        },
+        "results": "8eed93d06c474a477a20853be9b38ee5d523afffd6ef967cb5cd51fcc4d59386"
+      }
+    ],
+    "summary": {
+      "wall_s": {
+        "paired_reductions": [
+          -0.33,
+          0.737,
+          0.085,
+          -1.526,
+          -0.816,
+          0.288,
+          1.024,
+          1.932
+        ],
+        "median": 0.1865
+      },
+      "cpu_s": {
+        "paired_reductions": [
+          0.658,
+          0.83,
+          0.165,
+          0.401,
+          0.099,
+          0.455,
+          0.8,
+          1.155
+        ],
+        "median": 0.5565
+      }
+    }
+  },
+  "compared_per_version": {
+    "tasks": 128,
+    "checks": 416,
+    "selector_cases": 1476,
+    "qualified": 80
+  }
+}

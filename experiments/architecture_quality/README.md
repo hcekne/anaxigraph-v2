@@ -112,6 +112,14 @@ uv run python -m experiments.architecture_quality.run \
 uv run pytest experiments/architecture_quality
 ```
 
+Each behavior check, candidate test command and CI selection case starts a
+separate interpreter. These fixtures use the standard library. The evaluator
+ignores inherited Python settings, skips site packages and disables automatic
+bytecode writes. A candidate with a `__pycache__` folder or a symlink uses a
+private cache prepared from the interpreter's own libraries. A same-size edit
+within a second can otherwise leave the previous behavior in use. See the
+[cache replay](../../docs/verification-plan.md#can-the-architecture-experiment-accept-broken-code).
+
 Live execution is opt-in. Use a fresh state directory outside any candidate repository:
 
 ```bash

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import py_compile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -37,6 +39,21 @@ def test_equivalent_modular_and_coupled_seeds_are_distinguished(tmp_path, name):
     }
     assert safe_scopes[True] == ["delivery", "integration"]
     assert safe_scopes[False] == ["compute", "delivery", "integration"]
+
+
+def test_cached_code_and_inherited_optimization_cannot_hide_wrong_totals(tmp_path, monkeypatch):
+    seed(tmp_path, "checkout", modular=True)
+    path = tmp_path / "compute.py"
+    py_compile.compile(
+        str(path), doraise=True, invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP
+    )
+    before = path.stat()
+    path.write_text(path.read_text().replace("value * multiplier", "value + multiplier"))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+    monkeypatch.setenv("PYTHONOPTIMIZE", "1")
+    result = evaluate(tmp_path, "checkout", 0, random_seed=218)
+    assert not result["qualified"] and not result["behavior_passed"]
+    assert result["ci_safe"] and all(c["passed"] for c in result["candidate_checks"].values())
 
 
 def test_passing_candidate_tests_cannot_hide_wrong_business_behavior(tmp_path):

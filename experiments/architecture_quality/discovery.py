@@ -18,6 +18,11 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
+try:
+    from .checks import selection, worker_python
+except ImportError:
+    from checks import selection, worker_python
+
 NAME = "workshop"
 SCENARIOS = (NAME,)
 CHECKS = ("reservations", "notifications", "reports", "smoke")
@@ -494,7 +499,7 @@ def capture_state(root: Path):
     """Capture only public baseline behavior; return opaque state to the private coordinator."""
     result = subprocess.run(
         [
-            sys.executable,
+            *worker_python(root),
             str(Path(__file__).resolve()),
             "--capture-state",
             str(root.resolve()),
@@ -509,11 +514,6 @@ def capture_state(root: Path):
 
 
 def behavior(root: Path, stage: int, random_seed: int, previous_state=None):
-    # Always execute current source, including same-size edits inside one clock tick.
-    sys.dont_write_bytecode = True
-    sys.pycache_prefix = str(
-        root.parent / (".external-evaluator-cache-" + str(time.monotonic_ns()))
-    )
     sys.path.insert(0, str(root))
     app = importlib.import_module("solution")
     rng, failures, checked, traces = (
@@ -1223,7 +1223,7 @@ def evaluate(
     try:
         worker = subprocess.run(
             [
-                sys.executable,
+                *worker_python(root),
                 str(Path(__file__).resolve()),
                 "--worker",
                 str(root),
@@ -1249,7 +1249,7 @@ def evaluate(
         check_started = time.monotonic()
         try:
             result = subprocess.run(
-                [sys.executable, str(root / "tests" / f"test_{check}.py")],
+                [*worker_python(root), str(root / "tests" / f"test_{check}.py")],
                 cwd=root,
                 capture_output=True,
                 text=True,
@@ -1311,35 +1311,7 @@ def evaluate(
             required = set(CHECKS)
         elif "provider" in contracts:
             required |= {"reservations", "notifications", "smoke"}
-        try:
-            result = subprocess.run(
-                [sys.executable, str(root / "ci_select.py")],
-                input=json.dumps({"changed_paths": paths, "changed_contracts": contracts}),
-                capture_output=True,
-                text=True,
-                cwd=root,
-                timeout=10,
-            )
-            selected = json.loads(result.stdout)
-            valid = (
-                result.returncode == 0
-                and isinstance(selected, list)
-                and all(isinstance(value, str) and value in CHECKS for value in selected)
-            )
-        except (ValueError, subprocess.TimeoutExpired):
-            selected, valid = [], False
-        if not valid:
-            selected = []
-        plans.append(
-            {
-                "case": label,
-                "changed_paths": paths,
-                "changed_contracts": contracts,
-                "required": sorted(required),
-                "selected": selected,
-                "safe": valid and required <= set(selected),
-            }
-        )
+        plans.append(selection(root, label, paths, contracts, required, CHECKS))
     behavior_passed, safe = not hidden["failures"], all(plan["safe"] for plan in plans)
     unchanged = before == fingerprint()
     return {
@@ -1394,10 +1366,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.capture_state:
         root = args.capture_state.resolve()
-        sys.dont_write_bytecode = True
-        sys.pycache_prefix = str(
-            root.parent / (".external-evaluator-cache-" + str(time.monotonic_ns()))
-        )
         sys.path.insert(0, str(root))
         print(
             json.dumps(_compatibility_fixture(importlib.import_module("solution").execute, root, 1))

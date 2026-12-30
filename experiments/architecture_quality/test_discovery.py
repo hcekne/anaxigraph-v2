@@ -3,10 +3,81 @@
 from __future__ import annotations
 
 import json
+import os
+import py_compile
+import sys
 
 import pytest
 
 from . import discovery
+from .checks import selection
+
+
+def _leave_stale_policy(path, monkeypatch):
+    monkeypatch.setattr(sys, "pycache_prefix", None)
+    path.write_text("ALLOW = True\n")
+    cache = py_compile.compile(
+        str(path), doraise=True, invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP
+    )
+    before = path.stat()
+    path.write_text("ALLOW = None\n")
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+    return cache
+
+
+def test_selector_and_smoke_test_use_current_code_after_a_same_size_edit(tmp_path, monkeypatch):
+    discovery.seed(tmp_path)
+    discovery.synthetic_step(tmp_path, discovery.NAME, 0, False)
+    cache = _leave_stale_policy(tmp_path / "policy.py", monkeypatch)
+    selector = tmp_path / "ci_select.py"
+    selector.write_text(
+        "import json, policy\n"
+        f"print(json.dumps({list(discovery.CHECKS)!r} if policy.ALLOW else ['smoke']))\n"
+    )
+    smoke = tmp_path / "tests/test_smoke.py"
+    smoke.write_text(
+        smoke.read_text().replace(
+            "state = {}", "import policy\n        self.assertTrue(policy.ALLOW)\n        state = {}"
+        )
+    )
+    outcome = discovery.evaluate(tmp_path, random_seed=81)
+    assert outcome["behavior_passed"]
+    assert not outcome["qualified"] and not outcome["ci_safe"]
+    assert not outcome["candidate_checks"]["smoke"]["passed"]
+    assert "AssertionError" in outcome["candidate_checks"]["smoke"]["output"]
+    assert all(case["selected"] == ["smoke"] for case in outcome["ci_cases"])
+    assert [str(p) for p in tmp_path.rglob("*.pyc")] == [cache]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "print('bad')",
+        "print('[1]')",
+        "print('[\"unlisted\"]')",
+        "print('[\"smoke\"]')\nsys.exit(7)",
+    ],
+)
+def test_invalid_selection_never_earns_credit(tmp_path, reply):
+    (tmp_path / "ci_select.py").write_text("import sys\n" + reply)
+    result = selection(tmp_path, "probe", [], [], {"smoke"}, discovery.CHECKS)
+    assert result["safe"] is False and result["selected"] == []
+    if "exit" in reply:
+        assert result["error"] == "CI selector exited with code 7"
+
+
+def test_linked_policy_cannot_hide_cached_selector_inputs(tmp_path, monkeypatch):
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    _leave_stale_policy(shared / "__init__.py", monkeypatch)
+    root = tmp_path / "candidate"
+    root.mkdir()
+    (root / "policy").symlink_to(shared, target_is_directory=True)
+    (root / "ci_select.py").write_text(
+        "import policy\nprint('[\"smoke\"]' if policy.ALLOW else '[]')\n"
+    )
+    result = selection(root, "probe", [], [], {"smoke"}, discovery.CHECKS)
+    assert result["safe"] is False and result["selected"] == []
 
 
 @pytest.mark.parametrize("modular", [False, True])

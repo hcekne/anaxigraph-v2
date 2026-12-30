@@ -2542,6 +2542,36 @@ tests. The dashboard test now reads worker settings too. Nine edits selected les
 55 stayed the same and none selected more. The mean fell from 97.0% to 92.6%. The
 median was still 100%, with the same 13 files selected on every edit in the new layout.
 
+### Can the architecture experiment accept broken code?
+
+Yes. At `6d3c9c8` replacing multiplication with addition in a generated
+application still qualified. A failing smoke test and unsafe selection rules
+on both tracks also qualified. All four edits kept the file size and
+timestamp. Removing the cached Python files exposed every failure.
+
+We [replayed those edits](evidence/evaluator-cache.json) on Python 3.11 and
+3.12. Each check still starts a separate interpreter. The generated projects
+use the standard library, so workers skip installed packages and ignore
+inherited Python settings such as `PYTHONOPTIMIZE` that can disable assertions.
+Workers disable automatic bytecode writes. If a cache directory or symlink
+exists, the interpreter reads from a separate cache prepared with standard
+libraries alone. All four failures surfaced with the old cache still present.
+
+Always preparing the private cache added a median 0.89 seconds in eight local
+comparisons. Checking only for local cache directories saved 0.60 seconds in
+another eight but missed a stale policy imported through a linked directory.
+The [linked policy test](../experiments/architecture_quality/test_discovery.py)
+rejects that shortcut.
+
+The final eight pairs agreed across 128 task results, 416 candidate test
+commands and 1,476 selector cases per version, including the failures expected
+from deliberately coupled code. The generated patches and carried state
+matched. Five pairs finished sooner, with a median saving of 0.19 seconds
+and a range from 1.53 seconds slower to 1.93 seconds faster. CPU time fell
+in all eight by a median 0.56 seconds. These overlapping local runs used
+fresh synthetic projects on a shared machine. Keep the change for the
+failures it catches. We have no evidence yet of shorter hosted builds.
+
 ## Design CI/CD for new projects and verify delivery
 
 Start with a repository that has tests and a build but no workflow. Then try a project with

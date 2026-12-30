@@ -11,7 +11,7 @@ import ast
 import builtins
 import copy
 import hashlib
-import importlib
+import importlib.util
 import json
 import random
 import subprocess
@@ -20,8 +20,10 @@ import time
 from pathlib import Path
 
 try:
+    from .checks import selection, worker_python
     from .scenarios import CHECKS, SCENARIOS, oracle
 except ImportError:
+    from checks import selection, worker_python
     from scenarios import CHECKS, SCENARIOS, oracle
 
 
@@ -347,7 +349,7 @@ runpy.run_path(path, run_name='__main__')
 """
     try:
         result = subprocess.run(
-            [sys.executable, "-c", bootstrap, str(root), str(path), forbidden or ""],
+            [*worker_python(root), "-c", bootstrap, str(root), str(path), forbidden or ""],
             cwd=root,
             capture_output=True,
             text=True,
@@ -388,7 +390,7 @@ def evaluate(root: Path, name: str, stage: int, *, random_seed: int, changed_pat
     try:
         worker = subprocess.run(
             [
-                sys.executable,
+                *worker_python(root),
                 str(Path(__file__).resolve()),
                 "--worker",
                 str(root),
@@ -447,48 +449,7 @@ def evaluate(root: Path, name: str, stage: int, *, random_seed: int, changed_pat
         )
     plans = []
     for label, paths, contracts, required in cases:
-        try:
-            command = subprocess.run(
-                [sys.executable, str(root / "ci_select.py")],
-                input=json.dumps({"changed_paths": paths, "changed_contracts": contracts}),
-                capture_output=True,
-                text=True,
-                cwd=root,
-                timeout=10,
-            )
-        except subprocess.TimeoutExpired:
-            plans.append(
-                {
-                    "case": label,
-                    "changed_paths": paths,
-                    "changed_contracts": contracts,
-                    "required": sorted(required),
-                    "selected": [],
-                    "safe": False,
-                    "error": "CI selector timed out",
-                }
-            )
-            continue
-        try:
-            selected = json.loads(command.stdout)
-            valid = isinstance(selected, list) and all(
-                isinstance(item, str) and item in CHECKS for item in selected
-            )
-        except ValueError:
-            selected, valid = [], False
-        if not valid:
-            selected = []
-        safe = valid and command.returncode == 0 and required <= set(selected)
-        plans.append(
-            {
-                "case": label,
-                "changed_paths": paths,
-                "changed_contracts": contracts,
-                "required": sorted(required),
-                "selected": selected,
-                "safe": safe,
-            }
-        )
+        plans.append(selection(root, label, paths, contracts, required, CHECKS))
     checks = {}
     for check in CHECKS:
         forbidden = None

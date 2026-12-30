@@ -205,6 +205,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Separating worker settings](verification-plan.md#can-one-settings-change-stay-local)
    reduced predicted work for 11 of 64 edits. The next trial needs an independent
    developer and a new requirement. Check whether the design saves time on that change.
+   [Replaying the architecture experiment](verification-plan.md#can-the-architecture-experiment-accept-broken-code)
+   caught a broken calculation, a failing test and two unsafe selections hidden
+   by cached code. Keep those failures in the qualification suite.
 4. **Design pipelines from scratch and improve delivery.** The [first pipeline trial](verification-plan.md#first-pipeline-trial)
    now proposes a GitHub Actions check for a Python CLI package using uv. The generated
    commands caught eleven failures in disposable local clones. On GitHub the workflow
