@@ -1,0 +1,41 @@
+{
+  "source": "c32729e3cf06add7065cbf7d47daea718e068fff",
+  "method": [
+    "14 successful main pushes with retained unit timings through b78eb18. Use the last job by completion. GitHub workflow creation to final update includes queue time. Suite finish times use the shared test step clock, with drift following experiments on 3.12. Exclude failed attempts from this split.",
+    "Run old and candidate CLI entry points with separate new databases on the same disposable V2 checkout. Verify import paths, alternate order on each interpreter, and run the recorder plugin with per-test coverage, JUnit, early failure notices and direct child tracing.",
+    "Break the first assertion in tests/test_package_callers.py. Stop after the failing suite as CI does. Measure the first named failure from before record-tests --start. Restore the assertion, then repeat passing pairs twice per Python version through record-tests finalization. Exclude environment installation. Timings are local seconds.",
+    "Compare complete source manifests excluding run ID. For passing pairs compare saved unit records including provenance, execution, reads, imports, test identities, failures and loaded files, excluding elapsed test time and run ID."
+  ],
+  "jobs_columns": ["run", "revision", "last_python", "wait", "unit_finished", "experiments_finished", "drift_finished"],
+  "jobs": [
+    [52655752523, "b78eb18", "3.12", 263, 203, 122, 211],
+    [52654709594, "c9c4c7f", "3.11", 191, 153, 92, null],
+    [52653243682, "e6a0014", "3.12", 183, 125, 82, 136],
+    [52651120660, "f2d56a6", "3.12", 223, 182, 106, 179],
+    [52650327557, "7f800d9", "3.12", 254, 206, 120, 208],
+    [52648583491, "4506f1e", "3.12", 237, 189, 109, 185],
+    [52647168297, "4bf4eef", "3.12", 231, 185, 109, 183],
+    [52646030264, "0490f22", "3.11", 233, 195, 96, null],
+    [52643438949, "be43fd1", "3.12", 279, 235, 119, 209],
+    [52642206674, "9b5bfdc", "3.12", 257, 213, 100, 169],
+    [52640005556, "431f401", "3.11", 241, 201, 86, null],
+    [52638622656, "c258ccd", "3.11", 277, 232, 99, null],
+    [52637010332, "2cf922d", "3.11", 185, 130, 72, null],
+    [52636168188, "17a0156", "3.12", 280, 234, 115, 206]
+  ],
+  "local_columns": ["pair", "python", "reader", "failed", "files", "manifest", "lookup", "ready", "notice", "pytest", "save", "elapsed"],
+  "local": [
+    [0, 311, "old", true, 596, 11.036, 0.265, 11.302, 13.541, 3.312, null, 14.614],
+    [0, 311, "new", true, 596, 0.557, 0.092, 0.649, 1.505, 1.885, null, 2.534],
+    [1, 312, "new", true, 596, 0.703, 0.09, 0.793, 2.081, 2.295, null, 3.088],
+    [1, 312, "old", true, 596, 10.073, 0.291, 10.364, 11.53, 2.233, null, 12.597],
+    [2, 311, "old", false, 596, 12.004, 0.305, 12.309, null, 2.221, 1.93, 16.46],
+    [2, 311, "new", false, 596, 0.573, 0.073, 0.646, null, 1.838, 11.861, 14.345],
+    [3, 312, "new", false, 596, 0.64, 0.105, 0.745, null, 1.983, 9.301, 12.029],
+    [3, 312, "old", false, 596, 10.829, 0.237, 11.066, null, 1.992, 1.698, 14.755],
+    [4, 311, "new", false, 596, 0.601, 0.112, 0.714, null, 1.939, 10.352, 13.005],
+    [4, 311, "old", false, 596, 10.856, 0.237, 11.094, null, 1.899, 1.756, 14.748],
+    [5, 312, "old", false, 596, 9.945, 0.267, 10.212, null, 2.022, 1.588, 13.823],
+    [5, 312, "new", false, 596, 0.591, 0.07, 0.661, null, 1.828, 9.636, 12.124]
+  ]
+}

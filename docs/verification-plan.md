@@ -51,6 +51,47 @@ job took **616 seconds** from the first submission and consumed 855 runner
 seconds across both pushes. The [four cases](#how-long-until-the-first-coding-brief)
 took just over three seconds to reproduce locally once identified.
 
+### Can pytest report a failure before the full map is ready?
+
+In [14 successful pushes](evidence/recording-start.json) through `b78eb18`,
+the median wait from GitHub workflow creation to final update was 239
+seconds. On the last job to finish, the unit run including recording was
+the last part of testing to finish 11 times. The simulation finished last
+on the other three. Failed pushes are outside this comparison.
+
+The unit run used to build the whole graph before starting pytest.
+The [recording manifest](usage.md#tests-for-a-change) only needs the source
+files and their fingerprints, repository root, revision and a fresh run ID.
+We deferred the graph until the record is saved. Looking up the recorder
+folder also skips loading the application.
+
+We made the first assertion in [a 20-case suite](../tests/test_package_callers.py)
+fail in a disposable copy of V2 at `c32729e`. Both versions captured the
+same 596 inputs and named the same failing test. We measured from the
+start of recording to the early pytest notice.
+
+| Local Python | Ran first | Original | New | Earlier notice |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Original | 13.54 s | 1.51 s | 12.04 s |
+| 3.12 | New | 11.53 s | 2.08 s | 9.45 s |
+
+After restoring the assertion we ran four pairs through the final save,
+reversing order on each version. Pytest started **10.35 seconds sooner**
+at the median. Saving the result took 8.32 seconds longer. The complete
+recording finished **1.93 seconds sooner** at the median, ranging from
+1.70 to 2.73 seconds sooner. Each figure uses paired differences. Every
+saved record matched its counterpart except for the run ID and durations.
+
+We also [edited a source file during report processing](../tests/test_test_selection.py).
+Previously, the old report could replace the last good record before
+AnaxiGraph refreshed the map. Now AnaxiGraph checks the source again
+before saving and reports the change. The previous record stays intact.
+
+**Keep the change for earlier feedback.** These local runs used fresh
+databases and a small suite. Existing maps, the other runner and the
+simulation can all affect the full wait. Measure hosted completion
+separately. Next investigate the time to build the map itself.
+
 ### First experiment
 
 The [timing reader and proposal experiment](../experiments/real_repository/README.md#can-an-independent-check-finish-sooner)

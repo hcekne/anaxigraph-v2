@@ -266,8 +266,10 @@ AnaxiGraph can say which test files a checkout needs, from a record of what each
 read. Your project produces the recording by running its own suite; AnaxiGraph never runs tests.
 
 Start a recording before testing, then run your suite with per-test coverage and the reads
-recorder. The manifest binds the run to its original source, and the recorder fingerprints the
-finished coverage and JUnit outputs. Keep generated reports outside source inputs:
+recorder. Starting captures source fingerprints and leaves any saved map alone.
+The recorder fingerprints the finished coverage and JUnit outputs. Saving the
+results refreshes the map and checks the source again before replacing the previous
+record. Keep generated reports outside source inputs.
 
 ```bash
 anaxigraph record-tests --start --suite backend --scope backend/
@@ -287,8 +289,9 @@ anaxigraph record-tests --coverage "$COVERAGE_FILE" \
 ```
 
 A complete recording covers one pytest invocation, including its declared pytest-xdist workers.
-Missing, interrupted or mixed worker reports, source changes and replaced output files are
-rejected before the last valid record is replaced. Early termination such as `--maxfail=1` is
+Missing, interrupted or mixed worker reports, source changes detected during recording
+or processing and replaced output files leave the last valid record intact.
+Early termination such as `--maxfail=1` is
 incomplete even when pytest exits with an ordinary test-failure status. Source identities are
 checked before and after testing and again when saved; this is project-produced evidence,
 not independent attestation of execution or complete behavioral coverage.

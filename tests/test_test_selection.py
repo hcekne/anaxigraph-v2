@@ -1228,3 +1228,21 @@ def test_reach_of_a_file_is_what_a_real_edit_then_picks(checkout):
 def test_reach_is_empty_without_a_record(tmp_path):
     (tmp_path / "one.py").write_text("VALUE = 1\n")
     assert Application(tmp_path).prepare_change("Change the value")["test_reach"] == []
+
+
+def test_edit_while_processing_recording_preserves_previous_evidence(checkout, run, monkeypatch):
+    from anaxigraph.application import selection
+
+    saved = checkout / ".anaxigraph-v2/test-records/shop.json"
+    original = saved.read_bytes()
+    process = selection.record_from_coverage
+
+    def edit(*args, **kwargs):
+        result = process(*args, **kwargs)
+        (checkout / "shop/pkg/prices.py").write_text("def total(items): return 0\n")
+        return result
+
+    monkeypatch.setattr(selection, "record_from_coverage", edit)
+    with pytest.raises(ValueError, match="Checkout changed"):
+        record(checkout, run, reads=True)
+    assert saved.read_bytes() == original

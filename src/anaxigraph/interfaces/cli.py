@@ -264,12 +264,12 @@ def dispatch(application: Any, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from anaxigraph.application import Application
-
     args = parser().parse_args(argv)
     if getattr(args, "recorder", False):  # For PYTHONPATH in a project's test setup.
         print(Path(__file__).parents[1] / "recorder")  # Needs no checkout and leaves no state.
         return 0
+    from anaxigraph.application import Application
+
     try:
         exclusions = _read_json(args.exclusions, list) if hasattr(args, "exclusions") else []
         application = Application(

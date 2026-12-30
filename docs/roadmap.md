@@ -87,7 +87,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    using many plain folders. The [hosted comparison](verification-plan.md#how-long-are-developers-waiting-now)
    found a median of 266.5 seconds for ten successful pushes, compared with
    479 seconds in the original sample. A failed push and one repair then took
-   616 seconds. Measure the whole cycle, including failures.
+   616 seconds. In a [recording trial](verification-plan.md#can-pytest-report-a-failure-before-the-full-map-is-ready)
+   starting pytest before building the full map revealed a failure 9.45
+   and 12.04 seconds earlier. Passing runs saved 1.93 seconds at the median.
+   Measure the whole cycle, including failures.
    The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in

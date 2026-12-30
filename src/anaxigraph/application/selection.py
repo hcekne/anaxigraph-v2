@@ -42,7 +42,9 @@ def _save(path: Path, value: dict) -> None:
 
 def start_recording(app: Any, suite: str) -> dict:
     _suite_name(suite)
-    graph = app._live()
+    # Only the finished report needs a graph. Start pytest with the exact input fingerprints.
+    with app._scan_lock:
+        snapshot = app.indexer.snapshot()
     target = app.root / ".anaxigraph-v2" / "recordings" / f"{suite}.json"
     _save(
         target,
@@ -50,8 +52,8 @@ def start_recording(app: Any, suite: str) -> dict:
             "format": RUN_FORMAT,
             "run_id": uuid.uuid4().hex,
             "root": str(app.root),
-            "revision": graph.snapshot.revision,
-            "files": graph.snapshot.files,
+            "revision": snapshot.revision,
+            "files": snapshot.files,
         },
     )
     return {
@@ -79,8 +81,9 @@ def record_tests(
     _suite_name(suite)
     if not scope or any(not isinstance(item, str) or not item.strip("/") for item in scope):
         raise ValueError("Give at least one folder the suite depends on, such as backend/")
+    graph = app._live()
     record = record_from_coverage(
-        app._live(),
+        graph,
         coverage,
         suite=suite,
         scope=scope,
@@ -92,9 +95,10 @@ def record_tests(
     if not record["tests"]:
         raise ValueError("The run names no test file of this checkout; check --run-root")
     target = app.root / _FOLDER / f"{suite}.json"
+    app._require_live(graph)
     _save(target, record)
     blind = Counter(path.rpartition("/")[0] + "/" for path in record["unmeasured"])
-    return reach(record, app._live(), []) | {
+    return reach(record, graph, []) | {
         "loaded_but_not_measured": dict(blind.most_common(10)),
         "next_step": _MEASURE if blind else None,
         "path": str(target),

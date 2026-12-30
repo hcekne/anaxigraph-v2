@@ -163,3 +163,43 @@ def test_cli_full_validation_expands_consumers_without_qualifying_unchecked_work
     assert validation["baseline_id"] == baseline
     assert validation["validation_status"] == "unchecked"
     assert validation["completion_allowed"] is False
+
+
+def test_start_captures_current_inputs_without_building_or_replacing_the_map(tmp_path, monkeypatch):
+    from anaxigraph.indexing.discovery import discover
+
+    root = tmp_path / "checkout"
+    root.mkdir()
+    path = root / "api.py"
+    path.write_text("def before(): pass\n")
+    app = Application(root, excluded=("generated",))
+    earlier = app.prepare_change("Record the current checkout")["baseline_id"]
+    path.write_text("def after(): pass\n")
+    (root / "generated").mkdir()
+    (root / "generated/api.py").write_text("raise RuntimeError('unused')\n")
+    (root / "amount.bin").write_bytes(b"\x00\x01")
+    (root / "broken.py").write_text("def f(\n")
+    expected = discover(root, ("generated",))[0]
+    with monkeypatch.context() as patch:
+        patch.setattr(app.indexer, "scan", lambda: pytest.fail("The manifest needs no map"))
+        first = json.loads(Path(app.start_recording("shop")["manifest"]).read_text())
+        second = json.loads(Path(app.start_recording("shop")["manifest"]).read_text())
+    assert first["files"] == second["files"] == expected.files
+    assert first["run_id"] != second["run_id"] and first["root"] == str(root)
+    assert set(first["files"]) == {"api.py", "amount.bin", "broken.py"}
+    assert app.store.current_id(str(root)) == earlier
+    updated = app.validate_change()
+    assert updated["candidate_snapshot_id"] == expected.id
+    assert updated["baseline_id"] == earlier
+
+
+def test_recorder_lookup_works_without_importing_the_application(tmp_path):
+    check = """
+import sys
+from anaxigraph.interfaces.cli import main
+sys.modules['anaxigraph.application'] = None
+raise SystemExit(main(['tests', '--recorder']))
+"""
+    path = subprocess.check_output([sys.executable, "-c", check], cwd=tmp_path, text=True)
+    assert (Path(path.strip()) / "anaxigraph_reads.py").is_file()
+    assert not list(tmp_path.iterdir())
