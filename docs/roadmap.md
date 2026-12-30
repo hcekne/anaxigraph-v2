@@ -76,7 +76,12 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    estimates that cutting 10% from the slowest test file alone would save about two
    seconds of waiting. [Removing repeated Git calls](verification-plan.md#can-mapping-ask-git-fewer-questions)
    saved a median 30.9 seconds across 95 local tests and 9.6 milliseconds on one
-   small Git edit. Remeasure the full wait on runners.
+   small Git edit. [Checking for repository markers](verification-plan.md#does-a-plain-folder-need-a-git-process)
+   saved another 23.36 seconds at the median in a local group of 98 tests
+   using many plain folders. The [hosted comparison](verification-plan.md#how-long-are-developers-waiting-now)
+   found a median of 266.5 seconds for ten successful pushes, compared with
+   479 seconds in the original sample. A failed push and one repair then took
+   616 seconds. Measure the whole cycle, including failures.
    The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in

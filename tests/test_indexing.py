@@ -441,7 +441,8 @@ def test_a_plain_directory_can_become_a_repository_between_requests(tmp_path, gi
     write(tmp_path, "app.py", "value = 1\n")
     plain = session.snapshot()
     assert not plain.dirty and plain.revision is None and "app.py" in plain.files
-    assert len(git_calls) <= 2 and "diff" not in git_calls
+    assert discovery.worktrees(tmp_path) == []
+    assert not git_calls
     repository(tmp_path)
     assert not IndexSession(tmp_path, excluded=("app.py",)).snapshot().dirty
     assert session.snapshot().dirty
@@ -475,3 +476,69 @@ def test_failed_inventory_listing_keeps_available_revision_and_change_evidence(
     (tmp_path / "added.py").unlink()
     write(tmp_path, "base.py", "value = 7\n")
     assert index(tmp_path).snapshot.dirty
+
+
+def test_head_filename_is_not_a_revision_in_a_new_repository(tmp_path):
+    repository(tmp_path)
+    write(tmp_path, "HEAD", "not a commit\n")
+    write(tmp_path, ".gitignore", "*.local\n")
+    write(tmp_path, "ignored.local", "private\n")
+    session = IndexSession(tmp_path)
+    first = session.snapshot()
+    assert first.revision is None and first.dirty
+    assert set(first.files) == {"HEAD", ".gitignore"}
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "initial")
+    saved = session.snapshot()
+    assert (
+        saved.revision
+        == subprocess.check_output(
+            ["git", "-C", str(tmp_path), "rev-parse", "--verify", "HEAD"], text=True
+        ).strip()
+    )
+    assert saved.files == first.files and not saved.dirty
+
+
+def test_uncertain_repository_marker_still_delegates_to_git(tmp_path, monkeypatch):
+    repository(tmp_path)
+    write(tmp_path, ".gitignore", "ignored.py\n")
+    write(tmp_path, "ignored.py", "value = 1\n")
+    lstat = discovery.os.lstat
+
+    def unavailable(path, *args, **kwargs):
+        if path == tmp_path / ".git":
+            raise PermissionError("Cannot check this entry")
+        return lstat(path, *args, **kwargs)
+
+    monkeypatch.setattr(discovery.os, "lstat", unavailable)
+    assert set(IndexSession(tmp_path).snapshot().files) == {".gitignore"}
+
+
+def test_explicit_git_directory_outside_the_tree_still_controls_the_inventory(
+    tmp_path, monkeypatch
+):
+    root = tmp_path / "project"
+    root.mkdir()
+    separate = tmp_path / "metadata"
+    git(root, "init", "-q", "--bare", str(separate))
+    write(root, ".gitignore", "ignored\n")
+    write(root, "ignored", "private\n")
+    write(root, "pkg/component.py", "value = 1\n")
+    with monkeypatch.context() as env:
+        env.setenv("GIT_DIR", str(separate))
+        env.setenv("GIT_WORK_TREE", str(root))
+        git(root, "add", ".")
+        git(
+            root,
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.org",
+            "commit",
+            "-qm",
+            "start",
+        )
+        snapshot = IndexSession(root).snapshot()
+        assert snapshot.revision and not snapshot.dirty
+        assert set(snapshot.files) == {".gitignore", "pkg/component.py"}
+    assert IndexSession(separate).snapshot().revision == snapshot.revision

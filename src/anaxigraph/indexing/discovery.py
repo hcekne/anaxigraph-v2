@@ -102,8 +102,26 @@ def _git(root: Path, *args: str) -> bytes | None:
         return None
 
 
+def _possible_repository(root: Path) -> bool:
+    """Skip Git only when no checkout, linked worktree or bare repository can be found."""
+    if "GIT_DIR" in os.environ or "GIT_WORK_TREE" in os.environ:
+        return True
+    for folder in (root, *root.parents):
+        for name in (".git", "HEAD"):
+            try:
+                os.lstat(folder / name)
+            except FileNotFoundError:
+                continue
+            except OSError:
+                return True  # Let Git decide when the filesystem cannot tell us.
+            return True
+    return False
+
+
 def worktrees(root: Path) -> list[Path]:
     """Every checkout of this repository that Git knows, the main one included."""
+    if not _possible_repository(root.resolve()):
+        return []
     listing = _git(root, "worktree", "list", "--porcelain") or b""
     return [
         Path(os.fsdecode(line[len(b"worktree ") :]))
@@ -206,10 +224,12 @@ def _inventory(
     root: Path, excluded: tuple[str, ...], diagnostics: list[str]
 ) -> tuple[list[str], str | None, bool]:
     """Choose Git-tracked/untracked inputs and report dirty state in the same scope."""
-    listing = _git(
-        root, "ls-files", "-t", "--cached", "--others", "--exclude-standard", "-z", "--", "."
-    )
-    revision = _git(root, "rev-parse", "HEAD")
+    listing = revision = None
+    if _possible_repository(root):
+        listing = _git(
+            root, "ls-files", "-t", "--cached", "--others", "--exclude-standard", "-z", "--", "."
+        )
+        revision = _git(root, "rev-parse", "--verify", "HEAD")
     if listing is None:
         diagnostics.append(
             "No Git inventory available; scanning regular files with default exclusions."

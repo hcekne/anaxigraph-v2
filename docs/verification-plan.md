@@ -25,6 +25,32 @@ handling a repository without CI. These provide a baseline for the experiment.
 uv run pytest -q tests/test_ci_evidence.py tests/test_delivery_analysis.py
 ```
 
+### How long are developers waiting now?
+
+The [ten consecutive main pushes through `be43fd1`](evidence/main-wait.json)
+completed on their first attempt. Each ran both Python jobs, retained the
+unit records, built and exercised the wheel and retained the simulation
+result. Python 3.11 finished last four times. The gap between the two jobs
+has changed enough that improving Python 3.12 alone can leave the wait unchanged.
+
+| Median | Original ten | Recent ten |
+| --- | ---: | ---: |
+| GitHub workflow creation to final update | 479 s | 266.5 s |
+| Sum of elapsed time on both runners | 786 s | 431 s |
+
+The measurements use the same definitions as the November sample. The code,
+workflow and runner conditions changed. This comparison cannot isolate any
+single cause. It measures CI through the package checks. Deployment time
+and invoiced cost remain unknown.
+
+The [next push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52645083578)
+shows what a median of successful builds misses. A test reported a broken
+caller after 129 seconds. I submitted [one repair](https://github.com/hcekne/anaxigraph-v2/actions/runs/52646030264)
+383 seconds after the original submission. Reaching the last successful
+job took **616 seconds** from the first submission and consumed 855 runner
+seconds across both pushes. The [four cases](#how-long-until-the-first-coding-brief)
+took just over three seconds to reproduce locally once identified.
+
 ### First experiment
 
 The [timing reader and proposal experiment](../experiments/real_repository/README.md#can-an-independent-check-finish-sooner)
@@ -249,6 +275,50 @@ failed listing with a readable revision. The [regressions](../tests/test_indexin
 cover subdirectories, unusual names, changing Git status and failure handling.
 Production grew by 10 lines to 15,167. The sample favors temporary folders. Measure
 hosted builds separately and keep the full validation checks.
+
+### Does a plain folder need a Git process?
+
+Many development tools create a temporary directory for a small example.
+It can take longer to ask Git about that directory than to read its files.
+The [reader](../src/anaxigraph/indexing/discovery.py) now checks for
+[repository markers](https://git-scm.com/docs/gitrepository-layout) in
+the folder and its parents on every request. A `.git` entry, a possible
+bare repository, [explicit Git environment](https://git-scm.com/docs/git)
+or uncertain filesystem result still sends the request to Git. This keeps
+Git responsible for the actual inventory and ignore rules.
+
+We also found a file called `HEAD` could make a repository with no commits
+report the literal word `HEAD` as its revision. We now ask
+[Git to verify the revision](https://git-scm.com/docs/git-rev-parse).
+The [tests](../tests/test_indexing.py) cover the first commit, ignored
+files, inaccessible metadata and a separate Git directory. Both readers
+agreed on the earlier 27 checkout states.
+
+We repeated [98 existing tests](evidence/plain-folders.json) on the same
+source, comparing the individual case names. For 1,403 inventories per run,
+the reader launched Git 128 times instead of 2,957, counting worktree checks.
+
+| Python | Ran first | Before | After | Time saved |
+| --- | --- | ---: | ---: | ---: |
+| 3.11 | Before | 55.757 s | 28.973 s | 26.784 s |
+| 3.12 | After | 51.657 s | 58.505 s | −6.848 s |
+| 3.11 | After | 52.673 s | 32.733 s | 19.940 s |
+| 3.12 | Before | 66.941 s | 28.969 s | 37.972 s |
+
+The median paired saving was **23.36 seconds**. Time inside Git fell on
+all four pairs. Other work varied enough to erase the gain in one pair.
+
+A first trial of 12 edit pairs suggested a slowdown in Git. In a repeat
+with 40 pairs and balanced shuffled order, the plain-folder edit finished
+sooner in every pair, saving a median 71 ms. The same edit in Git took
+3 ms longer at the median, with 19 wins out of 40. A warm snapshot on V2
+saved a median 5 ms with 22 wins. The change in median paired CPU time was
+under 0.1 ms in both Git comparisons. Both versions found the same billing
+owner, test and edit and withheld completion without check reports.
+
+**Keep the shortcut for plain folders.** It added 20 production lines,
+bringing the total to 15,230. We have no consistent speed improvement for
+normal Git checkouts. Track the effect on the full pipeline separately.
 
 ### How long until the first coding brief?
 

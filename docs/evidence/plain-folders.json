@@ -1,0 +1,247 @@
+{
+  "method": [
+    "Compare discovery at 0490f22 with the candidate against the same unmodified 98 cases on the same machine. Exclude uv environment setup, include process startup and pytest shutdown. Reverse the order on the second pair per interpreter. All JUnit case names matched in every run. Count calls through discovery._git, including worktree lookups. The sample is dominated by temporary directories.",
+    "Compare both readers on 27 source states. Require exact files, sources, dirty state, revision, diagnostics and identity, excluding creation time. Check the separate file named HEAD regression before and after the first commit.",
+    "For the smaller trials the unchanged inventory implementation at 3db20a1 and the proposed inventory ran in one 3.11.17 process, both using the proposed worktree lookup. Start with one warmup each. Prepare an amount change, inspect the owner, edit the body, validate from the original baseline and restore. Separately time a warm snapshot on V2. The 12-pair trial alternated who ran first. Repeat with 40 pairs in balanced shuffled order and measure process plus child CPU seconds converted to milliseconds. Retain negative differences. A positive saving means the new code finished sooner."
+  ],
+  "states": [
+    "empty",
+    "plain",
+    "unborn empty",
+    "unborn others",
+    "unborn staged",
+    "clean with tags and whitespace",
+    "subdir clean",
+    "untracked",
+    "excluded custom pattern",
+    "untracked sibling",
+    "untracked subdir",
+    "two untracked",
+    "tracked modification",
+    "tracked subdir",
+    "staged modification",
+    "unstaged revert",
+    "deleted",
+    "staged deletion",
+    "skip-worktree",
+    "linked worktree clean",
+    "linked worktree untracked",
+    "renamed",
+    "renamed in scoped subdir",
+    "dirty tracked and ignored",
+    "intent to add",
+    "conflicting merge entries",
+    "listing failure with HEAD"
+  ],
+  "files": [
+    "tests/test_indexing.py",
+    "tests/test_review_applicability.py",
+    "tests/test_pattern_screening.py",
+    "tests/test_workflows.py"
+  ],
+  "passed": 98,
+  "cases_sha256": "9dda169b4113905e4f17465a153c073c2d0d4291faa1d2feca83428f24eb3762",
+  "inventories": 1403,
+  "per_run_before": {
+    "ls-files": 1403,
+    "rev-parse": 1403,
+    "diff": 36,
+    "worktree": 115
+  },
+  "per_run_after": {
+    "ls-files": 43,
+    "rev-parse": 43,
+    "diff": 36,
+    "worktree": 6
+  },
+  "local_suites": [
+    {
+      "python": "Python 3.11.17",
+      "first": "before",
+      "before_s": 55.757,
+      "after_s": 28.973,
+      "saved_s": 26.784,
+      "git_before_s": 28.2593,
+      "git_after_s": 1.2359
+    },
+    {
+      "python": "Python 3.12.15",
+      "first": "after",
+      "before_s": 51.657,
+      "after_s": 58.505,
+      "saved_s": -6.848,
+      "git_before_s": 26.9192,
+      "git_after_s": 1.1754
+    },
+    {
+      "python": "Python 3.11.17",
+      "first": "after",
+      "before_s": 52.673,
+      "after_s": 32.733,
+      "saved_s": 19.94,
+      "git_before_s": 28.4339,
+      "git_after_s": 1.335
+    },
+    {
+      "python": "Python 3.12.15",
+      "first": "before",
+      "before_s": 66.941,
+      "after_s": 28.969,
+      "saved_s": 37.972,
+      "git_before_s": 26.6515,
+      "git_after_s": 1.3555
+    }
+  ],
+  "median_saved_s": 23.362,
+  "local_tasks": {
+    "plain": {
+      "outcome": [
+        {
+          "owners": [
+            "billing.py",
+            "order.py"
+          ],
+          "tests": [
+            "test_order.py"
+          ],
+          "changed_total": 1,
+          "validation": "unchecked",
+          "completion_allowed": false
+        }
+      ],
+      "calls": {
+        "before": {
+          "ls-files": 4,
+          "rev-parse": 4
+        },
+        "after": {}
+      },
+      "12_pairs": {
+        "median_ms": {
+          "before": 142.286,
+          "after": 71.074,
+          "saved": 70.202
+        },
+        "wins": 12,
+        "saved_range_ms": [
+          29.629,
+          114.275
+        ]
+      },
+      "40_pairs": {
+        "median_ms": {
+          "before": 162.09,
+          "after": 89.962,
+          "saved": 70.895,
+          "saved_cpu": 35.481
+        },
+        "wins": 40,
+        "saved_range_ms": [
+          11.636,
+          173.408
+        ]
+      }
+    },
+    "git": {
+      "outcome": [
+        {
+          "owners": [
+            "billing.py",
+            "order.py"
+          ],
+          "tests": [
+            "test_order.py"
+          ],
+          "changed_total": 1,
+          "validation": "unchecked",
+          "completion_allowed": false
+        }
+      ],
+      "calls": {
+        "before": {
+          "ls-files": 4,
+          "rev-parse": 4,
+          "diff": 4,
+          "worktree": 3
+        },
+        "after": {
+          "ls-files": 4,
+          "rev-parse": 4,
+          "diff": 4,
+          "worktree": 3
+        }
+      },
+      "12_pairs": {
+        "median_ms": {
+          "before": 238.664,
+          "after": 259.138,
+          "saved": -16.07
+        },
+        "wins": 5,
+        "saved_range_ms": [
+          -100.371,
+          55.864
+        ]
+      },
+      "40_pairs": {
+        "median_ms": {
+          "before": 225.827,
+          "after": 234.161,
+          "saved": -3.387,
+          "saved_cpu": -0.087
+        },
+        "wins": 19,
+        "saved_range_ms": [
+          -147.92,
+          132.022
+        ]
+      }
+    },
+    "v2_snapshot": {
+      "outcome": [
+        {
+          "files": 584,
+          "revision": "3db20a106e2bf094a257bddf8e1c7c47504f85fd",
+          "dirty": false
+        }
+      ],
+      "calls": {
+        "before": {
+          "ls-files": 1,
+          "rev-parse": 1,
+          "diff": 1
+        },
+        "after": {
+          "ls-files": 1,
+          "rev-parse": 1,
+          "diff": 1
+        }
+      },
+      "12_pairs": {
+        "median_ms": {
+          "before": 148.63,
+          "after": 170.404,
+          "saved": -49.781
+        },
+        "wins": 5,
+        "saved_range_ms": [
+          -156.911,
+          100.312
+        ]
+      },
+      "40_pairs": {
+        "median_ms": {
+          "before": 177.86,
+          "after": 172.864,
+          "saved": 5.337,
+          "saved_cpu": -0.067
+        },
+        "wins": 22,
+        "saved_range_ms": [
+          -118.288,
+          152.949
+        ]
+      }
+    }
+  }
+}

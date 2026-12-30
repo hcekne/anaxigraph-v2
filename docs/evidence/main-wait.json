@@ -1,0 +1,215 @@
+{
+  "method": "Ten consecutive main commits through be43fd1. Compare the same workflow creation to final update interval as the original November sample. Runner time sums job elapsed seconds across both Python jobs. Tests, code and runner conditions vary. No deployments or package publications in this interval are measured. Keep the following live repair separate.",
+  "baseline": "agent-workflows-and-ci-2026-12-28.json",
+  "original_medians": {
+    "workflow_seconds": 479.0,
+    "runner_seconds": 786.0
+  },
+  "recent_medians": {
+    "workflow_seconds": 266.5,
+    "runner_seconds": 431.0,
+    "wait_seconds": 265.5
+  },
+  "recent": [
+    {
+      "run": 52627557665,
+      "revision": "2cfdeefea024d378e87241bd7c037b1210db310a",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "created": "2026-12-29T22:28:23Z",
+      "workflow_seconds": 319.0,
+      "wait_seconds": 319.0,
+      "runner_seconds": 481.0,
+      "last": [
+        "V2 Python 3.12"
+      ],
+      "jobs_s": {
+        "V2 Python 3.11": 170.0,
+        "V2 Python 3.12": 311.0
+      }
+    },
+    {
+      "run": 52629406131,
+      "revision": "c8eb27b814e24da6a4b9a9ae118332236ef69688",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "created": "2026-12-29T22:40:01Z",
+      "workflow_seconds": 228.0,
+      "wait_seconds": 227.0,
+      "runner_seconds": 431.0,
+      "last": [
+        "V2 Python 3.11"
+      ],
+      "jobs_s": {
+        "V2 Python 3.12": 213.0,
+        "V2 Python 3.11": 218.0
+      }
+    },
+    {
+      "run": 52630978935,
+      "revision": "ee0a81753fe701582e6ab6163ec1fabba3628fbc",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "created": "2026-12-29T22:50:02Z",
+      "workflow_seconds": 276.0,
+      "wait_seconds": 275.0,
+      "runner_seconds": 431.0,
+      "last": [
+        "V2 Python 3.12"
+      ],
+      "jobs_s": {
+        "V2 Python 3.12": 267.0,
+        "V2 Python 3.11": 164.0
+      }
+    },
+    {
+      "run": 52634320118,
+      "revision": "9e4ed528d21db825831ac6819d26c4cbe0d70533",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "created": "2026-12-29T23:11:28Z",
+      "workflow_seconds": 184.0,
+      "wait_seconds": 184.0,
+      "runner_seconds": 341.0,
+      "last": [
+        "V2 Python 3.12"
+      ],
+      "jobs_s": {
+        "V2 Python 3.11": 164.0,
+        "V2 Python 3.12": 177.0
+      }
+    },
+    {
+      "run": 52636168188,
+      "revision": "17a01562fb6a1f050da6e86169be3ad6470053e6",
+      "workflow_sha256": "c810252cda969937626badc81794401ec269badae4bc6893859671b0b84a84af",
+      "created": "2026-12-29T23:23:21Z",
+      "workflow_seconds": 280.0,
+      "wait_seconds": 279.0,
+      "runner_seconds": 488.0,
+      "last": [
+        "V2 Python 3.12"
+      ],
+      "jobs_s": {
+        "V2 Python 3.11": 218.0,
+        "V2 Python 3.12": 270.0
+      }
+    },
+    {
+      "run": 52637010332,
+      "revision": "2cf922d7ee5494f98e6a59145ea0be964e0b6596",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "created": "2026-12-29T23:28:57Z",
+      "workflow_seconds": 185.0,
+      "wait_seconds": 184.0,
+      "runner_seconds": 332.0,
+      "last": [
+        "V2 Python 3.11"
+      ],
+      "jobs_s": {
+        "V2 Python 3.11": 165.0,
+        "V2 Python 3.12": 167.0
+      }
+    },
+    {
+      "run": 52638622656,
+      "revision": "c258ccdbce41c48941a631cdf63e5be631a19ed7",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "created": "2026-12-29T23:39:27Z",
+      "workflow_seconds": 277.0,
+      "wait_seconds": 276.0,
+      "runner_seconds": 515.0,
+      "last": [
+        "V2 Python 3.11"
+      ],
+      "jobs_s": {
+        "V2 Python 3.12": 247.0,
+        "V2 Python 3.11": 268.0
+      }
+    },
+    {
+      "run": 52640005556,
+      "revision": "431f40189eebb9fce55816fe9be71b7e7c7cf66d",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "created": "2026-12-29T23:48:40Z",
+      "workflow_seconds": 241.0,
+      "wait_seconds": 240.0,
+      "runner_seconds": 417.0,
+      "last": [
+        "V2 Python 3.11"
+      ],
+      "jobs_s": {
+        "V2 Python 3.12": 184.0,
+        "V2 Python 3.11": 233.0
+      }
+    },
+    {
+      "run": 52642206674,
+      "revision": "9b5bfdceaf44ca8595423cf929a3fd45ba6d9c7d",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "created": "2026-12-30T00:03:28Z",
+      "workflow_seconds": 257.0,
+      "wait_seconds": 256.0,
+      "runner_seconds": 406.0,
+      "last": [
+        "V2 Python 3.12"
+      ],
+      "jobs_s": {
+        "V2 Python 3.11": 157.0,
+        "V2 Python 3.12": 249.0
+      }
+    },
+    {
+      "run": 52643438949,
+      "revision": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "created": "2026-12-30T00:11:17Z",
+      "workflow_seconds": 279.0,
+      "wait_seconds": 279.0,
+      "runner_seconds": 504.0,
+      "last": [
+        "V2 Python 3.12"
+      ],
+      "jobs_s": {
+        "V2 Python 3.12": 271.0,
+        "V2 Python 3.11": 233.0
+      }
+    }
+  ],
+  "followup": {
+    "failed": {
+      "run": 52645083578,
+      "revision": "3db20a106e2bf094a257bddf8e1c7c47504f85fd",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "created": "2026-12-30T00:22:09Z",
+      "workflow_seconds": 248.0,
+      "wait_seconds": 247.0,
+      "runner_seconds": 464.0,
+      "last": [
+        "V2 Python 3.12"
+      ],
+      "jobs_s": {
+        "V2 Python 3.11": 226.0,
+        "V2 Python 3.12": 238.0
+      }
+    },
+    "repair": {
+      "run": 52646030264,
+      "revision": "0490f2281997463223703a8f569c2461cb32ad89",
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "created": "2026-12-30T00:28:32Z",
+      "workflow_seconds": 233.0,
+      "wait_seconds": 233.0,
+      "runner_seconds": 391.0,
+      "last": [
+        "V2 Python 3.11"
+      ],
+      "jobs_s": {
+        "V2 Python 3.12": 165.0,
+        "V2 Python 3.11": 226.0
+      }
+    },
+    "repair_pushes": 1,
+    "notice_in_job": 162916196923,
+    "first_notice_s": 128.913,
+    "repair_submitted_s": 383.0,
+    "through_last_required_job_s": 616.0,
+    "runner_seconds": 855.0
+  }
+}
