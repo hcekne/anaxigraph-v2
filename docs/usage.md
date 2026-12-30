@@ -7,8 +7,9 @@ then give the findings you accept to the coding agent as concrete work.
 
 ## Install and run
 
-The 1.1 package uses the existing `anaxigraph` PyPI project, with Python 3.11 or newer.
-Check the [release record](releases/1.1.0.md) for publication status. With uv installed:
+AnaxiGraph requires Python 3.11 or newer. These examples pin the
+[published 1.1.0](releases/1.1.0.md). Check the [1.2.0 release record](releases/1.2.0.md)
+before using a new PyPI pin. With uv installed, try the following commands.
 
 ```bash
 uvx --from anaxigraph==1.1.0 anaxigraph scan --repo /absolute/path/to/your/repo
@@ -49,6 +50,29 @@ AnaxiGraph source installation analyses an AnaxiGraph checkout; ordinary project
 wheel installations omit it. The evidence ledger remains available through the CLI and API.
 The raw JSON task debugger also lives there; independent request/submit operations remain
 available through CLI, MCP and HTTP for every project. Normal workflow controls stay in each dashboard.
+
+## Upgrading from 1.1.0
+
+Back up the local `.anaxigraph-v2/` folder and any shared `anaxigraph/record.json`.
+Stop the processes using the installation you will replace. For an unpublished
+candidate, try the built wheel from an isolated environment on a copy of the project.
+
+```bash
+uv venv /path/to/preview --python 3.11
+uv pip install --python /path/to/preview/bin/python /path/to/anaxigraph-1.2.0-py3-none-any.whl
+/path/to/preview/bin/anaxigraph --version
+/path/to/preview/bin/anaxigraph scan --repo /path/to/project-copy
+```
+
+After publication, `uv tool install 'anaxigraph>=1.2.0,<2'` replaces an old exact
+pin. Update any separate `uvx --from` or MCP pin to `anaxigraph==1.2.0`.
+Verify `anaxigraph --version` in the environment each process uses, then restart it.
+
+The first map refresh may take longer while the parser rebuilds file facts.
+Use the same Python version for recording and selection. Get the new recorder
+directory with `anaxigraph tests --recorder` and [record a fresh full run](#tests-for-a-change)
+with the new CLI and recorder together. Older records lack the case inventory
+needed to narrow tests after edits. Keep existing CI and consumer checks.
 
 ## Upgrading from 1.0.0
 
