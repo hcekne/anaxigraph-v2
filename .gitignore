@@ -15,3 +15,7 @@ htmlcov/
 *.db-shm
 *.db-wal
 node_modules/
+
+# Live steering stays local; see docs/steering/README.md
+docs/steering/CURRENT.md
+docs/steering/archive/

@@ -1,0 +1,2 @@
+description = "Brief the owner on AnaxiGraph, draft a steer, or acknowledge one"
+prompt = "Read docs/steering/README.md at the AnaxiGraph V2 repo root and follow it for anaxi-brief. If it is missing, say so and take no action. User arguments follow. {{args}}"

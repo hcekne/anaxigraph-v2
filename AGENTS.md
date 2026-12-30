@@ -1,3 +1,5 @@
+Before choosing or launching new work, read docs/steering/CURRENT.md. It overrides the order of work in docs/roadmap.md and older notes.
+
 # Working in AnaxiGraph V2
 
 AnaxiGraph helps AI agents and humans build better software, build it faster, and make every subsequent change easier, safer and cheaper to deliver.
