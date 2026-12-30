@@ -1,0 +1,186 @@
+{
+  "source": "ba48ff46d871f8941a2424b0015c441cf4ddbb08",
+  "method": [
+    "Compare readers on the same V2 checkout. Time fresh Python processes invoking the CLI main function through receiving JSON. Use empty databases, a shared Linux host, locked dependencies, PYTHONHASHSEED=131 and ANAXIGRAPH_EVIDENCE=off. Use Python 3.11.17 and 3.12.15 and switch the order of the readers. All times are elapsed seconds. Positive savings favor the new reader.",
+    "prepare \"Review the cost of preparing the next coding task and preserve links and source fingerprints\" --repo CHECKOUT --baseline-id current --database NEW_DATABASE",
+    "Within each interpreter require identical canonical JSON of the brief except task_id, and ordered triples of file path, key and decoded stored part. Digests use SHA-256, sorted keys and compact separators. The brief includes checkout-specific identities.",
+    "Separately compare Graph (except created_at) and FilePart values across readers including diagnostics. Count ast.dump calls and the subset taking a module. Counts agree across interpreters. Only Python modules require these dumps.",
+    "Compare incremental scans of a consumer importing * and calling total over successive supplier changes. The changes cover a return value, empty, Unicode, mutated and conditional exports, global and nested nonlocal assignments, a cached result, a syntax error and repair.",
+    "Separately time python -m pytest -q tests/test_change_observations.py -k \"many_new_findings or new_boundary_regressions\" in fresh processes on the corresponding reader checkout. Require both tests to pass. These runs include startup and use generated modules."
+  ],
+  "prepare": [
+    {
+      "repetition": 1,
+      "python": "3.12",
+      "first": "after",
+      "after": 10.745,
+      "before": 11.749,
+      "saved": 1.004
+    },
+    {
+      "repetition": 1,
+      "python": "3.11",
+      "first": "before",
+      "before": 12.303,
+      "after": 11.282,
+      "saved": 1.021
+    },
+    {
+      "repetition": 2,
+      "python": "3.12",
+      "first": "before",
+      "before": 10.273,
+      "after": 9.426,
+      "saved": 0.847
+    },
+    {
+      "repetition": 2,
+      "python": "3.11",
+      "first": "after",
+      "after": 10.009,
+      "before": 10.789,
+      "saved": 0.78
+    },
+    {
+      "repetition": 3,
+      "python": "3.12",
+      "first": "after",
+      "after": 9.295,
+      "before": 10.431,
+      "saved": 1.136
+    },
+    {
+      "repetition": 3,
+      "python": "3.11",
+      "first": "before",
+      "before": 11.362,
+      "after": 10.536,
+      "saved": 0.826
+    }
+  ],
+  "identities": {
+    "3.12": {
+      "brief": "21738f8f56ddd40df69e860477aaac2ba33c85036c4f810ad505a4487c2eb537",
+      "graph": {
+        "nodes": 25182,
+        "edges": 60140,
+        "files": 597,
+        "parts": 370,
+        "diagnostics": [],
+        "sha256": "f9315a3735a31fd6b6c96a69b7f7fa81b1fcce5f90df5867206b3ecc62a8e771"
+      }
+    },
+    "3.11": {
+      "brief": "21738f8f56ddd40df69e860477aaac2ba33c85036c4f810ad505a4487c2eb537",
+      "graph": {
+        "nodes": 25182,
+        "edges": 60140,
+        "files": 597,
+        "parts": 370,
+        "diagnostics": [],
+        "sha256": "5d7447fc7a165aeeb7309d45d0f94da038cc029d0671c38e341a1c0350e5f88b"
+      }
+    }
+  },
+  "projects": [
+    {
+      "source": "click",
+      "revision": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "nodes": 4302,
+      "edges": 12121,
+      "parts": 70,
+      "diagnostics": 0,
+      "before": {
+        "dumps": 2097,
+        "whole_module": 140
+      },
+      "after": {
+        "dumps": 2083,
+        "whole_module": 126
+      }
+    },
+    {
+      "source": "flask",
+      "revision": "ab8149664182b662453a563161aa89013c806dc9",
+      "nodes": 5049,
+      "edges": 9528,
+      "parts": 83,
+      "diagnostics": 0,
+      "before": {
+        "dumps": 1959,
+        "whole_module": 166
+      },
+      "after": {
+        "dumps": 1942,
+        "whole_module": 149
+      }
+    },
+    {
+      "source": "httpx",
+      "revision": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "nodes": 4261,
+      "edges": 10457,
+      "parts": 60,
+      "diagnostics": 0,
+      "before": {
+        "dumps": 2184,
+        "whole_module": 120
+      },
+      "after": {
+        "dumps": 2178,
+        "whole_module": 114
+      }
+    },
+    {
+      "source": "anaxigraph-v2",
+      "revision": "ba48ff46d871f8941a2424b0015c441cf4ddbb08",
+      "nodes": 25182,
+      "edges": 60140,
+      "parts": 370,
+      "diagnostics": 0,
+      "before": {
+        "dumps": 5381,
+        "whole_module": 720
+      },
+      "after": {
+        "dumps": 5362,
+        "whole_module": 701
+      }
+    }
+  ],
+  "incremental_states_compared": 11,
+  "pytest": [
+    {
+      "repetition": 1,
+      "python": "3.11",
+      "first": "before",
+      "before": 11.552,
+      "after": 8.563,
+      "saved": 2.989
+    },
+    {
+      "repetition": 1,
+      "python": "3.12",
+      "first": "after",
+      "after": 12.839,
+      "before": 11.045,
+      "saved": -1.794
+    },
+    {
+      "repetition": 2,
+      "python": "3.11",
+      "first": "after",
+      "after": 10.193,
+      "before": 11.297,
+      "saved": 1.104
+    },
+    {
+      "repetition": 2,
+      "python": "3.12",
+      "first": "before",
+      "before": 10.67,
+      "after": 8.776,
+      "saved": 1.894
+    }
+  ]
+}

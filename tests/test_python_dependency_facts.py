@@ -204,3 +204,49 @@ def test_import_identity_preserves_shared_state_even_in_nested_scopes(tmp_path, 
     after = identities(source.replace("8", "9"))
     assert (before[0] != after[0]) is shared
     assert before[1] != after[1]
+
+
+def test_modules_without_functions_need_one_full_syntax_digest(tmp_path, monkeypatch):
+    source = (
+        "from rates import factor\nclass Options:\n    limit = 4\nCOST = factor(Options.limit)\n"
+    )
+    write(tmp_path, "settings.py", source)
+    dump = ast.dump
+    traversals = []
+
+    def count(node, *args, **kwargs):
+        if isinstance(node, ast.Module):
+            traversals.append(node)
+        return dump(node, *args, **kwargs)
+
+    expected = _import_fingerprint(ast.parse(source, type_comments=True))
+    monkeypatch.setattr(ast, "dump", count)
+    module = next(node for node in index(tmp_path).nodes if node.kind == "module")
+    assert module.data["import_fingerprint"] == module.data["semantic_fingerprint"] == expected
+    assert len(traversals) == 1
+
+
+def test_each_syntax_pass_keeps_its_own_names_across_files_and_edits(tmp_path):
+    write(tmp_path, "supplier.py", "def price(): return 7\n")
+    write(tmp_path, "consumer.py", "from supplier import price\n")
+    session = IndexSession(tmp_path)
+    for name in ("first", "second", "first"):
+        source = f"""from supplier import price
+class Shop:
+    def {name}(self, units: 'int' = 1):
+        return f'Quote {{price() * units + 2}}'
+
+def obscured(price):
+    return price()
+"""
+        write(tmp_path, "consumer.py", source)
+        graph = session.scan()
+        calls = {
+            (edge.source, edge.target)
+            for edge in graph.edges
+            if edge.kind == "calls" and edge.resolution == "resolved"
+        }
+        assert calls == {(f"symbol:consumer.py#Shop.{name}", "symbol:supplier.py#price")}
+        module = next(n for n in graph.nodes if n.id == "module:consumer.py")
+        assert module.data["import_fingerprint"] != module.data["semantic_fingerprint"]
+        assert graph.nodes == index(tmp_path).nodes

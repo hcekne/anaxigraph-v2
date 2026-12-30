@@ -89,8 +89,11 @@ before saving and reports the change. The previous record stays intact.
 
 **Keep the change for earlier feedback.** These local runs used fresh
 databases and a small suite. Existing maps, the other runner and the
-simulation can all affect the full wait. Measure hosted completion
-separately. Next investigate the time to build the map itself.
+simulation can all affect the full wait. The [first hosted run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52658128690)
+took 256 seconds. Both jobs produced verifiable records for all 74 unit
+test files. On the slower runner recording finished 202 seconds into
+testing and the simulation finished at 207 seconds. Speeding up recording
+alone would have left that five-second wait for the simulation.
 
 ### First experiment
 
@@ -409,6 +412,29 @@ path. The repair changed the default for other callers. Together these edits
 added 23 production lines, bringing the total to 15,210. The original brief
 did not name either failing test file in its first three suggestions. Inspecting
 the changed function did show both history tools.
+
+### Can the Python reader spend less time on each file?
+
+The reader looks up how to handle each piece of Python syntax twice,
+once to find definitions and once to find references. It now remembers the
+handler for each kind of syntax during that pass over one file. It skips
+literals and operators with no names to resolve. For files without functions,
+removing function bodies leaves the same tree, so we reuse its fingerprint.
+
+In [six paired runs](evidence/python-visits.json) on V2 at `ba48ff4`, a
+fresh brief arrived **0.93 seconds earlier** at the median. All six improved
+by 0.78 to 1.14 seconds. Within each Python version, all 370 stored parts
+and the brief apart from its task ID matched. Both readers agreed on
+25,182 nodes and 60,140 links. They also agreed on Click, Flask and HTTPX
+and over 11 successive states of a supplier and its consumer. Across the
+four projects we avoided 56 conversions of whole Python modules to text.
+
+Two [change review tests](../tests/test_change_observations.py) create
+115 files with 601 assignments each. They finished a median 1.50 seconds
+sooner over four pairs. One pair took 1.79 seconds longer. **Keep the
+change for the consistently faster briefs.** It adds 24 production lines,
+bringing the total to 15,322. The local test timings alone cannot predict
+how much sooner a hosted build will finish.
 
 ### Can a caller point to an earlier failure?
 

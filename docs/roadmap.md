@@ -101,6 +101,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    recorded execution helped order the first checks. Some took over a minute and one
    failure was hard to interpret. [Avoiding repeat passes over Python code](verification-plan.md#how-long-until-the-first-coding-brief)
    saved a median 1.96 seconds when preparing a first brief on V2.
+   [Reusing work within each file](verification-plan.md#can-the-python-reader-spend-less-time-on-each-file)
+   saved a further 0.93 seconds at the median in a separate trial.
    In [one replay of a failed push](verification-plan.md#can-a-caller-point-to-an-earlier-failure),
    tests found through callers caught four failures the task suggestions missed.
    A [direct test for the third command](verification-plan.md#can-we-catch-the-broken-replay-command-directly)

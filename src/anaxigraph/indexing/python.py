@@ -238,7 +238,12 @@ def parse_module(
         shared = _populate(module, data, tree)
         _References(module).visit(tree)
         module.seal()
-        data["import_fingerprint"] = _import_fingerprint(tree, shared)
+        # Without function bodies to remove, both fingerprints cover the same tree.
+        data["import_fingerprint"] = (
+            _import_fingerprint(tree, shared)
+            if data["function_count"]
+            else data["semantic_fingerprint"]
+        )
     except (SyntaxError, ValueError, RecursionError) as exc:
         data["parse_status"] = "error"
         return (
@@ -448,9 +453,28 @@ def _overload(module: Module, previous: Node) -> bool:
     return False
 
 
-class _Definitions(ast.NodeVisitor):
+class _SyntaxVisitor(ast.NodeVisitor):
+    """Resolve an unbound method once per node type in this pass over one file."""
+
     def __init__(self, module: Module):
         self.module = module
+        self._handlers: dict[type[ast.AST], Any] = {}
+
+    def visit(self, node: ast.AST) -> None:
+        # Literals and fieldless nodes (operators, load/store markers) have no names to bind.
+        kind = type(node)
+        if kind is ast.Constant or not node._fields:
+            return
+        if kind not in self._handlers:
+            self._handlers[kind] = getattr(
+                type(self), "visit_" + kind.__name__, type(self).generic_visit
+            )
+        self._handlers[kind](self, node)
+
+
+class _Definitions(_SyntaxVisitor):
+    def __init__(self, module: Module):
+        super().__init__(module)
         self.scope = ""
         self.conditional = 0
         self.shared_state = False
@@ -543,7 +567,7 @@ class _Definitions(ast.NodeVisitor):
             )
 
 
-class _References(ast.NodeVisitor):
+class _References(_SyntaxVisitor):
     """Record what each symbol refers to, deciding here whatever this file alone can decide.
 
     A name that reaches an import is left pending for resolution.link, with the import it
@@ -551,7 +575,7 @@ class _References(ast.NodeVisitor):
     """
 
     def __init__(self, module: Module):
-        self.module = module
+        super().__init__(module)
         self.scope = ""
         self.owner = module_id(module.path)
         names = [node.data["qualified_name"] for node in module.nodes]
