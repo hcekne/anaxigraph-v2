@@ -1,0 +1,437 @@
+{
+  "baseline": "e0e2ce44d46f8c01c22614d91135c9ee6fea770d",
+  "limits": "Local seconds on a shared machine with overlapping work. Fresh projects and processes. Paired differences subtract revised from original timings. CPU includes child processes. No hosted performance claim, paid model calls or deployment.",
+  "cache_replay": {
+    "method": [
+      "Warm a test with pytest and a selector helper with py_compile. Keep byte lengths and modification times fixed for each subsequent edit. Read the hidden test before collecting coverage so that a mutation restore cannot change the timestamp. Compare every preexisting cache file after the run.",
+      "Change the implementation from + 1 to + 2. Exercise the hidden test, real collector and live decision with default plugins. Restore the source and change the policy from ALL to three spaces. Change test_inc to test_bad and the expected result from 6 to 7. Ask for selection, collection and the test outcome.",
+      "One run per Python and version. Revised runs read fresh code and therefore stop before the two mutations. Startup cost of a cold interpreter is visible despite less work. These durations cover different outcomes and workloads, with concurrency varying."
+    ],
+    "before": [
+      {
+        "python": "3.11.17",
+        "coverage_exit": 0,
+        "reference_hits": 2,
+        "published": true,
+        "gate": "passed",
+        "hidden_exit": 0,
+        "selection": [
+          "ALL"
+        ],
+        "collected": [
+          "tests/test_inc.py::test_inc"
+        ],
+        "edited_test_passed": true,
+        "preserved_all_caches": true,
+        "seconds": 10.304
+      },
+      {
+        "python": "3.12.15",
+        "coverage_exit": 0,
+        "reference_hits": 2,
+        "published": true,
+        "gate": "passed",
+        "hidden_exit": 0,
+        "selection": [
+          "ALL"
+        ],
+        "collected": [
+          "tests/test_inc.py::test_inc"
+        ],
+        "edited_test_passed": true,
+        "preserved_all_caches": true,
+        "seconds": 10.236
+      }
+    ],
+    "after": [
+      {
+        "python": "3.11.17",
+        "coverage_exit": 1,
+        "reference_hits": 0,
+        "published": false,
+        "gate": "failed",
+        "hidden_exit": 1,
+        "selection": [],
+        "collected": [
+          "tests/test_inc.py::test_bad"
+        ],
+        "edited_test_passed": false,
+        "preserved_all_caches": true,
+        "seconds": 18.685
+      },
+      {
+        "python": "3.12.15",
+        "coverage_exit": 1,
+        "reference_hits": 0,
+        "published": false,
+        "gate": "failed",
+        "hidden_exit": 1,
+        "selection": [],
+        "collected": [
+          "tests/test_inc.py::test_bad"
+        ],
+        "edited_test_passed": false,
+        "preserved_all_caches": true,
+        "seconds": 21.132
+      }
+    ]
+  },
+  "startup": {
+    "method": "Run --collect-only, a passing pytest-cov baseline with contexts and JUnit, then change +1 to +2 and require a named test failure. Times are [wall, CPU] per command in seconds. Compare the locked environment against explicit pytest_cov.plugin with plugin discovery disabled. Run both orders on each Python. Isolated sample projects only.",
+    "summary": {
+      "pairs": 6,
+      "faster": 6,
+      "median_before": 3.203,
+      "median_after": 2.442,
+      "median_saved": 0.788,
+      "median_cpu_saved": 0.661,
+      "saving_range": [
+        0.14,
+        1.782
+      ]
+    },
+    "runs": [
+      {
+        "trial": 0,
+        "python": "311",
+        "plugins": "locked",
+        "collect": [
+          0.861,
+          0.672
+        ],
+        "coverage": [
+          1.394,
+          1.17
+        ],
+        "failure": [
+          0.965,
+          0.75
+        ],
+        "total": [
+          3.22,
+          2.592
+        ]
+      },
+      {
+        "trial": 0,
+        "python": "311",
+        "plugins": "fixture",
+        "collect": [
+          0.84,
+          0.491
+        ],
+        "coverage": [
+          1.102,
+          0.897
+        ],
+        "failure": [
+          0.536,
+          0.494
+        ],
+        "total": [
+          2.478,
+          1.882
+        ]
+      },
+      {
+        "trial": 0,
+        "python": "312",
+        "plugins": "fixture",
+        "collect": [
+          0.724,
+          0.486
+        ],
+        "coverage": [
+          1.149,
+          0.78
+        ],
+        "failure": [
+          0.533,
+          0.476
+        ],
+        "total": [
+          2.406,
+          1.742
+        ]
+      },
+      {
+        "trial": 0,
+        "python": "312",
+        "plugins": "locked",
+        "collect": [
+          0.955,
+          0.716
+        ],
+        "coverage": [
+          1.633,
+          1.052
+        ],
+        "failure": [
+          0.741,
+          0.65
+        ],
+        "total": [
+          3.329,
+          2.418
+        ]
+      },
+      {
+        "trial": 1,
+        "python": "311",
+        "plugins": "fixture",
+        "collect": [
+          0.871,
+          0.506
+        ],
+        "coverage": [
+          1.498,
+          0.989
+        ],
+        "failure": [
+          0.676,
+          0.545
+        ],
+        "total": [
+          3.045,
+          2.04
+        ]
+      },
+      {
+        "trial": 1,
+        "python": "311",
+        "plugins": "locked",
+        "collect": [
+          0.798,
+          0.697
+        ],
+        "coverage": [
+          1.412,
+          1.166
+        ],
+        "failure": [
+          0.975,
+          0.736
+        ],
+        "total": [
+          3.185,
+          2.599
+        ]
+      },
+      {
+        "trial": 1,
+        "python": "312",
+        "plugins": "locked",
+        "collect": [
+          0.74,
+          0.669
+        ],
+        "coverage": [
+          1.98,
+          1.06
+        ],
+        "failure": [
+          1.135,
+          0.712
+        ],
+        "total": [
+          3.855,
+          2.441
+        ]
+      },
+      {
+        "trial": 1,
+        "python": "312",
+        "plugins": "fixture",
+        "collect": [
+          0.555,
+          0.469
+        ],
+        "coverage": [
+          0.886,
+          0.793
+        ],
+        "failure": [
+          0.632,
+          0.533
+        ],
+        "total": [
+          2.073,
+          1.795
+        ]
+      },
+      {
+        "trial": 2,
+        "python": "311",
+        "plugins": "locked",
+        "collect": [
+          1.014,
+          0.706
+        ],
+        "coverage": [
+          1.189,
+          1.048
+        ],
+        "failure": [
+          0.895,
+          0.736
+        ],
+        "total": [
+          3.098,
+          2.49
+        ]
+      },
+      {
+        "trial": 2,
+        "python": "311",
+        "plugins": "fixture",
+        "collect": [
+          0.585,
+          0.44
+        ],
+        "coverage": [
+          1.217,
+          0.862
+        ],
+        "failure": [
+          0.803,
+          0.502
+        ],
+        "total": [
+          2.605,
+          1.804
+        ]
+      },
+      {
+        "trial": 2,
+        "python": "312",
+        "plugins": "fixture",
+        "collect": [
+          0.65,
+          0.481
+        ],
+        "coverage": [
+          0.925,
+          0.723
+        ],
+        "failure": [
+          0.596,
+          0.525
+        ],
+        "total": [
+          2.171,
+          1.729
+        ]
+      },
+      {
+        "trial": 2,
+        "python": "312",
+        "plugins": "locked",
+        "collect": [
+          0.947,
+          0.683
+        ],
+        "coverage": [
+          1.178,
+          0.946
+        ],
+        "failure": [
+          0.88,
+          0.697
+        ],
+        "total": [
+          3.005,
+          2.326
+        ]
+      }
+    ]
+  },
+  "integration": {
+    "method": "Run test_real_git_backed_feedback_loop_repairs_consumer_gap_without_models and test_real_cli_report_observes_omissions_and_measures_supplied_change together. Require both passes with JUnit, the initial failure, repaired qualification against the same baseline and the repeatable collected report. Compare separate fresh processes per version and Python in both orders with the same interpreter environment within each pair. Only the test projects opt into the coverage-only plugin setting. The added diagnostic for an explicit failing test is outside this comparison. Wall includes startup. Per-case JUnit times in seconds.",
+    "summary": {
+      "pairs": 4,
+      "faster": 4,
+      "median_before": 37.127,
+      "median_after": 28.767,
+      "median_saved": 7.675,
+      "median_cpu_saved": 5.169,
+      "saving_range": [
+        6.038,
+        10.682
+      ]
+    },
+    "runs": [
+      {
+        "trial": 1,
+        "python": "311",
+        "variant": "old",
+        "wall": 38.288,
+        "cpu": 26.69,
+        "repair": 20.359,
+        "report": 15.772
+      },
+      {
+        "trial": 1,
+        "python": "311",
+        "variant": "new",
+        "wall": 27.606,
+        "cpu": 20.637,
+        "repair": 14.345,
+        "report": 11.935
+      },
+      {
+        "trial": 1,
+        "python": "312",
+        "variant": "new",
+        "wall": 30.565,
+        "cpu": 21.011,
+        "repair": 13.918,
+        "report": 13.995
+      },
+      {
+        "trial": 1,
+        "python": "312",
+        "variant": "old",
+        "wall": 39.627,
+        "cpu": 26.069,
+        "repair": 20.205,
+        "report": 17.958
+      },
+      {
+        "trial": 2,
+        "python": "311",
+        "variant": "new",
+        "wall": 29.929,
+        "cpu": 20.862,
+        "repair": 14.298,
+        "report": 14.106
+      },
+      {
+        "trial": 2,
+        "python": "311",
+        "variant": "old",
+        "wall": 35.967,
+        "cpu": 26.085,
+        "repair": 17.57,
+        "report": 16.179
+      },
+      {
+        "trial": 2,
+        "python": "312",
+        "variant": "old",
+        "wall": 33.494,
+        "cpu": 25.532,
+        "repair": 16.462,
+        "report": 15.559
+      },
+      {
+        "trial": 2,
+        "python": "312",
+        "variant": "new",
+        "wall": 27.207,
+        "cpu": 20.417,
+        "repair": 13.553,
+        "report": 12.169
+      }
+    ]
+  }
+}

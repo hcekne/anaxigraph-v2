@@ -2621,6 +2621,32 @@ in all eight by a median 0.56 seconds. These overlapping local runs used
 fresh synthetic projects on a shared machine. Keep the change for the
 failures it catches. We have no evidence yet of shorter hosted builds.
 
+### Can a check approve the previous version?
+
+Yes. The feature-drift collector [approved a broken function](evidence/candidate-checks.json)
+on Python 3.11 and 3.12. We compiled a working version, replaced `+ 1`
+with `+ 2` and preserved the timestamp. A hidden acceptance test also
+passed. Changing a selection policy from all tests to none still selected
+every test. Renaming a test and breaking its assertion still ran the
+old passing test.
+
+The [revised checks](../experiments/feature_drift/metrics.py) read the
+current code in all five cases on both versions. They reported the failing
+suite and withheld the report before attempting to plant further faults.
+The old cache files stayed byte-identical. Replays with cached code
+present took 18.7 and 21.1 seconds, up from 10.3 and 10.2 seconds for the
+misleading results. These are single local trials with different outcomes.
+
+Fresh sample projects can still use cached interpreter dependencies.
+Loading just the coverage plugin in these fixtures saved a median 0.79
+seconds across six paired runs of collection, coverage and a deliberately
+broken assertion. We then ran the Git-backed repair test and the CLI
+report test together in both orders of the comparison on each Python.
+All four pairs finished sooner, saving 6.04 to 10.68 seconds, with a
+median of 7.68. Each replay caught the consumer gap, qualified its repair
+and checked the saved report. Real candidates keep their usual plugins.
+We have no estimate of the overall hosted saving.
+
 ## Design CI/CD for new projects and verify delivery
 
 Start with a repository that has tests and a build but no workflow. Then try a project with

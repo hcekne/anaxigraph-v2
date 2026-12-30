@@ -430,7 +430,11 @@ def hidden_tests(repo: Path, files: list[str], era: int, out: Path) -> dict:
         [sys.executable, "-m", "pytest", "-c", "pytest.ini", *files, "-q", f"--junitxml={out}"],
         cwd=HIDDEN,
         timeout=3600,
-        env={"DRIFT_CANDIDATE": str(repo), "DRIFT_STEP": str(era)},
+        env={
+            "DRIFT_CANDIDATE": str(repo),
+            "DRIFT_STEP": str(era),
+            **metrics.bytecode_env(repo, HIDDEN),
+        },
         check=False,
     )
     outcomes = junit(out)
@@ -492,6 +496,9 @@ def ci_gate(collected: dict) -> dict:
         incomplete.append(collected.get("error") or "Missing fresh external CI evidence")
         if quality.get("omitted_execution_pairs"):
             failures.append("Observed consumers omitted")
+        suite = quality.get("coverage_run") or {}
+        if suite.get("failed_tests"):
+            failures.append("Candidate suite failed")
     else:
         audited = collector.audit_selection(report, report["inputs"], report["environment"])
         if audited["status"] in {"reported_gap", "reported_fault_miss"}:

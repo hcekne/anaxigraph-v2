@@ -225,6 +225,13 @@ coding-model deadlines are unchanged. Fault injection starts only after the base
 under the same resource policy. Exhausting that declared budget fails a check; unavailable
 measurements remain unknown. These evaluator changes are part of frozen harness provenance.
 
+Python checks ignore inherited bytecode cache locations. If a checkout contains local
+`__pycache__` directories or linked source, each check gets a fresh cache location with
+automatic writes disabled. The search excludes the top-level `.git` and `.venv`. Hidden
+tests check both the candidate and the acceptance directory. This protects ordinary Python
+imports and pytest assertion rewriting. A candidate that overrides its interpreter settings
+or reads compiled files directly is outside this guarantee.
+
 A full run is about 20 × arms × replicates agent sessions (180 for three arms and three
 replicates) plus 9 probe sessions per replicate, and AnaxiGraph refreshes. Run the pilot first.
 

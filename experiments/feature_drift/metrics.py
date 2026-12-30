@@ -19,6 +19,7 @@ import sqlite3
 import subprocess
 import tempfile
 import time
+import uuid
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
@@ -286,10 +287,38 @@ def diff_stats(repo: Path, base: str, head: str = "HEAD") -> dict:
 # -- CI selection --------------------------------------------------------------------------
 
 
+def _may_read_bytecode(root: Path) -> bool:
+    """Look for local caches or linked source without walking installed packages."""
+    pending = [root]
+    while pending:
+        folder = pending.pop()
+        try:
+            with os.scandir(folder) as entries:
+                for entry in entries:
+                    if folder == root and entry.name in {".git", ".venv"}:
+                        continue
+                    if entry.name == "__pycache__" or entry.is_symlink():
+                        return True
+                    if entry.is_dir():
+                        pending.append(Path(entry.path))
+        except OSError:
+            return True
+    return False
+
+
+def bytecode_env(*roots: Path) -> dict[str, str]:
+    # Disabling writes alone still permits reads after a same-size, same-second edit.
+    # Clear inherited cache locations. Only cold-start dependencies when necessary.
+    prefix = ""
+    if any(_may_read_bytecode(root) for root in roots):
+        prefix = str(Path(tempfile.gettempdir()) / f"drift-bytecode-{uuid.uuid4().hex}")
+    return {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPYCACHEPREFIX": prefix}
+
+
 def candidate_env(repo: Path) -> dict:
     return {
         "PATH": f"{repo / '.venv' / 'bin'}:{os.environ.get('PATH', '')}",
-        "PYTHONDONTWRITEBYTECODE": "1",
+        **bytecode_env(repo),
         "VIRTUAL_ENV": str(repo / ".venv"),
         "PYTHONPATH": os.pathsep.join(
             path for path in (str(repo), str(repo / "src"), os.environ.get("PYTHONPATH")) if path

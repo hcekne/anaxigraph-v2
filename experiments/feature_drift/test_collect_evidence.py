@@ -65,7 +65,9 @@ def observed(monkeypatch):
     )
 
 
-def test_real_cli_report_observes_omissions_and_measures_supplied_change(candidate):
+def test_real_cli_report_observes_omissions_and_measures_supplied_change(
+    candidate, sample_pytest_plugins
+):
     interpreter = Path(os.environ.get("COLLECT_EVIDENCE_TEST_PYTHON", sys.executable)).absolute()
     ready = subprocess.run([str(interpreter), "-c", "import pytest_cov"], capture_output=True)
     if ready.returncode:

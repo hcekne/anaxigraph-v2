@@ -214,6 +214,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Replaying the architecture experiment](verification-plan.md#can-the-architecture-experiment-accept-broken-code)
    caught a broken calculation, a failing test and two unsafe selections hidden
    by cached code. Keep those failures in the qualification suite.
+   A [feature-drift replay](verification-plan.md#can-a-check-approve-the-previous-version)
+   caught a broken function, an edited test and an unsafe selector after
+   same-size edits. Keep the cost of reading fresh code in the comparison.
 4. **Design pipelines from scratch and improve delivery.** The [first pipeline trial](verification-plan.md#first-pipeline-trial)
    now proposes a GitHub Actions check for a Python CLI package using uv. The generated
    commands caught eleven failures in disposable local clones. On GitHub the workflow

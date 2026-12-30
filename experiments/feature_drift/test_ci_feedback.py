@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import copy
 import json
+import os
+import py_compile
 import subprocess
 import sys
 from pathlib import Path
@@ -93,7 +95,7 @@ def test_complete_single_file_selections_do_not_hide_multifile_omission(monkeypa
 
 
 @pytest.fixture
-def real_candidate(tmp_path):
+def real_candidate(tmp_path, sample_pytest_plugins):
     root = tmp_path / "candidate"
     root.mkdir()
     (root / ".venv").symlink_to(
@@ -108,6 +110,80 @@ def real_candidate(tmp_path):
     (root / "selector.py").write_text("import sys\nsys.stdin.read()\nprint('tests/test_unit.py')\n")
     (root / "ci.json").write_text(json.dumps({"select": [".venv/bin/python", "selector.py"]}))
     return root
+
+
+def test_cached_source_cannot_qualify_a_broken_edit(real_candidate, tmp_path, monkeypatch):
+    root = real_candidate
+    monkeypatch.setattr(sys, "pycache_prefix", None)
+    library = root / "lib.py"
+    cached = Path(py_compile.compile(str(library), doraise=True))
+    original, stamp = cached.read_bytes(), library.stat().st_mtime_ns
+    library.write_text(library.read_text().replace("+ 1", "+ 2"))
+    os.utime(library, ns=(stamp, stamp))
+    oracle = tmp_path / "hidden"
+    oracle.mkdir()
+    (oracle / "pytest.ini").write_text("[pytest]\n")
+    (oracle / "step_01.py").write_text(
+        "import os, sys\nsys.path.insert(0, os.environ['DRIFT_CANDIDATE'])\n"
+        "from lib import increment\ndef test_value():\n    assert increment(20) == 21\n"
+    )
+    monkeypatch.setattr(runner, "HIDDEN", oracle)
+    hidden = runner.hidden_tests(root, ["step_01.py"], 1, tmp_path / "hidden.xml")
+    _, coverage = metrics.coverage_by_test(root)
+    assert hidden["failed"] == ["step_01::test_value"]
+    assert coverage["returncode"] == 1 and len(coverage["failed_tests"]) == 2
+    gate = runner.ci_gate({"ci": {"coverage_run": coverage}, "report": None})
+    assert gate["status"] == "failed" and "Candidate suite failed" in gate["failures"]
+    assert cached.read_bytes() == original
+
+
+def test_ordinary_projects_keep_their_plugins_and_ignore_an_inherited_cache(tmp_path, monkeypatch):
+    inherited = tmp_path / "inherited"
+    root = tmp_path / "candidate"
+    root.mkdir()
+    policy = root / "policy.py"
+    policy.write_text("selection = 'ALL'\n")
+    (root / "selector.py").write_text("from policy import selection\nprint(selection)\n")
+    (root / "ci.json").write_text(json.dumps({"select": [sys.executable, "selector.py"]}))
+    monkeypatch.setenv("PYTHONPYCACHEPREFIX", str(inherited))
+    monkeypatch.setattr(sys, "pycache_prefix", str(inherited))
+    cached = Path(py_compile.compile(str(policy), doraise=True))
+    stamp = policy.stat().st_mtime_ns
+    policy.write_text("selection = '   '\n")
+    os.utime(policy, ns=(stamp, stamp))
+    env = metrics.candidate_env(root)
+    assert cached.is_relative_to(inherited)
+    assert "PYTEST_DISABLE_PLUGIN_AUTOLOAD" not in env and "PYTEST_PLUGINS" not in env
+    assert env["PYTHONPYCACHEPREFIX"] == "" and metrics.select(root, ["lib.py"])[0] == []
+    (root / "link").symlink_to(inherited, target_is_directory=True)
+    assert metrics.candidate_env(root)["PYTHONPYCACHEPREFIX"]
+
+
+def test_edited_selector_and_rewritten_tests_win_over_cached_code(real_candidate, monkeypatch):
+    root = real_candidate
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)
+    monkeypatch.delenv("PYTHONPYCACHEPREFIX", raising=False)
+    monkeypatch.setattr(sys, "pycache_prefix", None)
+    policy = root / "policy.py"
+    policy.write_text("selection = 'ALL'\n")
+    py_compile.compile(str(policy), doraise=True)
+    (root / "selector.py").write_text("from policy import selection\nprint(selection)\n")
+    test = root / "tests/test_unit.py"
+    subprocess.run([sys.executable, "-m", "pytest", "-q", str(test)], cwd=root, check=True)
+    cached = {p: p.read_bytes() for p in root.rglob("*.pyc")}
+    assert any("test_unit" in p.name for p in cached)
+    for path, old, new in (
+        (policy, "ALL", "   "),
+        (test, "test_unit", "test_fail"),
+        (test, "== 2", "== 3"),
+    ):
+        stamp = path.stat().st_mtime_ns
+        path.write_text(path.read_text().replace(old, new))
+        os.utime(path, ns=(stamp, stamp))
+    assert metrics.select(root, ["lib.py"])[0] == []
+    assert metrics.collect(root, ["tests/test_unit.py"]) == ["tests/test_unit.py::test_fail"]
+    assert metrics.run_tests(root, ["tests/test_unit.py"])[0] is False
+    assert {p: p.read_bytes() for p in root.rglob("*.pyc")} == cached
 
 
 def test_real_coverage_gap_repair_refreshes_evidence_and_preserves_initial_failure(
