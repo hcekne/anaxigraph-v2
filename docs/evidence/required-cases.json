@@ -1,0 +1,138 @@
+{
+  "baseline": "2a5217b",
+  "method": [
+    "Local disposable Git clones, CPython 3.12.15, locked uv installs, offline. Generate and apply each patch, run the generated shell steps in order and compare JUnit identities and outcomes. Substitute local clones for checkout actions. No upload or deployment.",
+    "One distribution. Require tests/store/test_discount.py::test_discount and tests/receipt/test_display.py::test_total. Keep a receipt label check passing. Change printed precision from two to one except in the healthy case. Run the exact assertion without the filter to confirm the regression.",
+    "Installed consumers. Require tests/test_bill.py::test_discount plus receipt/tests/test_receipt.py::test_receipt and .previous/receipt/tests/test_receipt.py::test_receipt. A separate callable check still passes. Use the same two commits per pair. Verify the pinned head, install one wheel per job and compare its final digest with the one recorded before installation. Remove the patch afterwards.",
+    "In each broken consumer trial, deselect just the incompatible assertion. Running the excluded test directly on the installed wheel fails with KeyError. The healthy wheel supplies both amount and cents. The first attempt to set up the fixture stopped on incorrect placement of addopts in TOML. It was corrected before comparison."
+  ],
+  "single_package": {
+    "patch_sha256": {
+      "before": "d7fb9c3cbd8b65203898ea4cb164bcc2d3d11c388ecc3ef4d6bbd08413309f63",
+      "after": "128accc97dcb9892d7ed1d9259e944f2b8e5b3f13a67517301f1600fa08b1ecc",
+      "default": "d7fb9c3cbd8b65203898ea4cb164bcc2d3d11c388ecc3ef4d6bbd08413309f63"
+    },
+    "required": "tests/receipt/test_display.py::test_total",
+    "scenarios": [
+      {
+        "scenario": "good",
+        "default_exit": 0,
+        "required_exit": 0,
+        "junit_total": 3,
+        "passing": 3,
+        "skipped": 0
+      },
+      {
+        "scenario": "broken",
+        "default_exit": 1,
+        "required_exit": 1,
+        "junit_total": 3,
+        "passing": 2,
+        "skipped": 0
+      },
+      {
+        "scenario": "filter",
+        "default_exit": 0,
+        "required_exit": 1,
+        "junit_total": 2,
+        "passing": 2,
+        "skipped": 0
+      },
+      {
+        "scenario": "skip",
+        "default_exit": 0,
+        "required_exit": 1,
+        "junit_total": 3,
+        "passing": 2,
+        "skipped": 1
+      },
+      {
+        "scenario": "removed",
+        "default_exit": 0,
+        "required_exit": 1,
+        "junit_total": 2,
+        "passing": 2,
+        "skipped": 0
+      },
+      {
+        "scenario": "wrong-file",
+        "default_exit": 0,
+        "required_exit": 1,
+        "junit_total": 3,
+        "passing": 3,
+        "skipped": 0
+      },
+      {
+        "scenario": "wrong-class",
+        "default_exit": 0,
+        "required_exit": 1,
+        "junit_total": 3,
+        "passing": 3,
+        "skipped": 0
+      }
+    ]
+  },
+  "installed_consumers": [
+    {
+      "consumer_filtered": "current",
+      "default_exit": 0,
+      "required_exit": 1,
+      "checkout": "a1c13f2254e081d4c7f8b92e37b13c91a04a2a0b",
+      "earlier": "b5e9a2da61500fd0164f82315ff4638ffb180b7b",
+      "wheel_checked": "e418a0722fddb88fcac908dfd543721c75186925ab49741431b9c664113d2a32",
+      "test_cases": {
+        "consumer.xml": [
+          "test_smoke"
+        ],
+        "tests.xml": [
+          "test_discount"
+        ]
+      },
+      "rerun_without_filter_exit": 1
+    },
+    {
+      "consumer_filtered": "earlier",
+      "default_exit": 0,
+      "required_exit": 1,
+      "checkout": "00b25a49be9bce1831ba6004382aaa7f3e3248a2",
+      "earlier": "47aea82f0b6014b6a5f3797e359aac82e2eacf86",
+      "wheel_checked": "20028fc97637f23745c55ec46caad43359e674eb74f388843659c84743069ea6",
+      "test_cases": {
+        "consumer.xml": [
+          "test_receipt",
+          "test_smoke"
+        ],
+        "previous-consumer.xml": [
+          "test_smoke"
+        ],
+        "tests.xml": [
+          "test_discount"
+        ]
+      },
+      "rerun_without_filter_exit": 1
+    },
+    {
+      "consumer_filtered": null,
+      "default_exit": 0,
+      "required_exit": 0,
+      "checkout": "b6ad90c45710f102680a62de75c85ab2cc7e0ebc",
+      "earlier": "aabc7b1928bd6ac9571e29e4a507eb4b3eff0c61",
+      "wheel_checked": "54241a63fbd53519679243e52366ed61d22497feef2e6571d7a73474a4400941",
+      "test_cases": {
+        "consumer.xml": [
+          "test_receipt",
+          "test_smoke"
+        ],
+        "previous-consumer.xml": [
+          "test_receipt",
+          "test_smoke"
+        ],
+        "tests.xml": [
+          "test_discount"
+        ]
+      },
+      "rerun_without_filter_exit": null
+    }
+  ],
+  "limits": "The exact case can still contain an ineffective assertion. A passing test directory covers no specific behavior unless the workflow names a case. Local functional replays give no hosted timing estimate."
+}

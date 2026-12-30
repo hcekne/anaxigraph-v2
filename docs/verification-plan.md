@@ -2846,6 +2846,37 @@ no package. Each push took 16 seconds from run creation to job completion.
 test can still lose a different test. Separately packaged consumers, changing schemas across
 versions and safe reuse of a previous build need their own trials.
 
+### Did the critical test itself pass?
+
+The [invoice replay](evidence/required-cases.json) printed `8.0` where the
+receipt promised `8.00`. One test checked the word `Subtotal` and passed.
+Filtering out the other test left two passing directories and a broken wheel.
+Running the excluded test directly reproduced the failure.
+
+The [first workflow experiment](../experiments/real_repository/README.md#does-the-receipt-still-show-two-decimal-places)
+now accepts `--require-test` for each essential case. It checks the JUnit
+report already produced by the full command. Omitting the option generated
+the same patch as `2a5217b` in this example.
+
+| Local replay | Directory checks | Also require the discount and total cases |
+| --- | --- | --- |
+| Correct receipt | Wheel passed | Wheel passed |
+| Wrong precision, all tests run | Assertion failed | Assertion failed |
+| Filter, skip or remove the total check | All three wheels passed | Stopped before building all three |
+| Substitute the same name in a different file or class | Both wheels passed | Stopped before building both |
+
+We then installed a wheel with two versions of a receipt app. One required
+`amount` and the other required `cents`. We omitted one field and deselected
+only the test that needed it. A check that the app exposed a callable still
+passed. The default workflow accepted both incompatible changes. Requiring
+the case for each consumer stopped both changes, one at the current app and
+one at the pinned revision. The wheel with both fields passed both installs.
+
+**Decision.** Keep this optional. Review a small set of public promises and
+check that their tests fail when those promises break. Keep all other tests.
+These local runs used disposable clones in place of hosted checkout actions.
+They establish no improvement in hosted time and uploaded no packages.
+
 ### Will the installed wheel work for a separate consumer?
 
 An invoice package can calculate a total correctly while returning it under a new

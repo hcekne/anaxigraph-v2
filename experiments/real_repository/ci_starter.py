@@ -29,13 +29,52 @@ class _Package:
     paths: list[str]
     dev: str
     lint: bool
+    test_files: frozenset[str]
 
 
-def _tests(paths, report="tests"):
+def _requirements(nodes, provider, consumer, previous):
+    """Map reviewed checkout-relative node IDs to each invocation's local JUnit identity."""
+    packages = {"tests": provider, "consumer": consumer, "previous-consumer": previous}
+    groups = {report: {} for report in packages}
+    if not nodes:
+        return groups
+    locations = {}
+    for report, package in packages.items():
+        if package:
+            prefix = ".previous/" if report == "previous-consumer" else ""
+            for path in package.test_files:
+                locations[prefix + str(PurePosixPath(package.folder) / path)] = (report, path)
+    for node in nodes:
+        if not isinstance(node, str) or not re.fullmatch(
+            r"[\w./ -]+\.py(?:::[A-Za-z_]\w*)+(?:\[[\w.-]+\])?", node, re.ASCII
+        ):
+            raise ValueError("Use a simple pytest ID such as tests/test_invoice.py::test_total")
+        file, *classes, name = node.split("::")
+        if file not in locations:
+            raise ValueError(f"Required test is outside the declared test files: {file}")
+        report, path = locations[file]
+        module = path.removesuffix(".py").replace("/", ".")
+        groups[report][node] = (path, ".".join([module, *classes]), name)
+    return groups
+
+
+def _tests(paths, requirements, report="tests"):
     command = ".venv/bin/python -m pytest"
     if report != "tests":
         # A configured pythonpath can put an unpackaged source tree ahead of the wheel.
         command = ".venv/bin/python -I -m pytest --import-mode=importlib -o pythonpath="
+    check = ""
+    if required := requirements[report]:
+        check = f"""
+          required = {required!r}
+          observed = {{}}
+          for case in tests:
+              key = (case.get("file"), case.get("classname"), case.get("name"))
+              observed.setdefault(key, []).append(case.find("skipped") is None)
+          missing = [node for node, key in required.items()
+                     if observed.get(key) != [True] or not Path(key[0]).is_file()]
+          if missing:
+              sys.exit("Expected one passing result for " + ", ".join(missing))"""
     return f"""          {command} -o junit_family=xunit1 --junitxml="$RUNNER_TEMP/{report}.xml"
           python -I - "$RUNNER_TEMP/{report}.xml" <<'PY'
           import sys, tomllib
@@ -48,7 +87,7 @@ def _tests(paths, report="tests"):
               sys.exit("Declared testpaths changed. Review the required checks.")
           tests = ElementTree.parse(sys.argv[1]).findall(".//testcase")
           if any(case.find(tag) is not None for case in tests for tag in ("error", "failure")):
-              sys.exit("The report contains failing tests")
+              sys.exit("The report contains failing tests"){check}
           passed = [Path(t.get("file")) for t in tests if t.get("file") and t.find("skipped") is None]
           for root in expected:
               if not any(p.is_relative_to(root) and ".." not in p.parts and p.is_file() for p in passed):
@@ -56,7 +95,7 @@ def _tests(paths, report="tests"):
           PY"""
 
 
-def _consumer_step(provider, consumer, revision=None):
+def _consumer_step(provider, consumer, requirements, revision=None):
     if consumer is None:
         return ""
     folder, title, report = consumer.folder, consumer.name, "consumer"
@@ -98,11 +137,11 @@ def _consumer_step(provider, consumer, revision=None):
           if not any(canonicalize_name(d.name) == "{provider.name}" and not d.marker for d in dependencies):
               raise SystemExit("Installed consumer lost its required dependency on {provider.name}")
           PY
-{_tests(consumer.paths, report)}
+{_tests(consumer.paths, requirements, report)}
           {_WHEEL_CHECK}"""
 
 
-def _workflow(python, script, package, manifests, consumer_steps):
+def _workflow(python, script, package, manifests, consumer_steps, requirements):
     fast = (
         """
       - name: Check Python code
@@ -146,7 +185,7 @@ jobs:
           uv sync --locked {package.dev}{fast}
       - name: Run all configured tests
         run: |
-{_tests(package.paths)}
+{_tests(package.paths, requirements)}
       - name: Build one wheel
         run: |
           mkdir "$RUNNER_TEMP/wheels"
@@ -288,10 +327,15 @@ def _declarations(data, files, folder):
     name = project["name"]
     if not re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9._-]*[a-zA-Z0-9])?", name):
         raise ValueError("Expected a simple distribution name")
-    return _Package(folder, _name(name), project, paths, dev, "ruff" in groups | extra)
+    test_files = frozenset(
+        path
+        for path in files
+        if path.endswith(".py") and any(PurePosixPath(path).is_relative_to(root) for root in roots)
+    )
+    return _Package(folder, _name(name), project, paths, dev, "ruff" in groups | extra, test_files)
 
 
-def _plan(root, files, python, script, folder, revision):
+def _plan(root, files, python, script, folder, revision, required_tests):
     if folder is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", folder):
         raise ValueError("Choose a consumer folder directly below the project root")
     manifests = {"pyproject.toml"}
@@ -334,8 +378,10 @@ def _plan(root, files, python, script, folder, revision):
     names = {"pyproject.toml": package.project["name"]}
     if consumer:
         names[consumer.folder + "/pyproject.toml"] = consumer.project["name"]
-    steps = _consumer_step(package, consumer) + _consumer_step(package, previous, revision)
-    return _workflow(python, script, package, names, steps), manifests
+    required = _requirements(required_tests, package, consumer, previous)
+    steps = _consumer_step(package, consumer, required)
+    steps += _consumer_step(package, previous, required, revision)
+    return _workflow(python, script, package, names, steps, required), manifests
 
 
 def propose(
@@ -345,6 +391,7 @@ def propose(
     *,
     consumer: str | None = None,
     consumer_baseline: str | None = None,
+    required_tests: list[str] | None = None,
 ) -> dict:
     """Inspect inputs without invoking uv, importing the package or writing to the project."""
     try:
@@ -359,7 +406,7 @@ def propose(
         ):
             return {"status": "existing", "reason": "Review existing CI before adding checks"}
         workflow, manifests = _plan(
-            root, snapshot.files, python, script, consumer, consumer_baseline
+            root, snapshot.files, python, script, consumer, consumer_baseline, required_tests or []
         )
     except (ValueError, OSError) as error:
         return {"status": "needs_input", "reason": str(error)}
@@ -373,6 +420,7 @@ def propose(
         "workflow": DESTINATION,
         "revision": snapshot.revision,
         "consumer_baseline": consumer_baseline,
+        "required_tests": required_tests or [],
         "inputs": {
             key: snapshot.files[key]
             for path in sorted(manifests)
@@ -392,6 +440,11 @@ def main():
     parser.add_argument("--version-command")
     parser.add_argument("--consumer", help="Folder of a separately locked Python consumer")
     parser.add_argument("--consumer-baseline", help="Full Git commit ID of a consumer still in use")
+    parser.add_argument(
+        "--require-test",
+        action="append",
+        help="Require a passing pytest ID relative to the checkout. Repeat for more cases.",
+    )
     parser.add_argument("--patch", action="store_true")
     args = parser.parse_args()
     result = propose(
@@ -400,6 +453,7 @@ def main():
         args.version_command,
         consumer=args.consumer,
         consumer_baseline=args.consumer_baseline,
+        required_tests=args.require_test,
     )
     if args.patch and "patch" not in result:
         parser.error(result["reason"])

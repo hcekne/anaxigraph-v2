@@ -176,16 +176,44 @@ testpaths = ["tests/store", "tests/receipt"]
 Use simple relative paths without overlap. The job runs pytest once. It requests file
 names in the JUnit report and requires a passing test from each declared path. If every
 receipt test is skipped, the store tests cannot turn the build green. A change to the
-list requires review of the workflow too. This check cannot detect a missing assertion
-or the loss of an individual test while another still passes in that directory.
+list requires review of the workflow too. Another pass in the same directory can
+still hide a missing behavior. Name a specific check with `--require-test`.
 
-Run the commands below only on a trusted disposable checkout after reviewing the proposal.
+### Does the receipt still show two decimal places?
+
+Choose a few tests for public behavior that must work before retaining the
+package. Use their pytest node IDs relative to the checkout. For example,
+these checks cover the discount calculation and the printed total.
+
+```bash
+uv run python -m experiments.real_repository.ci_starter "$project" \
+  --python 3.12 --version-command invoice \
+  --require-test tests/store/test_discount.py::test_discount \
+  --require-test tests/receipt/test_display.py::test_total
+```
+
+The proposal checks the files against the declared test directories without
+importing project code. The generated job runs the same full command once.
+Its JUnit report must contain exactly one passing result for each required
+file, class and case. A skip, a renamed case or a different parameter cannot
+replace that pass. A test can still pass with a missing assertion.
+
+Use simple ASCII paths and names. Quote a specific parameter such as
+`'tests/test_tax.py::TestTax::test_rate[vat]'`. The ID in brackets can contain
+letters, digits, underscores, dots or hyphens. Check the actual collection
+names in a trusted environment. Custom JUnit prefixes and reporting plugins
+may change them. Review intentional renames in the workflow as well.
+
+After reviewing the proposal, apply it in a trusted disposable checkout.
+Omit `--require-test` for directory checks alone.
 
 ```bash
 set -eu
 patch=$(mktemp)
 uv run python -m experiments.real_repository.ci_starter "$project" \
-  --python 3.12 --version-command invoice --patch > "$patch"
+  --python 3.12 --version-command invoice \
+  --require-test tests/store/test_discount.py::test_discount \
+  --require-test tests/receipt/test_display.py::test_total --patch > "$patch"
 git -C "$project" apply --check "$patch"
 git -C "$project" apply "$patch"
 cat "$project/.github/workflows/verify.yml"
@@ -263,6 +291,18 @@ revision under `.previous`, verifies the commit and runs that receipt's tests
 against the same wheel using its own lockfile. Review the earlier code before
 running it. Keep the pin while that version is supported. Git history alone cannot
 tell you when customers have upgraded.
+
+To [require the receipt check](../../docs/verification-plan.md#did-the-critical-test-itself-pass)
+on both versions, include both options when generating the proposal.
+The first refers to the current files and the second to the pinned commit.
+
+```bash
+uv run python -m experiments.real_repository.ci_starter "$project" \
+  --python 3.12 --version-command invoice-demo --consumer receipt \
+  --consumer-baseline "$prior" \
+  --require-test receipt/tests/test_receipt.py::test_receipt \
+  --require-test .previous/receipt/tests/test_receipt.py::test_receipt
+```
 
 Check rollback separately. In a disposable copy of the new consumer environment,
 install the exact earlier wheel whose digest you verified. Check the installed

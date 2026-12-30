@@ -232,6 +232,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    stopped a broken invoice package after its own checks passed.
    [Checking an earlier consumer](verification-plan.md#can-the-packages-change-in-either-order)
    exposed a second failure when both packages changed together.
+   [Requiring a named test](verification-plan.md#did-the-critical-test-itself-pass)
+   caught five missing receipt checks and two hidden compatibility failures
+   using the existing pytest runs. Try this on a project with real required cases.
    [Restarting V2 across builds](verification-plan.md#what-survives-an-interrupted-mapping-run)
    preserved saved work in 35 trials and exposed stale export status on retry.
    [Reserving a checkout before queueing](verification-plan.md#can-two-clients-resume-the-same-job)

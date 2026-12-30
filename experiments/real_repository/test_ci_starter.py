@@ -182,6 +182,98 @@ def test_one_pytest_run_must_exercise_both_consumers_of_the_same_schema(root):
     assert removed.returncode and "testpaths changed" in removed.stderr
 
 
+def test_named_cases_use_the_full_invocation_and_cannot_be_replaced_by_neighbors(root):
+    target = root / "tests/test_amount.py"
+    first = "tests/test_amount.py::test_amount"
+    second = "tests/test_amount.py::TestTax::test_rate[vat]"
+    target.write_text(
+        "import pytest\n"
+        "def test_amount(): pass\n"
+        "class TestTax:\n"
+        "    @pytest.mark.parametrize('code', ['vat', 'other'])\n"
+        "    def test_rate(self, code): pass\n"
+        "def test_independent(): pass\n"
+    )
+    (root / "tests/test_neighbor.py").write_text("def test_amount(): pass\n")
+    plan = propose(root, "3.12", "invoice", required_tests=[first, second])
+    assert plan["required_tests"] == [first, second]
+    assert not (root / DESTINATION).exists()
+    assert apply(root, plan["patch"]).returncode == 0
+    steps = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]["steps"]
+    step = next(s["run"] for s in steps if s.get("name") == "Run all configured tests")
+    assert step.count("-m pytest") == 1
+    good = _run_tests(root, step)
+    assert good.returncode == 0 and "5 passed" in good.stdout
+    original = target.read_text()
+    target.write_text(original.replace("def test_amount():", "def other():"))
+    missing = _run_tests(root, step)
+    assert missing.returncode and first in missing.stderr
+    target.write_text(original.replace("TestTax", "TestOther"))
+    renamed = _run_tests(root, step)
+    assert renamed.returncode and second in renamed.stderr
+    target.write_text(original.replace("'vat'", "pytest.param('vat', marks=pytest.mark.skip)"))
+    skipped = _run_tests(root, step)
+    assert skipped.returncode and second in skipped.stderr
+    target.write_text(original)
+    (root / "pyproject.toml").write_text(PROJECT + "addopts = \"-k 'not vat'\"\n")
+    filtered = _run_tests(root, step)
+    assert filtered.returncode and second in filtered.stderr
+    (root / "pyproject.toml").write_text(PROJECT)
+    target.write_text(original.replace("test_independent(): pass", "test_independent(): assert 0"))
+    broken = _run_tests(root, step)
+    assert broken.returncode and "test_independent" in broken.stdout
+    assert apply(root, plan["patch"], "-R").returncode == 0
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "tests/no_file.py::test_amount",
+        "billing.py::test_amount",
+        "tests/../billing.py::test_amount",
+        "tests/test_amount.py",
+        "tests/test_amount.py::",
+        "tests/test_amount.py::test_amount\npass",
+        "tests/test_amount.py::test_amount[${{ secrets.TOKEN }}]",
+        ".previous/receipt/tests/test_receipt.py::test_receipt",
+    ],
+)
+def test_required_cases_need_simple_ids_within_declared_test_roots(root, case):
+    plan = propose(root, "3.12", "invoice", required_tests=[case])
+    assert plan["status"] == "needs_input"
+    assert "patch" not in plan
+
+
+def test_duplicate_case_or_a_report_for_a_deleted_file_cannot_prove_a_required_pass(root):
+    node = "tests/test_amount.py::test_amount"
+    plan = propose(root, "3.12", "invoice", required_tests=[node])
+    assert apply(root, plan["patch"]).returncode == 0
+    job = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]
+    step = next(s["run"] for s in job["steps"] if "junitxml" in s.get("run", ""))
+    check = step.split("<<'PY'\n")[1].split("\nPY")[0]
+    target = (
+        '<testcase file="tests/test_amount.py" classname="tests.test_amount" name="test_amount"/>'
+    )
+    report = root / "suite.xml"
+
+    def run(cases):
+        report.write_text(f"<testsuite>{cases}</testsuite>")
+        return subprocess.run(
+            [sys.executable, "-I", "-", str(report)],
+            cwd=root,
+            input=check,
+            capture_output=True,
+            text=True,
+        )
+
+    assert run(target).returncode == 0
+    duplicate = run(target + target)
+    assert duplicate.returncode and node in duplicate.stderr
+    (root / "tests/test_amount.py").unlink()
+    missing = run(target)
+    assert missing.returncode and node in missing.stderr
+
+
 def test_installed_check_reads_the_distribution_and_exercises_its_command(root, tmp_path_factory):
     # A second environment with only the fixture distribution, no package downloads.
     assert apply(root, starter(root)["patch"]).returncode == 0
@@ -450,6 +542,48 @@ def test_previous_consumer_keeps_its_own_testpaths_lock_and_revision(root, recei
     assert run(reserve) != 0 and run(verify) != 0
     git(root / ".previous", "checkout", "--detach", "-q", previous)
     assert run(verify) == 0
+
+
+def test_named_checks_stay_with_the_reviewed_consumer_and_revision(root, receipt):
+    git(root, "init", "-q")
+    file = receipt / "tests/test_receipt.py"
+    previous = _commit(root)
+    file.rename(file.with_name("test_new.py"))
+    _commit(root)
+    current = "receipt/tests/test_new.py::test_receipt"
+    earlier = ".previous/receipt/tests/test_receipt.py::test_receipt"
+
+    def plan(*cases):
+        return propose(
+            root,
+            "3.12",
+            "invoice",
+            consumer="receipt",
+            consumer_baseline=previous,
+            required_tests=list(cases),
+        )
+
+    assert plan(earlier.removeprefix(".previous/"))["status"] == "needs_input"
+    assert plan(".previous/" + current)["status"] == "needs_input"
+    patch = plan(current, earlier)["patch"]
+    assert apply(root, patch).returncode == 0
+    steps = yaml.safe_load((root / DESTINATION).read_text())["jobs"]["verify"]["steps"]
+    consumers = [
+        step["run"] for step in steps if step.get("name", "").startswith("Test the installed")
+    ]
+    git(root, "clone", "-q", "--no-hardlinks", ".", ".previous")
+    git(root / ".previous", "checkout", "--detach", "-q", previous)
+    for node, step in zip((current, earlier), consumers, strict=True):
+        target = root / node.partition("::")[0]
+        folder = target.parents[1]
+        command = ".venv/bin/python -I -m pytest"
+        assert step.count(command) == 1
+        test = command + step.split(command)[1].rsplit('test "$(sha256sum', 1)[0]
+        assert _run_tests(folder, test).returncode == 0
+        target.write_text("def test_unrelated(): pass\n")
+        result = _run_tests(folder, test)
+        assert result.returncode and node in result.stderr
+    assert apply(root, patch, "-R").returncode == 0
 
 
 def test_consumer_baseline_refuses_an_unknown_or_unreviewed_revision(root, receipt):
