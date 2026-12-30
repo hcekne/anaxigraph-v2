@@ -1,0 +1,319 @@
+{
+  "repository": "hcekne/anaxigraph-v2",
+  "base": "fcd76d38efcece3639ebe3c89f43e01997c92e50",
+  "checkout": "ef67fab9d9823e06dd6d0b8617373067800cafed",
+  "records": 52666514584,
+  "method": [
+    "Use isolated checkouts and locked development environments under CPython 3.11.17 and 3.12.15. Save with one and start a new process with the other, then compare nodes, edges and diagnostics to a fresh database under the second interpreter. Read again with that interpreter. All repeat reads reused the restored result with no parsing.",
+    "Three Python files define a generic function, a caller and an unrelated function. Change nothing, edit the caller, or add a Markdown file. Compare both directions on the previous and revised readers. Repeat with a type alias and a regular function on the revised reader. The earlier reader raised AttributeError on a fresh 3.12 map of the alias.",
+    "On V2 use the same clean 606-input checkout and a fixed Python hash seed. Read with 3.11 then switch to 3.12 on the same database, reopen with 3.12 and compare against a fresh 3.12 database. Facts hash includes nodes, edges and diagnostics. Measure application creation and mapping in seconds, one sample each, excluding Python startup, reach and comparison.",
+    "At each step take the hosted unit record matching the Python minor version. Count differences among 89 saved module fingerprints compared with their current graph nodes. Compare the estimated share for a function edit and a top-level edit for each of these paths on 3.12. Report the five largest differences. These are estimates, not tests skipped or elapsed time saved.",
+    "Both independent maps had the same facts. Parser switches rebuild saved parts, including script files, even where accepted syntax would have been identical."
+  ],
+  "small": [
+    {
+      "source": "generic",
+      "reader": "earlier",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "same",
+      "restored": "error",
+      "fresh": "parsed",
+      "reparsed": 0,
+      "matched": false
+    },
+    {
+      "source": "generic",
+      "reader": "earlier",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "other_python",
+      "restored": "error",
+      "fresh": "parsed",
+      "reparsed": 1,
+      "matched": false
+    },
+    {
+      "source": "generic",
+      "reader": "earlier",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "new_input",
+      "restored": "error",
+      "fresh": "parsed",
+      "reparsed": 0,
+      "matched": false
+    },
+    {
+      "source": "generic",
+      "reader": "earlier",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "same",
+      "restored": "parsed",
+      "fresh": "error",
+      "reparsed": 0,
+      "matched": false
+    },
+    {
+      "source": "generic",
+      "reader": "earlier",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "other_python",
+      "restored": "parsed",
+      "fresh": "error",
+      "reparsed": 1,
+      "matched": false
+    },
+    {
+      "source": "generic",
+      "reader": "earlier",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "new_input",
+      "restored": "parsed",
+      "fresh": "error",
+      "reparsed": 0,
+      "matched": false
+    },
+    {
+      "source": "generic",
+      "reader": "revised",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "same",
+      "restored": "parsed",
+      "fresh": "parsed",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "generic",
+      "reader": "revised",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "other_python",
+      "restored": "parsed",
+      "fresh": "parsed",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "generic",
+      "reader": "revised",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "new_input",
+      "restored": "parsed",
+      "fresh": "parsed",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "generic",
+      "reader": "revised",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "same",
+      "restored": "error",
+      "fresh": "error",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "generic",
+      "reader": "revised",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "other_python",
+      "restored": "error",
+      "fresh": "error",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "generic",
+      "reader": "revised",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "new_input",
+      "restored": "error",
+      "fresh": "error",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "alias",
+      "reader": "revised",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "same",
+      "restored": "parsed",
+      "fresh": "parsed",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "alias",
+      "reader": "revised",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "other_python",
+      "restored": "parsed",
+      "fresh": "parsed",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "alias",
+      "reader": "revised",
+      "first": "3.11",
+      "next": "3.12",
+      "edit": "new_input",
+      "restored": "parsed",
+      "fresh": "parsed",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "alias",
+      "reader": "revised",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "same",
+      "restored": "error",
+      "fresh": "error",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "alias",
+      "reader": "revised",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "other_python",
+      "restored": "error",
+      "fresh": "error",
+      "reparsed": 3,
+      "matched": true
+    },
+    {
+      "source": "alias",
+      "reader": "revised",
+      "first": "3.12",
+      "next": "3.11",
+      "edit": "new_input",
+      "restored": "error",
+      "fresh": "error",
+      "reparsed": 3,
+      "matched": true
+    }
+  ],
+  "v2": {
+    "before": {
+      "measurements": {
+        "initial": {
+          "version": "3.11.17",
+          "tag": "facts-v10-package-callers",
+          "parsed": 371,
+          "elapsed": 11.648,
+          "facts": "a5db3ebbb2ae04b3c0ba818b7f29f273f74f64271743b46b2d6f7758ea0d0e8e",
+          "mismatch": 0
+        },
+        "switched": {
+          "version": "3.12.15",
+          "tag": "facts-v10-package-callers",
+          "parsed": 0,
+          "elapsed": 1.38,
+          "facts": "a5db3ebbb2ae04b3c0ba818b7f29f273f74f64271743b46b2d6f7758ea0d0e8e",
+          "mismatch": 77
+        },
+        "warm": {
+          "version": "3.12.15",
+          "tag": "facts-v10-package-callers",
+          "parsed": 0,
+          "elapsed": 1.203,
+          "facts": "a5db3ebbb2ae04b3c0ba818b7f29f273f74f64271743b46b2d6f7758ea0d0e8e",
+          "mismatch": 77
+        },
+        "independent": {
+          "version": "3.12.15",
+          "tag": "facts-v10-package-callers",
+          "parsed": 371,
+          "elapsed": 12.207,
+          "facts": "607f86ea0eee69370de4b173e886bb2a7309e5974f9a1e47ef8229378fb9f1ac",
+          "mismatch": 0
+        }
+      },
+      "estimates": 89,
+      "different": 38,
+      "largest": [
+        {
+          "path": "src/anaxigraph/evidence/usage.py",
+          "restored": 0.943,
+          "independent": 0.495
+        },
+        {
+          "path": "src/anaxigraph/workflows/providers.py",
+          "restored": 0.94,
+          "independent": 0.493
+        },
+        {
+          "path": "src/anaxigraph/contracts.py",
+          "restored": 0.97,
+          "independent": 0.532
+        },
+        {
+          "path": "src/anaxigraph/storage/parts.py",
+          "restored": 0.947,
+          "independent": 0.541
+        },
+        {
+          "path": "src/anaxigraph/indexing/javascript.py",
+          "restored": 0.951,
+          "independent": 0.55
+        }
+      ]
+    },
+    "after": {
+      "measurements": {
+        "initial": {
+          "version": "3.11.17",
+          "tag": "facts-v11-cpython-3.11",
+          "parsed": 371,
+          "elapsed": 14.353,
+          "facts": "a5db3ebbb2ae04b3c0ba818b7f29f273f74f64271743b46b2d6f7758ea0d0e8e",
+          "mismatch": 0
+        },
+        "switched": {
+          "version": "3.12.15",
+          "tag": "facts-v11-cpython-3.12",
+          "parsed": 371,
+          "elapsed": 11.447,
+          "facts": "607f86ea0eee69370de4b173e886bb2a7309e5974f9a1e47ef8229378fb9f1ac",
+          "mismatch": 0
+        },
+        "warm": {
+          "version": "3.12.15",
+          "tag": "facts-v11-cpython-3.12",
+          "parsed": 0,
+          "elapsed": 1.619,
+          "facts": "607f86ea0eee69370de4b173e886bb2a7309e5974f9a1e47ef8229378fb9f1ac",
+          "mismatch": 0
+        },
+        "independent": {
+          "version": "3.12.15",
+          "tag": "facts-v11-cpython-3.12",
+          "parsed": 371,
+          "elapsed": 12.017,
+          "facts": "607f86ea0eee69370de4b173e886bb2a7309e5974f9a1e47ef8229378fb9f1ac",
+          "mismatch": 0
+        }
+      },
+      "estimates": 89,
+      "different": 0,
+      "largest": []
+    }
+  }
+}

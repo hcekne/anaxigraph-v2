@@ -51,6 +51,12 @@ def import_depth(path: str, packages: Collection[str]) -> int:
     return depth
 
 
+def _public_name(name: str, exports: set[str] | None) -> bool:
+    if name.startswith("__") and name.endswith("__"):
+        return True
+    return name in exports if exports is not None else not name.startswith("_")
+
+
 def _public_surface(body: list[ast.stmt], exports: set[str] | None = None) -> list[tuple]:
     """Static public declarations, without executable function implementations.
 
@@ -60,11 +66,12 @@ def _public_surface(body: list[ast.stmt], exports: set[str] | None = None) -> li
     surface: list[tuple[Any, ...]] = []
     for item in body:
         name = getattr(item, "name", "")
-        public = bool(name) and (
-            (name in exports if exports is not None else not name.startswith("_"))
-            or (name.startswith("__") and name.endswith("__"))
-        )
-        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and public:
+        if isinstance(name, ast.Name):  # Python 3.12 type declarations bind a Name node.
+            if _public_name(name.id, exports):
+                surface.append(("type_alias", name.id, ast.dump(item)))
+        elif isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and _public_name(
+            item.name, exports
+        ):
             surface.append(
                 (
                     "function",
@@ -78,7 +85,7 @@ def _public_surface(body: list[ast.stmt], exports: set[str] | None = None) -> li
                     ast.get_docstring(item),
                 )
             )
-        elif isinstance(item, ast.ClassDef) and public:
+        elif isinstance(item, ast.ClassDef) and _public_name(item.name, exports):
             surface.append(
                 (
                     "class",

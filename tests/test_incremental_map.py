@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import sqlite3
+import sys
 from pathlib import Path
 
 import pytest
 
 from anaxigraph.application import Application
-from anaxigraph.indexing import index
+from anaxigraph.indexing import discovery, index
 
 
 def checkout(root: Path) -> Path:
@@ -58,6 +59,28 @@ def test_a_change_to_a_file_that_is_not_source_writes_no_part(tmp_path):
     assert result["snapshot"]["id"] != first
     assert result["indexing"]["modules_parsed"] == result["indexing"]["modules_resolved"] == 0
     assert part_rows(application) == before
+
+
+@pytest.mark.parametrize("edit", [False, True])
+def test_a_different_python_parser_refreshes_the_map_and_saved_file_facts(
+    tmp_path, monkeypatch, edit
+):
+    root = checkout(tmp_path / "checkout")
+    database = tmp_path / "knowledge.sqlite"
+    parser = f"{sys.implementation.name}-{sys.version_info.major}.{sys.version_info.minor}"
+    with monkeypatch.context() as old:
+        old.setattr(discovery, "INDEX_VERSION", discovery.INDEX_VERSION.replace(parser, "other"))
+        initial = Application(root, database).scan()
+    if edit:
+        (root / "report.py").write_text("def render(): return 'different'\n")
+    new = Application(root, database)
+    result = new.scan()
+    assert result["snapshot"]["id"] != initial["snapshot"]["id"]
+    assert result["indexing"]["modules_parsed"] == 4
+    assert new._current().nodes == index(root).nodes
+    again = Application(root, database).scan()
+    assert again["snapshot"]["id"] == result["snapshot"]["id"]
+    assert again["indexing"]["modules_parsed"] == 0
 
 
 def test_a_new_process_resumes_from_saved_facts_and_reads_only_the_edited_file(tmp_path):

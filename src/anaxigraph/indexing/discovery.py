@@ -9,6 +9,7 @@ import json
 import os
 import stat
 import subprocess
+import sys
 import tokenize
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -35,7 +36,10 @@ EXCLUDED_DIRS = {
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".db", ".db-shm", ".db-wal"}
 MAX_INPUT_BYTES = 2_000_000
 MAX_SOURCE_PACKET_BYTES = MAX_INPUT_BYTES
-INDEX_VERSION = "facts-v10-package-callers"
+# Both accepted syntax and AST fingerprints can differ across Python parsers.
+INDEX_VERSION = (
+    f"facts-v11-{sys.implementation.name}-{sys.version_info.major}.{sys.version_info.minor}"
+)
 
 
 @dataclass

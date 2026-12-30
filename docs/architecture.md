@@ -158,9 +158,11 @@ Coverage is checked mechanically; semantic preservation remains a model claim.
 
 - One local SQLite database per checkout by default: `.anaxigraph-v2/knowledge.sqlite`.
 - Root identity is the exact resolved checkout. Linked worktrees do not share mutable analysis,
-  but a worktree without a map starts from the per-file facts the most recently mapped other
-  worktree saved, and reads only the files that differ.
+  but a worktree without a map can reuse compatible per-file facts saved by another worktree.
 - Content, revision and analysis identity pin snapshots, including eligible untracked source.
+  The indexer version includes the Python implementation and major and minor version.
+  Switching parsers invalidates the saved map and its individual parts together. Both syntax
+  support and the syntax trees used for comparisons can differ on identical source.
 - Current graph, one previous graph and one pinned change baseline; repeated unchanged scans do not
   append history. A new task or Git HEAD repins by default; explicit continuation preserves the pin.
 - One current task-plan checkpoint in the core database retains assessed proposals and reasoned

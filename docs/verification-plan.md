@@ -463,6 +463,31 @@ change for the consistently faster briefs.** It adds 24 production lines,
 bringing the total to 15,322. The local test timings alone cannot predict
 how much sooner a hosted build will finish.
 
+### Can I reopen the map with another Python version?
+
+**Rebuild it on the first read after switching.** We saved a small project
+under Python 3.11, opened it under 3.12 and repeated the trial in reverse.
+Only 3.12 could read its generic function. Previously the saved map kept
+the wrong answer on [all six switches](evidence/parser-switch.json), even
+after editing the caller or adding documentation. A separate trial exposed
+a crash on the 3.12 declaration `type Price = int`. The reader expected
+the name of the alias to be a string.
+
+The reader now includes public type aliases in its interface comparisons.
+It also checks parser compatibility before reusing a map or a saved file.
+All six switches with the generic function and six more with an alias
+matched a fresh read. Unsupported syntax still leaves a visible parse error.
+Reopening with the same interpreter parsed no files.
+
+On V2 at `ef67fab`, the 3.11 map reopened under 3.12 disagreed with 77 of
+the 89 module fingerprints from the matching 3.12 unit record. It overstated
+the cost of a function edit in 38 files. For example, editing the provider
+implementation appeared to need 94% of test time. A fresh map gave 49.3%.
+The rebuilt map matched all 89 fingerprints and all estimates. On one local
+run, rebuilding 371 modules after switching took 11.45 seconds. Reopening
+took 1.62 seconds. Use the same Python version for the map and the recording
+when comparing costs. This trial kept all CI checks.
+
 ### Can a caller point to an earlier failure?
 
 The [first-check experiment](../experiments/real_repository/README.md#which-tests-use-the-function-i-plan-to-change)
@@ -1829,7 +1854,8 @@ The estimate now includes the consumer. Across 26 simulated changes to
 modules whose bodies ran outside tests, six estimates increased. All 26
 matched the unchanged selector using a map built with the recording's
 Python minor version. Reading the same source with a different Python
-version can affect this comparison. Check map reuse across versions next.
+version can affect this comparison. The [parser switch trial](#can-i-reopen-the-map-with-another-python-version)
+checked saved maps in both directions.
 
 An unverified record can no longer promise a narrower plan, and missing time
 gives an unknown share. These are predictions. Keep the full CI runs.

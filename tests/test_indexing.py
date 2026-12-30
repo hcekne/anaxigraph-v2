@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,32 @@ def repository(root: Path) -> None:
     git(root, "init", "-q")
     git(root, "config", "user.email", "fixture@example.test")
     git(root, "config", "user.name", "Fixture")
+
+
+def test_type_aliases_have_a_public_interface_on_parsers_that_understand_them(tmp_path):
+    def read(public="list[T]", private="int", declaration=""):
+        write(
+            tmp_path,
+            "prices.py",
+            f"{declaration}\ntype Prices[T] = {public}\ntype _Hidden = {private}\n"
+            "class Invoice:\n    type Currency = str\n"
+            "raise RuntimeError('never import')\n",
+        )
+        graph = index(tmp_path)
+        return next(node.data for node in graph.nodes if node.kind == "module")
+
+    first = read()
+    if sys.version_info < (3, 12):
+        assert first["parse_status"] == "error"
+        return
+    assert first["parse_status"] == "parsed"
+    assert first["public_surface"]["names"] == ["Invoice", "Prices"]
+    assert first["interface_fingerprint"] != read(public="set[T]")["interface_fingerprint"]
+    assert first["interface_fingerprint"] == read(private="float")["interface_fingerprint"]
+    declared = "__all__ = ['_Hidden']"
+    exported = read(declaration=declared)["interface_fingerprint"]
+    assert exported == read(public="set[T]", declaration=declared)["interface_fingerprint"]
+    assert exported != read(private="float", declaration=declared)["interface_fingerprint"]
 
 
 def test_relative_imports_calls_nested_symbols_and_tests(tmp_path):

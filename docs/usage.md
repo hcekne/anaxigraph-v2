@@ -449,10 +449,14 @@ A legacy record or one made without source-bound `--reads` remains readable, but
 whole suite when any mapped input differs or is absent from its baseline. Its underlying
 coverage-only rules additionally mean: a changed file inside the scope that the suite cannot
 import (data, configuration, source in another language) selects the whole suite; only a file that coverage
-lists without a line counts as not loaded, which takes the `--cov` setting above. Run AnaxiGraph
-under the same Python version when it saves the record and when it is asked: the identity of
-what a file does at import comes from that version's parser, so another version treats every
-changed file as changed at import. That is safe and selects more.
+lists without a line counts as not loaded, which takes the `--cov` setting above.
+
+Use the same Python implementation and minor version for recording and selection.
+Switching from Python 3.11 to 3.12 or back rebuilds the map on the next read. An older
+test recording stays available, but the parsers can describe the same code differently.
+This can widen checks for function edits. Refresh the recording with the new interpreter
+before comparing test costs. Python 3.12 can read `type Price = int` and track changes
+to that public declaration. Python 3.11 reports a parse error for that syntax.
 
 Run the whole suite on your main branch regardless. These are not seen:
 
