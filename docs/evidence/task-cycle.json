@@ -1,0 +1,435 @@
+{
+  "method": [
+    "Fifteen consecutive development tasks by one agent, beginning with the clean V2 checkout at be43fd1. Use the creation time on the baseline snapshot from each fresh prepare database. Work before that point is outside the clock. The task ID is a short label for this experiment.",
+    "Follow all seventeen main pushes through 4e77b1f. Normalize the GitHub Actions attempts with ci_timing. Run ci_recovery --task with both required jobs. Verify each starting revision against the first parent of the first push, every workflow against the corresponding Git blob and each final revision against the last attempt. Both repairs were classified using the failures and diffs.",
+    "Times are seconds. Before CI ends at the first workflow creation. CI elapsed includes queues, attempts and intervening gaps until the last required job. Runner seconds sum work on both jobs. A step time denotes the end of the first reported failed step. None of these times establish when someone saw the error.",
+    "Overlapping tasks, preparation during another build and deliberate experiments are included. Do not sum individual task clocks as work hours. Local edits and failures outside this evidence, delivery, deployment and monetary cost are unmeasured."
+  ],
+  "required_jobs": [
+    "V2 Python 3.11",
+    "V2 Python 3.12"
+  ],
+  "rows": [
+    {
+      "start": {
+        "id": "python-walks",
+        "started": "2026-12-30T00:13:19.479032+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+        "candidate": "0490f2281997463223703a8f569c2461cb32ad89"
+      },
+      "runs": [
+        52645083578,
+        52646030264
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [
+        {
+          "run": 52646030264,
+          "revision": "0490f2281997463223703a8f569c2461cb32ad89",
+          "addresses": 52645083578,
+          "reason": "Restore the compatible one-argument import fingerprint call used in both failing history commands."
+        }
+      ],
+      "result": {
+        "before_ci_seconds": 529.521,
+        "first_failed_step_seconds": 760.521,
+        "until_pass_seconds": 1145.521,
+        "first_pass": false,
+        "repair_pushes": 1,
+        "ci_elapsed_seconds": 616.0,
+        "between_attempts_seconds": 136.0,
+        "reruns": 0,
+        "runner_seconds": 855.0
+      }
+    },
+    {
+      "start": {
+        "id": "plain-lookup",
+        "started": "2026-12-30T00:28:45.833606+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "0490f2281997463223703a8f569c2461cb32ad89",
+        "candidate": "4bf4eefdd7dd60bcc4a3a6d669aa7924024afe19"
+      },
+      "runs": [
+        52647168297
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 437.166,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 667.166,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 230.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 437.0
+      }
+    },
+    {
+      "start": {
+        "id": "caller-checks",
+        "started": "2026-12-30T00:36:29.521400+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "4bf4eefdd7dd60bcc4a3a6d669aa7924024afe19",
+        "candidate": "4506f1e7a5b3826b1e42bccbfc4624d8e6e18f8a"
+      },
+      "runs": [
+        52648583491
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 548.479,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 784.479,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 236.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 439.0
+      }
+    },
+    {
+      "start": {
+        "id": "history-cli",
+        "started": "2026-12-30T00:46:17.777445+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "4506f1e7a5b3826b1e42bccbfc4624d8e6e18f8a",
+        "candidate": "7f800d992377ab336a5757cad812abb7cef48621"
+      },
+      "runs": [
+        52649422881,
+        52650327557
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [
+        {
+          "run": 52650327557,
+          "revision": "7f800d992377ab336a5757cad812abb7cef48621",
+          "addresses": 52649422881,
+          "reason": "Handle child exit during the timeout assertion and cleanup in the failing step."
+        }
+      ],
+      "result": {
+        "before_ci_seconds": 302.223,
+        "first_failed_step_seconds": 492.223,
+        "until_pass_seconds": 929.223,
+        "first_pass": false,
+        "repair_pushes": 1,
+        "ci_elapsed_seconds": 627.0,
+        "between_attempts_seconds": 107.0,
+        "reruns": 0,
+        "runner_seconds": 892.0
+      }
+    },
+    {
+      "start": {
+        "id": "history-typecheck",
+        "started": "2026-12-30T00:57:46.689811+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "7f800d992377ab336a5757cad812abb7cef48621",
+        "candidate": "f2d56a63a851c4524c12b59b0052679ff1eba745"
+      },
+      "runs": [
+        52651120660
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 314.31,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 537.31,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 223.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 360.0
+      }
+    },
+    {
+      "start": {
+        "id": "package-callers",
+        "started": "2026-12-30T01:03:24.404379+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "f2d56a63a851c4524c12b59b0052679ff1eba745",
+        "candidate": "e6a001464ca009c168f1818c841e6074e235e41f"
+      },
+      "runs": [
+        52653243682
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 847.596,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 1030.596,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 183.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 314.0
+      }
+    },
+    {
+      "start": {
+        "id": "edited-callers",
+        "started": "2026-12-30T01:18:50.620122+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "e6a001464ca009c168f1818c841e6074e235e41f",
+        "candidate": "c9c4c7f566e210d37c6846757ed6bc0f9f477195"
+      },
+      "runs": [
+        52654709594
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 542.38,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 732.38,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 190.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 353.0
+      }
+    },
+    {
+      "start": {
+        "id": "type-callers",
+        "started": "2026-12-30T01:28:45.151423+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "c9c4c7f566e210d37c6846757ed6bc0f9f477195",
+        "candidate": "b78eb18515d39e213ad0c3c8bcb58b6216020b69"
+      },
+      "runs": [
+        52655752523
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 394.849,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 656.849,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 262.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 466.0
+      }
+    },
+    {
+      "start": {
+        "id": "call-shapes",
+        "started": "2026-12-30T01:36:16.519907+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "b78eb18515d39e213ad0c3c8bcb58b6216020b69",
+        "candidate": "c32729e3cf06add7065cbf7d47daea718e068fff"
+      },
+      "runs": [
+        52656925593
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 450.48,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 661.48,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 211.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 364.0
+      }
+    },
+    {
+      "start": {
+        "id": "recording-start",
+        "started": "2026-12-30T01:45:58.673619+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "c32729e3cf06add7065cbf7d47daea718e068fff",
+        "candidate": "ba48ff46d871f8941a2424b0015c441cf4ddbb08"
+      },
+      "runs": [
+        52658128690
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 400.326,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 655.326,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 255.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 390.0
+      }
+    },
+    {
+      "start": {
+        "id": "syntax-path",
+        "started": "2026-12-30T01:53:16.185065+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "ba48ff46d871f8941a2424b0015c441cf4ddbb08",
+        "candidate": "02d50b99d45c229e76deff5492966d268b374c21"
+      },
+      "runs": [
+        52659557373
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 590.815,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 815.815,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 225.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 421.0
+      }
+    },
+    {
+      "start": {
+        "id": "tool-upgrade",
+        "started": "2026-12-30T02:03:30.917743+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "02d50b99d45c229e76deff5492966d268b374c21",
+        "candidate": "cc78ab5f51e6b6efab4f7fd203254ba9afae35d6"
+      },
+      "runs": [
+        52660290114
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 293.082,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 465.082,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 172.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 294.0
+      }
+    },
+    {
+      "start": {
+        "id": "large-check",
+        "started": "2026-12-30T02:09:54.429877+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "cc78ab5f51e6b6efab4f7fd203254ba9afae35d6",
+        "candidate": "67b113dcfb2cdc6872f7dadde4c016a5b2604339"
+      },
+      "runs": [
+        52661259989
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 326.57,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 538.57,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 212.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 383.0
+      }
+    },
+    {
+      "start": {
+        "id": "sim-imports",
+        "started": "2026-12-30T02:15:42.568583+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "67b113dcfb2cdc6872f7dadde4c016a5b2604339",
+        "candidate": "6eba998c79e7fc111af7e07fe12814c9576b4185"
+      },
+      "runs": [
+        52661984462
+      ],
+      "workflow_sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 287.431,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 510.431,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 223.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 420.0
+      }
+    },
+    {
+      "start": {
+        "id": "wheel-gate",
+        "started": "2026-12-30T02:20:47.634152+00:00",
+        "repository": "hcekne/anaxigraph-v2",
+        "branch": "main",
+        "workflow": ".github/workflows/ci.yml",
+        "base": "6eba998c79e7fc111af7e07fe12814c9576b4185",
+        "candidate": "4e77b1f1d36fc30745500caf8df0b4a4a20a70c5"
+      },
+      "runs": [
+        52663044134
+      ],
+      "workflow_sha256": "9559a86d4170d2211a54805f67c7fc179fe8a64af2927802733a663a2ce8422e",
+      "reviews": [],
+      "result": {
+        "before_ci_seconds": 446.366,
+        "first_failed_step_seconds": null,
+        "until_pass_seconds": 671.366,
+        "first_pass": true,
+        "repair_pushes": 0,
+        "ci_elapsed_seconds": 225.0,
+        "between_attempts_seconds": 0.0,
+        "reruns": 0,
+        "runner_seconds": 405.0
+      }
+    }
+  ]
+}

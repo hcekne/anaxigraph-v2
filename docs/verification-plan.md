@@ -1074,6 +1074,10 @@ use controlled tool responses to exercise seven failures, including a
 recorder lookup that printed a path but failed, an extra archive and an
 archive changed during testing. Publication remains a separate operation.
 
+The [first hosted build](https://github.com/hcekne/anaxigraph-v2/actions/runs/52663044134)
+passed the new checks on both Python versions. We also verified the digests
+of all five uploaded artifacts and the contents of the two unit test records.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)
@@ -1122,6 +1126,36 @@ These checks establish that the message reaches the developer. A faster repair s
 needs a timed comparison with a developer or agent who has not seen the fault.
 
 ## Shorten the development cycle
+
+### How much time passes before the first push?
+
+We followed [15 consecutive V2 tasks](evidence/task-cycle.json) from the
+timestamp on the clean starting snapshot to the last required CI job.
+We used a fresh database per task. Any work before that snapshot falls
+outside this measurement. The [timing experiment](../experiments/real_repository/README.md#how-long-did-a-coding-task-take-through-ci)
+checks the base and final commits and preserves incomplete results.
+
+| Tasks | Before CI | First push through passing CI | Start through passing CI |
+| --- | ---: | ---: | ---: |
+| All 15, median | 437 s | 225 s | 667 s |
+| 13 first passes, median | 437 s | 223 s | 662 s |
+| Python reader, one repair | 530 s | 616 s | 1,146 s |
+| History command, one repair | 302 s | 627 s | 929 s |
+
+Each median uses the individual task intervals. On all 13 first passes,
+more time elapsed before CI than during it. The two repairs reversed
+that pattern. The history command's CI failure came from a separate test
+whose child process could exit during cleanup. We count the repair it
+required without attributing the fault to the command.
+
+All 14 subsequent tasks started while the previous build was running.
+The clocks include experiments and time spent on other work. Adding the
+times would double-count shared time. **Measure both parts of a change.**
+Compare early test notices with failed-step times next. Track local repairs
+and verified delivery separately. These observations cover one agent and
+do not compare assisted with unaided work.
+
+### Choosing which tests to try first
 
 The [50-change replay](agent-workflows-and-ci-2026-12-28.md#experiment-3--which-test-should-i-run-first)
 found an edited test among the top three suggestions 7 times for the current brief, 16 for a

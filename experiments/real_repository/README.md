@@ -408,6 +408,38 @@ run it `addresses`. Set `addresses` to `null` for an unrelated edit. A reviewed
 repair counts once even if it fails. Check `unreviewed_pushes` before interpreting
 a zero. Neither the review nor these times establish delivery or developer effort.
 
+## How long did a coding task take through CI?
+
+Use the [same attempt history](#how-long-until-the-build-passed-again) with
+`--task` to include time before the first push. This also accepts a first
+push that passed. Reproduce a [two-push task](../../docs/evidence/task-cycle.json)
+from a checkout with both commits and read access to the workflow runs.
+
+```bash
+set -eu
+work=$(mktemp -d)
+record=docs/evidence/task-cycle.json
+jq '.rows[0].start' "$record" > "$work/task.json"
+jq '.rows[0].reviews' "$record" > "$work/reviews.json"
+uv run python -m experiments.real_repository.ci_timing --github hcekne/anaxigraph-v2 \
+  52645083578 52646030264 > "$work/attempts.json"
+uv run python -m experiments.real_repository.ci_recovery . "$work/attempts.json" \
+  --task "$work/task.json" --reviews "$work/reviews.json" \
+  --required-job 'V2 Python 3.11' --required-job 'V2 Python 3.12'
+```
+
+Record a short task ID, a start time with timezone, repository, workflow path,
+branch and full base commit when work begins. Add the final candidate commit
+when reporting. Include every attempt from the first change to that candidate.
+The base must be the first parent of the first push. Use one workflow and
+one changed commit per push. Include every required job, including consumers.
+
+The top-level clock begins at the first workflow creation. The `task` clock
+begins at `started`. Its `first_failed_step_seconds` uses the earliest reported
+failed step across attempts. `until_pass_seconds` stays unknown until all
+required jobs pass. `repair_pushes` stays unknown if any later push lacks
+a review. Local repairs and deployment need separate evidence.
+
 ## What ran again after a failed installation?
 
 Replay the two V2 publications using their historical publisher run IDs. This only reads

@@ -1,4 +1,4 @@
-"""Measure one series of pushes from a CI failure to recovery, keeping reviewed edits separate."""
+"""Time a CI recovery or a whole task through the last required job on one workflow."""
 
 import argparse
 import json
@@ -10,10 +10,10 @@ from .ci_reuse import _tree
 from .ci_timing import _seconds, _time, feedback, required_wait
 
 
-def _check_history(root, rows):
+def _check_history(root, rows, base):
     feedback(rows)  # One repository and workflow, no missing or duplicated attempts.
     first = rows[0]
-    if first["outcome"] != "failure" or not first.get("branch"):
+    if (base is None and first["outcome"] != "failure") or not first.get("branch"):
         raise ValueError("Start with a failed push on a named branch")
     if any(r["outcome"] == "success" for r in rows[:-1]):
         raise ValueError("Separate work after a successful attempt")
@@ -30,7 +30,8 @@ def _check_history(root, rows):
             if current == tree:
                 raise ValueError("A new revision needs a changed tree")
             tree = current
-            if previous:
+            expected_parent = previous["revision"] if previous else base
+            if expected_parent is not None:
                 parent = subprocess.check_output(
                     [
                         "git",
@@ -42,7 +43,7 @@ def _check_history(root, rows):
                     ],
                     text=True,
                 ).strip()
-                if parent != previous["revision"]:
+                if parent != expected_parent:
                     raise ValueError("Need consecutive first-parent revisions")
         elif (
             not previous
@@ -124,14 +125,32 @@ def _complete(row):
     return min(ends) >= _time(row["created"]) and max(ends) == _time(row["finished"])
 
 
-def recovery(root, history, required_jobs, reviews=()):
-    """Supply every attempt in one failure series. A rerun alone is never a repair edit."""
+def _task_start(task, rows):
+    fields = {"id", "started", "base", "candidate", "repository", "branch", "workflow"}
+    if (
+        not isinstance(task, dict)
+        or task.keys() != fields
+        or any(not isinstance(value, str) or not value.strip() for value in task.values())
+    ):
+        raise ValueError(
+            "Supply a task ID, start time, base, candidate, repository, branch and workflow"
+        )
+    if task["candidate"] != rows[-1]["revision"] or any(
+        task[field] != rows[0][field] for field in ("repository", "branch", "workflow")
+    ):
+        raise ValueError("Task and supplied push history disagree")
+    return _seconds(task["started"], rows[0]["created"])
+
+
+def recovery(root, history, required_jobs, reviews=(), *, task=None):
+    """Supply every attempt from the recorded base or the first failed push through recovery."""
     if not history or not required_jobs:
         raise ValueError("Supply attempts and required job names")
     rows = sorted(history, key=lambda r: _time(r["created"]))
     if len({_time(row["created"]) for row in rows}) != len(rows):
         raise ValueError("Ambiguous attempt order")
-    _check_history(root, rows)
+    before_ci = _task_start(task, rows) if task is not None else None
+    _check_history(root, rows, task["base"] if task is not None else None)
     pushes = sum(r["attempt"] == 1 for r in rows)
     first, last = rows[0], rows[-1]
     final = [row for row in rows if row["run"] == last["run"]]
@@ -144,7 +163,7 @@ def recovery(root, history, required_jobs, reviews=()):
     )
     notice = _notice(first) if first["first_failed_step"] else None
     costs = [row["runner_seconds"] for row in rows]
-    return {
+    report = {
         "first_run": first["run"],
         "last_run": last["run"],
         "attempts": len(rows),
@@ -164,6 +183,21 @@ def recovery(root, history, required_jobs, reviews=()):
         else None,
         "limits": "Supplied push history and edit reviews. Gaps can include unrelated work. A passing workflow does not establish developer effort, cause or delivery.",
     }
+    if task is not None:
+        first_step = min((_notice(row) for row in rows if row["first_failed_step"]), default=None)
+        first_pass = False if first["outcome"] == "failure" else None
+        report["task"] = task | {
+            "before_ci_seconds": before_ci,
+            "first_failed_step_seconds": (first_step - _time(task["started"])).total_seconds()
+            if first_step
+            else None,
+            "until_pass_seconds": _seconds(task["started"], last["finished"])
+            if recovered
+            else None,
+            "first_pass": len(rows) == 1 if recovered else first_pass,
+            "repair_pushes": None if report["unreviewed_pushes"] else report["reviewed_repairs"],
+        }
+    return report
 
 
 def main():
@@ -172,11 +206,15 @@ def main():
     parser.add_argument("history", type=Path, help="One series of attempts from ci_timing")
     parser.add_argument("--required-job", action="append", required=True)
     parser.add_argument("--reviews", type=Path, help="JSON list of reviewed pushes")
+    parser.add_argument("--task", type=Path, help="Task identity, source revisions and start time")
     args = parser.parse_args()
     try:
         history = json.loads(args.history.read_bytes())
         reviews = json.loads(args.reviews.read_bytes()) if args.reviews else []
-        report = recovery(args.repo, history, args.required_job, reviews)
+        task = json.loads(args.task.read_bytes()) if args.task else None
+        if args.task and task is None:
+            raise ValueError("Missing task details")
+        report = recovery(args.repo, history, args.required_job, reviews, task=task)
     except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2))

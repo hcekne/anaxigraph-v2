@@ -93,7 +93,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    616 seconds. In a [recording trial](verification-plan.md#can-pytest-report-a-failure-before-the-full-map-is-ready)
    starting pytest before building the full map revealed a failure 9.45
    and 12.04 seconds earlier. Passing runs saved 1.93 seconds at the median.
-   Measure the whole cycle, including failures.
+   In [15 tasks timed from preparation](verification-plan.md#how-much-time-passes-before-the-first-push),
+   all 13 first passes spent longer before the first push than in CI.
+   The two repairs reversed that pattern. Measure the whole cycle, including failures.
    The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in
