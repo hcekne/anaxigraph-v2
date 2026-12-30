@@ -4,11 +4,16 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import shutil
+import subprocess
+import sys
 import tarfile
 import zipfile
 from pathlib import Path
 
 import pytest
+import yaml
 
 
 @pytest.fixture
@@ -26,6 +31,7 @@ def release(tmp_path):
         "analysis/catalog/patterns.json": b"[]",
         "interfaces/mcp.py": b"def create_mcp(): pass\n",
         "interfaces/cli.py": b"def main(): pass\n",
+        "recorder/__init__.py": b"",
         **{
             f"interfaces/assets/{name}": b"asset"
             for name in ("index.html", "styles.css", "app.js", "ci.js")
@@ -153,3 +159,81 @@ def test_archive_links_and_size_limit_are_rejected(release, tmp_path, monkeypatc
     monkeypatch.setattr(module, "MAX_BYTES", 1)
     with pytest.raises(ValueError, match="Invalid archive"):
         module.archive_files(archive)
+
+
+# Execute the CI steps with an isolated package and controlled command outputs.
+# The real build and uvx install run in the workflow on both Python versions.
+COMMANDS = r"""
+uv() {
+    if [[ "$1" == build ]]; then return 0; fi
+    [[ "$1 $2" == "run pytest" && "$ANAXIGRAPH_RECORDER_TEST_PATH" == "$RECORDER" ]] || return 70
+    touch ran-recorder
+}
+uvx() {
+    case "$4" in
+        --version) echo "$REPORTED" ;;
+        tests) echo "$RECORDER"; if [[ "$FAULT" == lookup ]]; then return 72; fi ;;
+        scan) touch scanned ;;
+        request)
+            if [[ "$5" == patterns ]]; then
+                python -c 'import json; print(json.dumps({"packet":{"catalogue":[0]*133}}))'
+            else
+                echo '{"scope":[],"packet":{"pipeline_ids":["project"]}}'
+                if [[ "$FAULT" == changed ]]; then echo bad >> dist/*.whl; fi
+                if [[ "$FAULT" == extra ]]; then touch dist/unverified.whl; fi
+            fi ;;
+        *) return 71 ;;
+    esac
+}
+"""
+
+
+@pytest.mark.parametrize(
+    "fault", ["", "missing", "version", "source", "stale", "lookup", "changed", "extra"]
+)
+def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes(
+    release, tmp_path, fault
+):
+    module, source, dist, _, _, build = release
+    build()
+    dist.rename(source / "dist")
+    (source / "scripts").mkdir()
+    shutil.copy(module.__file__, source / "scripts")
+    package = source / "src/anaxigraph"
+    installed = shutil.copytree(package, tmp_path / "site-packages/anaxigraph")
+    if fault == "source":
+        installed = package
+    if fault == "stale":
+        (installed / "interfaces/cli.py").write_text("def main(): return 1\n")
+    if fault == "missing":
+        # Represents a dashboard asset absent from both built archives.
+        (package / "interfaces/assets/workspace.js").write_text("required()")
+    workflow = Path(__file__).parents[1] / ".github/workflows/ci.yml"
+    steps = yaml.safe_load(workflow.read_text())["jobs"]["v2"]["steps"]
+    start = next(
+        i for i, s in enumerate(steps) if s.get("name") == "Build the standalone V2 package"
+    )
+    assert steps[start + 2]["uses"].startswith("actions/upload-artifact@")
+    env = os.environ | {
+        "GITHUB_SHA": "a" * 40,
+        "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+        "RUNNER_TEMP": str(tmp_path),
+        "FAULT": fault,
+        "RECORDER": str(installed / "recorder"),
+        "REPORTED": "anaxigraph 0.9.1" if fault == "version" else "anaxigraph 1.0.0",
+    }
+    for step in steps[start : start + 2]:
+        result = subprocess.run(
+            ["bash", "-e", "-c", COMMANDS + step["run"]],
+            cwd=source,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if result.returncode:
+            break
+    assert (result.returncode == 0) == (not fault), result
+    reached_tests = fault in {"", "extra", "changed"}
+    assert (source / "ran-recorder").exists() == reached_tests
+    assert (source / "scanned").exists() == reached_tests

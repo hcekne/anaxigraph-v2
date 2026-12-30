@@ -752,6 +752,11 @@ seconds. **Keep the change.** Two stages cannot represent the full set
 of 26. Measure the simulation separately from the preceding experiment
 suite and from the time to the last required result.
 
+The [first hosted run](https://github.com/hcekne/anaxigraph-v2/actions/runs/52661984462)
+passed all 26 stages. On Python 3.12, experiments finished at 106 seconds,
+the simulation at 160 and unit recording at 182. The simulation took 54
+seconds. The earlier eight builds had different runner loads and code.
+
 ### How quickly do developers see mistakes?
 
 The [100-push review and trials](evidence/early-feedback-2026-12-29.json) found 89 first
@@ -1045,6 +1050,29 @@ installed command.** The [offline regression](../experiments/real_repository/tes
 also checks a subsequent upgrade using a sample tool. It failed with the
 original instructions. We have exercised the 1.0.0 migration only. The
 older 0.9.x service and its data remain outside this trial.
+
+### Could a broken package pass before release?
+
+Yes. We [removed a dashboard script](evidence/wheel-gate.json) from a
+local wheel. The installed command printed 1.1.0, passed all ten recorder
+cases and completed a scan and both review requests. The dashboard would
+still request the missing `workspace.js`. The [release checker](../scripts/release_artifacts.py)
+rejected the same wheel in 0.32 seconds.
+
+We now run that check on both distributions during [ordinary CI](../.github/workflows/ci.yml).
+It compares packaged files with the checkout. CI also checks the installed
+version, compares files at the recorder's installed location and verifies
+both archive digests again before upload. Substituting the published
+1.1.0 wheel for a different local build of 1.1.0 stopped the trial on
+both interpreters before the recorder tests. The published wheel was
+correct for its own revision.
+
+**Keep the checks.** Both clean builds passed. Running the added comparisons
+alone took a median 0.43 seconds across ten local runs, excluding the cost
+of the [new regression tests](../tests/test_release_artifacts.py). Those tests
+use controlled tool responses to exercise seven failures, including a
+recorder lookup that printed a path but failed, an extra archive and an
+archive changed during testing. Publication remains a separate operation.
 
 ### Test what the tool recommends
 

@@ -101,6 +101,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Trying the upgrade on an existing installation](verification-plan.md#did-an-existing-installation-get-the-new-command)
    found a successful update that kept the old executable. Check the version and
    exercise the new behavior after both a fresh install and an upgrade.
+   [Comparing package files on every push](verification-plan.md#could-a-broken-package-pass-before-release)
+   caught a missing dashboard script and an older installation with the same version.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

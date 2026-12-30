@@ -1,0 +1,76 @@
+{
+  "source": "6eba998c79e7fc111af7e07fe12814c9576b4185",
+  "method": [
+    "Use a disposable checkout with the proposed CI steps and tests. Build with uv 0.13.5 offline on Linux. Use the locked development dependencies and run the two shell steps from the workflow with Bash errexit and local runner directories. Do not upload or publish. All times are elapsed seconds on a shared host.",
+    "Remove anaxigraph/interfaces/assets/workspace.js and its RECORD row from one local wheel. Confirm absence in the actual installed folder. Run the original wheel exercise on Python 3.11.17, then the new distribution check on the same bytes. A first shell launch lacked python on PATH. For the complete trial use the development environment on PATH as on a runner.",
+    "In separate trials use the published 1.1.0 wheel in place of the locally built 1.1.0 wheel for uvx. The installed executable still prints the expected version. Require a difference in package files before the recorder tests. Then run the unchanged commands with the real build. Both interpreter trials exercise ten recorder cases, scan a small project and check the Patterns and delivery requests. Verify both distribution digests after the checks.",
+    "After each clean trial run just the added checks five times. Use the already observed version and recorder path and include generating the manifest and validating both archives. Exclude original uvx calls, pytest, build time, uploads and the new regression tests. These samples do not measure total CI overhead.",
+    "The first 3.12 attempt changed the interpreter without resyncing the development extra. Pytest could not collect the recorder cases. Repeat the build and exercise after uv sync --locked --extra dev on 3.12.15. Report the complete trial."
+  ],
+  "missing_asset": {
+    "original_wheel": "fe6049d82ab67714fe07eb57666e5ae5c2fd621577e00622f59b97ffcb9e8e94",
+    "damaged_wheel": "f6d6225178edd37451c132eb5504788227d9bbb3369de9b584b378cb4a0c8ccf",
+    "original_exit": 0,
+    "recorder_passes": 10,
+    "validation_exit": 1,
+    "rejected_after": 0.318
+  },
+  "published_wheel": "147725219c614d0f962641b3fc6651495107c81f9f68c75d36d491bfb2434101",
+  "runs": [
+    {
+      "python": "3.11",
+      "clean_build": 4.078,
+      "clean_smoke": 19.639,
+      "stale_install_rejected": 1.18,
+      "checks_only": [
+        0.425,
+        0.373,
+        0.484,
+        0.423,
+        0.479
+      ],
+      "tested_artifacts": [
+        {
+          "name": "anaxigraph-1.1.0-py3-none-any.whl",
+          "sha256": "c27e41449e6d5694db63ecc88af3ef5cdabbf3443bacc605d3c55250fa601aef"
+        },
+        {
+          "name": "anaxigraph-1.1.0.tar.gz",
+          "sha256": "0f086ff8f23bfe87241e1c054e9d6edd2ac1559022627e06fbdb6f88a4341795"
+        }
+      ]
+    },
+    {
+      "python": "3.12",
+      "clean_build": 3.653,
+      "clean_smoke": 22.308,
+      "stale_install_rejected": 0.939,
+      "checks_only": [
+        0.37,
+        0.425,
+        0.422,
+        0.442,
+        0.43
+      ],
+      "tested_artifacts": [
+        {
+          "name": "anaxigraph-1.1.0-py3-none-any.whl",
+          "sha256": "5b6a67e05cd0fecd2186d4a49002bac451bdaab6a8bb1b11b2daa92575a6807e"
+        },
+        {
+          "name": "anaxigraph-1.1.0.tar.gz",
+          "sha256": "b6ae3721a40d627be12ba6d36b2478c576181c6e19baebb096b2d7d7d3c535c5"
+        }
+      ]
+    }
+  ],
+  "controlled_faults_missed_before_and_rejected_after": [
+    "missing asset",
+    "wrong version",
+    "source recorder",
+    "stale install",
+    "recorder lookup failed after printing a path",
+    "changed archive",
+    "extra archive"
+  ]
+}

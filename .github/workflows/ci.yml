@@ -135,11 +135,24 @@ jobs:
           path: ${{ runner.temp }}/drift-qualification/qualification.json
           if-no-files-found: error
       - name: Build the standalone V2 package
-        run: uv build
+        run: |
+          uv build
+          python -I scripts/release_artifacts.py --dist dist --source-commit "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/verified-build"
       - name: Exercise the installed wheel through uvx
         run: |
-          uvx --from dist/*.whl anaxigraph --version
-          ANAXIGRAPH_RECORDER_TEST_PATH="$(uvx --from dist/*.whl anaxigraph tests --recorder)" \
+          expected=$(python -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
+            "$RUNNER_TEMP/verified-build/source-manifest.json")
+          reported=$(uvx --from dist/*.whl anaxigraph --version)
+          echo "$reported"
+          test "$reported" = "anaxigraph $expected" || { echo "Expected anaxigraph $expected" >&2; exit 1; }
+          recorder=$(uvx --from dist/*.whl anaxigraph tests --recorder)
+          if [[ "$recorder" != /*/anaxigraph/recorder || ! -d "$recorder" || "$recorder" -ef src/anaxigraph/recorder ]]; then
+            echo "Expected the installed recorder outside the source package" >&2
+            exit 1
+          fi
+          diff -qr --no-dereference --exclude=__pycache__ --exclude='*.pyc' src/anaxigraph "$recorder/.."
+          ANAXIGRAPH_RECORDER_TEST_PATH="$recorder" \
             uv run pytest tests/test_child_recording.py -q \
             -k 'warm_bytecode or (child_code and (normal or cross_cached or customization or parallel)) or startup_hooks'
           mkdir -p "${RUNNER_TEMP}/v2-fixture"
@@ -149,6 +162,14 @@ jobs:
           python -c 'import json,os,pathlib; p=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"v2-pattern-task.json").read_text()); assert len(p["packet"]["catalogue"]) == 133'
           uvx --from dist/*.whl anaxigraph request delivery --repo "${RUNNER_TEMP}/v2-fixture" > "${RUNNER_TEMP}/v2-delivery-task.json"
           python -c 'import json,os,pathlib; p=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"v2-delivery-task.json").read_text()); assert p["scope"] == [] and p["packet"]["pipeline_ids"] == ["project"]'
+          # Upload only the two distributions whose bytes passed the checks.
+          cd dist
+          artifacts=(*)
+          if [[ ${#artifacts[@]} != 2 || -L "${artifacts[0]}" || -L "${artifacts[1]}" ]]; then
+            echo "Expected only the tested wheel and source archive" >&2
+            exit 1
+          fi
+          sha256sum --check --strict "$RUNNER_TEMP/verified-build/SHA256SUMS"
       - uses: actions/upload-artifact@v6
         with:
           name: anaxigraph-v2-${{ matrix.python }}
