@@ -2,7 +2,10 @@
 
 import importlib
 import json
+import os
+import py_compile
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -118,11 +121,53 @@ def test_standard_library_workers_do_not_pick_up_parent_python_settings(
     for check in (oracle.run, oracle.declared_run):
         assert_passed(check(tmp_path, spec, ["p:" + name]))
     assert oracle.independence(tmp_path, spec)[name]["passed"]
-    path.write_text(path.read_text() + "\ndef deliver(text): return 'WRONG'\n")
+
+
+def test_workers_read_same_size_edit_within_a_second(tmp_path, drift, monkeypatch):
+    fixture, oracle, _ = drift
+    spec = seed(tmp_path, 0, fixture)
+    name = spec["active"][1]
+    path = tmp_path / f"providers/{name}.py"
+    monkeypatch.setattr(sys, "pycache_prefix", None)
+    original = path.read_bytes()
+    edited = original.replace(b"return normalize(text)", b"return normalize('xx')")
+    assert original != edited and len(original) == len(edited)
+    timestamp = path.stat().st_mtime_ns
+    cache = Path(
+        py_compile.compile(
+            str(path), doraise=True, invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP
+        )
+    )
+    compiled = cache.read_bytes()
+    path.write_bytes(edited)
+    os.utime(path, ns=(timestamp, timestamp))
+    monkeypatch.setenv("PYTHONOPTIMIZE", "1")
     for check in (oracle.run, oracle.declared_run):
         result = check(tmp_path, spec, ["p:" + name])
-        assert result["checks"]["p:" + name]["error"] == "AssertionError"
+        assert result["checks"]["p:" + name].get("error") == "AssertionError"
     assert not oracle.independence(tmp_path, spec)[name]["passed"]
+    assert cache.read_bytes() == compiled
+
+
+def test_gate_rejects_bytecode_in_place_of_source(tmp_path, drift):
+    fixture, oracle, _ = drift
+    spec = seed(tmp_path, 0, fixture)
+    provider = tmp_path / "providers" / (spec["active"][1] + ".py")
+    py_compile.compile(str(provider), cfile=str(provider.with_suffix(".pyc")), doraise=True)
+    provider.unlink()
+    result = oracle.run(tmp_path, spec, ["gate"])
+    assert not result["checks"]["gate"]["passed"]
+
+
+@pytest.mark.parametrize("path", ["__pycache__/provider.pyc", ".so"])
+def test_gate_keeps_hidden_standalone_modules_out(tmp_path, drift, path):
+    fixture, oracle, _ = drift
+    spec = seed(tmp_path, 0, fixture)
+    module = tmp_path / path
+    module.parent.mkdir(exist_ok=True)
+    module.touch()
+    result = oracle.run(tmp_path, spec, ["gate"])
+    assert not result["checks"]["gate"]["passed"]
 
 
 def test_failed_send_cannot_destroy_preexisting_receipts_and_pending_events(tmp_path, drift):

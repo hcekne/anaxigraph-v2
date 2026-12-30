@@ -1,0 +1,160 @@
+{
+  "revision": "e5f465f1a3bba5a0eb167a1d9c40c55b971f10df",
+  "local_only": true,
+  "workers": [
+    "3.11.17",
+    "3.12.15"
+  ],
+  "method": [
+    "Generate stage zero with eight components and eight clients at the default seed, uncoupled. Plan the first two providers and the edited caller if applicable. Run nine selected checks, all 17 checks, their fault variants and every independent provider probe.",
+    "For the second provider, compile the original module. Change return normalize(text) to return normalize('xx') with identical byte count and modification time. Try timestamp and unchecked-hash caches separately.",
+    "For the second client file, use a timestamp cache. Replace return execute( with return invalid( and restore the modification time. Separately compile a standalone provider .pyc and remove its .py file. Leave source intact with timestamp cache for the control.",
+    "Compare to the receipt of those candidate files. Verify source digests and cache bytes after evaluation. Run all checks again against the same tree as a rollback target. Pass its actual digest, the issued receipt and every artifact name to delivery.verify.",
+    "Both Python versions gave identical decisions. Full and selected failures matched for each case. The failing provider also affected a consumer routed to it. A standalone .pyc can still load but the mandatory gate now fails."
+  ],
+  "old_all_cases": {
+    "qualified": true,
+    "credit": 8,
+    "full_failed": [],
+    "independent": true,
+    "rollback": true
+  },
+  "revised": [
+    {
+      "fault": "timestamp",
+      "qualified": false,
+      "credit": null,
+      "full_failed": [
+        "c:adapter_68de388e",
+        "consumer",
+        "provider"
+      ],
+      "independent": false,
+      "rollback": false
+    },
+    {
+      "fault": "unchecked",
+      "qualified": false,
+      "credit": null,
+      "full_failed": [
+        "c:adapter_68de388e",
+        "consumer",
+        "provider"
+      ],
+      "independent": false,
+      "rollback": false
+    },
+    {
+      "fault": "caller",
+      "qualified": false,
+      "credit": null,
+      "full_failed": [
+        "consumer"
+      ],
+      "independent": true,
+      "rollback": false
+    },
+    {
+      "fault": "standalone",
+      "qualified": false,
+      "credit": null,
+      "full_failed": [
+        "gate"
+      ],
+      "independent": true,
+      "rollback": false
+    },
+    {
+      "fault": "clean",
+      "qualified": true,
+      "credit": 8,
+      "full_failed": [],
+      "independent": true,
+      "rollback": true
+    }
+  ],
+  "timing_method": "Evaluate stages 0 and 1 separately in pairs with the normal 12 components, 48 clients and fresh candidate folders. Alternate first version for each stage and Python. Compare outcomes, candidate digests, required checks, saved state and simulated work. Ignore command paths and durations. Verify the gate assertion count changes from six to seven. Each row shows local elapsed seconds and a digest of comparable results.",
+  "pairs": [
+    {
+      "python": "3.11.17",
+      "stage": 0,
+      "first": "prior",
+      "prior": 3.765,
+      "candidate": 4.127,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "7be7a88bebc7f63f17309fdf35f99d0e157b457635b484235450f2c738c223e9"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 1,
+      "first": "candidate",
+      "prior": 7.322,
+      "candidate": 8.57,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "298cdb833a22262f555f29f7d9760e817badf3e83925738eea4484c28c4c09d1"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 1,
+      "first": "prior",
+      "prior": 8.215,
+      "candidate": 9.832,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "298cdb833a22262f555f29f7d9760e817badf3e83925738eea4484c28c4c09d1"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 0,
+      "first": "candidate",
+      "prior": 4.547,
+      "candidate": 4.817,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "7be7a88bebc7f63f17309fdf35f99d0e157b457635b484235450f2c738c223e9"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 0,
+      "first": "candidate",
+      "prior": 5.099,
+      "candidate": 4.536,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "7be7a88bebc7f63f17309fdf35f99d0e157b457635b484235450f2c738c223e9"
+    },
+    {
+      "python": "3.11.17",
+      "stage": 1,
+      "first": "prior",
+      "prior": 8.016,
+      "candidate": 8.554,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "298cdb833a22262f555f29f7d9760e817badf3e83925738eea4484c28c4c09d1"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 1,
+      "first": "candidate",
+      "prior": 7.84,
+      "candidate": 8.816,
+      "selected": 25,
+      "calls": 62,
+      "behavior": "298cdb833a22262f555f29f7d9760e817badf3e83925738eea4484c28c4c09d1"
+    },
+    {
+      "python": "3.12.15",
+      "stage": 0,
+      "first": "prior",
+      "prior": 5.228,
+      "candidate": 5.238,
+      "selected": 12,
+      "calls": 36,
+      "behavior": "7be7a88bebc7f63f17309fdf35f99d0e157b457635b484235450f2c738c223e9"
+    }
+  ],
+  "median_extra_seconds": 0.45
+}

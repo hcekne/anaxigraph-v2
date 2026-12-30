@@ -171,6 +171,13 @@ an error. The full evaluator reports all check outcomes in one response and exit
 zero when it delivered that response. A missing or inconsistent receipt disqualifies
 the run, even when the product contains a deliberate fault.
 
+The full, selected, independent and recovery workers ignore candidate
+`__pycache__` files. A rapid edit can leave the old compiled code looking current.
+The required gate rejects standalone `.pyc` files because Python can import one
+even after its source disappears. The gate determines eligibility. It cannot
+prevent code execution. Run the simulation only in an appropriate isolated environment.
+See the [current source trial](../../docs/verification-plan.md#can-a-broken-provider-pass-the-rollback-check).
+
 The selected commands must reproduce every failed check from the full fault run.
 Compare source at the boundaries of both full and selected runs and again after
 the independent adapter probes. Restore the exact bytes of each patched file.

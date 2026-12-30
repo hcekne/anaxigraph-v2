@@ -956,6 +956,32 @@ passed all 26 stages. On Python 3.12, experiments finished at 106 seconds,
 the simulation at 160 and unit recording at 182. The simulation took 54
 seconds. The earlier eight builds had different runner loads and code.
 
+### Can a broken provider pass the rollback check?
+
+Yes. We changed a provider to ignore its input and left the previous compiled
+Python file in place. The new file had the same size and modification time.
+The simulation ran the old code, approved the broken source and credited eight
+checks saved out of 17. A separate recovery run approved that tree too.
+Preventing Python from writing cache files still let it read existing ones.
+
+In the [local replay](evidence/drift-current-source.json) we also tried a provider
+cache configured to ignore source changes, a broken caller and a provider with
+only compiled code remaining. On Python 3.11 and 3.12 the original simulation
+approved all eight faulty examples. The [revised workers](../experiments/drift/oracle.py)
+look outside the candidate cache when importing code. A required check rejects
+standalone compiled modules, which Python can still load without source.
+All eight failed both qualification and the separate recovery check. The two
+working controls passed. Every original cache file kept its contents.
+
+The [regressions](../tests/test_drift_adversarial.py) cover a rapid edit and
+missing source. In eight more pairs with fresh candidate folders, stages 0
+and 1 agreed on working behavior, detections of the planted faults, retained
+state and source identities. Each required gate performed one extra check.
+Seven pairs took longer, with a median increase of 0.45 seconds across all
+eight, ranging from a 0.56 second saving to 1.62 seconds extra. Keep the
+correction. These are individual local evaluations on a busy machine.
+Measure the overall wait separately. No hosted deployment or rollback ran.
+
 ### How quickly do developers see mistakes?
 
 The [100-push review and trials](evidence/early-feedback-2026-12-29.json) found 89 first

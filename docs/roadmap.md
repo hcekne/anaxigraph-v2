@@ -248,6 +248,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    showed that reusing a pass when only package code matched would have hidden
    three failures. [Simpler simulation worker startup](verification-plan.md#can-the-simulation-run-faster-and-still-catch-bad-checks)
    saved time in eight local pairs while stricter checks caught five false passes.
+   [Ignoring old compiled code](verification-plan.md#can-a-broken-provider-pass-the-rollback-check)
+   blocked eight false passes in qualification and recovery. Keep those failures
+   in the trial when measuring faster ways to start the checks.
    [Loading tools only where used](verification-plan.md#what-does-each-simulation-check-need-at-startup)
    saved another 0.88 seconds per sampled evaluation in eight more pairs.
    [Sharing the initial review](verification-plan.md#can-portable-review-tests-share-their-setup)

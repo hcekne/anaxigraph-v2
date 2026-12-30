@@ -307,11 +307,14 @@ def gate(root, spec):
         "Verification command identity changed"
     )
     assert (root / "checks.py").read_text() == CHECK_ADAPTER, "Trusted check adapter changed"
-    assert not any(path.is_symlink() for path in root.rglob("*")), (
-        "Symlinked inputs are unsupported, not silently fingerprinted"
-    )
-    assert not list(root.rglob("*.so")), "Non-stdlib native extension"
-    return 6
+    for path in root.rglob("*"):
+        assert not path.is_symlink(), "Symlinked inputs are unsupported"
+        assert not path.name.endswith(".so"), "Non-stdlib native extension"
+        if path.name.endswith(".pyc"):
+            assert path.parent.name == "__pycache__" and "." in path.stem, (
+                "Standalone bytecode can replace a missing source module"
+            )
+    return 7
 
 
 def independence(root, spec):
@@ -328,6 +331,7 @@ class BlockNeighbors:
         if fullname.startswith('providers.') and fullname != 'providers.' + allowed:
             raise ImportError('neighbor implementation unavailable')
 sys.meta_path.insert(0, BlockNeighbors())
+sys.pycache_prefix = sys.executable
 sys.path.insert(0, root)
 from importlib import import_module
 reply = import_module('providers.' + allowed).deliver(' independent ')
@@ -423,6 +427,9 @@ def declared_run(root, spec, selected, previous=None):
 
 
 def worker(root, spec, selected, previous):
+    # -B stops writes only. An executable is a file, so no candidate cache can
+    # exist beneath it. Keep normal interpreter startup before loading the candidate.
+    sys.pycache_prefix = sys.executable
     sys.path.insert(0, str(root))
     rows, retained = {}, None
     for check in selected:
