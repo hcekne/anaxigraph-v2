@@ -1184,6 +1184,43 @@ before attributing any change in overall wait or cost to the schedule. These
 pushes changed code and ran on different hosts. Matching the reviewed files
 leaves other inputs and available CPU uncontrolled.
 
+### How soon do both package checks finish?
+
+We [replayed six successful pushes](../experiments/real_repository/README.md#which-faster-tests-would-shorten-a-build)
+with the new schedule. Downloading the logs and artifacts again produced the
+same result as the saved records. [Compare them with the previous six](evidence/suite-feedback.json).
+The clock now starts at workflow creation, so it includes the queue and setup.
+Each row takes the median after combining the two Python jobs within each run.
+
+| Seconds | Wheel checked after tests | Wheel checked alongside tests |
+| --- | ---: | ---: |
+| First wheel result | 192 | 35 |
+| Both wheel results | 214 | 40.5 |
+| First unit result | 178.5 | 157 |
+| Both unit results | 201 | 194.5 |
+| Both experiment results | 137.5 | 133.5 |
+| Drift simulation on Python 3.12 | 188 | 173.5 |
+| Last required job finished | 217 | 197.5 |
+| Sum of runner seconds | 398.5 | 352 |
+
+Keep checking the package alongside the tests. The old wheel step ended late
+in the job. Its replacement reported early on all six runs. Changes in code,
+runner speed and the measurement method limit what we can attribute to the edit.
+The unit recording finished last among concurrent checks on the final job five
+times. Drift finished last once. Cutting every recorded unit test by 10% would
+save an estimated 12.9 seconds of waiting under the model. Look for repeated
+work across tests and check that the same failures still surface.
+
+The six passing runs include [one repair](https://github.com/hcekne/anaxigraph-v2/actions/runs/52675303408).
+The [failed push](https://github.com/hcekne/anaxigraph-v2/actions/runs/52674645704)
+named the failing test after 93.6 seconds. The step failed after 137 seconds.
+It took **516 seconds** from workflow creation to a passing build, including
+117 seconds between runs. The test changed a digit in a Python fixture, then
+started a second process that could still read the previous compiled file.
+The repair disabled bytecode writes before the fixture's first run. Check
+whether an existing cache can also hide a real edit during local recording.
+Neither CI run establishes that a package reached users.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)

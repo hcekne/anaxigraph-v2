@@ -10,7 +10,7 @@ import math
 import re
 import subprocess
 import zipfile
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 from statistics import median
@@ -158,7 +158,7 @@ def _overlap(job, report, review, revision, seen):
     if sum(times.values()) > offsets[suite] + 1:
         raise ValueError("Serial test times exceed the elapsed suite time")
     other = max((offsets[peer] for peer in spec["peers"]), default=0)
-    return times, max(0, offsets[suite] - other)
+    return times, max(0, offsets[suite] - other), steps[0]
 
 
 def _sample(review, sample, seen):
@@ -179,14 +179,43 @@ def _sample(review, sample, seen):
     if not expected or records.keys() != expected or len(records) != len(sample["reports"]):
         raise ValueError("Need exactly one report per measured job")
     end = datetime.fromisoformat(attempt["finished"])
+    created = datetime.fromisoformat(attempt["created"])
+    feedback = defaultdict(dict)
+    last = set()
     workers = []
     for job in jobs:
         gap = (end - datetime.fromisoformat(job["finished"])).total_seconds()
         times, tail = {}, 0
         if job["id"] in expected:
-            times, tail = _overlap(job, records[job["id"]], review, attempt["revision"], seen)
+            report = records[job["id"]]
+            times, tail, step = _overlap(job, report, review, attempt["revision"], seen)
+            start = (datetime.fromisoformat(step["finished"]) - created).total_seconds()
+            start -= step["seconds"]
+            if start < 0:
+                raise ValueError("Suite step started before workflow creation")
+            offsets = report["finished_after_seconds"]
+            latest = max(offsets.values())
+            for suite, offset in offsets.items():
+                feedback[suite][job["name"]] = start + min(offset, step["seconds"])
+                if gap == 0 and offset == latest:
+                    last.add(suite)
         workers.append((gap, tail, times))
-    return attempt, workers
+    return attempt | {"feedback": feedback, "last_suites": last}, workers
+
+
+def _feedback(history):
+    """Compare the first and last result within each run before combining runs."""
+    runs = [attempt for attempt, _ in history]
+    result = {}
+    for suite, jobs in sorted(runs[0]["feedback"].items()):
+        reports = [run["feedback"][suite].values() for run in runs]
+        result[suite] = {
+            "jobs": sorted(jobs),
+            "median_first_s": median(map(min, reports)),
+            "median_all_s": median(map(max, reports)),
+            "last_on_final_job_runs": sum(suite in run["last_suites"] for run in runs),
+        }
+    return result
 
 
 def _reductions(workers, path, fraction):
@@ -228,6 +257,7 @@ def estimate(review, samples, fraction=0.5):
         "runner_inputs": review.get("runner_inputs"),
         "observed_median_wait_s": median(a["wait_seconds"] for a, _ in history),
         "observed_median_runner_s": median(a["runner_seconds"] for a, _ in history),
+        "suite_feedback": _feedback(history),
         "fraction_removed": fraction,
         "excluded_files": sorted(set.union(*groups) - common),
         "whole_suite": _scenario(history, fraction),

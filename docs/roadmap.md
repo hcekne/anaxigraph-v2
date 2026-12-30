@@ -115,8 +115,12 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Checking the wheel alongside the suites](verification-plan.md#can-ci-find-a-broken-wheel-while-the-tests-run)
    found an omitted file in under seven seconds on two local replays. In the
    [first GitHub run](verification-plan.md#are-we-timing-the-same-commands) both
-   packages finished within 17 seconds of starting the suites. Compare more runs
-   with matching scripts to see whether the overall wait and unit feedback improve.
+   packages finished within 17 seconds of starting the suites. Across
+   [six passes per schedule](verification-plan.md#how-soon-do-both-package-checks-finish),
+   both packages finished in a median 40.5 seconds from workflow creation, down
+   from 214. The overall wait went from 217 to 197.5 seconds. One failed push
+   and repair took 516 seconds. Check whether stale compiled code can make a
+   test miss a change. Look for repeated work across the unit suite.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

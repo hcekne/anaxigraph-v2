@@ -303,8 +303,19 @@ launcher, test reporter, package validator, two simulation inputs and dependency
 
 ```bash
 uv run python -m experiments.real_repository.ci_test_cost \
-  docs/evidence/timing-inputs.json --fraction 0.10 --github 52671307326
+  docs/evidence/timing-inputs.json --fraction 0.10 \
+  --github 52671307326 52672289587 52673365526 52675303408 52676569272 52677169099
 ```
+
+Read `suite_feedback` first. The [six-push comparison](../../docs/verification-plan.md#how-soon-do-both-package-checks-finish)
+measures seconds from workflow creation, including queue and setup. For each suite,
+compare the earliest and latest finish among its listed jobs **within each run**, then
+take medians. We add the script's whole-second offsets to the start of its step.
+Rounding can differ by a second. Cap the estimate at the recorded step end.
+`last_on_final_job_runs` counts runs where the suite reported the largest offset
+on a job that finished last. Each tied suite counts once per run. A final job
+without a suite report contributes no counts. Work after the tests can still
+determine the wait. The time when someone saw the results remains unknown.
 
 Set `review.runner_inputs` to a nonempty map of repository paths to lowercase SHA-256
 digests. Each measured job must record the same workflow and all listed files. A missing

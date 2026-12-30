@@ -123,6 +123,49 @@ def test_other_suites_limit_each_job_then_the_next_finisher_limits_the_wait():
     ]
 
 
+def test_feedback_starts_at_workflow_creation_and_compares_jobs_within_each_push():
+    first, second = sample(), sample(lint=110, identity=101)
+    b = second["attempt"]["jobs"]["jobs"][1]
+    b["started_at"] = at(11)
+    b["steps"][0].update(started_at=at(20), completed_at=at(95))
+    review = REVIEW | {"jobs": REVIEW["jobs"] | {"B": {"python": "3.12", "peers": ["drift"]}}}
+    for data in (first, second):
+        offsets = data["reports"][1]["finished_after_seconds"]
+        offsets["drift"] = offsets.pop("integration")
+    result = estimate(review, [first, second])["suite_feedback"]
+    # First unit results came from B at 75 and A at 90. Lint finished last on push two.
+    assert result["unit"] == {
+        "jobs": ["A", "B"],
+        "median_first_s": 82.5,
+        "median_all_s": 92.5,
+        "last_on_final_job_runs": 1,
+    }
+    assert result["drift"] == {
+        "jobs": ["B"],
+        "median_first_s": 80,
+        "median_all_s": 80,
+        "last_on_final_job_runs": 0,
+    }
+    assert result["integration"]["jobs"] == ["A"]
+
+
+def test_ties_count_once_per_suite_and_rounded_reports_stop_at_step_end():
+    data = sample()
+    data["attempt"]["jobs"]["jobs"][1]["completed_at"] = at(100)
+    data["reports"][0]["finished_after_seconds"].update(unit=91, integration=91)
+    result = estimate(REVIEW, [data])["suite_feedback"]
+    assert result["unit"]["median_all_s"] == 90
+    assert result["unit"]["last_on_final_job_runs"] == 1
+    assert result["integration"]["last_on_final_job_runs"] == 1
+
+
+def test_step_cannot_begin_before_the_workflow():
+    data = sample()
+    data["attempt"]["run"]["created_at"] = at(1)
+    with pytest.raises(ValueError, match="before"):
+        estimate(REVIEW, [data])
+
+
 def test_runner_inputs_match_every_measured_job_and_run():
     inputs = {"scripts/check.sh": "1" * 64, "uv.lock": "2" * 64}
     review = dict(REVIEW, runner_inputs=inputs)
