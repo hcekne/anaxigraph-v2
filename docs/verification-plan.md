@@ -284,10 +284,21 @@ the three [other packages](#what-can-we-catch-before-pushing) and through
 The [regression tests](../tests/test_python_dependency_facts.py) include
 Unicode names, nested writes and cached functions.
 
-**Keep the change.** It saved 1.96 seconds at the median per pair on this
-first request. It added 22 production lines, bringing the total to 15,209.
-An existing session can reuse prior work. Measure repeated requests and
-CI separately.
+The [first push failed CI](https://github.com/hcekne/anaxigraph-v2/actions/runs/52645083578).
+I missed callers outside the indexer. Both history tools compute a fingerprint
+directly from the syntax tree, without first collecting definitions. The
+experiment suite caught four failures on each Python version. The failed-job
+reader supplied three pytest names that reproduced all four cases locally in
+3.37 seconds. They passed in 3.06 seconds after restoring the single-argument
+form, which always checks for shared state. The tests now compare both paths.
+
+**Keep the optimization with the compatible call.** It saved 1.96 seconds
+at the median per pair on the first request. The timing covers the indexer
+path. The repair changed the default for other callers. Together these edits
+added 23 production lines, bringing the total to 15,210. The original brief
+did not name either failing test file in its first three suggestions. Inspecting
+the changed function did show both history tools. Try using those callers to
+locate affected tests before pushing.
 
 ### Can the simulation run faster and still catch bad checks?
 

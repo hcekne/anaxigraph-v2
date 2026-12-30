@@ -258,12 +258,13 @@ def _outlives_its_call(
     )
 
 
-def _import_fingerprint(tree: ast.Module, check_shared: bool) -> str:
+def _import_fingerprint(tree: ast.Module, check_shared: bool = True) -> str:
     """Identity of what a test can depend on without running it: all that runs at import, and
     the bodies of functions whose effect outlives the call (cached, or setting shared state).
 
     While it is unchanged, an edit can only be observed by running the edited functions.
     Other bodies are removed from the tree to compute it, so this is the tree's last use.
+    History replays have no definition pass, so they always check for shared state.
     A function that a recorded run saw running at import is beyond what one file can tell;
     the test record covers those (see `runs_bodies`).
     """

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import ast
+
 import pytest
 
 from anaxigraph.indexing import IndexSession, index
+from anaxigraph.indexing.python import _import_fingerprint
 
 
 def write(root, path, source):
@@ -140,8 +143,6 @@ def test_unresolved_conditional_alternative_remains_visible_beside_the_known_can
 
 
 def test_ordinary_functions_do_not_need_separate_export_and_state_walks(tmp_path, monkeypatch):
-    import ast
-
     walk = ast.walk
     extra = []
 
@@ -196,6 +197,7 @@ def test_import_identity_preserves_shared_state_even_in_nested_scopes(tmp_path, 
     def identities(text):
         write(tmp_path, "orders.py", text)
         module = next(n for n in session.scan().nodes if n.kind == "module")
+        assert _import_fingerprint(ast.parse(text)) == module.data["import_fingerprint"]
         return module.data["import_fingerprint"], module.data["semantic_fingerprint"]
 
     before = identities(source)
