@@ -1,4 +1,4 @@
-"""Suggest local pytest commands from one GitHub Actions job. No checkout code is run."""
+"""Suggest local pytest or static checks from a GitHub Actions job without running project code."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from anaxigraph.indexing.discovery import discover
 
 from .ci_timing import _time, api_bytes
 from .edited_checks import command_for_pytest, example_definitions, unsupported_path
+from .failed_steps import match_checks
 
 _MAX_LOG = 16_000_000
 _CHECKOUT = re.compile(r"\[command\](?:\S+/)?git log -1 --format=%H")
@@ -91,7 +92,7 @@ def _job_fields(job):
     }
 
 
-def suggest(root, job, log):
+def suggest(root, job, log, *, steps=None):
     if len(log) > _MAX_LOG:
         raise ValueError("Job log exceeds the experiment limit")
     snapshot, sources, _ = discover(root, ())
@@ -114,7 +115,7 @@ def suggest(root, job, log):
         elif node:
             unmatched += 1
         first = first or {"kind": kind, "timestamp": stamp}
-    return {
+    report = {
         **_job_fields(job),
         "log_sha256": hashlib.sha256(log).hexdigest(),
         "first_seen": first,
@@ -127,10 +128,13 @@ def suggest(root, job, log):
             "Check collection, setup and other suites separately. Keep all required checks."
         ),
     }
+    if steps is not None:
+        report["static_checks"] = match_checks(snapshot, job, *steps)
+    return report
 
 
-def _preview(path, job):
-    """While a job runs, only read its checkout and completed failing steps."""
+def _step_logs(path, job):
+    """Only read the checkout and completed failing steps."""
     steps = job["steps"]
     failures = [
         step["number"]
@@ -138,7 +142,7 @@ def _preview(path, job):
         if step["status"] == "completed" and step["conclusion"] == "failure"
     ]
     if not failures:
-        return [], None
+        return {}
     [checkout] = [s for s in steps if re.fullmatch(r"Run actions/checkout@\S+", s["name"])]
     numbers = [checkout["number"], *failures]
     if (
@@ -149,19 +153,19 @@ def _preview(path, job):
         or len(failures) > 10
     ):
         raise ValueError("Need a single earlier checkout and up to ten failed steps")
-    parts = []
+    parts = {}
     for number in numbers:
         raw = api_bytes(f"{path}/steps/{number}/logs").removeprefix(b"\xef\xbb\xbf")
-        if not raw.strip() or sum(map(len, parts)) + len(raw) > _MAX_LOG:
+        if not raw.strip() or sum(map(len, parts.values())) + len(raw) > _MAX_LOG:
             raise ValueError("Missing or oversized step log")
-        parts.append(raw)
+        parts[number] = raw
     # The checkout marker must come from the checkout step itself.
-    if list(_signals(job, parts[0])):
+    if list(_signals(job, parts[numbers[0]])):
         raise ValueError("Unexpected pytest report in checkout log")
-    return numbers, b"\n".join(parts)
+    return parts
 
 
-def github(root, repository, identity):
+def github(root, repository, identity, *, include_steps=False):
     if not re.fullmatch(r"[\w-]+/[\w-][\w.-]*", repository) or not re.fullmatch(
         r"[1-9]\d*", identity
     ):
@@ -171,10 +175,12 @@ def github(root, repository, identity):
     if job["id"] != int(identity):
         raise ValueError("Received a different job")
     _identity(job)
-    if job["status"] == "completed":
+    if job["status"] == "completed" and not include_steps:
         return suggest(root, job, api_bytes(path + "/logs"))
-    steps, log = _preview(path, job)
-    if log is None:
+    parts = _step_logs(path, job)
+    if not parts:
+        if job["status"] == "completed":
+            raise ValueError("No failed steps in failed job")
         return {
             **_job_fields(job),
             "preview_steps": [],
@@ -182,7 +188,16 @@ def github(root, repository, identity):
             "files_pytest": None,
             "limits": "No completed failed step yet. Wait for the step to finish.",
         }
-    return suggest(root, job, log) | {"preview_steps": steps}
+    steps = None
+    if include_steps:
+        attempt = f"{repository}/actions/runs/{job['run_id']}/attempts/{job['run_attempt']}"
+        run = json.loads(api_bytes(attempt))
+        if run["repository"]["full_name"] != repository:
+            raise ValueError("Run belongs to a different repository")
+        steps = (run, parts)
+    report = suggest(root, job, b"\n".join(parts.values()), steps=steps)
+    key = "preview_steps" if job["status"] == "in_progress" else "failed_steps_and_checkout"
+    return report | {key: list(parts)}
 
 
 def main():
@@ -191,10 +206,15 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--github", nargs=2, metavar=("OWNER/REPO", "JOB"))
     group.add_argument("--local", type=Path, nargs=2, metavar=("JOB_JSON", "LOG"))
+    parser.add_argument(
+        "--steps", action="store_true", help="Look for simple static checks in failed GitHub steps"
+    )
     args = parser.parse_args()
+    if args.steps and not args.github:
+        parser.error("--steps requires --github")
     try:
         if args.github:
-            row = github(args.checkout, *args.github)
+            row = github(args.checkout, *args.github, include_steps=args.steps)
         else:
             job = json.loads(args.local[0].read_bytes())
             with args.local[1].open("rb") as stream:

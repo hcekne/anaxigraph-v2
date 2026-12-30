@@ -387,6 +387,43 @@ fault can cost more runner time because later checks still run. One hosted
 trial on each configuration cannot establish typical costs or speed. For a
 dependent step such as testing a wheel, require its build to succeed first.
 
+### Can we use the time before the job ends?
+
+The [step reader](../experiments/real_repository/README.md#which-static-checks-failed)
+looks for a failed check that a developer can repeat locally. It matches the
+workflow and source revision against the run attempt, checkout log, step
+positions and command recorded by the runner. It proposes arguments from a
+recognized declaration. It never executes them. The [tests](../experiments/real_repository/test_failed_steps.py)
+include a shifted step, an ambiguous job, output that resembles a command
+and an unsupported shell.
+
+We replayed both versions of the five-error trial above. With all checks in one
+shell step, the reader left the command blank. With separate steps it located
+the five checks on both Python versions. Each suggestion failed for the expected
+reason in the broken checkout and passed in the repaired one.
+
+We [ran the same broken revision again](https://github.com/hcekne/anaxigraph-v2/actions/runs/52641142288)
+and queried the running jobs, Python 3.12 first. The [timings](evidence/failed-steps.json)
+include the GitHub requests and source comparison. We had already prepared
+both local checkouts and reviewed the expected commands.
+
+| Job | Fetch suggestions | Reproduce five failures | Check known repairs | Job time still remaining |
+| --- | ---: | ---: | ---: | ---: |
+| Python 3.12 | 7.43 s | 2.74 s | 2.28 s | 230 s |
+| Python 3.11 | 7.30 s | 2.48 s | 2.38 s | 176 s |
+
+Both jobs were still testing after the local checks. Each job eventually failed
+on all five checks, kept a verified unit record and blocked packaging.
+The trial measures how early someone could start a repair. It excludes time
+to diagnose or implement one.
+
+**Run cheap local checks first when the developer already knows them.** Across
+eight local pairs on the same prepared checkouts, the five reported checks took
+a median 2.57 seconds. All nine took 3.67 seconds. Saving 1.11 seconds at the
+median per pair cannot cover the lookup time. Keep the GitHub option for
+understanding a reported problem. Try finding the local checks directly in
+the workflow before pushing, without adding a mandatory hook.
+
 ### When can someone name the failing test?
 
 In the normal pytest log, a developer can see an `F` beside a filename and

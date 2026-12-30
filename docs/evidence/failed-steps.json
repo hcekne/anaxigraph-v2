@@ -1,0 +1,298 @@
+{
+  "base": "431f40189eebb9fce55816fe9be71b7e7c7cf66d",
+  "method": [
+    "Take the original five planted errors and compare the earlier grouped and separate checks using the real step logs. Each returned argument list must equal a reviewed command in static-feedback.json and identify the correct step declaration line. Reject an incomplete grouped command.",
+    "Use one new manual run of the same separate-step revision. Read the active jobs after all five failures. Query Python 3.12 first, then 3.11. Measure the CLI including GitHub requests and local mapping, then run the five reviewed commands sequentially on the two prepared local checkouts. Confirm each intended diagnostic and a clean result on the repaired input. Check directly that both suites are still in progress at the step level. Confirm later that failures prevented packaging and that both records match the tested source.",
+    "Both local environments had been used in the historical replay and used locked dependencies offline. Local Python 3.11.17 and 3.12.15, Node 18.19.1. Hosted jobs use Node 22. Ignore an initial local measurement aborted because the validation script expected a different source budget field name. Repeat using the actual measured limit diagnostic.",
+    "Check local costs independently with two more comparisons per Python version per checkout, reversing command order between repetitions. Include all nine checks even after a failure. Exclude checkout preparation, installation, debugging and the effort of making a repair. The repaired source was already known.",
+    "Job timestamps have one-second precision. Local client timestamps include request and response delays. This is a demonstration of early diagnosis, not a measurement of time saved by a human."
+  ],
+  "repaired_revision": "966079a90cc5363555194a1d36855037af2d1361",
+  "workflow": ".github/workflows/ci.yml",
+  "steps": [
+    {
+      "number": 6,
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "scripts",
+        "experiments"
+      ],
+      "line": 34
+    },
+    {
+      "number": 7,
+      "argv": [
+        "uv",
+        "run",
+        "ruff",
+        "format",
+        "--check",
+        "src",
+        "tests",
+        "scripts",
+        "experiments"
+      ],
+      "line": 37
+    },
+    {
+      "number": 8,
+      "argv": [
+        "uv",
+        "run",
+        "mypy"
+      ],
+      "line": 40
+    },
+    {
+      "number": 9,
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/quality.py"
+      ],
+      "line": 43
+    },
+    {
+      "number": 14,
+      "argv": [
+        "node",
+        "--test",
+        "experiments/dashboard_evals/validation.test.cjs"
+      ],
+      "line": 58
+    }
+  ],
+  "jobs": [
+    {
+      "trial": "control",
+      "run": 52619655577,
+      "revision": "f007b9ffbab44b2a6185ee00955784f91861cbf1",
+      "job": 162830630338,
+      "python": "3.12",
+      "step_log_digest": "62c2b9b60a11f69f6f8909529cb8acc698d120340fdf20b63b89c75673bff460",
+      "failed_steps": 1,
+      "failed_steps_finished_s": 15.0,
+      "remaining_after_steps_s": 270.0,
+      "commands": 0,
+      "lookup_s": 3.459,
+      "reason": "Incomplete inputs or a different working directory"
+    },
+    {
+      "trial": "control",
+      "run": 52619655577,
+      "revision": "f007b9ffbab44b2a6185ee00955784f91861cbf1",
+      "job": 162830630901,
+      "python": "3.11",
+      "step_log_digest": "5413b6354518d1aee6823c2e5fe453ce4ff659ab407eabf7a365acf6e91b274d",
+      "failed_steps": 1,
+      "failed_steps_finished_s": 18.0,
+      "remaining_after_steps_s": 240.0,
+      "commands": 0,
+      "lookup_s": 3.808,
+      "reason": "Incomplete inputs or a different working directory"
+    },
+    {
+      "trial": "candidate",
+      "run": 52619660496,
+      "revision": "b504e47b6ce3262361cde33f13a63987e9e2bb54",
+      "job": 162830650695,
+      "python": "3.12",
+      "step_log_digest": "06cbcb29b8a2fa31224e2aebdf8e636f00aef755317491fccbd1336f070a88f7",
+      "failed_steps": 5,
+      "failed_steps_finished_s": 25.0,
+      "remaining_after_steps_s": 264.0,
+      "commands": 5,
+      "lookup_s": 7.462,
+      "fault_codes": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "repair_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "trial": "candidate",
+      "run": 52619660496,
+      "revision": "b504e47b6ce3262361cde33f13a63987e9e2bb54",
+      "job": 162830651093,
+      "python": "3.11",
+      "step_log_digest": "a6bc9912020d1d1e1578e2d63c49ada64225d3f89668d9a417f9cf1d154027c4",
+      "failed_steps": 5,
+      "failed_steps_finished_s": 24.0,
+      "remaining_after_steps_s": 235.0,
+      "commands": 5,
+      "lookup_s": 7.031,
+      "fault_codes": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "repair_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "trial": "live",
+      "run": 52641142288,
+      "revision": "b504e47b6ce3262361cde33f13a63987e9e2bb54",
+      "job": 162902977751,
+      "python": "3.12",
+      "step_log_digest": "e71cc071b0527e661d80496a42cf4e065fef501b72e408bf88b3ea8e03464e7f",
+      "failed_steps": 5,
+      "failed_steps_finished_s": 22.0,
+      "remaining_after_steps_s": 244.0,
+      "commands": 5,
+      "lookup_s": 7.428,
+      "fault_codes": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "repair_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "start": "2026-12-29T23:56:40.684+00:00",
+      "answer": "2026-12-29T23:56:48.112+00:00",
+      "reproduced": "2026-12-29T23:56:50.873+00:00",
+      "repair_checked": "2026-12-29T23:56:53.232+00:00",
+      "job_finished": "2026-12-30T00:00:43Z",
+      "fault_s": 2.741,
+      "repair_s": 2.275,
+      "response_after_submission_s": 31.112,
+      "remaining_after_both_s": 229.768
+    },
+    {
+      "trial": "live",
+      "run": 52641142288,
+      "revision": "b504e47b6ce3262361cde33f13a63987e9e2bb54",
+      "job": 162902978048,
+      "python": "3.11",
+      "step_log_digest": "7aa83c53263a6099628a09f71b26c11d035b094c55055aa5f1bef24a8806523a",
+      "failed_steps": 5,
+      "failed_steps_finished_s": 27.0,
+      "remaining_after_steps_s": 203.0,
+      "commands": 5,
+      "lookup_s": 7.303,
+      "fault_codes": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "repair_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "start": "2026-12-29T23:56:58.477+00:00",
+      "answer": "2026-12-29T23:57:05.780+00:00",
+      "reproduced": "2026-12-29T23:57:08.284+00:00",
+      "repair_checked": "2026-12-29T23:57:10.745+00:00",
+      "job_finished": "2026-12-30T00:00:07Z",
+      "fault_s": 2.481,
+      "repair_s": 2.376,
+      "response_after_submission_s": 48.78,
+      "remaining_after_both_s": 176.255
+    }
+  ],
+  "local_pairs": [
+    {
+      "python": "3.12",
+      "source": "candidate",
+      "first": "all",
+      "failed": 5,
+      "all_s": 3.675,
+      "reported_s": 2.41
+    },
+    {
+      "python": "3.12",
+      "source": "clean",
+      "first": "reported",
+      "failed": 0,
+      "reported_s": 2.368,
+      "all_s": 3.869
+    },
+    {
+      "python": "3.11",
+      "source": "candidate",
+      "first": "reported",
+      "failed": 5,
+      "reported_s": 2.796,
+      "all_s": 3.673
+    },
+    {
+      "python": "3.11",
+      "source": "clean",
+      "first": "all",
+      "failed": 0,
+      "all_s": 3.419,
+      "reported_s": 2.668
+    },
+    {
+      "python": "3.12",
+      "source": "candidate",
+      "first": "reported",
+      "failed": 5,
+      "reported_s": 2.811,
+      "all_s": 3.921
+    },
+    {
+      "python": "3.12",
+      "source": "clean",
+      "first": "all",
+      "failed": 0,
+      "all_s": 3.581,
+      "reported_s": 2.476
+    },
+    {
+      "python": "3.11",
+      "source": "candidate",
+      "first": "all",
+      "failed": 5,
+      "all_s": 3.543,
+      "reported_s": 2.157
+    },
+    {
+      "python": "3.11",
+      "source": "clean",
+      "first": "reported",
+      "failed": 0,
+      "reported_s": 2.765,
+      "all_s": 3.682
+    }
+  ],
+  "local_medians": {
+    "all_s": 3.674,
+    "reported_s": 2.572,
+    "saved_s": 1.1075
+  }
+}

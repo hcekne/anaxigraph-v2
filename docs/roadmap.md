@@ -61,7 +61,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    reproduced three failures locally. A fourth passed on unchanged code.
    A [live preview](verification-plan.md#when-can-an-agent-read-the-error)
    reproduced a failure before its job finished. Most earlier failures left
-   little time after the failed step. Try the early static checks next.
+   little time after the failed step. The [static check trial](verification-plan.md#can-we-use-the-time-before-the-job-ends)
+   found a longer window, but all nine local checks ran faster than the GitHub
+   lookup alone. Try identifying the local commands before a push.
    Measure how soon a developer can use the result and the edits to fix it.
    [Ten pairs](verification-plan.md#what-happened-on-runners) did not justify moving the
    simulation to a separate job. Running the suites together on each existing runner

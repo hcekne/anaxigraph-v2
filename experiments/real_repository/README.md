@@ -619,6 +619,35 @@ directly for other formats, missing commands, unmatched reports or a different
 revision such as a merge commit. Keep all consumer and delivery checks.
 See the [replays and costs](../../docs/verification-plan.md#can-we-reproduce-the-failure-locally).
 
+### Which static checks failed?
+
+Add `--steps` to a GitHub lookup to request the workflow location and a
+suggested argument list for each completed failed step. Use the job ID
+from the Actions URL and a clean checkout of that job's revision.
+
+```bash
+uv run python -m experiments.real_repository.failed_checks "$checkout" \
+  --github "$owner/$repo" "$job" --steps
+```
+
+Look in `static_checks.steps`. Each `line` points to the start of the matching
+workflow step. A null `argv` includes the reason to inspect the job manually.
+The reader checks the run attempt, the logged checkout revision, checkout
+and step positions, working directory and Bash command header. It needs a
+unique job at those positions and an untruncated list of jobs and steps.
+It recognizes literal Ruff check and formatting checks, mypy, Node checks
+and tests, and Python scripts named `scripts/quality.py` or `scripts/check_*.py`.
+The command can start with `uv run`. The project must have the required tools
+and environment. Review the suggestions, especially project scripts, before
+running them. Never execute raw job logs.
+
+This option reads the checkout and individual failed step logs even after
+completion. It makes an additional request for the workflow run attempt.
+With an active job the report can still change. A completed failure in a
+later step may add more checks. Keep the ordinary full-log lookup for pytest
+cases in complex steps. For the [V2 trial](../../docs/verification-plan.md#can-we-use-the-time-before-the-job-ends),
+running all nine known static checks locally was faster than querying GitHub.
+
 ## Can earlier commits suggest a test?
 
 If you know which source files you intend to change, add their current paths to the
