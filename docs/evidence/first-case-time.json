@@ -1,0 +1,84 @@
+{
+  "source": "bb6d814da6acd628f01d82c4ae6866a6350e8967",
+  "method": [
+    "Take both failed pushes from task-cycle.json. For each completed failed job read the supplied job metadata and full GitHub Actions log. Use failed_checks --local with a clean checkout of the job revision. Read files only. Retain the first matched test target, log digest and timing. Parameter values and raw logs are omitted.",
+    "Use ci_recovery --task with one --pytest-report per failed job. Check the first case against the definition in the Git blob and the corresponding failed step interval. Compare with the report without logs. The hint and its stated limitations are the only differences.",
+    "All measurements are in seconds. The first push clock begins at workflow creation. The task clock uses the recorded starting snapshot. Step timestamps have one-second resolution. Log mentions do not prove availability to a developer, observed response, a repair or a time saving."
+  ],
+  "tasks": [
+    {
+      "task": "python-walks",
+      "first_case": {
+        "run": 52645083578,
+        "attempt": 1,
+        "job": 162916196923,
+        "log_sha256": "62bb2228060dfcfb530ad13ca0217c5ae68c6640c474eb8fe2721806f023bf4d",
+        "kind": "notice",
+        "timestamp": "2026-12-30T00:24:17.9132257Z",
+        "target": "experiments/real_repository/test_interface_picking.py::test_only_the_files_that_take_a_changed_name_are_followed",
+        "before_step_end_seconds": 102.086775,
+        "after_first_push_seconds": 128.913225,
+        "after_task_start_seconds": 658.434193
+      },
+      "task_to_failed_step": 760.520968,
+      "first_push_to_failed_step": 231.0,
+      "reports": [
+        {
+          "job": 162916196923,
+          "run": 52645083578,
+          "attempt": 1,
+          "revision": "3db20a106e2bf094a257bddf8e1c7c47504f85fd",
+          "log_sha256": "62bb2228060dfcfb530ad13ca0217c5ae68c6640c474eb8fe2721806f023bf4d",
+          "first_case": {
+            "kind": "notice",
+            "timestamp": "2026-12-30T00:24:17.9132257Z",
+            "target": "experiments/real_repository/test_interface_picking.py::test_only_the_files_that_take_a_changed_name_are_followed"
+          }
+        },
+        {
+          "job": 162916197405,
+          "run": 52645083578,
+          "attempt": 1,
+          "revision": "3db20a106e2bf094a257bddf8e1c7c47504f85fd",
+          "log_sha256": "4c9d6d5213868aa728df679fc1ec1bf8dbea8e25fdbd1d6ecf3f636afad9d97c",
+          "first_case": {
+            "kind": "notice",
+            "timestamp": "2026-12-30T00:24:34.7148935Z",
+            "target": "experiments/real_repository/test_interface_picking.py::test_only_the_files_that_take_a_changed_name_are_followed"
+          }
+        }
+      ]
+    },
+    {
+      "task": "history-cli",
+      "first_case": {
+        "run": 52649422881,
+        "attempt": 1,
+        "job": 162930755014,
+        "log_sha256": "d1962ae0cbedab79ffd3128585bd17ebc3b4cdde1d67ba3ba5bc3ce7e221bedf",
+        "kind": "notice",
+        "timestamp": "2026-12-30T00:53:03.1038470Z",
+        "target": "experiments/feature_drift/test_process_guard.py::test_timeout_kills_infinite_children_even_when_they_ignore_sigterm",
+        "before_step_end_seconds": 86.896153,
+        "after_first_push_seconds": 103.103847,
+        "after_task_start_seconds": 405.326402
+      },
+      "task_to_failed_step": 492.222555,
+      "first_push_to_failed_step": 190.0,
+      "reports": [
+        {
+          "job": 162930755014,
+          "run": 52649422881,
+          "attempt": 1,
+          "revision": "dba58bfc9bb95418a27b19ae1774af2f1e96d6bb",
+          "log_sha256": "d1962ae0cbedab79ffd3128585bd17ebc3b4cdde1d67ba3ba5bc3ce7e221bedf",
+          "first_case": {
+            "kind": "notice",
+            "timestamp": "2026-12-30T00:53:03.1038470Z",
+            "target": "experiments/feature_drift/test_process_guard.py::test_timeout_kills_infinite_children_even_when_they_ignore_sigterm"
+          }
+        }
+      ]
+    }
+  ]
+}

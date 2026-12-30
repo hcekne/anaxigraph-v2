@@ -1151,9 +1151,25 @@ required without attributing the fault to the command.
 All 14 subsequent tasks started while the previous build was running.
 The clocks include experiments and time spent on other work. Adding the
 times would double-count shared time. **Measure both parts of a change.**
-Compare early test notices with failed-step times next. Track local repairs
-and verified delivery separately. These observations cover one agent and
+Track local repairs and verified delivery separately. These observations cover one agent and
 do not compare assisted with unaided work.
+
+### Did the logs name a failing test earlier?
+
+The [three failed job logs](evidence/first-case-time.json) identified a
+test in the corresponding revision. The [task report](../experiments/real_repository/README.md#when-did-the-log-first-name-a-test-in-that-revision)
+checks the name against Git even after a repair. It uses the earliest
+matching timestamp from all failed jobs. A file name alone is insufficient.
+
+| Task | Task start to test name | First push to test name | First push to failed step | Earlier by |
+| --- | ---: | ---: | ---: | ---: |
+| Python reader | 658 s | 129 s | 231 s | 102 s |
+| History command | 405 s | 103 s | 190 s | 87 s |
+
+These times come from completed logs. We cannot infer when a developer
+could read them or how much time a repair saved. **Keep the hint separate
+from check results.** Supplying the logs left every repair count and pass
+time unchanged. Measure the first useful local result on future tasks.
 
 ### Choosing which tests to try first
 

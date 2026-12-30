@@ -292,3 +292,27 @@ def test_incomplete_checkout_or_failure_logs_do_not_produce_a_preview(
     monkeypatch.setattr(failed_checks, "api_bytes", data.pop)
     with pytest.raises(ValueError):
         failed_checks.github(root, "example/project", "11")
+
+
+def test_first_case_needs_a_known_definition_and_uses_the_log_clock(project):
+    root, job = project
+    log = _log(
+        job,
+        "Test failed during collect at test_load.py",
+        "Test failed during call at tests/test_account.py::test_missing",
+        f"Test failed during call at {CASE}[secret]",
+        SUMMARY,
+        "FAILED tests/test_account.py::test_other - private values",
+    )
+    earlier = log.replace(b"11:00:06.", b"11:00:03.")
+    result = failed_checks.suggest(root, job, earlier)
+    assert result["first_seen"]["timestamp"].startswith("2026-12-29T11:00:02")
+    assert result["first_case"] == {
+        "kind": "summary",
+        "timestamp": "2026-12-29T11:00:03.1053395Z",
+        "target": "tests/test_account.py::test_other",
+    }
+    assert failed_checks.suggest(root, job, log)["first_case"]["target"] == CASE
+    assert "secret" not in json.dumps(result) and "private values" not in json.dumps(result)
+    unmatched = failed_checks.suggest(root, job, _log(job, SUMMARY, "FAILED test_load.py"))
+    assert unmatched["first_seen"] and unmatched["first_case"] is None

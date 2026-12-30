@@ -100,7 +100,7 @@ def suggest(root, job, log, *, steps=None):
         raise ValueError("Use a clean checkout of the job revision")
     # Build arguments only from mapped paths and matching function definitions.
     files, cases = {}, {}
-    first = None
+    first = first_case = None
     unmatched = 0
     for kind, stamp, target in _signals(job, log):
         match = _TARGET.match(target)
@@ -111,7 +111,10 @@ def suggest(root, job, log, *, steps=None):
             files[path] = example_definitions(sources[path]) or {}
         node = match[2].removeprefix("::")
         if node in files[path]:
-            cases[f"{path}::{node}"] = None
+            case = f"{path}::{node}"
+            cases[case] = None
+            if first_case is None or _time(stamp) < _time(first_case["timestamp"]):
+                first_case = {"kind": kind, "timestamp": stamp, "target": case}
         elif node:
             unmatched += 1
         first = first or {"kind": kind, "timestamp": stamp}
@@ -119,6 +122,7 @@ def suggest(root, job, log, *, steps=None):
         **_job_fields(job),
         "log_sha256": hashlib.sha256(log).hexdigest(),
         "first_seen": first,
+        "first_case": first_case,
         "unmatched_reports": unmatched,
         "cases_pytest": command_for_pytest(cases),
         "files_pytest": command_for_pytest(files),

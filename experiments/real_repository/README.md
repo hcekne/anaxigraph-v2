@@ -440,6 +440,35 @@ failed step across attempts. `until_pass_seconds` stays unknown until all
 required jobs pass. `repair_pushes` stays unknown if any later push lacks
 a review. Local repairs and deployment need separate evidence.
 
+### When did the log first name a test in that revision?
+
+The [failure reader](#can-i-reproduce-a-failed-pytest-job-locally) records
+`first_seen` for a matching file. Its `first_case` requires an unambiguous
+test definition and uses the earliest matching timestamp. A collection
+error may identify only a file. Keep that distinction in the task clock.
+
+With `work` from the example above, use the full logs for both failed jobs.
+
+```bash
+git clone -q --no-checkout --local . "$work/failed"
+git -C "$work/failed" checkout -q --detach 3db20a1
+for job in 162916196923 162916197405; do
+  uv run python -m experiments.real_repository.failed_checks "$work/failed" \
+    --github hcekne/anaxigraph-v2 "$job" > "$work/$job.json"
+done
+uv run python -m experiments.real_repository.ci_recovery . "$work/attempts.json" \
+  --task "$work/task.json" --reviews "$work/reviews.json" \
+  --required-job 'V2 Python 3.11' --required-job 'V2 Python 3.12' \
+  --pytest-report "$work/162916196923.json" --pytest-report "$work/162916197405.json"
+```
+
+Provide one completed report per failed job. Omit this option if logs are
+unavailable. The reader checks job identity, the failed step interval and
+the definition at the failed revision. It records the supplied log digest
+for comparison. The digest alone cannot establish the origin of the report.
+Logs are untrusted hints. They cannot authorize a skipped check or earn
+credit for a repair.
+
 ## What ran again after a failed installation?
 
 Replay the two V2 publications using their historical publisher run IDs. This only reads

@@ -158,7 +158,7 @@ def test_cli_reports_a_workflow_change_and_separates_other_edits(tmp_path, pair,
 @pytest.fixture
 def task_run(history):
     baseline, push = history
-    first = push(2, "src/app.py", "total = 0")
+    first = push(2, "tests/test_limits.py", "def test_count(): assert False\n")
     task = dict(
         id="invoice-total",
         repository="org/shop",
@@ -274,3 +274,110 @@ def test_earliest_completed_failed_step_can_be_on_a_later_overlapping_push(tmp_p
     assert result["observed"]["in_ci_seconds"] == 90
     assert result["task"]["until_pass_seconds"] is None
     assert result["task"]["first_pass"] is False
+
+
+@pytest.fixture
+def case_clock(task_run):
+    task, first, _ = task_run
+    stamp = first["finished"]
+    step = dict(name="Tests", seconds=22, finished=stamp, outcome="failure")
+    first["jobs"] = [
+        first["jobs"][0] | dict(id=n, name=f"Test {n}", outcome="failure", steps=[step])
+        for n in (14, 15)
+    ]
+    first.update(outcome="failure", first_failed_step={"step": "Tests", "after_seconds": 30})
+    target = "tests/test_limits.py::test_count"
+    reports = [
+        dict(
+            run=first["run"],
+            job=n,
+            attempt=1,
+            revision=first["revision"],
+            status="completed",
+            conclusion="failure",
+            log_sha256=f"{n:064x}",
+            cases_pytest=["python", "-m", "pytest", "-q", "--", target],
+            first_case=dict(kind="notice", target=target, timestamp=f"2026-01-01T00:02:{34 - n}Z"),
+        )
+        for n in (14, 15)
+    ]
+    return task, first, reports
+
+
+def test_first_case_clock_preserves_failed_status_and_both_start_times(tmp_path, case_clock):
+    task, first, reports = case_clock
+    # A repair in the current checkout must not erase the first hint.
+    (tmp_path / "tests/test_limits.py").write_text("def test_renamed(): pass\n")
+
+    def clock():
+        return recovery(
+            tmp_path, [first], ["Test 14", "Test 15"], task=task, pytest_reports=reports
+        )
+
+    result = clock()
+    hint = result["first_pytest_case"]
+    assert hint["job"] == 15 and hint["before_step_end_seconds"] == 11
+    assert hint["target"] == "tests/test_limits.py::test_count"
+    assert hint["after_first_push_seconds"] == 19
+    assert hint["after_task_start_seconds"] == 79
+    assert result["task"]["first_failed_step_seconds"] == 90
+    assert result["task"]["until_pass_seconds"] is None
+    reports[1].update(first_case=None, cases_pytest=None)
+    assert clock()["first_pytest_case"]["job"] == 14
+    reports[0].update(first_case=None, cases_pytest=None)
+    assert clock()["first_pytest_case"] is None
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing",
+        "duplicate",
+        "revision",
+        "run",
+        "attempt",
+        "job",
+        "status",
+        "digest",
+        "early",
+        "late",
+        "case",
+        "command",
+        "unknown_definition",
+        "partial_log",
+        "unrelated_step",
+    ],
+)
+def test_require_complete_matching_failed_job_reports(tmp_path, case_clock, fault):
+    task, first, reports = case_clock
+    report = reports[0]
+    if fault == "missing":
+        reports.pop()
+    elif fault == "duplicate":
+        reports.append(report)
+    elif fault in {"run", "attempt", "job"}:
+        report[fault] = 99
+    elif fault == "revision":
+        report["revision"] = "a" * 40
+    elif fault == "status":
+        report["status"] = "in_progress"
+    elif fault == "digest":
+        report["log_sha256"] = "absent"
+    elif fault == "early":
+        report["first_case"]["timestamp"] = "2026-01-01T00:02:07Z"
+    elif fault == "late":
+        report["first_case"]["timestamp"] = "2026-01-01T00:02:31Z"
+    elif fault == "case":
+        report["first_case"]["target"] = "tests/test_other.py::test_other"
+    elif fault == "command":
+        report["cases_pytest"][0] = "other"
+    elif fault == "unknown_definition":
+        report["first_case"]["target"] = report["cases_pytest"][-1] = (
+            "tests/test_limits.py::test_missing"
+        )
+    elif fault == "partial_log":
+        report["failed_steps_and_checkout"] = [2, 4]
+    else:
+        first["jobs"][0]["steps"][0]["outcome"] = "success"
+    with pytest.raises(ValueError):
+        recovery(tmp_path, [first], ["Test 14", "Test 15"], task=task, pytest_reports=reports)

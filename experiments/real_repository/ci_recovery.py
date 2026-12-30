@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import subprocess
 from datetime import timedelta
 from pathlib import Path
@@ -142,7 +143,92 @@ def _task_start(task, rows):
     return _seconds(task["started"], rows[0]["created"])
 
 
-def recovery(root, history, required_jobs, reviews=(), *, task=None):
+def _failed_step_end(job, moment):
+    for step in job["steps"]:
+        if step["outcome"] == "failure" and step["seconds"] is not None:
+            end = _time(step["finished"])
+            # Step times have whole seconds. The log can carry a fractional second.
+            if end - timedelta(seconds=step["seconds"]) <= moment < end + timedelta(seconds=1):
+                return end
+    raise ValueError("Test notice outside a measured failed step")
+
+
+def _check_case(root, revision, target, command):
+    from anaxigraph.indexing.discovery import MAX_INPUT_BYTES
+
+    from .edited_checks import command_for_pytest, example_definitions, unsupported_path
+
+    path, _, name = target.partition("::")
+    if (
+        unsupported_path(path)
+        or ".." in path.split("/")
+        or not isinstance(command, list)
+        or target not in command[5:]
+        or command_for_pytest(command[5:]) != command
+    ):
+        raise ValueError("First case does not match the suggested tests")
+    # Check the recorded source, even if the working tree now holds the repair.
+    blob = f"{revision}:{path}"
+    git = ["git", "--no-replace-objects", "-C", root, "cat-file"]
+    if int(subprocess.check_output([*git, "-s", blob])) > MAX_INPUT_BYTES:
+        raise ValueError("Test file exceeds the reader limit")
+    definitions = example_definitions(subprocess.check_output([*git, "blob", blob]))
+    if not definitions or name not in definitions:
+        raise ValueError("Missing or ambiguous example at the failed revision")
+
+
+def _case_clock(root, rows, reports, task):
+    """Time a supplied hint. Never use a log message as proof of an outcome or a repair."""
+    pending = {
+        (row["run"], row["attempt"], job["id"]): (row, job)
+        for row in rows
+        for job in row["jobs"]
+        if job["outcome"] == "failure"
+    }
+    earliest = None
+    for report in reports:
+        key = report["run"], report["attempt"], report["job"]
+        if any(type(n) is not int for n in key) or key not in pending:
+            raise ValueError("Expected one report per failed job")
+        row, job = pending.pop(key)
+        if (
+            report["status"] != "completed"
+            or report["conclusion"] != "failure"
+            or report["revision"] != row["revision"]
+            or not re.fullmatch("[0-9a-f]{64}", report["log_sha256"])
+            or "failed_steps_and_checkout" in report
+        ):
+            raise ValueError("Need a completed report from the full log at the same revision")
+        case, command = report["first_case"], report["cases_pytest"]
+        if case is None and command is None:
+            continue
+        if (
+            not case
+            or case["kind"] not in {"notice", "summary"}
+            or not isinstance(case["target"], str)
+        ):
+            raise ValueError("Expected an early pytest notice or summary")
+        _check_case(root, row["revision"], case["target"], command)
+        moment = _time(case["timestamp"])
+        end = _failed_step_end(job, moment)
+        if earliest is None or moment < _time(earliest["timestamp"]):
+            earliest = {
+                **{field: report[field] for field in ("run", "attempt", "job", "log_sha256")},
+                "kind": case["kind"],
+                "timestamp": case["timestamp"],
+                "target": case["target"],
+                "before_step_end_seconds": max(0.0, (end - moment).total_seconds()),
+                "after_first_push_seconds": _seconds(rows[0]["created"], case["timestamp"]),
+                "after_task_start_seconds": _seconds(task["started"], case["timestamp"])
+                if task
+                else None,
+            }
+    if pending:
+        raise ValueError("Missing reports for failed jobs")
+    return earliest
+
+
+def recovery(root, history, required_jobs, reviews=(), *, task=None, pytest_reports=None):
     """Supply every attempt from the recorded base or the first failed push through recovery."""
     if not history or not required_jobs:
         raise ValueError("Supply attempts and required job names")
@@ -197,6 +283,12 @@ def recovery(root, history, required_jobs, reviews=(), *, task=None):
             "first_pass": len(rows) == 1 if recovered else first_pass,
             "repair_pushes": None if report["unreviewed_pushes"] else report["reviewed_repairs"],
         }
+    if pytest_reports is not None:
+        report["first_pytest_case"] = _case_clock(root, rows, pytest_reports, task)
+        report["limits"] += (
+            " Supplied log times are hints. Checking the test definition does not"
+            " authenticate the log or show when a developer saw it."
+        )
     return report
 
 
@@ -207,6 +299,12 @@ def main():
     parser.add_argument("--required-job", action="append", required=True)
     parser.add_argument("--reviews", type=Path, help="JSON list of reviewed pushes")
     parser.add_argument("--task", type=Path, help="Task identity, source revisions and start time")
+    parser.add_argument(
+        "--pytest-report",
+        type=Path,
+        action="append",
+        help="One failed_checks report per failed job",
+    )
     args = parser.parse_args()
     try:
         history = json.loads(args.history.read_bytes())
@@ -214,7 +312,14 @@ def main():
         task = json.loads(args.task.read_bytes()) if args.task else None
         if args.task and task is None:
             raise ValueError("Missing task details")
-        report = recovery(args.repo, history, args.required_job, reviews, task=task)
+        reports = (
+            [json.loads(path.read_bytes()) for path in args.pytest_report]
+            if args.pytest_report
+            else None
+        )
+        report = recovery(
+            args.repo, history, args.required_job, reviews, task=task, pytest_reports=reports
+        )
     except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2))

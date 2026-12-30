@@ -96,6 +96,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    In [15 tasks timed from preparation](verification-plan.md#how-much-time-passes-before-the-first-push),
    all 13 first passes spent longer before the first push than in CI.
    The two repairs reversed that pattern. Measure the whole cycle, including failures.
+   [Matching test names to the failed revision](verification-plan.md#did-the-logs-name-a-failing-test-earlier)
+   found a hint 102 and 87 seconds before the corresponding steps ended.
    The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in
