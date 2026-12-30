@@ -165,7 +165,9 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    raised first matches from 17 to 26 on 32 V2 tasks and from 30 to 32 on the
    same 71 public changes. [Plan assessment](verification-plan.md#can-the-plan-point-to-a-regression-test)
    now shows directly linked tests with matching filenames. It offered examples
-   on 23 of 60 V2 plans. Measure the time to a useful regression check on new work.
+   on 23 of 60 V2 plans. [A direct call inside the suggested file](verification-plan.md#where-in-the-suggested-file-should-i-look)
+   pointed to a check that caught a size error and missed an encoding bug.
+   Keep the whole file. Measure the time to a useful check with an existing map.
    Once tests changed,
    [running edited examples first](verification-plan.md#what-if-the-developer-has-already-edited-a-test)
    caught the same 48 failures as their files in seven replays. One more stopped

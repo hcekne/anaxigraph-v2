@@ -1609,6 +1609,41 @@ on a new assessment. The long baseline ID now wraps on mobile. The
 mandatory decisions and their resumption intact. The feature added 65
 production lines, bringing the total to 15,449.
 
+### Where in the suggested file should I look?
+
+AnaxiGraph offered no filename match for a change to `discovery.py`.
+`test_indexing.py` had five tests calling that module directly. We tried
+favoring the file with the most distinct calling tests whenever the filename
+rule was silent. We left ties undecided. In a [replay](evidence/test-callers.json)
+of the same 240 changes, this suggested 32 files. Eighteen changes also
+edited an existing recognized test. The new rule matched seven of those
+edits. The original first suggestion matched eleven, including cases where
+both rules picked the same file. We dropped the ranking change.
+
+Instead, the [first-check experiment](../experiments/real_repository/README.md#can-earlier-commits-suggest-a-test)
+points to a call inside the file it already suggested. The file order stayed
+the same on all 240 changes. The table counts matches only when we have both
+a call example and an edit to an existing recognized test. A file match does
+not tell us whether that particular case would have helped.
+
+| Group | Plans | Call example | Comparable | Suggested file edited |
+| --- | ---: | ---: | ---: | ---: |
+| V2 | 60 | 31 | 26 | 22 |
+| Click | 60 | 12 | 5 | 2 |
+| Flask | 60 | 6 | 3 | 3 |
+| HTTPX | 60 | 7 | 4 | 1 |
+| Further V2 plans that informed this trial | 7 | 3 | 3 | 3 |
+
+In a separate checkout at `75913bc`, asking about the file reader took
+10.50 seconds including the map and history. The suggested call at line
+351 caught an off-by-one size limit in 2.21 seconds. The whole file caught
+two failures in 2.64 seconds. With a second fault that assumed UTF-8 for
+all source, the example passed in 2.01 seconds while the file found three
+failures in 3.12 seconds. Both passed before editing and after restoration.
+We ran only V2 code. Use the line to find an example. Keep the file and
+consumer checks. Measure how much of the wait comes from building the map
+again when the developer already has one.
+
 ### Did the extra links help choose a test?
 
 We [repeated the same 180 requests](evidence/edited-callers.json) immediately

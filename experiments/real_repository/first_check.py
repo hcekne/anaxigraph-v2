@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from anaxigraph.analysis.charter import relations
+from anaxigraph.analysis.guidance import _pytest_example
 from anaxigraph.analysis.test_selection import _recording_limit
 from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
@@ -82,6 +83,40 @@ def _linked(graph, owners, names):
     }
 
 
+def _call_example(graph, path, sources):
+    """Show the first resolved call from a test in the file already suggested."""
+    tests = {
+        node.id: node.data["qualified_name"]
+        for node in graph.nodes
+        if node.path == path and _pytest_example(node)
+    }
+    functions = {
+        node.id
+        for node in graph.nodes
+        if node.kind == "function" and node.path in sources and node.path.endswith(".py")
+    }
+    calls = [
+        (edge.line, edge.target, tests[edge.source])
+        for edge in graph.edges
+        if edge.path == path
+        and edge.kind == "calls"
+        and edge.resolution == "resolved"
+        and edge.source in tests
+        and edge.target in functions
+    ]
+    if not calls:
+        return None
+    line, target, case = min(calls)
+    return {
+        "path": path,
+        "call_line": line,
+        "target": target,
+        "test_count": len({name for _, _, name in calls}),
+        "pytest": command_for_pytest([path + "::" + case.replace(".", "::")]),
+        "advice": "Inspect this call. Other cases in the file can catch different failures.",
+    }
+
+
 def planned_check(graph, paths, names):
     """Start from known source modules. Never treat proposed test paths as evidence."""
     modules, links = relations(graph)
@@ -94,6 +129,7 @@ def planned_check(graph, paths, names):
         "basis": "direct_reference" if direct else "names_only" if ranked else "no_match",
         "direct_sources": sorted(direct),
         "first_pytest": command_for_pytest(ranked[:1]),
+        "call_example": _call_example(graph, ranked[0], direct) if direct else None,
     }
 
 

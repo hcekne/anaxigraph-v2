@@ -1,0 +1,220 @@
+{
+  "sample": "Same parent maps and test-file edit targets as planned-tests.json. No public project code executed. Recent V2 tasks are separate and informed this experiment. A comparable suggestion means a recognized existing test changed. File matches do not tell us whether the proposed case was edited or caught a failure.",
+  "recent_revisions": [
+    "3da0bb6",
+    "86c86e2",
+    "2414e16",
+    "12681c3",
+    "2128566",
+    "75913bc",
+    "00da873"
+  ],
+  "rejected_leader": "When filenames gave no hint, prefer the unique file with most distinct test definitions directly calling a planned Python function. Compare with the original planned file on these same tasks.",
+  "kept": "Within the existing first planned file, show the earliest direct call from a recognized test and a command for that example. Preserve the file order.",
+  "groups": {
+    "validation": {
+      "tasks": 60,
+      "without_filename_hint": 37,
+      "rejected_leader": {
+        "offered": 7,
+        "comparable": 7,
+        "edited_file": 6
+      },
+      "original_first_on_leader_tasks": {
+        "offered": 7,
+        "comparable": 7,
+        "edited_file": 6
+      },
+      "call_in_first": {
+        "offered": 31,
+        "comparable": 26,
+        "edited_file": 22
+      },
+      "call_in_first_without_filename": {
+        "offered": 8,
+        "comparable": 8,
+        "edited_file": 6
+      }
+    },
+    "click": {
+      "tasks": 60,
+      "without_filename_hint": 31,
+      "rejected_leader": {
+        "offered": 9,
+        "comparable": 2,
+        "edited_file": 0
+      },
+      "original_first_on_leader_tasks": {
+        "offered": 6,
+        "comparable": 2,
+        "edited_file": 1
+      },
+      "call_in_first": {
+        "offered": 12,
+        "comparable": 5,
+        "edited_file": 2
+      },
+      "call_in_first_without_filename": {
+        "offered": 6,
+        "comparable": 2,
+        "edited_file": 1
+      }
+    },
+    "flask": {
+      "tasks": 60,
+      "without_filename_hint": 26,
+      "rejected_leader": {
+        "offered": 0,
+        "comparable": 0,
+        "edited_file": 0
+      },
+      "original_first_on_leader_tasks": {
+        "offered": 0,
+        "comparable": 0,
+        "edited_file": 0
+      },
+      "call_in_first": {
+        "offered": 6,
+        "comparable": 3,
+        "edited_file": 3
+      },
+      "call_in_first_without_filename": {
+        "offered": 0,
+        "comparable": 0,
+        "edited_file": 0
+      }
+    },
+    "httpx": {
+      "tasks": 60,
+      "without_filename_hint": 54,
+      "rejected_leader": {
+        "offered": 16,
+        "comparable": 9,
+        "edited_file": 1
+      },
+      "original_first_on_leader_tasks": {
+        "offered": 14,
+        "comparable": 8,
+        "edited_file": 4
+      },
+      "call_in_first": {
+        "offered": 7,
+        "comparable": 4,
+        "edited_file": 1
+      },
+      "call_in_first_without_filename": {
+        "offered": 5,
+        "comparable": 3,
+        "edited_file": 1
+      }
+    },
+    "recent": {
+      "tasks": 7,
+      "without_filename_hint": 5,
+      "rejected_leader": {
+        "offered": 2,
+        "comparable": 2,
+        "edited_file": 2
+      },
+      "original_first_on_leader_tasks": {
+        "offered": 2,
+        "comparable": 2,
+        "edited_file": 1
+      },
+      "call_in_first": {
+        "offered": 3,
+        "comparable": 3,
+        "edited_file": 3
+      },
+      "call_in_first_without_filename": {
+        "offered": 1,
+        "comparable": 1,
+        "edited_file": 1
+      }
+    }
+  },
+  "local_trial": {
+    "baseline": "75913bcba8b8fcedc3f8910886a689aa7c2f79f0",
+    "preparation_s": 10.501,
+    "file": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "--",
+      "tests/test_indexing.py"
+    ],
+    "example": {
+      "path": "tests/test_indexing.py",
+      "call_line": 351,
+      "target": "symbol:src/anaxigraph/indexing/discovery.py#capture_sources",
+      "test_count": 5,
+      "pytest": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--",
+        "tests/test_indexing.py::test_source_capture_rejects_drift_unmapped_paths_and_oversized_packets"
+      ]
+    },
+    "results": [
+      {
+        "state": "clean",
+        "check": "case",
+        "elapsed_s": 1.929,
+        "exit": 0,
+        "failure_count": 0
+      },
+      {
+        "state": "clean",
+        "check": "file",
+        "elapsed_s": 2.75,
+        "exit": 0,
+        "failure_count": 0
+      },
+      {
+        "state": "allow_one_extra_byte",
+        "check": "file",
+        "elapsed_s": 2.644,
+        "exit": 1,
+        "failure_count": 2
+      },
+      {
+        "state": "allow_one_extra_byte",
+        "check": "case",
+        "elapsed_s": 2.213,
+        "exit": 1,
+        "failure_count": 1
+      },
+      {
+        "state": "always_decode_utf8",
+        "check": "case",
+        "elapsed_s": 2.006,
+        "exit": 0,
+        "failure_count": 0
+      },
+      {
+        "state": "always_decode_utf8",
+        "check": "file",
+        "elapsed_s": 3.123,
+        "exit": 1,
+        "failure_count": 3
+      },
+      {
+        "state": "restored",
+        "check": "file",
+        "elapsed_s": 3.033,
+        "exit": 0,
+        "failure_count": 0
+      },
+      {
+        "state": "restored",
+        "check": "case",
+        "elapsed_s": 1.921,
+        "exit": 0,
+        "failure_count": 0
+      }
+    ]
+  }
+}

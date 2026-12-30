@@ -987,6 +987,19 @@ If no direct reference matches, `basis` says `names_only`. With no usable match
 it says `no_match` and the command is null. Run it yourself if appropriate.
 The reference does not prove execution or replace checks other components need.
 
+For a line to inspect **inside that first file**, look at `planned.call_example`.
+`call_line` is the earliest direct call from an identified test to a function
+in one of the planned Python modules. `target` identifies that function.
+`test_count` counts distinct calling tests in the file. Repeated calls from
+one case count once. Fixture and helper calls alone produce no example.
+
+`planned.first_pytest` still checks the whole file. The optional
+`planned.call_example.pytest` focuses on the one example, including its
+parameters. In the [file-reader trial](../../docs/verification-plan.md#where-in-the-suggested-file-should-i-look)
+the single case missed three encoding failures that the file caught. Verify
+collection and use a clean checkout or [a fresh Python cache](../../docs/usage.md#recording-after-a-quick-edit)
+when trying these commands.
+
 The [history trial](../../docs/verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
 exposed production modules named like tests. Since the ten-fault trial, name search
 requires a `test_*.py` file with an indexed `test_` function at module level or under

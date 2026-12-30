@@ -112,6 +112,57 @@ def test_known_sources_promote_a_direct_test_and_leave_the_other_comparisons_int
     assert failed.returncode == 1 and "test_checkout.py::test_dollars" in failed.stdout
 
 
+def test_call_example_shows_a_real_case_inside_the_planned_file(tmp_path, monkeypatch):
+    price = tmp_path / "price.py"
+    price.write_text("def total(): return 3\n")
+    (tmp_path / "test_invoice.py").write_text(
+        "from price import total\n"
+        "def test_invoice_import(): assert total\n"
+        "class TestCheckout:\n"
+        "    def test_tax(self): assert total() == 3\n"
+        "def test_discount(): assert total() == total()\n"
+    )
+    app = Application(tmp_path)
+    plan = rank(app, "invoice", changed=["price.py"])["planned"]
+    assert plan["first_pytest"][-1] == "test_invoice.py"
+    hint = plan["call_example"]
+    assert hint["test_count"] == 2
+    assert hint["call_line"] == 4 and hint["target"] == "symbol:price.py#total"
+    command = hint["pytest"]
+    assert command == [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--",
+        "test_invoice.py::TestCheckout::test_tax",
+    ]
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+    subprocess.run([sys.executable, *command[1:]], cwd=tmp_path, check=True)
+    price.write_text("def total(): return 4\n")
+    assert subprocess.run([sys.executable, *command[1:]], cwd=tmp_path).returncode == 1
+
+
+def test_call_examples_never_rerank_files_or_promote_fixture_and_helper_calls(tmp_path):
+    (tmp_path / "price.py").write_text("def total(): return 3\n")
+    (tmp_path / "test_support.py").write_text(
+        "import price, pytest\n"
+        "@pytest.fixture\ndef test_data(): return price.total()\n"
+        "def helper(): return price.total()\n"
+        "def test_rebate(): assert helper() == 3\n"
+    )
+    (tmp_path / "test_summary.py").write_text(
+        "from price import total\ndef test_amount(): assert total() == 3\n"
+    )
+    app = Application(tmp_path)
+    plan = rank(app, "rebate", changed=["price.py"])["planned"]
+    assert plan["first_pytest"][-1] == "test_support.py"
+    assert plan["call_example"] is None
+    empty = rank(app, "unrelatedword", changed=["price.py"])["planned"]
+    assert empty["first_pytest"] is None and empty["call_example"] is None
+
+
 def test_history_is_bounded_by_the_checkout_and_only_reorders_name_matches(tmp_path):
     root = tmp_path / "app"
     root.mkdir()
