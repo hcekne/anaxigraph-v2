@@ -1,0 +1,80 @@
+{
+  "source": "02d50b99d45c229e76deff5492966d268b374c21",
+  "method": [
+    "Download the wheels from PyPI. Compare each SHA-256 digest with the package index and the corresponding docs/releases entry. Use offline uv with the wheels in a local find-links directory, cached dependencies and a separate empty tool and executable directory per interpreter.",
+    "Run the listed uv tool arguments in order in each environment. After every step run the executable by absolute path with --version and tests --repo SAMPLE --database TEMP_DB. The sample contains a single Python function and has no test record. Check the stored requirement and compare all installed files under anaxigraph/ with the corresponding wheel.",
+    "The exit column is for the uv command. tests_exit and tests_result are the observed behavior of the installed executable. The failed constrained upgrade leaves the previous installation in place.",
+    "The last upgrade checks an already current installation. A separate offline demo-tool fixture exercises a later synthetic release. These checks do not publish any files or restart services."
+  ],
+  "uv": "uv 0.13.5 (x86_64-unknown-linux-gnu)",
+  "wheels": {
+    "anaxigraph-1.0.0-py3-none-any.whl": "12095d116938b54f398bc69ff751dbdbe16413f265a7b7e7549da390e9a14db1",
+    "anaxigraph-1.1.0-py3-none-any.whl": "147725219c614d0f962641b3fc6651495107c81f9f68c75d36d491bfb2434101"
+  },
+  "steps": [
+    {
+      "uv_tool": [
+        "install",
+        "anaxigraph==1.0.0"
+      ],
+      "exit": 0,
+      "specifier": "==1.0.0",
+      "version": "1.0.0",
+      "matching_files": 59,
+      "tests_exit": 2,
+      "tests_result": "invalid choice"
+    },
+    {
+      "uv_tool": [
+        "upgrade",
+        "anaxigraph"
+      ],
+      "exit": 0,
+      "specifier": "==1.0.0",
+      "version": "1.0.0",
+      "matching_files": 59,
+      "tests_exit": 2,
+      "tests_result": "invalid choice"
+    },
+    {
+      "uv_tool": [
+        "upgrade",
+        "anaxigraph>=1.1.0"
+      ],
+      "exit": 1,
+      "specifier": "==1.0.0",
+      "version": "1.0.0",
+      "matching_files": 59,
+      "tests_exit": 2,
+      "tests_result": "invalid choice"
+    },
+    {
+      "uv_tool": [
+        "install",
+        "anaxigraph>=1.1.0"
+      ],
+      "exit": 0,
+      "specifier": ">=1.1.0",
+      "version": "1.1.0",
+      "matching_files": 73,
+      "tests_exit": 0,
+      "tests_result": "no_record"
+    },
+    {
+      "uv_tool": [
+        "upgrade",
+        "anaxigraph"
+      ],
+      "exit": 0,
+      "specifier": ">=1.1.0",
+      "version": "1.1.0",
+      "matching_files": 73,
+      "tests_exit": 0,
+      "tests_result": "no_record"
+    }
+  ],
+  "identical_results_on": [
+    "3.11.17",
+    "3.12.15"
+  ]
+}

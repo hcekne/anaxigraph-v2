@@ -94,8 +94,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    The [release pipeline replay](verification-plan.md#time-to-a-verified-package)
    found a failed installation after a successful upload. The [local rehearsal](verification-plan.md#retrying-only-the-package-listing)
    caught five delivery problems without repeating the upload. Keep this check in
-   experiments until a hosted rehearsal demonstrates a useful gain. Continue with the
-   first check a developer runs during a change.
+   experiments until a hosted rehearsal demonstrates a useful gain.
+   [Trying the upgrade on an existing installation](verification-plan.md#did-an-existing-installation-get-the-new-command)
+   found a successful update that kept the old executable. Check the version and
+   exercise the new behavior after both a fresh install and an upgrade.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

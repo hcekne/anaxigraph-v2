@@ -978,6 +978,28 @@ and an installed scan that missed the expected symbol both stopped after one ins
 All five cases kept the upload count at one. A future trial should measure queueing and
 registry visibility against a disposable hosted destination. No publisher changed.
 
+### Did an existing installation get the new command?
+
+When we followed our guide with 1.0.0 pinned, the upgrade exited
+successfully but the installed command still rejected `tests`.
+We [tried both published wheels](evidence/tool-upgrade.json)
+in separate tool directories on Python 3.11 and 3.12 using uv 0.13.5.
+The wheel digests matched the [1.0.0](releases/1.0.0.md) and
+[1.1.0](releases/1.1.0.md) release records.
+
+| Command starting from the old pin | Exit | Installed version | `anaxigraph tests` in a new project |
+| --- | ---: | --- | --- |
+| `uv tool upgrade anaxigraph` | 0 | 1.0.0 | Unknown command |
+| `uv tool upgrade 'anaxigraph>=1.1.0'` | 1 | 1.0.0 | Unknown command |
+| `uv tool install 'anaxigraph>=1.1.0'` | 0 | 1.1.0 | Correctly reports no recorded suite |
+
+All 73 package files matched the new wheel after reinstalling.
+**Keep the [revised instructions](usage.md#upgrading-from-100) and test the
+installed command.** The [offline regression](../experiments/real_repository/test_tool_upgrade.py)
+also checks a subsequent upgrade using a sample tool. It failed with the
+original instructions. We have exercised the 1.0.0 migration only. The
+older 0.9.x service and its data remain outside this trial.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)

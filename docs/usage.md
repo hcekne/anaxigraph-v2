@@ -46,8 +46,23 @@ available through CLI, MCP and HTTP for every project. Normal workflow controls 
 
 ## Upgrading from 1.0.0
 
-Run `uv tool upgrade anaxigraph`, or change an exact `uvx --from` pin in your CLI or
-MCP configuration to `anaxigraph==1.1.0`. Restart running processes so they load the upgrade.
+For a persistent uv tool, replace any old version pin and check the installed command.
+
+```bash
+uv tool install 'anaxigraph>=1.1.0'
+anaxigraph --version
+anaxigraph tests --help
+```
+
+Look for version 1.1.0 or later and help for the test selector. A successful
+`uv tool upgrade anaxigraph` can leave 1.0.0 installed because [uv keeps the original
+version constraint](https://docs.astral.sh/uv/concepts/tools/#upgrading-tools).
+After the install above, use `uv tool upgrade anaxigraph` for future upgrades.
+
+For a CLI or MCP launcher using `uvx --from`, change its exact pin to
+`anaxigraph==1.1.0`. Restart the dashboard or MCP processes that use the updated
+installation or launcher.
+
 If you used `ci-plan` or the `ci_plan` MCP tool, record a full pytest run and switch to
 `anaxigraph tests` or `tests_for_change`. The new selector uses observed test activity.
 [Record a suite and check its predictions](#tests-for-a-change).
@@ -68,9 +83,8 @@ schemas automatically. Unsupported portable formats are rejected and preserved; 
 portable records can be reused when their source and analysis identities match. Scan to build a
 new structural map, then run Mapping or selected reviews to build new understanding.
 
-After backing up state, upgrade an existing uv tool installation with
-`uv tool upgrade 'anaxigraph>=1.1.0'`. The version constraint also replaces an old 0.9.x pin;
-reconfigure and restart services separately.
+After backing up state, [replace the old uv tool pin and verify the new command](#upgrading-from-100).
+Reconfigure and restart services separately.
 
 Python/PYI parsing is supported. JavaScript and TypeScript files are read for their imports,
 exports, top-level declarations and the uses of those names; types are not checked, member calls

@@ -484,6 +484,16 @@ The caller remains responsible for authentication, the source and report identit
 and executing its check. Nothing here uploads, deploys or confirms live availability.
 The [fixture test](test_package_check.py) exercises the command through an offline install.
 
+## Does the upgrade work for an existing user?
+
+Run `uv run pytest -q experiments/real_repository/test_tool_upgrade.py` to
+exercise the [upgrade guide](../../docs/usage.md#upgrading-from-100) offline.
+The test copies only the uv operation and version constraint into a command
+for a sample tool in a temporary directory. It checks the actual executable
+after a pinned install, the documented migration and a later patch.
+The [published wheel trial](../../docs/verification-plan.md#did-an-existing-installation-get-the-new-command)
+also checks the behavior of `anaxigraph tests`.
+
 ## Compare the schedules
 
 Declare the two revisions, workflow hashes, event, runner labels, required successful steps
