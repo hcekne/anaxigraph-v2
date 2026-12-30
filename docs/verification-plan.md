@@ -495,7 +495,37 @@ added 64 production lines, bringing the total to 15,294.
 
 **Keep the map correction.** Treat uncertain results as a reason to inspect
 the caller. Keep the ranking experiment separate and retain all required
-checks. Measure whether the corrected links improve advice on past edits.
+checks. The [paired replay](#did-the-extra-links-help-choose-a-test) measures
+how often these links help a developer choose a test.
+
+### Can we find the caller without naming the function?
+
+In the [first replay](#can-a-caller-point-to-an-earlier-failure) we already
+knew which two functions to ask about. This time we gave the experiment
+the original task and two directories. In one copy of `be43fd1` we replaced
+only `src/anaxigraph/indexing/python.py` with the version from the failed
+push. We used the same procedure for the repair. All tests stayed unchanged.
+
+The [comparison](../experiments/real_repository/README.md#which-tests-use-the-function-i-plan-to-change)
+found five changed functions and flagged other edits in the module for
+review. Two functions had no resolved caller in another file. Four files
+called the remaining three functions. Only one caller was itself a test.
+Two other callers had nearby tests with matching names. The last caller,
+`replay_tests.py`, still needed separate attention.
+
+| Version of the one file | Time to suggest files | Separate run of the same three test files |
+| --- | ---: | --- |
+| Original | Used the suggested list | 27 passed in 11.35 s |
+| Broken | 11.55 s | 23 passed and 4 failed in 13.06 s |
+| Repaired | 11.90 s | 27 passed in 11.58 s |
+
+All four failures matched the earlier CI failure. The direct test passed
+on the broken version. The filename hints found the failures. Checking all
+three files cost more than checking the two handpicked files. The
+[local runs](evidence/edited-callers.json) include a fresh database for each
+recommendation and exclude setup, review and repair time. This is one known
+fault. Try the same approach on unseen edits and compare the time to a
+useful failure with a fast type check. Keep required CI and consumer checks.
 
 ### Can the simulation run faster and still catch bad checks?
 
@@ -948,6 +978,32 @@ We did not run the external projects' code.
 separately from supporting fixtures. Investigate the ten public cases where search
 returned nothing. Compare with simple search on fresh tasks. Test that the first
 command collects a check and catches the intended fault. Preserve wider obligations.
+
+### Did the extra links help choose a test?
+
+We [repeated the same 180 requests](evidence/edited-callers.json) immediately
+before and after [following calls through packages](#what-if-callers-use-the-public-package-name).
+Each pair used the same parent, task, edited paths and test targets. The two
+versions read the external projects without running them. We could score
+71 changes against an existing test file the developer later edited.
+
+| Method | First choice changed among all 180 | First hits before → after | Hits within three before → after |
+| --- | ---: | ---: | ---: |
+| Test names | 0 | 30 → 30 | 42 → 42 |
+| Current brief | 13 | 10 → 9 | 19 → 19 |
+| Link to leading owner | 34 | 27 → 29 | 45 → 45 |
+| Link to any likely owner | 46 | 26 → 30 | 44 → 42 |
+
+The leading owner rule gained six first hits and lost four. Flask improved
+from three to seven. HTTPX fell from 16 to 14. Click stayed at eight, with
+one gain and one loss. A change to Click dependencies illustrates the cost
+in the current brief. The edited test, `test_termui.py`, slipped to second
+place behind `test_custom_classes.py`.
+
+**Keep the link rules experimental.** Neither improved on name search for
+the first pick across these projects. Matching an edited file also leaves
+open whether it would catch a mistake. Compare on actual failures before
+changing what developers see first.
 
 ### First check results
 

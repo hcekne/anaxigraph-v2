@@ -98,3 +98,36 @@ def test_fixture_or_comment_edit_leaves_the_file_check_available(tmp_path):
     assert row["files_pytest"][5:] == ["test_app.py", "test_broken.py"]
     assert "cannot compare" in row["other_test_paths"]["test_broken.py"]
     assert row["candidate"] != row["baseline"]
+
+
+def test_function_edits_keep_missing_ambiguous_and_non_function_inputs_visible(tmp_path):
+    from anaxigraph.indexing import IndexSession
+
+    from .edited_checks import function_edits
+
+    before, after = tmp_path / "before", tmp_path / "after"
+    _write(before, "billing.py", "def old(): pass\nasync def amount(): return 1\n")
+    _write(after, "billing.py", "@cache\nasync def amount(): return 1\ndef new(): pass\n")
+    _write(before, "comments.py", "def same(): return 2\n")
+    _write(after, "comments.py", "# moved\n\ndef same(): return 2\n")
+    _write(after, "invalid.py", "def invalid(: pass\n")
+    _write(after, "twice.py", "def same(): pass\ndef same(): pass\n")
+    _write(after, "settings.py", "RATE = 2\n")
+    _write(before, "removed.py", "def obsolete(): pass\n")
+    _write(after, "model.py", "class A:\n    def cost(self): pass\n")
+    _write(after, "data.json", "{}")
+    _write(after, "extra.py", "def extra(): pass\n")
+    session = IndexSession(after)
+    graph = session.scan()
+    edits = function_edits(before, graph, session.captured_sources(graph.snapshot))
+    assert edits["changed"] == ["symbol:billing.py#amount"]
+    assert edits["added"] == ["symbol:billing.py#new", "symbol:extra.py#extra"]
+    assert edits["removed"] == ["symbol:billing.py#old", "symbol:removed.py#obsolete"]
+    assert set(edits["review"]) == {
+        "invalid.py",
+        "twice.py",
+        "settings.py",
+        "model.py",
+        "data.json",
+    }
+    assert not edits["partial_capture"]

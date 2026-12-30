@@ -1,0 +1,289 @@
+{
+  "ranking": {
+    "before": "f2d56a63a851c4524c12b59b0052679ff1eba745",
+    "after": "e6a001464ca009c168f1818c841e6074e235e41f",
+    "method": [
+      "Same inputs and scoring as first-linked.json public cohorts. Run owner_candidates --checks --count 60 in each locked checkout with PYTHONHASHSEED=0. Verify the loaded reader and ordered commit digests. No external project execution.",
+      "Pair identical heads, parents, tasks, future edited package paths and eligible test targets. Check that name search returns identical lists. Score an intersection with a test file later edited. No execution outcome is implied.",
+      "Hit columns by method: names, brief, linked_first, linked_any. Each group gives old first, new first, old top three, new top three.",
+      "For k=1 or 3 count any change in the ordered prefix over 180 tasks and the 71 with recognized test edits. Gains and losses track whether a target entered or left that prefix, identified by abbreviated commit."
+    ],
+    "hits": {
+      "click": [
+        7,
+        7,
+        10,
+        10,
+        5,
+        4,
+        9,
+        9,
+        8,
+        8,
+        11,
+        11,
+        8,
+        7,
+        10,
+        10
+      ],
+      "httpx": [
+        16,
+        16,
+        20,
+        20,
+        5,
+        5,
+        10,
+        10,
+        16,
+        14,
+        21,
+        21,
+        15,
+        15,
+        21,
+        20
+      ],
+      "flask": [
+        7,
+        7,
+        12,
+        12,
+        0,
+        0,
+        0,
+        0,
+        3,
+        7,
+        13,
+        13,
+        3,
+        8,
+        13,
+        12
+      ],
+      "total": [
+        30,
+        30,
+        42,
+        42,
+        10,
+        9,
+        19,
+        19,
+        27,
+        29,
+        45,
+        45,
+        26,
+        30,
+        44,
+        42
+      ]
+    },
+    "changes": {
+      "brief": {
+        "1": {
+          "changed_all": 13,
+          "changed_scored": 4,
+          "gains": [],
+          "losses": [
+            "ac15816133"
+          ]
+        },
+        "3": {
+          "changed_all": 18,
+          "changed_scored": 5,
+          "gains": [],
+          "losses": []
+        }
+      },
+      "linked_first": {
+        "1": {
+          "changed_all": 34,
+          "changed_scored": 16,
+          "gains": [
+            "850bffe0b9",
+            "b471f01d66",
+            "10bdf61a0f",
+            "70f906c51c",
+            "7ed89d3f9d",
+            "2ad4d8d717"
+          ],
+          "losses": [
+            "af1e8d44d6",
+            "47f4a96ffa",
+            "12be5c44ca",
+            "7c0cda153d"
+          ]
+        },
+        "3": {
+          "changed_all": 34,
+          "changed_scored": 16,
+          "gains": [],
+          "losses": []
+        }
+      },
+      "linked_any": {
+        "1": {
+          "changed_all": 46,
+          "changed_scored": 27,
+          "gains": [
+            "850bffe0b9",
+            "d293374b66",
+            "f8981f3d12",
+            "b471f01d66",
+            "10bdf61a0f",
+            "a20bcff8dc",
+            "a8956feba1",
+            "a05c0c6b72",
+            "c9a5660cfd",
+            "7ed89d3f9d",
+            "2ad4d8d717"
+          ],
+          "losses": [
+            "c021f05c83",
+            "af1e8d44d6",
+            "7c0cda153d",
+            "a11fc3849b",
+            "fd60b1815c",
+            "7522c4bcdb",
+            "438edcdf01"
+          ]
+        },
+        "3": {
+          "changed_all": 46,
+          "changed_scored": 27,
+          "gains": [],
+          "losses": [
+            "fd60b1815c",
+            "7522c4bcdb"
+          ]
+        }
+      }
+    }
+  },
+  "source_only": {
+    "base": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+    "substitute": "src/anaxigraph/indexing/python.py",
+    "from": {
+      "good": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+      "bad": "3db20a106e2bf094a257bddf8e1c7c47504f85fd",
+      "repaired": "0490f2281997463223703a8f569c2461cb32ad89"
+    },
+    "method": [
+      "Use three local clones of the base. Replace the single file with its bytes from each named revision and check the rest of the tree. Leave original imports, tests and configuration intact.",
+      "Run first_check against each modified tree with the task from caller-checks.json and --before pointing at the base. No symbol IDs or records. Use a new temporary database each time. The first trial preceded a change to duplicate and unavailable input handling. Verify identical recommendations after that change.",
+      "Run the same suggested pytest arguments on all three trees, with each locked Python 3.11.17 environment and its own src on PYTHONPATH. Verify the imported module path and the four failure identities from caller-checks.json. Single local runs exclude setup, review and time to repair."
+    ],
+    "sources": {
+      "first_check.py": "2fe6fc304636d4819e5e8f00f099e8ca781683695adda1d62093c783c4b927cb",
+      "edited_checks.py": "922a7288b99e95b5b9f4e4c8df2552230f53ca0a44b753ff8d0cc25a6d58a04f"
+    },
+    "suggestion_seconds": {
+      "bad": [
+        10.931,
+        11.554
+      ],
+      "repaired": [
+        11.269,
+        11.899
+      ]
+    },
+    "changed": [
+      "symbol:src/anaxigraph/indexing/python.py#_common_metadata",
+      "symbol:src/anaxigraph/indexing/python.py#_import_fingerprint",
+      "symbol:src/anaxigraph/indexing/python.py#_outlives_its_call",
+      "symbol:src/anaxigraph/indexing/python.py#_populate",
+      "symbol:src/anaxigraph/indexing/python.py#parse_module"
+    ],
+    "review": {
+      "src/anaxigraph/indexing/python.py": "other module statements changed"
+    },
+    "caller_checks": {
+      "callers": [
+        {
+          "symbol": "symbol:src/anaxigraph/indexing/python.py#_import_fingerprint",
+          "path": "experiments/real_repository/reach_report.py",
+          "line": 218,
+          "linked": [],
+          "total": 0,
+          "name_hint": "experiments/real_repository/test_reach_report.py"
+        },
+        {
+          "symbol": "symbol:src/anaxigraph/indexing/python.py#_import_fingerprint",
+          "path": "experiments/real_repository/replay_tests.py",
+          "line": 104,
+          "linked": [],
+          "total": 0
+        },
+        {
+          "symbol": "symbol:src/anaxigraph/indexing/python.py#_outlives_its_call",
+          "path": "experiments/real_repository/interface_picking.py",
+          "line": 108,
+          "linked": [],
+          "total": 0,
+          "name_hint": "experiments/real_repository/test_interface_picking.py"
+        },
+        {
+          "symbol": "symbol:src/anaxigraph/indexing/python.py#parse_module",
+          "path": "tests/test_task_freshness.py",
+          "line": 238,
+          "linked": [
+            "tests/test_task_freshness.py"
+          ],
+          "total": 1
+        }
+      ],
+      "total": 4,
+      "without_caller": [
+        "symbol:src/anaxigraph/indexing/python.py#_common_metadata",
+        "symbol:src/anaxigraph/indexing/python.py#_populate"
+      ],
+      "without_caller_count": 2,
+      "without_test_link": 3,
+      "eligible_files": 3,
+      "files_pytest": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--",
+        "tests/test_task_freshness.py",
+        "experiments/real_repository/test_interface_picking.py",
+        "experiments/real_repository/test_reach_report.py"
+      ],
+      "limits": "Resolved calls from other files only. A test may exercise different behavior. Filename hints have no observed link. Inspect missing callers and keep full CI."
+    },
+    "pytest": [
+      {
+        "source": "good",
+        "seconds": 11.354,
+        "passed": 27,
+        "failed": 0,
+        "exit": 0
+      },
+      {
+        "source": "bad",
+        "seconds": 13.062,
+        "passed": 23,
+        "failed": 4,
+        "exit": 1
+      },
+      {
+        "source": "repaired",
+        "seconds": 11.58,
+        "passed": 27,
+        "failed": 0,
+        "exit": 0
+      }
+    ],
+    "failures": [
+      "experiments/real_repository/test_interface_picking.py::test_only_the_files_that_take_a_changed_name_are_followed",
+      "experiments/real_repository/test_reach_report.py::test_reach_of_past_changes_and_what_would_lower_it",
+      "experiments/real_repository/test_reach_report.py::test_parser_mismatch_is_visible_in_both_outputs[3.99.1 (synthetic)]",
+      "experiments/real_repository/test_reach_report.py::test_parser_mismatch_is_visible_in_both_outputs[unknown]"
+    ]
+  }
+}

@@ -227,3 +227,91 @@ def test_public_package_call_leads_to_a_direct_check_of_the_implementation(tmp_p
     assert result["files_pytest"][5:] == ["test_api.py"]
     assert result["without_test_link"] == 0
     assert result["callers"][0]["line"] == 2
+
+
+def test_before_finds_the_first_broken_caller_without_a_symbol_or_test_edit(tmp_path):
+    before, after = tmp_path / "before", tmp_path / "after"
+    for root in (before, after):
+        (root / "store").mkdir(parents=True)
+        (root / "store/__init__.py").write_text("from .billing import price\n")
+        (root / "test_cart.py").write_text(
+            "import store\ndef test_price(): assert store.price(2) == 4\n"
+        )
+    (before / "store/billing.py").write_text("def price(n): return n * 2\n")
+    api = after / "store/billing.py"
+    api.write_text("def price(n, rate): return n * rate\n")
+    command = [
+        sys.executable,
+        "-m",
+        "experiments.real_repository.first_check",
+        str(after),
+        "change the rate",
+        "--before",
+        str(before),
+    ]
+    result = json.loads(subprocess.check_output(command))
+    edits = result["function_edits"]
+    assert edits["changed"] == ["symbol:store/billing.py#price"]
+    assert edits["baseline"] != edits["candidate"]
+    assert result["caller_checks"]["without_caller"] == []
+    argv = result["caller_checks"]["files_pytest"]
+    assert argv[5:] == ["test_cart.py"]
+    for root, expected in [(before, 0), (after, 1), (after, 0)]:
+        run = subprocess.run([sys.executable, *argv[1:]], cwd=root, capture_output=True, text=True)
+        assert run.returncode == expected, run.stdout + run.stderr
+        if expected:
+            assert "missing 1 required positional argument" in run.stdout
+            api.write_text("def price(n, rate=2): return n * rate\n")
+
+
+def test_unmapped_and_removed_functions_do_not_borrow_a_caller_from_the_old_map(tmp_path):
+    old, new = tmp_path / "old", tmp_path / "new"
+    old.mkdir()
+    new.mkdir()
+    (old / "shop.py").write_text("def cost(): pass\ndef price(): pass\n")
+    (old / "test_cost.py").write_text("from shop import cost\ndef test_old(): cost()\n")
+    (new / "shop.py").write_text("def price(): return 1\n")
+    result = rank(Application(new), "price", before=old)
+    assert "symbol:shop.py#cost" in result["function_edits"]["removed"]
+    checks = result["caller_checks"]
+    assert checks["files_pytest"] is None and checks["without_caller"] == ["symbol:shop.py#price"]
+
+
+def test_hidden_edits_still_contribute_and_manual_choices_are_additive(tmp_path):
+    old, new = tmp_path / "old", tmp_path / "new"
+    for root in (old, new):
+        root.mkdir()
+        (root / "older.py").write_text("def existing(): pass\n")
+        (root / "test_older.py").write_text(
+            "from older import existing\ndef test_existing(): existing()\n"
+        )
+        (root / "test_api.py").write_text("from api import z\ndef test_new(): z()\n")
+    (new / "api.py").write_text(
+        "".join(f"def a{i}(): pass\n" for i in range(21)) + "def z(): pass\n"
+    )
+    result = rank(Application(new), "add", before=old, symbols=["symbol:older.py#existing"])
+    edits, checks = result["function_edits"], result["caller_checks"]
+    assert edits["added_count"] == 22 and len(edits["added"]) == 20
+    assert checks["without_caller_count"] == 21 and len(checks["without_caller"]) == 20
+    assert checks["files_pytest"][5:] == ["test_api.py", "test_older.py"]
+
+
+def test_before_uses_the_same_exclusions_and_reports_unavailable_sources(tmp_path):
+    old, new = tmp_path / "old", tmp_path / "new"
+    old.mkdir()
+    new.mkdir()
+    (old / "ignore.py").write_text("def hidden(): pass")
+    (new / "price.py").write_bytes(b"# coding: invalid\n")
+    (new / "competing.py").write_text(
+        "def rate(): pass\nif enabled:\n    def rate(): pass\ndef stable(): pass\n"
+    )
+    (new / "__init__.py").touch()
+    (old / "old.py").write_text("raise RuntimeError('never run')\n")
+    app = Application(new, excluded=("ignore.py",))
+    edits = rank(app, "rate", before=old)["function_edits"]
+    assert edits["partial_capture"] and edits["removed_count"] == 0
+    assert edits["added"] == ["symbol:competing.py#stable"]
+    assert set(edits["review"]) == {"price.py", "competing.py", "__init__.py", "old.py"}
+    assert "ambiguous" in edits["review"]["competing.py"]
+    with pytest.raises(FileNotFoundError):
+        rank(app, "rate", before=tmp_path / "missing")

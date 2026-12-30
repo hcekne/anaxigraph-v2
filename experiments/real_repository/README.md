@@ -567,7 +567,32 @@ cannot demonstrate a useful suggestion. Keep normal CI obligations unchanged.
 
 ## Which tests use the function I plan to change?
 
-When you know the Python function, copy its full ID from the map. Repeat
+After editing, give the experiment two checkout directories. Here is how
+to reproduce the [broken caller](../../docs/verification-plan.md#can-we-find-the-caller-without-naming-the-function)
+with the original tests. Use disposable local copies for this example.
+
+```bash
+out=$(mktemp -d)
+for tree in before after; do
+  git clone -q --local --no-checkout . "$out/$tree"
+  git -C "$out/$tree" checkout -q --detach be43fd1
+done
+file=src/anaxigraph/indexing/python.py
+git show "3db20a1:$file" > "$out/after/$file"
+task=$(jq -r .task docs/evidence/caller-checks.json)
+uv run python -m experiments.real_repository.first_check "$out/after" "$task" \
+  --before "$out/before" | jq '{function_edits, caller_checks}'
+```
+
+`--before` compares top-level Python functions, including decorators and
+defaults. It ignores ordinary comments and changes in line numbers.
+All added and changed functions it can identify contribute to the search,
+even when the output shows only the first 20 IDs per group. Review removed
+functions in the earlier tree. Look at `review` for other changes, including
+methods, imports and settings. Check diagnostics for missing inputs.
+An empty list cannot establish that the edit is safe.
+
+Before editing, copy a Python function's full ID from the map. Repeat
 `--symbol` for related functions. To try the [history tool example](../../docs/verification-plan.md#can-a-caller-point-to-an-earlier-failure)
 on the current checkout, run this from the V2 root.
 
@@ -587,7 +612,8 @@ with a matching name. A `name_hint` has no resolved link to that caller.
 The script never runs pytest. Review the arguments and run them in the
 environment belonging to the checkout under test.
 
-Inspect callers counted in `without_test_link` separately. Same-file and
+Inspect functions in `without_caller` and callers counted in
+`without_test_link` separately. Same-file and
 unresolved calls are outside this search. A link to a test file cannot
 tell which paths it exercises. Keep the full suite and consumer checks.
 

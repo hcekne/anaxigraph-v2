@@ -16,7 +16,7 @@ from anaxigraph.application import Application
 from anaxigraph.indexing.test_record import FORMAT
 
 from .cochange import capture_history, cochange_advice
-from .edited_checks import command_for_pytest, unsupported_path
+from .edited_checks import command_for_pytest, function_edits, unsupported_path
 from .keyword_search import bm25, toks
 
 
@@ -131,9 +131,12 @@ def _caller_checks(graph, symbols, documents):
     # Include a reason for each suggested file even when many callers have no tests.
     required = {witnesses[path] for path in files[:3]}
     visible = sorted(range(len(callers)), key=lambda i: i not in required)[:20]
+    missing = sorted(symbols - {symbol for symbol, _ in calls})
     return {
         "callers": [callers[i] for i in sorted(visible)],
         "total": len(callers),
+        "without_caller": missing[:20],
+        "without_caller_count": len(missing),
         "without_test_link": sum(not row["linked"] for row in callers),
         "eligible_files": len(files),
         "files_pytest": command_for_pytest(files[:3]),
@@ -145,7 +148,7 @@ def _caller_checks(graph, symbols, documents):
 
 
 def rank(
-    app: Application, task: str, record: dict | None = None, *, changed=(), symbols=()
+    app: Application, task: str, record: dict | None = None, *, changed=(), symbols=(), before=None
 ) -> dict:
     brief = app.prepare_change(task)
     graph = app._current()
@@ -171,8 +174,22 @@ def rank(
     }
     if changed:
         result["history"] = _history(app.root, graph.snapshot, changed, documents, names)
-    if symbols:
-        result["caller_checks"] = _caller_checks(graph, set(symbols), documents)
+    selected = set(symbols or ())
+    if before is not None:
+        edits = function_edits(
+            before,
+            graph,
+            app.indexer.captured_sources(graph.snapshot),
+            excluded=app.indexer.excluded,
+        )
+        selected.update(edits["changed"] + edits["added"])
+        for key in ("changed", "added", "removed", "review"):
+            items = edits[key]
+            edits[key + "_count"] = len(items)
+            edits[key] = dict(list(items.items())[:20]) if key == "review" else items[:20]
+        result["function_edits"] = edits
+    if selected or before is not None:
+        result["caller_checks"] = _caller_checks(graph, selected, documents)
     return result
 
 
@@ -183,6 +200,7 @@ def main():
     parser.add_argument("--record", type=Path)
     parser.add_argument("--changed", nargs="+", help="Known repository-relative source paths")
     parser.add_argument("--symbol", action="append", help="Look for calls to this function ID")
+    parser.add_argument("--before", type=Path, help="Compare functions with this earlier checkout")
     args = parser.parse_args()
     os.environ["ANAXIGRAPH_EVIDENCE"] = "off"
     try:
@@ -191,7 +209,14 @@ def main():
             parser.error("Expected a test record object")
         with TemporaryDirectory() as folder:
             app = Application(args.checkout.resolve(), Path(folder) / "check.sqlite")
-            result = rank(app, args.task, record, changed=args.changed, symbols=args.symbol)
+            result = rank(
+                app,
+                args.task,
+                record,
+                changed=args.changed,
+                symbols=args.symbol,
+                before=args.before,
+            )
             print(json.dumps(result, indent=2))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

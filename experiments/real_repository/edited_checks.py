@@ -6,10 +6,11 @@ import argparse
 import ast
 import json
 import re
+from collections import Counter
 from pathlib import Path, PurePosixPath
 
 from anaxigraph.indexing.discovery import discover
-from anaxigraph.indexing.facts import is_test
+from anaxigraph.indexing.facts import is_test, symbol_id
 
 
 def _fixture(decorator):
@@ -39,6 +40,76 @@ def example_definitions(source):
     except (SyntaxError, ValueError, RecursionError):
         return None
     return definitions
+
+
+def _functions(path, files, sources):
+    """Leave classes and conditional declarations for review. Keep unique siblings."""
+    if path not in files:
+        return {}, set(), []
+    if path not in sources:
+        return None
+    bodies, duplicates, other = {}, set(), []
+    try:
+        for node in ast.parse(sources[path], type_comments=True).body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if node.name in bodies:
+                    duplicates.add(node.name)
+                bodies[node.name] = ast.dump(node)
+            else:
+                other.append(ast.dump(node))
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    return bodies, duplicates, other
+
+
+def function_edits(baseline, graph, current, *, excluded=()):
+    """Compare captured code. Only currently mapped functions can lead to callers."""
+    before, previous, notes = discover(baseline, excluded)
+    after = graph.snapshot
+    mapped = {n.id for n in graph.nodes if n.kind == "function"}
+    declarations = Counter((n.path, n.data.get("qualified_name")) for n in graph.nodes)
+    edits = {"added": [], "changed": [], "removed": []}
+    review = {}
+    for path in sorted(before.files.keys() | after.files.keys()):
+        if before.files.get(path) == after.files.get(path):
+            continue
+        if not path.endswith(".py"):
+            review[path] = "outside Python function comparison"
+            continue
+        old = _functions(path, before.files, previous)
+        new = _functions(path, after.files, current)
+        if old is None or new is None:
+            review[path] = "unreadable source or parse failure"
+            continue
+        left, was_repeated, old_other = old
+        right, now_repeated, new_other = new
+        if old_other != new_other:
+            review[path] = "other module statements changed"
+        elif not left and not right and (path not in before.files or path not in after.files):
+            review[path] = "module added or removed"
+        for name in sorted(left.keys() | right.keys()):
+            key = symbol_id(path, name)
+            if name in was_repeated or name in now_repeated or declarations[path, name] > 1:
+                review[path] = "ambiguous definitions"
+            elif name not in right:
+                edits["removed"].append(key)
+            elif key not in mapped:
+                review[path] = "no matching function on the current map"
+            elif left.get(name) != right[name]:
+                edits["changed" if name in left else "added"].append(key)
+    diagnostics = [*notes, *graph.diagnostics]
+    return {
+        "baseline": before.id,
+        "candidate": after.id,
+        **edits,
+        "review": review,
+        "partial_capture": any(
+            note.endswith("not analyzed.") or "input could not be read" in note
+            for note in diagnostics
+        ),
+        "diagnostics": diagnostics[:10],
+        "diagnostic_count": len(diagnostics),
+    }
 
 
 def command_for_pytest(targets):

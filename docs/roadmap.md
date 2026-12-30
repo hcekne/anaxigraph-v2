@@ -98,11 +98,13 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    In [one replay of a failed push](verification-plan.md#can-a-caller-point-to-an-earlier-failure),
    tests found through callers caught four failures the task suggestions missed.
    A [direct test for the third command](verification-plan.md#can-we-catch-the-broken-replay-command-directly)
-   now catches that fault too. Measure how often caller advice helps with
-   fresh edits, including the effort to identify which functions changed.
+   now catches that fault too. [Comparing the source with the earlier checkout](verification-plan.md#can-we-find-the-caller-without-naming-the-function)
+   found the four failures without handpicked functions. Try it on fresh edits
+   and measure the time to a useful failure, including the search itself.
    [Following calls through Python packages](verification-plan.md#what-if-callers-use-the-public-package-name)
-   resolved 2,254 more calls in three projects. Check how often the
-   additional links change the first test someone would run.
+   resolved 2,254 more calls in three projects. In a [paired replay](verification-plan.md#did-the-extra-links-help-choose-a-test)
+   these links improved the leading owner rule from 27 to 29 first hits
+   in 71 changes. Test names alone still found 30.
    [Knowing the line](verification-plan.md#does-knowing-the-line-help)
    caught one extra reversion in 15 tries. [Earlier edits](verification-plan.md#can-earlier-edits-point-to-a-useful-first-test)
    often pointed to one slow test file. [Reusing its initial setup](verification-plan.md#can-we-make-that-file-faster)
