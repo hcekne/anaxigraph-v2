@@ -6,9 +6,56 @@ import copy
 import json
 from dataclasses import replace
 
+import pytest
+
 from anaxigraph.analysis.charter import CHARTER
 from anaxigraph.analysis.guidance import prepare
+from anaxigraph.application import Application
 from anaxigraph.contracts import Edge, Graph, Node, Snapshot
+
+
+@pytest.mark.parametrize(
+    "name,body",
+    [
+        ("test_bill.py", "def test_missing_link(): pass"),
+        ("test_other.py", "import bill\ndef test_different_name(): pass"),
+        ("test_bill.py", "import bill\ndef helper(): pass"),
+        ("test_bill.py", "import bill\ndef helper():\n    def test_nested(): pass"),
+        ("test_bill.py", "import bill\n@pytest.fixture()\ndef test_input(): pass"),
+        ("bad path/test_bill.py", "import bill\ndef test_path(): pass"),
+        ("-k/test_bill.py", "import bill\ndef test_option(): pass"),
+    ],
+)
+def test_plan_needs_a_matching_name_direct_reference_and_test_example(tmp_path, name, body):
+    (tmp_path / "bill.py").write_text("def price(): return 4\n")
+    test = tmp_path / name
+    test.parent.mkdir(exist_ok=True)
+    test.write_text(body + "\n")
+    plan = Application(tmp_path).assess_plan("check totals", ["bill.py", name])
+    assert plan["test_examples"] is None
+
+
+def test_plan_examples_respect_file_order_and_do_not_execute_project_code(tmp_path):
+    sources = []
+    for name in ("tax", "items", "receipt", "discount"):
+        sources.append(f"{name}.py")
+        (tmp_path / sources[-1]).write_text("raise RuntimeError('no import')\n")
+        (tmp_path / f"test_{name}.py").write_text(
+            f"import {name}\nclass TestBill:\n    def test_payment(self): pass\n"
+        )
+    app = Application(tmp_path)
+    plan = app.assess_plan("check totals", ["new.py", *sources, "tax.py"])
+    hints = plan["test_examples"]
+    assert hints["total"] == 4
+    assert [item["source"] for item in hints["matches"]] == sources[:3]
+    assert hints["matches"][0] == {
+        "source": "tax.py",
+        "path": "test_tax.py",
+        "line": 3,
+        "argv": ["python", "-m", "pytest", "-q", "--", "test_tax.py"],
+    }
+    assert "consumer" in hints["advice"]
+    assert not app.validate_change()["completion_allowed"]
 
 
 def graph_and_matches():

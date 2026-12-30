@@ -48,6 +48,10 @@ function all(root) { return [root, ...root.children.flatMap(all)]; }
   context.renderPlanAssessment(packets.initial, { task: "review delivery", files: ["delivery.py"] });
   const panel = context.$("#architecture-decisions");
   assert.ok(all(panel).some((node) => node.textContent?.includes("13 remaining")));
+  const command = "python -m pytest -q -- test_delivery.py";
+  assert.ok(all(panel).some((node) => node.textContent === command));
+  const example = all(panel).find((node) => node.textContent === "test_delivery.py:2");
+  await example.listeners.click();
   for (const remaining of [1, 0]) {
     for (const node of all(panel)) {
       if (node.tag === "select") node.value = "defer";

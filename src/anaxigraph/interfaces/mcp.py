@@ -109,7 +109,7 @@ def create_mcp(application: Any, *, operations: dict | None = None) -> FastMCP:
         decisions: list[PlanDecision] | None = None,
         include_brief: bool = False,
     ) -> dict:
-        """Return placement deltas and proposal decisions; include_brief=True repeats preparation."""
+        """Assess placement, proposals and test examples. Set include_brief to repeat preparation."""
         return application.assess_plan(task, files, decisions, include_brief)
 
     @tool

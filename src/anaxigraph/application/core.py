@@ -19,7 +19,7 @@ from anaxigraph.analysis.behavior import annotation_behavior_problems
 from anaxigraph.analysis.changes import change_review, changed_paths
 from anaxigraph.analysis.charter import CHARTER, module_facts
 from anaxigraph.analysis.fields import annotation_context
-from anaxigraph.analysis.guidance import module_for, neighborhood, prepare
+from anaxigraph.analysis.guidance import matching_tests, module_for, neighborhood, prepare
 from anaxigraph.analysis.health import map_health
 from anaxigraph.analysis.patterns import production_modules
 from anaxigraph.analysis.portable import ANNOTATION_CONTRACT_VERSION
@@ -460,14 +460,16 @@ class Application:
         ):
             raise ValueError("Plan files must be repository-relative paths")
         brief = self.prepare_change(task, continue_task=True)
-        closed, findings = _plan_findings(self._current(), brief, files, self.root)
+        graph = self._current()
+        closed, findings = _plan_findings(graph, brief, files, self.root)
         architecture = component_architecture.assess(self, brief, files, decisions, closed)
         return {
             "snapshot_id": brief["snapshot_id"],
             "task_id": brief["task_id"],
             "baseline_id": brief["baseline_id"],
             "files": files,
-            "test_reach": selection.test_reach(self, self._current(), files),
+            "test_examples": matching_tests(graph, files),
+            "test_reach": selection.test_reach(self, graph, files),
             "findings": findings,
             **({"brief": brief} if include_brief else {}),
             "status": architecture["status"]

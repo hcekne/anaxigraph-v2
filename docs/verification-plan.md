@@ -1431,6 +1431,44 @@ before either run or using separate cache directories gave the expected
 pass, failure and pass after repair. The regression test now holds the
 timestamp fixed and disables writes from the start of the trial.
 
+### Can the plan point to a regression test?
+
+**Offer a place to inspect when there is a clear connection.** In a
+[plan assessment](usage.md#everyday-agent-loop) look for a file named
+`test_<module>.py` that directly references the planned module. Require a
+visible `test_` function or method under a `Test` class. Skip apparent fixtures,
+unsafe command paths and ambiguous decorator previews. Show up to three
+examples. These are static leads. A reference does not establish coverage.
+
+The [replay](evidence/planned-tests.json) used the 59 saved V2 plans above
+plus the CI reader change that prompted the trial. We repeated the public
+replay on the same parent maps, supplying eventual package paths as an
+approximation of a plan. Each group includes 60 changes. The last two
+columns count matches only where we have both a suggestion and an edit
+to an existing recognized test.
+
+| Project | Suggested a file | Edited a test | Both | First match | Within three |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 | 23 | 46 | 18 | 17 | 18 |
+| Click | 29 | 19 | 8 | 7 | 8 |
+| Flask | 34 | 21 | 12 | 7 | 8 |
+| HTTPX | 6 | 31 | 3 | 2 | 3 |
+
+The rule is often silent, particularly for HTTPX. Keep wider test search
+available. We did not run any external project. In a disposable copy of
+V2 at `5399c88`, we gave `assess` the two CI reader source paths. It named
+`tests/test_ci_evidence.py`. The 40 original cases passed. Adding the two
+regression tests from `96b7eea` exposed both errors in 1.79 seconds locally.
+Restoring the implementation from the same commit let all 42 pass.
+
+In a separate billing example, the CLI and dashboard supplied the same
+command. It passed, caught a wrong price and passed after repair. At 390 and
+1,280 pixels the dashboard opened the test module and removed the example
+on a new assessment. The long baseline ID now wraps on mobile. The
+[interface tests](../tests/test_plan_batches.py) check that examples leave
+mandatory decisions and their resumption intact. The feature added 65
+production lines, bringing the total to 15,449.
+
 ### Did the extra links help choose a test?
 
 We [repeated the same 180 requests](evidence/edited-callers.json) immediately

@@ -267,13 +267,21 @@ def test_legacy_ledger_plan_remains_visible_without_treating_a_static_predicate_
     assert checked["obligations"][0]["status"] == "unresolved"
 
 
+def add_delivery_example(application):
+    (application.root / "test_delivery.py").write_text(
+        "import delivery\ndef test_deliver(): assert delivery.deliver([1]) == [1]\n"
+    )
+
+
 def test_http_and_dashboard_walk_both_batches_and_inspect_the_complete_plan(application, tmp_path):
+    add_delivery_example(application)
     review(application, (2,) * 13)
     client = TestClient(
         create_app(application), base_url="http://127.0.0.1", client=("127.0.0.1", 50000)
     )
     request = {"task": "review delivery", "files": ["delivery.py"]}
     initial = client.post("/api/assess", json=request).json()
+    assert initial["test_examples"]["matches"][0]["path"] == "test_delivery.py"
     batch = dispositions(initial)
     second = client.post("/api/assess", json=request | {"decisions": batch}).json()
     last = dispositions(second)
@@ -291,10 +299,11 @@ def test_http_and_dashboard_walk_both_batches_and_inspect_the_complete_plan(appl
     assert {d["proposal_id"] for d in submitted["decisions"]} == {
         d["proposal_id"] for d in (*batch, *last)
     }
-    assert submitted["inspected"] == ["plan"]
+    assert submitted["inspected"] == ["module:test_delivery.py", "plan"]
 
 
 def test_mcp_uses_the_same_resumable_plan_and_inspection_contract(application):
+    add_delivery_example(application)
     review(application, (2,) * 13)
 
     async def run():
@@ -306,6 +315,7 @@ def test_mcp_uses_the_same_resumable_plan_and_inspection_contract(application):
 
         request = {"task": "review delivery", "files": ["delivery.py"]}
         initial = await call("assess_plan", request)
+        assert initial["test_examples"]["matches"][0]["path"] == "test_delivery.py"
         second = await call("assess_plan", request | {"decisions": dispositions(initial)})
         assert second["architecture"]["remaining"] == 1
         final = await call("assess_plan", request | {"decisions": dispositions(second)})

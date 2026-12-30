@@ -575,6 +575,19 @@ function renderPlanAssessment(result, request) {
   if (architecture.remaining !== undefined) parent.append(textElement("p", `${architecture.resolved} of ${architecture.total} required decisions recorded · ${architecture.remaining} remaining.`, "section-note"));
   else if (architecture.truncated) parent.append(textElement("p", "More relevant proposals exist. Expand the saved reviews and assess a narrower scope.", "review-stale"));
   parent.append(entityButton("plan", "Inspect full saved plan", "quiet"));
+  const examples = result.test_examples;
+  if (examples) {
+    const shown = examples.matches.length;
+    const title = shown < examples.total ? `Related test examples (${shown} of ${examples.total})` : "Related test examples";
+    parent.append(textElement("h3", title), textElement("p", examples.advice, "section-note"));
+    for (const item of examples.matches) {
+      const card = textElement("div", "", "design-alternative");
+      card.append(textElement("p", "Tests for " + item.source));
+      card.append(entityButton("module:" + item.path, item.path + ":" + item.line, "module-link"));
+      card.append(textElement("pre", item.argv.join(" ")));
+      parent.append(card);
+    }
+  }
   const entries = [];
   for (const requirement of architecture.requirements || []) {
     const card = textElement("div", "", "alternative-card");

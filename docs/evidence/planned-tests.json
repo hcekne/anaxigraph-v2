@@ -1,0 +1,115 @@
+{
+  "base": "3da0bb6",
+  "rule": "Use plan order and resolved consumers with matching test_ filenames and an indexed Python example. Show up to three files. No runner executes as part of assessment.",
+  "inputs": "Use the 59 clean starting maps from first-planned.json plus 96b7eea. External package paths come from those 180 changes. Coverage here counts suggested files. An edited test is only a location proxy.",
+  "groups": {
+    "v2": {
+      "total": 60,
+      "offered": 23,
+      "edited": 46,
+      "offered_and_edited": 18,
+      "first_match": 17,
+      "any_match": 18,
+      "first_miss_with_suggestions": [
+        "f2d56a63a851"
+      ]
+    },
+    "click": {
+      "total": 60,
+      "offered": 29,
+      "edited": 19,
+      "offered_and_edited": 8,
+      "first_match": 7,
+      "any_match": 8,
+      "first_miss_with_suggestions": [
+        "525c5f1f284b"
+      ]
+    },
+    "flask": {
+      "total": 60,
+      "offered": 34,
+      "edited": 21,
+      "offered_and_edited": 12,
+      "first_match": 7,
+      "any_match": 8,
+      "first_miss_with_suggestions": [
+        "22c48a738b5f",
+        "a8956feba1e4",
+        "6ab71ed7cf92",
+        "9a12f34bbee6",
+        "c9a5660cfd0b"
+      ]
+    },
+    "httpx": {
+      "total": 60,
+      "offered": 6,
+      "edited": 31,
+      "offered_and_edited": 3,
+      "first_match": 2,
+      "any_match": 3,
+      "first_miss_with_suggestions": [
+        "371b6e946c9e"
+      ]
+    }
+  },
+  "v2_regression": {
+    "original": "5399c88",
+    "repaired": "96b7eea",
+    "example": {
+      "source": "src/anaxigraph/indexing/ci_evidence.py",
+      "path": "tests/test_ci_evidence.py",
+      "line": 26,
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--",
+        "tests/test_ci_evidence.py"
+      ]
+    },
+    "checks": [
+      {
+        "state": "original",
+        "exit": 0,
+        "cases": 40,
+        "failed": [],
+        "seconds": 1.403
+      },
+      {
+        "state": "new-tests",
+        "exit": 1,
+        "cases": 42,
+        "failed": [
+          "test_hidden_literal_and_import_cannot_bring_file_contents_back_into_a_review",
+          "test_repeated_paths_do_not_use_up_the_script_limit_or_hide_the_next_input"
+        ],
+        "seconds": 1.787
+      },
+      {
+        "state": "repaired",
+        "exit": 0,
+        "cases": 42,
+        "failed": [],
+        "seconds": 1.957
+      }
+    ]
+  },
+  "browser": {
+    "widths_px": [
+      390,
+      1280
+    ],
+    "checks": [
+      "Prepare and assess billing.py",
+      "Inspect test_billing.py via the example button",
+      "Assess unrelated file and clear the prior example",
+      "Check the page and command fit the viewport"
+    ],
+    "observed_command_exits": [
+      0,
+      1,
+      0
+    ]
+  }
+}

@@ -146,6 +146,15 @@ migrate an already running legacy service.
    and a decision you record remains visible at validation. A family is a set of modules in
    one folder whose classes share a base class or protocol; sharing a helper module is not one.
    An accepted recommendation is a decision to do work, not evidence that it is done.
+   For a planned Python file, look for **Related test examples** in the dashboard
+   or `test_examples` in the response. For example, `billing.py` may point to
+   `tests/test_billing.py` when that file refers to the module and defines
+   a test. Inspect the example before adding a regression case. Each entry
+   gives the test file, an example line and `argv` to try from the checkout
+   root in the project's test environment. Up to three appear in plan order.
+   A null result means the reader found no matching example under these
+   conventions. Pytest discovery can differ. Keep all required checks.
+
    Assessment shows up to twelve required decisions per batch, with total/resolved/remaining
    counts. Submit that batch and assess again for the next one. Decisions survive process
    restarts and optional trial-log pruning. Use `inspect("plan", full=True)` (CLI:

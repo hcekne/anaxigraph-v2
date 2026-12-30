@@ -19,6 +19,55 @@ from .fields import references as _references
 from .fields import short as _short
 
 
+def _pytest_example(node: Node) -> bool:
+    return bool(
+        node.kind == "function"
+        and re.fullmatch(r"(?:Test\w*\.)?test_\w+", node.data.get("qualified_name", ""))
+        and "decorators" not in node.data.get("truncated_fields", [])
+        and not any("fixture" in item for item in node.data.get("decorators", []))
+    )
+
+
+def _test_pairs(graph: Graph, paths: list[str]) -> dict[str, str]:
+    modules, links = relations(graph)
+    pairs: dict[str, str] = {}
+    for path in paths:
+        if path not in modules or modules[path].data.get("is_test") or not path.endswith(".py"):
+            continue
+        name = "test_" + path.rsplit("/", 1)[-1]
+        for test in sorted(links[path]["consumers"]):
+            if test.rsplit("/", 1)[-1] == name and re.fullmatch(r"\w[\w./-]{0,230}\.py", test):
+                pairs.setdefault(test, path)
+    return pairs
+
+
+def matching_tests(graph: Graph, paths: list[str]) -> dict | None:
+    """Suggest a place to inspect or add a check. Keep suite selection independent."""
+    pairs = _test_pairs(graph, paths)
+    if not pairs:
+        return None
+    lines: dict[str, int] = {}
+    for node in graph.nodes:
+        if node.path in pairs and _pytest_example(node):
+            lines.setdefault(node.path, node.line)
+    matches = [test for test in pairs if test in lines]
+    if not matches:
+        return None
+    return {
+        "matches": [
+            {
+                "source": pairs[test],
+                "path": test,
+                "line": lines[test],
+                "argv": ["python", "-m", "pytest", "-q", "--", test],
+            }
+            for test in matches[:3]
+        ],
+        "total": len(matches),
+        "advice": "Matching filenames and direct references suggest where to add a test. Verify pytest collection and keep all required consumer and CI checks.",
+    }
+
+
 def module_for(graph: Graph, value: str) -> Node | None:
     return next(
         (node for node in graph.nodes if node.kind == "module" and value in (node.id, node.path)),
