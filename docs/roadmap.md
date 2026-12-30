@@ -111,8 +111,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Comparing package files on every push](verification-plan.md#could-a-broken-package-pass-before-release)
    caught a missing dashboard script and an older installation with the same version.
    [Checking the wheel alongside the suites](verification-plan.md#can-ci-find-a-broken-wheel-while-the-tests-run)
-   found an omitted file in under seven seconds on two local replays. Check the full wait
-   and the effect on unit test feedback on GitHub.
+   found an omitted file in under seven seconds on two local replays. In the
+   [first GitHub run](verification-plan.md#are-we-timing-the-same-commands) both
+   packages finished within 17 seconds of starting the suites. Compare more runs
+   with matching scripts to see whether the overall wait and unit feedback improve.
    Require a measured improvement and a working failure case before adopting each change.
 2. **Make the first check both fast and useful.** In the [ten-fault trial](verification-plan.md#first-check-results),
    recorded execution helped order the first checks. Some took over a minute and one

@@ -108,6 +108,7 @@ def sample(lint=90, identity=100):
 
 def test_other_suites_limit_each_job_then_the_next_finisher_limits_the_wait():
     result = estimate(REVIEW, [sample()])
+    assert result["runner_inputs"] is None
     assert result["observed_median_wait_s"] == 100
     assert result["measured_saving_s"] is None
     # A can save only 12 of 25 s, B saves 5 but started 2 s ahead at the finish.
@@ -120,6 +121,50 @@ def test_other_suites_limit_each_job_then_the_next_finisher_limits_the_wait():
             "runs_finishing_sooner": 1,
         }
     ]
+
+
+def test_runner_inputs_match_every_measured_job_and_run():
+    inputs = {"scripts/check.sh": "1" * 64, "uv.lock": "2" * 64}
+    review = dict(REVIEW, runner_inputs=inputs)
+    samples = [sample(), sample(identity=101)]
+    for data in samples:
+        for report in data["reports"]:
+            files = report["record"]["files"]
+            files.update(inputs)
+            files[review["workflow"]] = review["sha256"]
+    assert estimate(review, samples)["runner_inputs"] == inputs
+    for path in (*inputs, review["workflow"]):
+        previous = files.pop(path)
+        with pytest.raises(ValueError, match=path):
+            estimate(review, samples)
+        files[path] = "3" * 64
+        with pytest.raises(ValueError, match=path):
+            estimate(review, samples)
+        files[path] = previous
+
+
+def test_conflicting_workflow_in_record_invalidates_even_an_older_review():
+    data = sample()
+    data["reports"][0]["record"]["files"][REVIEW["workflow"]] = "a" * 64
+    with pytest.raises(ValueError, match=REVIEW["workflow"]):
+        estimate(REVIEW, [data])
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        None,
+        "run.sh",
+        {},
+        {"run.sh": "unknown"},
+        {"run.sh": 1},
+        {REVIEW["workflow"]: REVIEW["sha256"]},
+        *[{path: "a" * 64} for path in ("", ".", "../run", "./run", "/run", "ci//run", "ci\\run")],
+    ],
+)
+def test_invalid_runner_inputs_cannot_downgrade_a_review(inputs):
+    with pytest.raises(ValueError, match="runner_inputs"):
+        estimate(dict(REVIEW, runner_inputs=inputs), [sample()])
 
 
 def test_required_unaffected_work_and_ties_can_erase_the_entire_wait_reduction():

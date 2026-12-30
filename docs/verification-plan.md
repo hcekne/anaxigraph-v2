@@ -1137,6 +1137,36 @@ Compare the full wait, unit completion and runner seconds on subsequent
 pushes. Restore the earlier order from `92998e4` if contention outweighs
 the gain. Keep all suites, the drift check and both package checks.
 
+### Are we timing the same commands?
+
+Two pushes, `67b113d` and `6eba998`, used identical workflow files. The second
+changed two simulation helpers. A workflow-only comparison ranked tests across
+both runs. [Checking the helpers](evidence/timing-inputs.json) against the
+recordings rejected the second run and named `experiments/drift/oracle.py`.
+Use separate groups when the reviewed inputs change. This also matters when
+the commands move into a shell script.
+
+We [replayed](../experiments/real_repository/README.md#which-faster-tests-would-shorten-a-build)
+the first overlapping package run from GitHub and local records. Both gave the
+same ranking. The preceding six pushes used the previous workflow. The table
+compares their medians with the first result under the new schedule.
+
+| Measure | Previous six | First with overlap |
+| --- | ---: | ---: |
+| Workflow creation to last job | 217 s | 197 s |
+| Sum of both job durations | 398.5 s | 369 s |
+| Python 3.11 unit recording finished | 163.5 s | 171 s |
+| Python 3.11 wheel checked | 176 s | 17 s |
+| Python 3.12 unit recording finished | 175.5 s | 160 s |
+| Python 3.12 wheel checked | 190 s | 14 s |
+
+The last four rows start when the suites start. Package completion used the old
+step end or the new script report. Both packages finished before either unit
+suite on the new run. Python 3.11 took longer to finish its recording. Repeat
+before attributing any change in overall wait or cost to the schedule. These
+pushes changed code and ran on different hosts. Matching the reviewed files
+leaves other inputs and available CPU uncontrolled.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)

@@ -1,0 +1,149 @@
+{
+  "review": {
+    "repository": "hcekne/anaxigraph-v2",
+    "workflow": ".github/workflows/ci.yml",
+    "step": "Run suites and check the installed package",
+    "suite": "unit",
+    "jobs": {
+      "V2 Python 3.11": {
+        "peers": [
+          "experiments",
+          "package"
+        ],
+        "python": "3.11",
+        "artifact": "unit-test-record-3.11"
+      },
+      "V2 Python 3.12": {
+        "peers": [
+          "experiments",
+          "drift",
+          "package"
+        ],
+        "python": "3.12",
+        "artifact": "unit-test-record-3.12"
+      }
+    },
+    "sha256": "687d7dbd02d5ee6156cb5cf1dc5a58fa33e10f614bb43fe44463aef86d93b968",
+    "runner_inputs": {
+      "scripts/ci/run_suites.sh": "960b233623d2bce84a174a778b007f0dbbd1f938a56d12382c19a107b7e63cff",
+      "scripts/ci/early_failure.py": "401b7ef85c730c844848e3e5f3a45841b5b9c41cb3976b074c782b073e587d29",
+      "scripts/release_artifacts.py": "f84c404226e9a947f38686d7088a77898ba64616c61e7a8773c19949eadb880a",
+      "uv.lock": "f26c6a9254494281228cfe5e0fbcaefa7b5c516816ecb8e333fd4dd9cebfd135",
+      "experiments/drift/oracle.py": "b82d2c109e0eeba1fb5a89d912764f6ef92d31ebe9f19671b9cb0f8b672789aa",
+      "experiments/drift/fixture.py": "2945c7f28b8f1af3f75a747fb6ff90d7c959c173c2d30b9a7a3451b3bb605f99"
+    }
+  },
+  "scope": "Successful first attempts. Wait starts at workflow creation and ends at the last job. Runner time sums both jobs. Check offsets start at the suite step. Old package end uses step completion. New package end uses the shell report. Different pushes, no measured saving.",
+  "previous_workflow_sha256": "9559a86d4170d2211a54805f67c7fc179fe8a64af2927802733a663a2ce8422e",
+  "columns": [
+    "run",
+    "wait_s",
+    "runner_s",
+    "unit_311_s",
+    "wheel_311_s",
+    "unit_312_s",
+    "wheel_312_s"
+  ],
+  "previous": [
+    [
+      52663044134,
+      225,
+      405,
+      159,
+      171,
+      179,
+      196
+    ],
+    [
+      52664123329,
+      214,
+      369,
+      131,
+      141,
+      174,
+      187
+    ],
+    [
+      52665079169,
+      237,
+      431,
+      168,
+      181,
+      195,
+      210
+    ],
+    [
+      52666514584,
+      200,
+      343,
+      158,
+      171,
+      123,
+      134
+    ],
+    [
+      52667968094,
+      212,
+      392,
+      171,
+      184,
+      156,
+      171
+    ],
+    [
+      52669135788,
+      220,
+      422,
+      173,
+      186,
+      177,
+      193
+    ]
+  ],
+  "overlap": [
+    [
+      52671307326,
+      197,
+      369,
+      171,
+      17,
+      160,
+      14
+    ]
+  ],
+  "excluded_example": {
+    "review": {
+      "repository": "hcekne/anaxigraph-v2",
+      "workflow": ".github/workflows/ci.yml",
+      "step": "Run unit and experiment suites",
+      "suite": "unit",
+      "jobs": {
+        "V2 Python 3.11": {
+          "peers": [
+            "experiments"
+          ],
+          "python": "3.11",
+          "artifact": "unit-test-record-3.11"
+        },
+        "V2 Python 3.12": {
+          "peers": [
+            "experiments",
+            "drift"
+          ],
+          "python": "3.12",
+          "artifact": "unit-test-record-3.12"
+        }
+      },
+      "sha256": "7461dbfb326391cfc30cd72a04fb3cdc17bf0864b8c7860438c7ad702ddf70b4",
+      "runner_inputs": {
+        "experiments/drift/oracle.py": "572dc69277bb506d9417169c2526533a4d57f35b61d39a3324e814da02aeb63f",
+        "experiments/drift/fixture.py": "b62ee06ddac7a2513f04c5dc00ca94c8ba5d0d66bd3bb56726739c4b095cabca"
+      }
+    },
+    "runs": [
+      52661259989,
+      52661984462
+    ],
+    "reason": "Workflow unchanged, both simulation inputs changed on the second push. Reject the mixed group."
+  }
+}

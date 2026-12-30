@@ -113,6 +113,26 @@ def _times(record, revision, suite, python, seen):
     return times
 
 
+def _validate_inputs(review):
+    if "runner_inputs" not in review:
+        return
+    inputs = review["runner_inputs"]
+    if (
+        not isinstance(inputs, dict)
+        or not inputs
+        or review["workflow"] in inputs
+        or any(
+            not isinstance(path, str)
+            or "\\" in path
+            or any(part in {"", ".", ".."} for part in path.split("/"))
+            or not isinstance(digest, str)
+            or not re.fullmatch("[0-9a-f]{64}", digest)
+            for path, digest in inputs.items()
+        )
+    ):
+        raise ValueError("runner_inputs must map separate repository paths to SHA-256 digests")
+
+
 def _overlap(job, report, review, revision, seen):
     spec = review["jobs"][job["name"]]
     steps = [step for step in job["steps"] if step["name"] == review["step"]]
@@ -128,6 +148,13 @@ def _overlap(job, report, review, revision, seen):
     ):
         raise ValueError("Supply every finish offset from the same step clock")
     times = _times(report["record"], revision, suite, spec["python"], seen)
+    files = report["record"]["files"]
+    # Older reviews could use records omitting the independently supplied workflow.
+    if "runner_inputs" in review or review["workflow"] in files:
+        expected = {review["workflow"]: review["sha256"], **review.get("runner_inputs", {})}
+        for path, digest in expected.items():
+            if files.get(path) != digest:
+                raise ValueError(f"Job {job['id']} has a missing or different {path}")
     if sum(times.values()) > offsets[suite] + 1:
         raise ValueError("Serial test times exceed the elapsed suite time")
     other = max((offsets[peer] for peer in spec["peers"]), default=0)
@@ -187,6 +214,7 @@ def estimate(review, samples, fraction=0.5):
     """Shrink one file at a time on every measured job. Preserve other work and start times."""
     if not samples or not _duration(fraction) or not 0 < fraction < 1:
         raise ValueError("Supply runs and a fraction between zero and one")
+    _validate_inputs(review)
     seen = set()
     history = [_sample(review, sample, seen) for sample in samples]
     runs = [a["run"] for a, _ in history]
@@ -197,6 +225,7 @@ def estimate(review, samples, fraction=0.5):
     rows = [{"path": path, **_scenario(history, fraction, path)} for path in sorted(common)]
     return {
         "runs": runs,
+        "runner_inputs": review.get("runner_inputs"),
         "observed_median_wait_s": median(a["wait_seconds"] for a, _ in history),
         "observed_median_runner_s": median(a["runner_seconds"] for a, _ in history),
         "fraction_removed": fraction,

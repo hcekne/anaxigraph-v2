@@ -293,6 +293,22 @@ uv run python -m experiments.real_repository.ci_test_cost \
   --github 52620819882 52622495145 52624252395
 ```
 
+If the workflow calls scripts, review those files too. The
+[overlapping package checks](../../docs/evidence/timing-inputs.json) list the suite
+launcher, test reporter, package validator, two simulation inputs and dependency lock.
+
+```bash
+uv run python -m experiments.real_repository.ci_test_cost \
+  docs/evidence/timing-inputs.json --fraction 0.10 --github 52671307326
+```
+
+Set `review.runner_inputs` to a nonempty map of repository paths to lowercase SHA-256
+digests. Each measured job must record the same workflow and all listed files. A missing
+or changed input stops the ranking. Review the difference and group runs separately.
+Older reviews return `runner_inputs: null`. They check the supplied workflow digest and
+flag a conflicting recording, but leave helpers unchecked. The list covers only the
+inputs you name. The tool cannot establish which scripts actually executed.
+
 `files` ranks individual changes by the median reduction in the wait for the last job.
 Each row models cutting 10% from the recorded time of **one file** wherever it runs.
 `whole_suite` makes the reduction to all recorded test times at once. Never add the rows.
