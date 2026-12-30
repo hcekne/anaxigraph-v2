@@ -1478,6 +1478,32 @@ The 240 input files stayed byte-identical. These tests establish how we
 score the evidence. They say nothing about which coding approach wins
 on real development work.
 
+### Can full coverage hide a missed test?
+
+In a [synthetic comparison](evidence/exact-coverage.json), 100 of 200 tests
+exercised each of 201 files. A selector left out one of those tests for one
+file. It covered 20,099 of 20,100 observed pairs. The saved percentage
+rounded to 100% and the comparison picked a winner. The exact count was
+already in the history.
+
+We changed one checkpoint in one of six histories and ran both readers.
+The original comparison picked a winner for all five inputs. The new one
+gave the same decisions on the original files and on fresh measurements.
+
+| Input | Individual files | Two files changed together | Comparison |
+| --- | --- | --- | --- |
+| Complete baseline and selection | Complete | Passed | Eligible |
+| One omitted test for one file | Gap | Passed | Failed |
+| Omission only when both files changed | Complete | Failed | Failed |
+| 199 of 200 tests passed with exit code zero | Unknown | Passed | Incomplete |
+| Incomplete collection | Unknown | Passed | Incomplete |
+
+The [summary](../experiments/feature_drift/report.py) now retains the measured
+fraction and shows omitted pairs alongside the combined result. Historical
+records with only a rounded fraction cannot recover an exact count. A
+failed selection establishes a missed obligation. It does not tell us
+whether a customer would have encountered a bug.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)

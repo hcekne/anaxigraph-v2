@@ -1,4 +1,4 @@
-"""Interpret the same sampled faults during collection, scoring and read-only audits."""
+"""Check selection evidence consistently during collection, scoring and read-only audits."""
 
 from dataclasses import dataclass
 
@@ -14,6 +14,56 @@ class FaultEvidence:
 
 def _count(value: object) -> int | None:
     return value if type(value) is int and value >= 0 else None
+
+
+def complete_baseline(ci: dict, *, live: bool = False) -> bool:
+    """Older coverage runs recorded only the exit code. Require all counts for new reports."""
+    suite = ci.get("coverage_run")
+    if not isinstance(suite, dict) or _count(suite.get("returncode")) != 0:
+        return False
+    if ci.get("collection_complete", not live) is not True:
+        return False
+    total = _count(ci.get("tests_total", ci.get("tests_collected") if live else None))
+    if not total:
+        return False
+    if (
+        not live
+        and not {"tests_collected", "collection_complete"} & ci.keys()
+        and not {"tests", "passed"} & suite.keys()
+    ):
+        return True
+    return (
+        _count(ci.get("tests_collected", None if live else total))
+        == _count(suite.get("tests"))
+        == _count(suite.get("passed"))
+        == total
+    )
+
+
+def change_status(ci: dict) -> str | None:
+    """The actual change can omit consumers even if every file passes separately."""
+    if "change_selection" not in ci:
+        return None
+    change = ci["change_selection"]
+    if not isinstance(change, dict):
+        return "incomplete"
+    omitted = change.get("omitted_tests", [])
+    if change.get("status") == "failed":
+        return "failed"
+    if change.get("status") != "passed" or not isinstance(omitted, list):
+        return "incomplete"
+    if omitted:
+        return "failed"
+    if "required_tests" in change:
+        required, selected = change["required_tests"], change.get("selected_tests")
+        if not all(
+            isinstance(ids, list) and all(isinstance(i, str) for i in ids)
+            for ids in (required, selected)
+        ):
+            return "incomplete"
+        if set(required) - set(selected):
+            return "failed"
+    return "passed"
 
 
 def _verified(row: object) -> bool:

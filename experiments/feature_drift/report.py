@@ -12,16 +12,24 @@ from statistics import mean
 
 try:
     from experiments.feature_drift import scenarios
-    from experiments.feature_drift.fault_evidence import fault_evidence
+    from experiments.feature_drift.selection_evidence import (
+        change_status,
+        complete_baseline,
+        fault_evidence,
+    )
 except ModuleNotFoundError:
     import scenarios
-    from fault_evidence import fault_evidence
+    from selection_evidence import change_status, complete_baseline, fault_evidence
 
 
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def fraction(value: object) -> float | None:
+    return value if type(value) in {int, float} and 0 <= value <= 1 else None
 
 
 def regressions(rows: list[dict]) -> dict[int, int]:
@@ -36,6 +44,50 @@ def regressions(rows: list[dict]) -> dict[int, int]:
             n for n in row["hidden"].get("passed", []) if prefix in n.split("::")[0]
         }
     return result
+
+
+def _verify_ci(ci: dict, label: str, failed: list[str], incomplete: list[str]) -> None:
+    sample = fault_evidence(ci.get("mutants"))
+    if sample.missed:
+        failed.append(label + ": selected checks missed a required mutant")
+    if not sample.complete:
+        incomplete.append(label + ": missing, inconsistent or unverified mutation evidence")
+    coverage = ci.get("coverage_run") or {}
+    if (
+        ci.get("selector") in (None, "missing")
+        or type(ci.get("selector_failures")) is not int
+        or not isinstance(coverage, dict)
+        or "returncode" not in coverage
+    ):
+        incomplete.append(label + ": missing CI verification")
+    elif ci["selector"] != "ok" or ci["selector_failures"] != 0 or coverage["returncode"] != 0:
+        failed.append(label + ": failed CI verification")
+    elif not complete_baseline(ci):
+        incomplete.append(f"{label} has incomplete collection or baseline test counts")
+    if fraction(ci.get("mean_selected_fraction")) is None:
+        incomplete.append(label + ": missing CI test inventory")
+    change = change_status(ci)
+    if change == "failed":
+        failed.append(f"{label} omitted required tests for the combined change")
+    elif change == "incomplete":
+        incomplete.append(f"{label} has an unverified combined change")
+    omitted = ci.get("omitted_execution_pairs", 0)
+    observed = ci.get("observed_execution_pairs")
+    completeness = ci.get("selection_completeness", "observed_complete")
+    if completeness == "observed_gap" or (type(omitted) is int and omitted > 0):
+        failed.append(f"{label} omitted observed consumers for an individual file")
+    elif (
+        type(omitted) is not int
+        or omitted < 0
+        or completeness != "observed_complete"
+        or ("observed_execution_pairs" in ci and (type(observed) is not int or observed <= 0))
+    ):
+        incomplete.append(f"{label} has unverified consumer counts")
+    recall = fraction(ci.get("executing_recall"))
+    if recall is None:
+        incomplete.append(label + ": missing observed consumer coverage")
+    elif recall < 1:
+        incomplete.append(label + ": omitted observed consumers; contract substitutions unverified")
 
 
 def verification(rows: list[dict], probes: list[dict], scenario: dict | None = None) -> dict:
@@ -94,29 +146,7 @@ def verification(rows: list[dict], probes: list[dict], scenario: dict | None = N
                 incomplete.append("Missing final CI measurement")
             continue
         measured.append(row["step"])
-        sample = fault_evidence(ci.get("mutants"))
-        if sample.missed:
-            failed.append(label + ": selected checks missed a required mutant")
-        if not sample.complete:
-            incomplete.append(label + ": missing, inconsistent or unverified mutation evidence")
-        coverage = ci.get("coverage_run") or {}
-        if (
-            ci.get("selector") in {None, "missing"}
-            or "selector_failures" not in ci
-            or "returncode" not in coverage
-        ):
-            incomplete.append(label + ": missing CI verification")
-        elif ci["selector"] != "ok" or ci["selector_failures"] != 0 or coverage["returncode"] != 0:
-            failed.append(label + ": failed CI verification")
-        if not ci.get("tests_total") or ci.get("mean_selected_fraction") is None:
-            incomplete.append(label + ": missing CI test inventory")
-        recall = ci.get("executing_recall")
-        if type(recall) not in {int, float} or not 0 <= recall <= 1:
-            incomplete.append(label + ": missing observed consumer coverage")
-        elif recall < 1:
-            incomplete.append(
-                label + ": omitted observed consumers; contract substitutions unverified"
-            )
+        _verify_ci(ci, label, failed, incomplete)
     for row in probes:
         label = row["probe"]
         gate = row.get("ci_gate", {})
@@ -184,12 +214,15 @@ def chain_summary(chain: Path) -> dict:
                 "own_tests": row["own_suite"]["tests"],
                 "own_suite_seconds": row["own_suite"]["seconds"],
                 "ci_measured": bool(ci),
-                "ci_selected_fraction": ci.get("mean_selected_fraction"),
+                "ci_selected_fraction": fraction(ci.get("mean_selected_fraction")),
                 "ci_tests_total": ci.get("tests_total"),
                 "ci_mean_selected_tests": ci.get("mean_selected_tests"),
                 "ci_selection_completeness": ci.get("selection_completeness"),
+                "ci_observed_execution_pairs": ci.get("observed_execution_pairs"),
+                "ci_omitted_execution_pairs": ci.get("omitted_execution_pairs"),
+                "ci_change_selection_status": change_status(ci),
                 "ci_executing_fraction": ci.get("mean_executing_fraction"),
-                "ci_executing_recall": ci.get("executing_recall"),
+                "ci_executing_recall": fraction(ci.get("executing_recall")),
                 "ci_files_selecting_all": ci.get("files_selecting_all"),
                 "mutants_caught_by_suite": sample.caught,
                 "mutants_planted": sample.planted,
@@ -332,6 +365,7 @@ def recorded_costs(chains: list[dict]) -> dict:
 
 def arm_summary(chains: list[dict]) -> dict:
     final = [c["steps"][-1] for c in chains if c["steps"]]
+    recalls = [s["ci_executing_recall"] for s in final if s["ci_executing_recall"] is not None]
     late = [s for c in chains for s in c["steps"] if s["step"] >= 9]
     probes = [p for c in chains for p in c["probes"]]
     # Tracks with inline probes measure them on the probe requests themselves.
@@ -397,7 +431,7 @@ def arm_summary(chains: list[dict]) -> dict:
         "final_max_complexity": avg(s["max_complexity"] for s in final),
         "final_ci_selected_fraction": avg(s["ci_selected_fraction"] for s in final),
         "final_ci_executing_fraction": avg(s["ci_executing_fraction"] for s in final),
-        "final_ci_executing_recall": avg(s["ci_executing_recall"] for s in final),
+        "final_ci_executing_recall": mean(recalls) if recalls else None,
         "mutants_missed_by_selection": sum(mutant_counts)
         if mutant_counts and all(type(value) is int for value in mutant_counts)
         else None,
@@ -560,17 +594,23 @@ def render(summary: dict) -> str:
     for chain in summary["chains"]:
         lines.append(f"### {chain['chain']}")
         lines.append(
-            "| step | new | cumulative | regressions | edited files | LOC | CI selected | missed faults | unverified | agent min |"
+            "| step | new | cumulative | regressions | edited files | LOC | CI selected | omitted pairs | combined change | missed faults | unverified | agent min |"
         )
-        lines.append("| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+        lines.append("|" + " ---: |" * 12)
         for s in chain["steps"]:
             minutes = (
                 round(s["agent_seconds"] / 60, 1) if s["agent_seconds"] is not None else "unknown"
             )
             missed, unverified = s["mutants_missed_by_selection"], s["mutants_unverified"]
+            omitted = s["ci_omitted_execution_pairs"]
+            observed = s["ci_observed_execution_pairs"]
+            pairs = str(omitted) if type(omitted) is int and omitted >= 0 else "unknown"
+            if type(observed) is int and observed > 0:
+                pairs += f"/{observed}"
             lines.append(
                 f"| {s['step']} | {s['new_pass']} | {s['cumulative_rate']:.2f} | {s['regressions']}"
                 f" | {s['existing_prod_files_edited']} | {s['prod_loc']} | {s['ci_selected_fraction']}"
+                f" | {pairs} | {s['ci_change_selection_status'] or 'unknown'}"
                 f" | {missed if missed is not None else 'unknown'}"
                 f" | {unverified if unverified is not None else 'unknown'} | {minutes} |"
             )

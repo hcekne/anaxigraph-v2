@@ -68,6 +68,29 @@ def test_empty_selection_executes_no_tests_and_only_collection_errors_are_detect
         assert metrics.run_tests(tmp_path, ["tests/missing.py"])[0] is caught
 
 
+def test_one_omitted_consumer_does_not_round_to_full_recall(monkeypatch, tmp_path):
+    (tmp_path / "ci.json").write_text("{}")
+    tests = [f"tests/test_a.py::test_{n}" for n in range(100)]
+    files = [f"module_{n}.py" for n in range(201)]
+    monkeypatch.setattr(metrics, "production_files", lambda repo: files)
+    monkeypatch.setattr(
+        metrics, "collect", lambda repo, paths: tests if paths == ["ALL"] else paths
+    )
+    monkeypatch.setattr(
+        metrics, "select", lambda repo, paths: (tests[:-1] if paths == [files[0]] else ["ALL"], 0)
+    )
+    monkeypatch.setattr(
+        metrics,
+        "coverage_by_test",
+        lambda repo: ({path: {1: set(tests)} for path in files}, {"returncode": 0}),
+    )
+    monkeypatch.setattr(metrics, "plant_bugs", lambda *args: {})
+    result = metrics.ci_quality(tmp_path, 1)
+    assert result["omitted_execution_pairs"] == 1
+    assert result["executing_recall"] == 20099 / 20100
+    assert result["observed_execution_pairs"] == 20100
+
+
 def test_complete_single_file_selections_do_not_hide_multifile_omission(monkeypatch, tmp_path):
     (tmp_path / "ci.json").write_text("{}")
     tests = ["tests/test_a.py::test_a", "tests/test_b.py::test_b"]

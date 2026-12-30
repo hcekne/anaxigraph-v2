@@ -284,6 +284,21 @@ def test_canonical_refresh_keeps_last_valid_report_on_failure(candidate, monkeyp
     assert list(output.parent.iterdir()) == [output]
 
 
+@pytest.mark.parametrize("result", [{"tests": 1}, {"passed": 0}, {"tests": True, "passed": True}])
+def test_inconsistent_coverage_inventory_cannot_replace_the_report(candidate, monkeypatch, result):
+    observed(monkeypatch)
+    (candidate / "ci.json").write_text("{}")
+    monkeypatch.setattr(
+        metrics,
+        "coverage_by_test",
+        lambda repo: ({"lib.py": {2: {TEST}}}, {"returncode": 0, **result}),
+    )
+    output = candidate / REPORT_PATH
+    collected = collector.quality_report(candidate, output, seed=1, mutants=0, changed=["lib.py"])
+    assert collected["report"] is None and not output.exists()
+    assert "coverage" in collected["error"]
+
+
 def test_interrupted_mutant_keeps_the_last_report_and_raw_observations(candidate, monkeypatch):
     observed(monkeypatch)
     (candidate / "ci.json").write_text("{}")

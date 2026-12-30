@@ -16,9 +16,13 @@ from pathlib import Path
 from statistics import mean
 
 try:
-    from experiments.feature_drift.fault_evidence import fault_evidence
+    from experiments.feature_drift.selection_evidence import (
+        change_status,
+        complete_baseline,
+        fault_evidence,
+    )
 except ModuleNotFoundError:
-    from fault_evidence import fault_evidence
+    from selection_evidence import change_status, complete_baseline, fault_evidence
 
 
 def read_json(path: Path):
@@ -92,11 +96,7 @@ def checkpoint(ci: dict, row: dict, label: str) -> dict:
     tests = ci.get("tests_total")
     production = row.get("static", {}).get("prod_files")
     selector_failures = ci.get("selector_failures")
-    complete = (
-        bool(measured)
-        and ci.get("coverage_run", {}).get("returncode") == 0
-        and selector_failures == 0
-    )
+    complete = bool(measured) and complete_baseline(ci) and selector_failures == 0
     if numeric(production):
         complete = complete and len(measured) == production
     else:
@@ -125,6 +125,7 @@ def checkpoint(ci: dict, row: dict, label: str) -> dict:
         "mean_executing_tests": average(value["executing"] for value in measured),
         "observed_execution_pairs": executing,
         "omitted_execution_pairs": omitted,
+        "change_selection_status": change_status(ci),
         "files_with_omitted_consumers": len(omissions) if measured else None,
         "omissions": omissions,
         "executing_recall": (executing - omitted) / executing if executing else None,

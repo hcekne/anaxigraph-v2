@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 import metrics
-from fault_evidence import fault_evidence
+from selection_evidence import complete_baseline, fault_evidence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -246,12 +246,8 @@ def quality_report(
         observed = quality.pop("observations", {})
         suite = quality.get("coverage_run", {})
         if (
-            not quality.get("collection_complete")
+            not complete_baseline(quality, live=True)
             or not observed.get("coverage_present")
-            or suite.get("returncode") != 0
-            or not suite.get("tests")
-            or suite.get("passed") != suite.get("tests")
-            or suite.get("tests") != quality.get("tests_collected")
             or quality.get("selector") != "ok"
             or quality.get("selector_failures")
         ):

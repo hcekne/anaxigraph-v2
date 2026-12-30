@@ -696,6 +696,8 @@ def ci_quality(
         )
     total = max(len(all_tests), 1)
     measured = [row for row in per_file if not row.get("selector_failed")]
+    executing_pairs = sum(r["executing"] for r in measured)
+    omitted_pairs = executing_pairs - sum(r["executing_selected"] for r in measured)
     report.update(
         {
             "selector": "ok" if measured else "failed",
@@ -710,25 +712,20 @@ def ci_quality(
             "mean_selected_tests": sum(r["selected"] for r in measured) / len(measured)
             if measured
             else None,
-            "omitted_execution_pairs": sum(
-                r["executing"] - r["executing_selected"] for r in measured
-            ),
+            "observed_execution_pairs": executing_pairs,
+            "omitted_execution_pairs": omitted_pairs,
             "selection_completeness": "observed_gap"
-            if any(r["executing"] != r["executing_selected"] for r in measured)
+            if omitted_pairs
             else "observed_complete"
             if measured
             else "unverified",
-            "mean_executing_fraction": round(
-                sum(r["executing"] for r in measured) / total / len(measured), 4
-            )
+            "mean_executing_fraction": round(executing_pairs / total / len(measured), 4)
             if measured
             else None,
             "files_selecting_all": sum(r["all"] for r in measured),
-            "executing_recall": round(
-                sum(r["executing_selected"] for r in measured)
-                / max(sum(r["executing"] for r in measured), 1),
-                4,
-            ),
+            "executing_recall": (executing_pairs - omitted_pairs) / executing_pairs
+            if executing_pairs
+            else None,
             "per_file": per_file,
         }
     )

@@ -97,12 +97,16 @@ all three probes with successful, complete verification. Recorded CI checkpoints
 final one, must contain usable baseline/selection/fault evidence and zero missed suite-detected
 mutants. Zero detected faults is insufficient evidence of selector safety. A failed or incomplete
 checkpoint remains visible; averages and a later repair cannot erase it.
-Observed consumer omissions also leave verification incomplete until the proposed replacement
-assurance is established. Passing sampled mutations alone does not qualify omitted consumers.
+An exact consumer omission fails selection. The report checks individual files and the
+actual combined change separately. A percentage alone cannot resolve an observed gap.
+The summary shows omitted test-to-file pairs over observed pairs when the counts exist.
+Older histories can lack the denominator or combined-change measurement. A skipped test
+or partial collection leaves the baseline incomplete. Passing sampled mutations alone
+does not qualify omitted consumers.
 This is an interpretation of available evidence, not proof that a historical regression escaped.
 
 The live decision, saved comparison and read-only audit use the
-[same sample rules](fault_evidence.py). A missing selection outcome or an unavailable check
+[same sample rules](selection_evidence.py). A missing selection outcome or an unavailable check
 leaves the sample incomplete. A confirmed miss still fails, even alongside an unfinished
 check. Counts alone remain readable for older histories. When supplied, individual results
 must support the totals. The collector retains the raw measurements and skips replacing the

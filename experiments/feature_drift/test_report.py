@@ -104,6 +104,60 @@ def test_sampled_mutations_do_not_establish_completeness_of_omitted_consumers():
 @pytest.mark.parametrize(
     "update,status",
     [
+        ({"omitted_execution_pairs": 1}, "failed"),
+        ({"selection_completeness": "observed_gap"}, "failed"),
+        ({"selection_completeness": "unverified"}, "incomplete"),
+        ({"omitted_execution_pairs": False}, "incomplete"),
+        ({"omitted_execution_pairs": -1}, "incomplete"),
+        ({"observed_execution_pairs": 0}, "incomplete"),
+        (
+            {
+                "change_selection": {
+                    "status": "passed",
+                    "required_tests": ["test_c"],
+                    "selected_tests": [],
+                }
+            },
+            "failed",
+        ),
+        ({"change_selection": {"status": "passed", "required_tests": ["test_c"]}}, "incomplete"),
+        ({"change_selection": {"status": "failed"}}, "failed"),
+        ({"change_selection": {"status": "passed", "omitted_tests": ["test_b"]}}, "failed"),
+        ({"change_selection": {"status": "incomplete"}}, "incomplete"),
+        ({"change_selection": {"status": "incomplete", "omitted_tests": ["test_b"]}}, "incomplete"),
+        ({"change_selection": None}, "incomplete"),
+        ({"collection_complete": False}, "incomplete"),
+        ({"coverage_run": {"returncode": 0, "tests": 3, "passed": 2}}, "incomplete"),
+        ({"coverage_run": {"returncode": 0, "tests": 2, "passed": 2}}, "incomplete"),
+        ({"tests_collected": 4}, "incomplete"),
+        ({"mean_selected_fraction": -0.1}, "incomplete"),
+        ({"mean_selected_fraction": "missing"}, "incomplete"),
+    ],
+)
+def test_rounded_perfect_recall_cannot_cancel_stronger_evidence(update, status):
+    rows, probes = records()
+    ci = rows[-1]["ci"]
+    ci.update(
+        coverage_run=suite(),
+        collection_complete=True,
+        tests_collected=3,
+        omitted_execution_pairs=0,
+        selection_completeness="observed_complete",
+        change_selection={"status": "passed", "omitted_tests": []},
+    )
+    assert report.verification(rows, probes)["status"] == "passed"
+    ci.update(update)
+    assert ci["executing_recall"] == 1
+    outcome = report.verification(rows, probes)
+    assert outcome["status"] == status
+    summary = arms()
+    summary["anaxigraph"]["verification_status"] = outcome["status"]
+    assert report.decide(summary)["verdict"] != "treatment better"
+
+
+@pytest.mark.parametrize(
+    "update,status",
+    [
         ({"unverified": 1}, "incomplete"),
         ({"unverified": 1, "missed_by_selection": 1}, "failed"),
         ({"unverified": False}, "incomplete"),
@@ -293,6 +347,19 @@ def test_chain_and_arm_summary_preserve_unknown_mutants_and_incomplete_individua
     assert summary["cached_input_tokens_total"] == summary["output_tokens_total"] == 27
     assert summary["repair_sessions_total"] == 2
     assert summary["coding_sessions_total"] == 24
+
+    rows[-1]["ci"].update(
+        executing_recall=20099 / 20100,
+        observed_execution_pairs=20100,
+        omitted_execution_pairs=1,
+        change_selection={"status": "passed"},
+    )
+    (tmp_path / "steps.jsonl").write_text("\n".join(map(json.dumps, rows)))
+    chain = report.chain_summary(tmp_path)
+    summary = report.arm_summary([chain])
+    assert summary["final_ci_executing_recall"] == 20099 / 20100
+    rendered = report.render({"arms": {"anaxigraph": summary}, "decision": {}, "chains": [chain]})
+    assert "| 1/20100 | passed |" in rendered
 
 
 def test_failed_last_probe_safety_cannot_be_hidden_by_passing_acceptance():

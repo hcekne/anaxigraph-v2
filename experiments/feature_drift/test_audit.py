@@ -171,6 +171,20 @@ def test_absent_inventory_and_unsampled_faults_remain_unknown():
     assert observed["coverage_completeness"] == "unknown"
 
 
+def test_saved_batch_gap_and_skipped_baseline_stay_visible(tmp_path):
+    state = fixture_state(tmp_path)
+    ci = json.loads((state / "anaxigraph-r0/eval/step-20/ci.json").read_bytes())
+    ci["per_file"][0].update(executing_selected=4, selected=4)
+    ci["coverage_run"].update(tests=10, passed=10)
+    ci["change_selection"] = {"status": "failed", "omitted_tests": ["test_b"]}
+    row = {"static": {"prod_files": 2}}
+    observed = audit.checkpoint(ci, row, "step-20")
+    assert observed["coverage_completeness"] == "observed_complete"
+    assert observed["change_selection_status"] == "failed"
+    ci["coverage_run"]["passed"] = 9
+    assert audit.checkpoint(ci, row, "step-20")["coverage_completeness"] == "unknown"
+
+
 @pytest.mark.parametrize("value", [1, -1, False, 0.0, None, "0"])
 def test_unverified_faults_cannot_claim_full_detection(tmp_path, value):
     state = fixture_state(tmp_path)

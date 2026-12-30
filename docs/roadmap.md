@@ -133,6 +133,8 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    [Ten saved histories](verification-plan.md#can-an-unfinished-fault-check-make-a-pipeline-win)
    exposed six unjustified wins. Require the live decision and saved
    comparison to agree on missed and unfinished fault checks.
+   [One omission in 20,100 observations](verification-plan.md#can-full-coverage-hide-a-missed-test)
+   rounded to full coverage. Keep exact counts and verify combined edits separately.
    In [12 more successful pushes](verification-plan.md#how-much-could-a-faster-test-selection-file-save-in-ci)
    the simulation determined the wait as often as the unit suite.
    [Finishing 30 seconds sooner](verification-plan.md#which-checks-stand-between-us-and-a-shorter-wait)
