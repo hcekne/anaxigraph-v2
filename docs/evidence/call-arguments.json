@@ -1,0 +1,190 @@
+{
+  "base": "b78eb18515d39e213ad0c3c8bcb58b6216020b69",
+  "files_sha256": {
+    "call_arguments.py": "4c75528af2e2c6a72127d34b9470d8e663399433482c2f3ed2f35f10ba161d85",
+    "edited_checks.py": "b039017eca01a511ddcd2e212b275f007e39e86c5c78f71192174d0edc10e61f"
+  },
+  "method": [
+    "Use first_check --before from a fresh process and temporary database. Python 3.11.17. Time one local CLI request per case. Exclude setup and review. No manual symbols or prior records. No code from the public projects ran.",
+    "Repeat the two source-only V2 trials from edited-callers.json with the original request. Check both locations against the earlier mypy diagnostics and compare suggested tests. An initial broken-source run (12.140 s) was discarded after a path error in the measurement script.",
+    "Repeat the examples from package-callers.json, supplying only the task, in a disposable copy per project. Add a required keyword-only parameter ag_required_option to each function, then try the same edit with default None against the original. Verify the only changed path and symbol. Count skipped comparisons separately from mismatches.",
+    "Read 60 original changes per project from first-linked.json. Verify head digests and parents. Compare the complete current tree to its first parent, including tests. Check that an independent fresh index gives the same result as the reused index on every declaration change affecting accepted arguments.",
+    "Count a location once per function, external caller file and line. A changed signature means a different parameter list, kind or default presence. Skip decorated and unsupported declarations. A check compares the current call to both signatures, regardless of edits to the caller. No claim about runtime dispatch, collection, faults or releases."
+  ],
+  "v2": {
+    "bad": {
+      "seconds": 11.339,
+      "changed_signatures": 3,
+      "checked": 3,
+      "mismatches": 2,
+      "uncompared": {},
+      "locations": [
+        {
+          "path": "experiments/real_repository/reach_report.py",
+          "line": 218,
+          "symbol": "symbol:src/anaxigraph/indexing/python.py#_import_fingerprint",
+          "reason": "missing a required argument: 'check_shared'",
+          "caller_edited": false
+        },
+        {
+          "path": "experiments/real_repository/replay_tests.py",
+          "line": 104,
+          "symbol": "symbol:src/anaxigraph/indexing/python.py#_import_fingerprint",
+          "reason": "missing a required argument: 'check_shared'",
+          "caller_edited": false
+        }
+      ]
+    },
+    "repaired": {
+      "seconds": 10.74,
+      "changed_signatures": 3,
+      "checked": 3,
+      "mismatches": 0,
+      "uncompared": {}
+    }
+  },
+  "controlled": {
+    "click": {
+      "head": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "function": "symbol:src/click/utils.py#echo",
+      "required": {
+        "seconds": 2.508,
+        "changed_signatures": 1,
+        "checked": 250,
+        "mismatches": 250,
+        "uncompared": {
+          "multiple_shapes": 29
+        }
+      },
+      "optional": {
+        "seconds": 2.721,
+        "changed_signatures": 1,
+        "checked": 250,
+        "mismatches": 0,
+        "uncompared": {
+          "multiple_shapes": 29
+        }
+      }
+    },
+    "flask": {
+      "head": "ab8149664182b662453a563161aa89013c806dc9",
+      "function": "symbol:src/flask/templating.py#render_template",
+      "required": {
+        "seconds": 2.206,
+        "changed_signatures": 1,
+        "checked": 41,
+        "mismatches": 41,
+        "uncompared": {}
+      },
+      "optional": {
+        "seconds": 1.932,
+        "changed_signatures": 1,
+        "checked": 41,
+        "mismatches": 0,
+        "uncompared": {}
+      }
+    },
+    "httpx": {
+      "head": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "function": "symbol:httpx/_api.py#get",
+      "required": {
+        "seconds": 2.098,
+        "changed_signatures": 1,
+        "checked": 5,
+        "mismatches": 5,
+        "uncompared": {
+          "multiple_shapes": 1
+        }
+      },
+      "optional": {
+        "seconds": 2.171,
+        "changed_signatures": 1,
+        "checked": 5,
+        "mismatches": 0,
+        "uncompared": {
+          "multiple_shapes": 1
+        }
+      }
+    }
+  },
+  "history": {
+    "click": {
+      "with_function_change": 25,
+      "changed": 74,
+      "unsupported": 6,
+      "signatures": 2,
+      "signature_changes": 1,
+      "checked": 209,
+      "with_checked": 1,
+      "mismatches": 0,
+      "skipped": 41,
+      "partial": 0,
+      "commits": 60,
+      "compared": {
+        "d3530d7fe6": 209
+      },
+      "uncompared": {
+        "multiple_shapes": 37,
+        "unpacking": 4
+      }
+    },
+    "httpx": {
+      "with_function_change": 27,
+      "changed": 247,
+      "unsupported": 62,
+      "signatures": 29,
+      "signature_changes": 5,
+      "checked": 56,
+      "with_checked": 4,
+      "mismatches": 0,
+      "skipped": 12,
+      "partial": 0,
+      "commits": 60,
+      "compared": {
+        "80960fa319": 11,
+        "1805ee0d22": 24,
+        "8e36f2bc68": 11,
+        "f8981f3d12": 10
+      },
+      "uncompared": {
+        "earlier_rejected": 3,
+        "multiple_shapes": 9
+      }
+    },
+    "flask": {
+      "with_function_change": 24,
+      "changed": 109,
+      "unsupported": 16,
+      "signatures": 10,
+      "signature_changes": 3,
+      "checked": 4,
+      "with_checked": 1,
+      "mismatches": 0,
+      "skipped": 1,
+      "partial": 0,
+      "commits": 60,
+      "compared": {
+        "7522c4bcdb": 4
+      },
+      "uncompared": {
+        "earlier_rejected": 1
+      }
+    }
+  },
+  "binding": {
+    "functions": 6,
+    "positional_counts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "keyword_subsets": 32,
+    "cases_per_python": 768,
+    "local_python": [
+      "3.11.17",
+      "3.12.15"
+    ],
+    "differences": 0
+  }
+}

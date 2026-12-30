@@ -617,6 +617,30 @@ Inspect functions in `without_caller` and callers counted in
 unresolved calls are outside this search. A link to a test file cannot
 tell which paths it exercises. Keep the full suite and consumer checks.
 
+## Which calls need different arguments?
+
+With the [two directories above](#which-tests-use-the-function-i-plan-to-change),
+inspect the current arguments against both versions of each changed function.
+
+```bash
+uv run python -m experiments.real_repository.first_check "$out/after" "$task" \
+  --before "$out/before" | jq .function_edits.arguments
+```
+
+Each mismatch names a caller, line and function. The current argument count
+and keyword names fit the earlier declaration and fail the edited one.
+Check `caller_edited` before attributing the problem to a particular edit.
+The search includes every resolved line outside the defining file, even if
+the caller list shows an earlier, compatible call. It shows at most 20
+mismatches and counts the rest.
+
+Review `unsupported_functions` and `uncompared`. Decorators can change
+which arguments work. Unpacking can supply missing arguments. Calls on one
+line must agree on positional count and keyword names. A call that already
+fails against the earlier declaration needs separate investigation.
+This experiment ignores types and values, never invokes the functions and
+cannot establish that a call runs. Keep checking behavior and consumers.
+
 ## Does mypy check these callers?
 
 With `--symbol` or `--before`, inspect `caller_checks.mypy` in the

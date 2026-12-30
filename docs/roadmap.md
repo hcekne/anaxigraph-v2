@@ -102,8 +102,10 @@ the idea. The [verification plan](verification-plan.md) defines the tests and co
    tests found through callers caught four failures the task suggestions missed.
    A [direct test for the third command](verification-plan.md#can-we-catch-the-broken-replay-command-directly)
    now catches that fault too. [Comparing the source with the earlier checkout](verification-plan.md#can-we-find-the-caller-without-naming-the-function)
-   found the four failures without handpicked functions. Try it on fresh edits
-   and measure the time to a useful failure, including the search itself.
+   found the four failures without handpicked functions. [Checking call arguments](verification-plan.md#can-we-spot-the-broken-call-before-running-a-check)
+   named both broken calls in 11.34 seconds. Only six of 180 historical
+   changes had calls the experiment could compare. Try it on fresh interface
+   changes and measure the time to a useful failure, including the search.
    [Following calls through Python packages](verification-plan.md#what-if-callers-use-the-public-package-name)
    resolved 2,254 more calls in three projects. In a [paired replay](verification-plan.md#did-the-extra-links-help-choose-a-test)
    these links improved the leading owner rule from 27 to 29 first hits

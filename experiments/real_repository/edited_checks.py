@@ -54,7 +54,7 @@ def _functions(path, files, sources):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if node.name in bodies:
                     duplicates.add(node.name)
-                bodies[node.name] = ast.dump(node)
+                bodies[node.name] = (ast.dump(node), node)
             else:
                 other.append(ast.dump(node))
     except (SyntaxError, ValueError, RecursionError):
@@ -64,11 +64,14 @@ def _functions(path, files, sources):
 
 def function_edits(baseline, graph, current, *, excluded=()):
     """Compare captured code. Only currently mapped functions can lead to callers."""
+    from .call_arguments import compare_calls, declarations
+
     before, previous, notes = discover(baseline, excluded)
     after = graph.snapshot
     mapped = {n.id for n in graph.nodes if n.kind == "function"}
-    declarations = Counter((n.path, n.data.get("qualified_name")) for n in graph.nodes)
+    counts = Counter((n.path, n.data.get("qualified_name")) for n in graph.nodes)
     edits = {"added": [], "changed": [], "removed": []}
+    changes = {}
     review = {}
     for path in sorted(before.files.keys() | after.files.keys()):
         if before.files.get(path) == after.files.get(path):
@@ -89,19 +92,23 @@ def function_edits(baseline, graph, current, *, excluded=()):
             review[path] = "module added or removed"
         for name in sorted(left.keys() | right.keys()):
             key = symbol_id(path, name)
-            if name in was_repeated or name in now_repeated or declarations[path, name] > 1:
+            if name in was_repeated or name in now_repeated or counts[path, name] > 1:
                 review[path] = "ambiguous definitions"
             elif name not in right:
                 edits["removed"].append(key)
             elif key not in mapped:
                 review[path] = "no matching function on the current map"
-            elif left.get(name) != right[name]:
-                edits["changed" if name in left else "added"].append(key)
+            elif name not in left:
+                edits["added"].append(key)
+            elif left[name][0] != right[name][0]:
+                edits["changed"].append(key)
+                changes[key] = declarations(left[name][1], right[name][1])
     diagnostics = [*notes, *graph.diagnostics]
     return {
         "baseline": before.id,
         "candidate": after.id,
         **edits,
+        "arguments": compare_calls(graph, current, before, changes),
         "review": review,
         "partial_capture": any(
             note.endswith("not analyzed.") or "input could not be read" in note

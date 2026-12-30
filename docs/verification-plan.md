@@ -494,8 +494,8 @@ can already bring a caller into the check and a workflow can use different
 arguments.
 
 **Keep this as an optional comparison.** Establish what the existing
-pipeline actually runs before proposing an edit. Try identifying the
-incompatible calls directly and measure the time to useful feedback.
+pipeline actually runs before proposing an edit. We also tried
+[identifying the incompatible calls directly](#can-we-spot-the-broken-call-before-running-a-check).
 
 ### What if callers use the public package name?
 
@@ -564,6 +564,46 @@ three files cost more than checking the two handpicked files. The
 recommendation and exclude setup, review and repair time. This is one known
 fault. Try the same approach on unseen edits and compare the time to a
 useful failure with a fast type check. Keep required CI and consumer checks.
+
+### Can we spot the broken call before running a check?
+
+The [argument comparison](../experiments/real_repository/README.md#which-calls-need-different-arguments)
+identified both calls missing `check_shared` in **11.34 seconds** on the
+[source-only replay](#can-we-find-the-caller-without-naming-the-function).
+It pointed to line 218 in `reach_report.py` and line 104 in `replay_tests.py`.
+The repair cleared both warnings in 10.74 seconds. Each time includes
+one fresh local CLI process and map. Neither run invoked the project.
+
+The experiment uses [Python's argument binding rules](https://docs.python.org/3.11/library/inspect.html#inspect.Signature.bind)
+with placeholders for actual values. On six local example functions,
+all 768 combinations of positional count and keyword names agreed with
+real calls on each of Python 3.11 and 3.12. A positional-only name can
+also occur in extra keyword arguments. The comparison handles that case
+explicitly.
+
+We then [changed one function per project](evidence/call-arguments.json)
+in disposable copies. We added a new required keyword-only argument,
+then tried the same edit with a default. Each location counts once per
+function, caller file and line.
+
+| Function | Resolved locations | Flagged when required | Flagged with default | Ambiguous lines |
+| --- | ---: | ---: | ---: | ---: |
+| Click `echo` | 279 | 250 | 0 | 29 |
+| Flask `render_template` | 41 | 41 | 0 | 0 |
+| HTTPX `get` | 6 | 5 | 0 | 1 |
+
+How often would this apply? In the [180 historical edits](#does-a-direct-link-pick-a-better-test),
+76 changed a recognized top-level function. Nine changed the accepted
+arguments of at least one comparable function. Only **six** provided
+resolved calls we could compare. We found no mismatch among 269 locations,
+209 from one Click edit. Another 46 had multiple call forms on one line,
+four used unpacking and four already failed against the earlier declaration.
+We did not run the external projects or establish which edits contained bugs.
+
+**Keep the check optional for interface changes.** The known failure and
+controlled edits show what it can detect. The historical sample gives
+little evidence about how often it will save a repair. Keep the same
+suggested tests, type checks and required CI.
 
 ### Can the simulation run faster and still catch bad checks?
 
