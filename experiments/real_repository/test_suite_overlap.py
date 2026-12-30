@@ -13,6 +13,7 @@ import yaml
 from anaxigraph.indexing.ci_evidence import capture_ci_evidence
 
 CI = Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml"
+RUNNER = CI.parents[2] / "scripts/ci/run_suites.sh"
 
 # Each test command waits for the other to start. Serial execution cannot pass.
 FAKE_UV = r"""
@@ -51,6 +52,13 @@ uv() {
       sleep 0.01
     done
     [[ -f unit && -f experiments || -f failed_before_tests ]] || return 76
+    if [[ "$CHECK_PACKAGE" == true ]]; then
+      for i in {1..200}; do
+        if [[ -f package ]]; then break; fi
+        sleep 0.01
+      done
+      [[ -f package ]] || return 80
+    fi
     if [[ "$phase" == unit && "$QUALIFY_DRIFT" == true && "$FAULT" != experiments ]]; then
       for i in {1..200}; do
         if [[ -f drift ]]; then break; fi
@@ -70,20 +78,42 @@ uv() {
 """
 
 
+PACKAGE = r"""
+[[ "$1" == package ]] || exit 83
+[[ -z "$ANAXIGRAPH_RECORDING$ANAXIGRAPH_READS$ANAXIGRAPH_TRACE_CHILDREN" ]] || exit 81
+touch package
+for i in {1..200}; do
+  if [[ -f experiments ]]; then break; fi
+  sleep 0.01
+done
+[[ -f experiments ]] || exit 82
+echo "checking installed wheel"
+if [[ "$FAULT" == package ]]; then exit 9; fi
+"""
+
+
 @pytest.mark.skipif(shutil.which("bash") is None, reason="This CI job runs on Ubuntu")
 @pytest.mark.parametrize(
-    ("qualify", "fault"),
+    ("qualify", "package", "fault"),
     [
-        (enabled, fault)
+        (enabled, True, fault)
         for enabled in (False, True)
-        for fault in ("", "start", "recorder", "unit", "save", "experiments")
+        for fault in ("", "start", "recorder", "unit", "save", "experiments", "package")
     ]
-    + [(True, "drift")],
+    + [(True, True, "drift"), (False, False, ""), (False, False, "unit")],
 )
-def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_path, qualify, fault):
+def test_suites_finish_and_only_successful_recording_enables_its_upload(
+    tmp_path, qualify, package, fault
+):
     steps = yaml.load(CI.read_text(), Loader=yaml.BaseLoader)["jobs"]["v2"]["steps"]
     [suites] = [step for step in steps if step.get("id") == "suites"]
     condition = suites["env"]["QUALIFY_DRIFT"]
+    assert suites["env"]["CHECK_PACKAGE"] == "${{ job.status == 'success' }}"
+    assert suites["run"] == "bash scripts/ci/run_suites.sh"
+    # The driver invokes itself as a separate process. Supply a controlled
+    # package check as $0 while exercising its actual launch, pipe and wait.
+    script = tmp_path / "runner.sh"
+    script.write_text(PACKAGE)
     assert "matrix.python == '3.12' && job.status == 'success'" in condition
     [evidence] = [s for s in steps if s.get("name") == "Retain drift qualification evidence"]
     assert "always() && steps.suites.outputs.drift_started == 'true'" in evidence["if"]
@@ -92,7 +122,7 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
     assert "steps.suites.outputs.recorded == 'true'" in upload["if"]
     assert upload["with"]["if-no-files-found"] == "error"
     result = subprocess.run(
-        ["bash", "-e", "-c", FAKE_UV + suites["run"]],
+        ["bash", "-c", FAKE_UV + RUNNER.read_text(), str(script)],
         cwd=tmp_path,
         env={
             "RUNNER_TEMP": str(tmp_path),
@@ -101,6 +131,7 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
             "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
             "FAULT": fault,
             "QUALIFY_DRIFT": str(qualify).lower(),
+            "CHECK_PACKAGE": str(package).lower(),
         },
         text=True,
         capture_output=True,
@@ -111,7 +142,11 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
     drift = qualify and fault != "experiments"
     assert (tmp_path / "drift").exists() == drift
     assert ("[drift] qualify" in result.stdout.splitlines()) == drift
-    expected = ["unit", "experiments"] + (["drift"] if drift else [])
+    assert ("[package] checking installed wheel" in result.stdout.splitlines()) == package
+    assert (tmp_path / "package").exists() == package
+    expected = (
+        ["unit", "experiments"] + (["drift"] if drift else []) + (["package"] if package else [])
+    )
     assert len(summary) == len(expected)
     for name in expected:
         failed = name == ("unit" if fault in {"start", "recorder", "save"} else fault)
@@ -123,7 +158,7 @@ def test_both_suites_finish_and_only_successful_recording_enables_upload(tmp_pat
     if fault not in {"start", "recorder"}:
         assert "[unit] unit progress complete" in lines
     assert (tmp_path / "experiments").exists()
-    recorded = fault in {"", "experiments", "drift"}
+    recorded = fault in {"", "experiments", "drift", "package"}
     assert (tmp_path / "save").is_file() == (recorded or fault == "save")
     outputs = tmp_path / "outputs"
     flags = outputs.read_text().splitlines() if outputs.exists() else []
@@ -159,6 +194,21 @@ def test_every_static_check_has_an_independent_result_and_a_complete_command():
     [job] = pipeline["jobs"]
     assert not job["steps_truncated"]
     assert [entry["run"] for entry in job["steps"][start:end]] == commands
+
+
+def test_the_ci_review_sees_the_runner_and_its_package_checks():
+    root = CI.parents[2]
+    paths = [CI, RUNNER, root / "scripts/release_artifacts.py"]
+    files = {
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths
+    }
+    review = capture_ci_evidence(root, files)
+    scripts = {row["path"]: row for row in review["script_references"]["files"]}
+    runner = scripts["scripts/ci/run_suites.sh"]
+    assert "uv build" in runner["source"] and "uvx --from" in runner["source"]
+    assert "record-tests --start" in runner["source"]
+    assert "wait " in runner["source"] and "package_pid" in runner["source"]
+    assert scripts["scripts/release_artifacts.py"]["status"] == "captured"
 
 
 def test_failing_cases_are_named_before_the_suite_ends_without_printing_parameters(tmp_path):

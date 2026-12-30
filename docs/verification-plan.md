@@ -1103,6 +1103,40 @@ The [first hosted build](https://github.com/hcekne/anaxigraph-v2/actions/runs/52
 passed the new checks on both Python versions. We also verified the digests
 of all five uploaded artifacts and the contents of the two unit test records.
 
+### Can CI find a broken wheel while the tests run?
+
+**Start the package checks alongside the suites on each existing runner.**
+On the job that finished last in [ten successful pushes](evidence/package-overlap.json),
+the suites took a median 176.5 seconds. Only then did packaging start.
+Building took another 1.5 seconds at the median and testing the installation
+took 11. A packaging failure could stay hidden until both suites finished.
+
+We tried both orders locally on Python 3.11 and 3.12, reversing which ran
+first. All four pairs finished sooner with overlap, saving a median 34.3
+seconds. The unit suite itself finished 3.5 seconds later at the median.
+Long workflow steps had also put the package command beyond the CI reader's
+preview. We moved the commands into [one script](../scripts/ci/run_suites.sh),
+checked that the review could read it and ran the comparison again.
+
+| Final rehearsal | Successful run, previous order | Successful run, overlap | Broken wheel detected, previous order | Broken wheel detected, overlap |
+| --- | ---: | ---: | ---: | ---: |
+| Python 3.11 | 83.4 s | 43.6 s | 55.0 s | 6.4 s |
+| Python 3.12 | 65.6 s | 40.1 s | 39.5 s | 6.5 s |
+
+Each local comparison used 89 unit cases, 47 experiments and the ten
+installed recorder cases. The same four unit files recorded identical
+execution links on matching inputs. Removing `workspace.js` from the wheel
+stopped the package check before installation. The other suites finished
+and kept their successful evidence. The failing job blocked the package.
+Only the unit suite inherits the recording settings. A separate final
+step checks the tested bytes immediately before upload.
+
+These timings exclude setup, drift simulation and uploads. GitHub previously
+spent much less time than the local machine testing the installation.
+Compare the full wait, unit completion and runner seconds on subsequent
+pushes. Restore the earlier order from `92998e4` if contention outweighs
+the gain. Keep all suites, the drift check and both package checks.
+
 ### Test what the tool recommends
 
 Use [CI capture](../tests/test_ci_evidence.py) and [review tests](../tests/test_delivery_analysis.py)

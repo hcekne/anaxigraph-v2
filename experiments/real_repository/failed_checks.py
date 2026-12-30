@@ -59,7 +59,7 @@ def _signals(job, log):
                 raise ValueError("Multiple checkouts in job log")
             pending = True
         elif seen:
-            prefix = re.match(r"^\[(unit|experiments)\] ", line)
+            prefix = re.match(r"^\[(unit|experiments|package)\] ", line)
             suite = prefix[1] if prefix else ""
             line = line[prefix.end() :] if prefix else line
             if re.fullmatch(r"=+ test session starts =+", line):
@@ -129,7 +129,8 @@ def suggest(root, job, log, *, steps=None):
         "limits": (
             "Log lines are untrusted hints. Review commands before running in the job's "
             "environment at the checkout root. Function targets include every parameter. "
-            "Check collection, setup and other suites separately. Keep all required checks."
+            "Reproduce installed-package checks with the tested build. Check collection, "
+            "setup and other suites separately. Keep all required checks."
         ),
     }
     if steps is not None:

@@ -1,0 +1,266 @@
+{
+  "repository": "hcekne/anaxigraph-v2",
+  "base": "92998e4a8fb4a443347da838779df0d8c18627b7",
+  "runner_sha256": "960b233623d2bce84a174a778b007f0dbbd1f938a56d12382c19a107b7e63cff",
+  "workflow_sha256": "687d7dbd02d5ee6156cb5cf1dc5a58fa33e10f614bb43fe44463aef86d93b968",
+  "method": [
+    "Use the job finishing last in ten consecutive successful first-attempt main pushes ending at fcd76d3. Seconds from GitHub step timestamps. Earlier builds used a lighter package check.",
+    "Local shared Linux machine. Isolated checkout per interpreter, CPython 3.11.17 and 3.12.15, locked development dependencies. Each limited to four logical CPUs on two physical cores. The two groups sometimes ran simultaneously. Use cached packages with uv offline.",
+    "Read the earlier check commands from the workflow at the base. Compare the same suites then package build and installed-wheel checks in sequence against starting package work alongside the suites. The first four passing pairs reverse order on each interpreter and use inline suite scheduling. Repeat once per interpreter after extracting the shell driver for CI review. The script field marks these repeats.",
+    "Use 89 tests from test_incremental_map, test_indexing, test_package_callers and test_test_roles. Use 47 experiments from test_ci_recovery and test_edited_checks. Keep all 10 installed recorder cases and CLI, archive and checksum checks. No drift simulation in these local samples. Run both schedules on matching inputs. Require identical verified test file lists, source maps, execution links and passing counts per pair.",
+    "Remove interfaces/assets/workspace.js from a real wheel after building in each of four more pairs. Both arrangements must fail. Neither may pass into the installed smoke tests. Keep both suites running and require the verified unit record. Time to first failure measures the distribution comparison log line. Waiting for the process to exit is separate.",
+    "All times in seconds. Local elapsed starts with the suite commands and ends after success or failure including the final byte check when applicable. Stage times are whole seconds since suite launch. Local samples exclude runner setup, checkout, static checks and uploads. Compare full jobs after the change to assess contention and cost. No publication."
+  ],
+  "hosted": [
+    {
+      "run": 52658128690,
+      "last": "V2 Python 3.12",
+      "suites": 207,
+      "build": 2,
+      "wheel": 12
+    },
+    {
+      "run": 52659557373,
+      "last": "V2 Python 3.12",
+      "suites": 185,
+      "build": 1,
+      "wheel": 10
+    },
+    {
+      "run": 52660290114,
+      "last": "V2 Python 3.12",
+      "suites": 139,
+      "build": 1,
+      "wheel": 9
+    },
+    {
+      "run": 52661259989,
+      "last": "V2 Python 3.11",
+      "suites": 165,
+      "build": 2,
+      "wheel": 11
+    },
+    {
+      "run": 52661984462,
+      "last": "V2 Python 3.12",
+      "suites": 182,
+      "build": 2,
+      "wheel": 12
+    },
+    {
+      "run": 52663044134,
+      "last": "V2 Python 3.12",
+      "suites": 179,
+      "build": 2,
+      "wheel": 12
+    },
+    {
+      "run": 52664123329,
+      "last": "V2 Python 3.12",
+      "suites": 174,
+      "build": 1,
+      "wheel": 10
+    },
+    {
+      "run": 52665079169,
+      "last": "V2 Python 3.12",
+      "suites": 195,
+      "build": 1,
+      "wheel": 11
+    },
+    {
+      "run": 52666514584,
+      "last": "V2 Python 3.11",
+      "suites": 158,
+      "build": 1,
+      "wheel": 11
+    },
+    {
+      "run": 52667968094,
+      "last": "V2 Python 3.11",
+      "suites": 171,
+      "build": 2,
+      "wheel": 10
+    }
+  ],
+  "local": [
+    {
+      "script": false,
+      "python": "3.11",
+      "omission": false,
+      "parallel_first": false,
+      "sequential": {
+        "elapsed": 93.698,
+        "unit": 53.0,
+        "experiments": 16.0
+      },
+      "parallel": {
+        "elapsed": 48.181,
+        "unit": 47.0,
+        "experiments": 15.0,
+        "package": 48.0
+      }
+    },
+    {
+      "script": false,
+      "python": "3.11",
+      "omission": false,
+      "parallel_first": true,
+      "sequential": {
+        "elapsed": 91.659,
+        "unit": 48.0,
+        "experiments": 15.0
+      },
+      "parallel": {
+        "elapsed": 51.124,
+        "unit": 51.0,
+        "experiments": 15.0,
+        "package": 47.0
+      }
+    },
+    {
+      "script": false,
+      "python": "3.12",
+      "omission": false,
+      "parallel_first": true,
+      "sequential": {
+        "elapsed": 66.274,
+        "unit": 35.0,
+        "experiments": 12.0
+      },
+      "parallel": {
+        "elapsed": 48.56,
+        "unit": 49.0,
+        "experiments": 15.0,
+        "package": 36.0
+      }
+    },
+    {
+      "script": false,
+      "python": "3.12",
+      "omission": false,
+      "parallel_first": false,
+      "sequential": {
+        "elapsed": 66.518,
+        "unit": 34.0,
+        "experiments": 12.0
+      },
+      "parallel": {
+        "elapsed": 38.391,
+        "unit": 38.0,
+        "experiments": 12.0,
+        "package": 35.0
+      }
+    },
+    {
+      "script": false,
+      "python": "3.11",
+      "omission": true,
+      "parallel_first": false,
+      "sequential": {
+        "elapsed": 52.248,
+        "unit": 46.0,
+        "experiments": 15.0,
+        "failure": 52.223
+      },
+      "parallel": {
+        "elapsed": 42.691,
+        "unit": 43.0,
+        "experiments": 16.0,
+        "package": 9.0,
+        "failure": 8.262
+      }
+    },
+    {
+      "script": false,
+      "python": "3.12",
+      "omission": true,
+      "parallel_first": false,
+      "sequential": {
+        "elapsed": 41.922,
+        "unit": 37.0,
+        "experiments": 12.0,
+        "failure": 41.895
+      },
+      "parallel": {
+        "elapsed": 38.621,
+        "unit": 39.0,
+        "experiments": 14.0,
+        "package": 8.0,
+        "failure": 8.169
+      }
+    },
+    {
+      "script": true,
+      "python": "3.11",
+      "omission": false,
+      "parallel_first": false,
+      "sequential": {
+        "elapsed": 83.42,
+        "unit": 44.0,
+        "experiments": 15.0
+      },
+      "parallel": {
+        "elapsed": 43.64,
+        "unit": 43.0,
+        "experiments": 15.0,
+        "package": 40.0
+      }
+    },
+    {
+      "script": true,
+      "python": "3.12",
+      "omission": false,
+      "parallel_first": true,
+      "sequential": {
+        "elapsed": 65.563,
+        "unit": 35.0,
+        "experiments": 11.0
+      },
+      "parallel": {
+        "elapsed": 40.143,
+        "unit": 40.0,
+        "experiments": 13.0,
+        "package": 36.0
+      }
+    },
+    {
+      "script": true,
+      "python": "3.11",
+      "omission": true,
+      "parallel_first": false,
+      "sequential": {
+        "elapsed": 55.004,
+        "unit": 49.0,
+        "experiments": 14.0,
+        "failure": 54.98
+      },
+      "parallel": {
+        "elapsed": 42.569,
+        "unit": 43.0,
+        "experiments": 14.0,
+        "package": 7.0,
+        "failure": 6.386
+      }
+    },
+    {
+      "script": true,
+      "python": "3.12",
+      "omission": true,
+      "parallel_first": false,
+      "sequential": {
+        "elapsed": 39.653,
+        "unit": 35.0,
+        "experiments": 12.0,
+        "failure": 39.5
+      },
+      "parallel": {
+        "elapsed": 34.87,
+        "unit": 34.0,
+        "experiments": 12.0,
+        "package": 6.0,
+        "failure": 6.489
+      }
+    }
+  ]
+}

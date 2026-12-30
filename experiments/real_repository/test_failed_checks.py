@@ -184,6 +184,22 @@ def test_interleaved_streams_stop_accepting_failure_lines_after_the_summary(proj
     assert failed_checks.suggest(root, job, log)["cases_pytest"][5:] == [CASE]
 
 
+def test_installed_package_summary_is_independent_of_unit_output(project):
+    root, job = project
+    log = _log(
+        job,
+        f"[package] {SUMMARY}",
+        "[unit] ========== test session starts ==========",
+        f"[package] FAILED {CASE}[private-id]",
+        "[unit] FAILED tests/test_account.py::test_other",
+        "[package] =========== 1 failed in 2s ===========",
+    )
+    row = failed_checks.suggest(root, job, log)
+    assert row["cases_pytest"][5:] == [CASE]
+    assert "installed" in row["limits"]
+    assert "private-id" not in json.dumps(row)
+
+
 def test_github_reads_only_the_named_job_and_its_log(project, monkeypatch):
     root, job = project
     path = "example/project/actions/jobs/11"

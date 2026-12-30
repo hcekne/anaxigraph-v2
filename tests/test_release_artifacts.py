@@ -167,7 +167,9 @@ COMMANDS = r"""
 uv() {
     if [[ "$1" == build ]]; then return 0; fi
     [[ "$1 $2" == "run pytest" && "$ANAXIGRAPH_RECORDER_TEST_PATH" == "$RECORDER" ]] || return 70
+    [[ "$*" == *"cache_dir=$RUNNER_TEMP/installed-cache"* ]] || return 73
     touch ran-recorder
+    if [[ "$FAULT" == installed ]]; then return 74; fi
 }
 uvx() {
     case "$4" in
@@ -189,7 +191,8 @@ uvx() {
 
 
 @pytest.mark.parametrize(
-    "fault", ["", "missing", "version", "source", "stale", "lookup", "changed", "extra"]
+    "fault",
+    ["", "missing", "version", "source", "stale", "lookup", "installed", "changed", "extra"],
 )
 def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes(
     release, tmp_path, fault
@@ -210,10 +213,14 @@ def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes
         (package / "interfaces/assets/workspace.js").write_text("required()")
     workflow = Path(__file__).parents[1] / ".github/workflows/ci.yml"
     steps = yaml.safe_load(workflow.read_text())["jobs"]["v2"]["steps"]
-    start = next(
-        i for i, s in enumerate(steps) if s.get("name") == "Build the standalone V2 package"
+    [suites] = [s for s in steps if s.get("id") == "suites"]
+    script = "scripts/ci/run_suites.sh"
+    assert suites["run"] == f"bash {script}"
+    verify, upload = steps[-2:]
+    assert (
+        upload["uses"].startswith("actions/upload-artifact@") and upload["with"]["path"] == "dist/*"
     )
-    assert steps[start + 2]["uses"].startswith("actions/upload-artifact@")
+    assert all("if" not in step and "continue-on-error" not in step for step in (verify, upload))
     env = os.environ | {
         "GITHUB_SHA": "a" * 40,
         "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
@@ -222,9 +229,10 @@ def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes
         "RECORDER": str(installed / "recorder"),
         "REPORTED": "anaxigraph 0.9.1" if fault == "version" else "anaxigraph 1.0.0",
     }
-    for step in steps[start : start + 2]:
+    runner = (workflow.parents[2] / script).read_text()
+    for commands, args in [(runner, [script, "package"]), (verify["run"], [])]:
         result = subprocess.run(
-            ["bash", "-e", "-c", COMMANDS + step["run"]],
+            ["bash", "-c" if args else "-ec", COMMANDS + commands, *args],
             cwd=source,
             env=env,
             capture_output=True,
@@ -234,6 +242,6 @@ def test_main_ci_exercises_only_the_validated_install_and_keeps_the_tested_bytes
         if result.returncode:
             break
     assert (result.returncode == 0) == (not fault), result
-    reached_tests = fault in {"", "extra", "changed"}
-    assert (source / "ran-recorder").exists() == reached_tests
-    assert (source / "scanned").exists() == reached_tests
+    reached_scan = fault in {"", "extra", "changed"}
+    assert (source / "ran-recorder").exists() == (reached_scan or fault == "installed")
+    assert (source / "scanned").exists() == reached_scan
