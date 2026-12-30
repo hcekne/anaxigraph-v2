@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from pathlib import Path
+import tomllib
+from pathlib import Path, PurePosixPath
 
 from anaxigraph.analysis.delivery import capture_coverage
 from anaxigraph.indexing.ci_evidence import capture_ci_evidence
-from anaxigraph.indexing.discovery import discover
+from anaxigraph.indexing.discovery import capture_sources, discover
+from anaxigraph.indexing.facts import is_test
+from anaxigraph.indexing.package_metadata import MAX_MANIFEST_BYTES
 from anaxigraph.indexing.redaction import redact
 
 
@@ -26,6 +29,17 @@ def read_workflow(snapshot, workflow):
     return pipeline, capture_coverage(captured)["partial_evidence"]
 
 
+def _mapped_path(path, files):
+    if path == ".":
+        return True
+    return (
+        isinstance(path, str)
+        and bool(re.fullmatch(r"[\w][\w./-]*", path))
+        and redact(path) == path
+        and (path in files or any(p.startswith(path + "/") for p in files))
+    )
+
+
 def _arguments(command, files):
     """Only recognize conventional checks and mapped paths. Never interpret shell syntax."""
     if not isinstance(command, str) or command != redact(command):
@@ -36,13 +50,8 @@ def _arguments(command, files):
         args = [args[0].split("/")[-1], *args[1:]]
     match args:
         case ["ruff", "check", *paths] | ["ruff", "format", "--check", *paths] | ["mypy", *paths]:
-            for path in paths:
-                if path == ".":
-                    continue
-                if not re.fullmatch(r"[\w][\w./-]*", path):
-                    return None
-                if path not in files and not any(p.startswith(path + "/") for p in files):
-                    return None
+            if not all(_mapped_path(path, files) for path in paths):
+                return None
         case ["node", "--test" | "--check", path]:
             if path not in files or not re.fullmatch(r"[\w][\w./-]*\.[cm]?js", path):
                 return None
@@ -52,6 +61,59 @@ def _arguments(command, files):
         case _:
             return None
     return parts
+
+
+def _mypy_files(snapshot):
+    root = Path(snapshot.root)
+    for name in ("mypy.ini", ".mypy.ini"):
+        if (root / name).exists() or (root / name).is_symlink():
+            return None
+    manifest = "pyproject.toml"
+    source = capture_sources(root, [manifest], snapshot.files, maximum=MAX_MANIFEST_BYTES)
+    tool = tomllib.loads(source[manifest]).get("tool")
+    config = tool.get("mypy") if isinstance(tool, dict) else None
+    if not isinstance(config, dict) or config.keys() & {"modules", "packages", "plugins"}:
+        return None
+    paths = config.get("files")
+    if not isinstance(paths, list) or not 1 <= len(paths) <= 50:
+        return None
+    return paths if all(_mapped_path(path, snapshot.files) for path in paths) else None
+
+
+def caller_types(snapshot, callers):
+    """Compare paths with literal mypy roots, without inferring what ran in CI."""
+    try:
+        targets = _mypy_files(snapshot)
+    except (OSError, ValueError, RecursionError):
+        targets = None
+    if not targets:
+        return {
+            "argv": None,
+            "reason": "Need unambiguous literal [tool.mypy].files in pyproject.toml",
+        }
+    outside = {
+        path
+        for path in callers
+        if path.endswith(".py") and not any(PurePosixPath(path).is_relative_to(t) for t in targets)
+    }
+    eligible = {
+        path for path in outside if path in snapshot.files and _mapped_path(path, snapshot.files)
+    }
+    additional = sorted(eligible, key=lambda path: (is_test(path), path))[:3]
+    # Command-line paths replace the defaults. Retain every original root in the comparison.
+    argv = ["mypy", "--config-file", "pyproject.toml", *targets, *additional]
+    return {
+        "outside": len(outside),
+        "test_paths_outside": sum(map(is_test, outside)),
+        "unsupported": len(outside - eligible),
+        "additional": additional,
+        "argv": argv if additional else None,
+        "limits": (
+            "Compare these arguments locally with the original check on both revisions. "
+            "Imports, exclusions, overrides and CI options can change what mypy checks. "
+            "Review the configuration and retain all CI and consumer checks."
+        ),
+    }
 
 
 def local_check(step, files):

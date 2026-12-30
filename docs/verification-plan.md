@@ -459,6 +459,44 @@ The original CI failure appeared after 129 seconds. These measurements
 do not predict an exact saving on GitHub. Keep exercising the commands
 as well. The type checker cannot tell whether a report is correct.
 
+### Can we find a gap in a fast check?
+
+We gave the [caller experiment](../experiments/real_repository/README.md#does-mypy-check-these-callers)
+the [same source edit](#can-we-find-the-caller-without-naming-the-function).
+It found four Python files calling the changed functions outside the two
+configured paths. It suggested adding the three history commands first,
+leaving one test file for review. The proposed arguments repeat both
+original paths because [mypy uses command-line paths in place of the configured list](https://mypy.readthedocs.io/en/stable/config_file.html#confval-files).
+
+We [ran the commands locally](evidence/caller-types.json) with a fresh cache
+per version. The expanded command reused that version's cache. These single
+runs measure the cost of doing the extra check after the usual one.
+
+| Source | Original check | Additional check | Errors unique to this version |
+| --- | ---: | ---: | ---: |
+| Original | Passed in 17.89 s | 7 errors in 1.04 s | 0 |
+| Broken | Passed in 16.80 s | 9 errors in 1.17 s | 2 |
+| Repaired | Passed in 16.73 s | 7 errors in 1.12 s | 0 |
+
+Preparing the suggestion itself took 11.83 seconds on the broken tree.
+Only `reach_report.py` and `replay_tests.py` gained errors. Both named the
+missing argument. Counting any failure as a catch would have given credit
+for seven unrelated errors. On clean V2 at `c9c4c7f` the two original
+functions had just one caller outside the wider check, a test. Checking
+the usual 72 files or adding that test both passed.
+
+For the [three package examples](#what-if-callers-use-the-public-package-name),
+22 of 34 Click callers and nine of ten Flask callers fell outside the
+listed paths. Of these, 13 and five respectively had test paths. All six
+proposed additions came from example applications. HTTPX supplied no
+literal file list. We did not execute the external projects. An import
+can already bring a caller into the check and a workflow can use different
+arguments.
+
+**Keep this as an optional comparison.** Establish what the existing
+pipeline actually runs before proposing an edit. Try identifying the
+incompatible calls directly and measure the time to useful feedback.
+
 ### What if callers use the public package name?
 
 The first-check experiment found no callers for `httpx.get`, although three

@@ -617,6 +617,33 @@ Inspect functions in `without_caller` and callers counted in
 unresolved calls are outside this search. A link to a test file cannot
 tell which paths it exercises. Keep the full suite and consumer checks.
 
+## Does mypy check these callers?
+
+With `--symbol` or `--before`, inspect `caller_checks.mypy` in the
+[first check](#which-tests-use-the-function-i-plan-to-change). For example,
+use the two local copies from that section.
+
+```bash
+uv run python -m experiments.real_repository.first_check "$out/after" "$task" \
+  --before "$out/before" | jq '.caller_checks | {callers, mypy}'
+```
+
+`outside` counts distinct Python callers outside every path in
+`[tool.mypy].files`. The comparison includes callers beyond the first 20
+shown. The proposed `argv` keeps all declared paths and adds up to three
+files, preferring non-test paths and then sorting by name. The report
+includes a call site for each suggestion. Check `unsupported` for paths
+that cannot be included safely.
+
+This trial handles up to 50 literal mapped paths in the root
+`pyproject.toml`. A competing mypy configuration, plugins, globs, module
+or package lists, or a stale manifest can leave `argv` empty. Review the
+arguments and configuration before running any check in a trusted project.
+Compare the original and proposed commands on both versions using the
+project's environment. Look for new errors. Imports can already bring a
+caller into scope and CI may supply different arguments. A passing type
+check leaves the behavior and required consumer checks to verify.
+
 ## What should I run after editing a test?
 
 Give [edited_checks.py](edited_checks.py) the original and edited directories.

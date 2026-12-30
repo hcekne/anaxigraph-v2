@@ -18,6 +18,7 @@ from anaxigraph.indexing.test_record import FORMAT
 from .cochange import capture_history, cochange_advice
 from .edited_checks import command_for_pytest, function_edits, unsupported_path
 from .keyword_search import bm25, toks
+from .local_checks import caller_types
 
 
 def _names(graph) -> dict[str, Counter]:
@@ -130,6 +131,9 @@ def _caller_checks(graph, symbols, documents):
     files = list(dict.fromkeys(sorted(direct) + sorted(linked) + sorted(hints)))
     # Include a reason for each suggested file even when many callers have no tests.
     required = {witnesses[path] for path in files[:3]}
+    sites = {row["path"]: i for i, row in enumerate(callers)}
+    mypy = caller_types(graph.snapshot, sites.keys())
+    required.update(sites[path] for path in mypy.get("additional", []))
     visible = sorted(range(len(callers)), key=lambda i: i not in required)[:20]
     missing = sorted(symbols - {symbol for symbol, _ in calls})
     return {
@@ -140,6 +144,7 @@ def _caller_checks(graph, symbols, documents):
         "without_test_link": sum(not row["linked"] for row in callers),
         "eligible_files": len(files),
         "files_pytest": command_for_pytest(files[:3]),
+        "mypy": mypy,
         "limits": (
             "Resolved calls from other files only. A test may exercise different behavior. "
             "Filename hints have no observed link. Inspect missing callers and keep full CI."

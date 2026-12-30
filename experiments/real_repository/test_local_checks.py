@@ -139,3 +139,82 @@ def test_unavailable_ambiguous_or_redacted_workflow_fails_closed(tmp_path, path)
     _write(tmp_path, "jobs: {}\njobs: {}\n")
     with pytest.raises(ValueError):
         suggest(tmp_path, path)
+
+
+def _type_advice(root, callers):
+    from anaxigraph.indexing.discovery import discover
+
+    from .local_checks import caller_types
+
+    return caller_types(discover(root, ())[0], set(callers))
+
+
+def test_mypy_keeps_paths_distinct_and_prioritizes_non_test_callers(tmp_path):
+    config = _write(tmp_path, '[tool.mypy]\nfiles = ["app", "run.py"]\n', "pyproject.toml")
+    callers = [
+        "run.py",
+        "app/other.py",
+        "apple/shop.py",
+        "test_a.py",
+        "a.py",
+        "b.py",
+        "c.py",
+        "docs.md",
+        "password.py",
+        "bad name.py",
+    ]
+    for path in callers:
+        _write(tmp_path, "raise RuntimeError('do not execute')\n", path)
+    row = _type_advice(tmp_path, callers)
+    assert row["outside"] == 7 and row["test_paths_outside"] == 1
+    assert row["unsupported"] == 2
+    assert row["additional"] == ["a.py", "apple/shop.py", "b.py"]
+    assert row["argv"][3:] == ["app", "run.py", *row["additional"]]
+    assert "password" not in json.dumps(row)
+    config.write_text('[tool.mypy]\nfiles = ["."]\n')
+    row = _type_advice(tmp_path, callers)
+    assert row["outside"] == 0 and row["argv"] is None
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        'files = "main.py"',
+        "files = []",
+        'files = ["*.py"]',
+        'files = ["../main.py"]',
+        'files = ["main.py", 1]',
+        'files = ["main.py"]\nmodules = ["other"]',
+        'files = ["main.py"]\npackages = ["api"]',
+        'files = ["main.py"]\nplugins = ["bad"]',
+        'files = ["missing.py"]',
+        'files = ["password.py"]',
+        'files = ["main.py", "extra.py --help"]',
+        'files = ["main.py"]\nfiles = ["other.py"]',
+        'files = ["--help"]',
+    ],
+)
+def test_mypy_unsafe_ambiguous_or_unmapped_targets_give_no_command(tmp_path, setting):
+    _write(tmp_path, "[tool.mypy]\n" + setting, "pyproject.toml")
+    for path in ["main.py", "password.py", "other.py", "extra.py --help", "--help"]:
+        _write(tmp_path, "pass", path)
+    row = _type_advice(tmp_path, ["other.py"])
+    assert row["argv"] is None and row["reason"]
+    assert "password" not in json.dumps(row)
+
+
+def test_mypy_needs_an_unchanged_manifest_without_a_competing_config(tmp_path):
+    from anaxigraph.indexing.discovery import discover
+
+    from .local_checks import caller_types
+
+    for path in ["core.py", "extra.py"]:
+        _write(tmp_path, "pass", path)
+    name = "pyproject.toml"
+    config = _write(tmp_path, '[tool.mypy]\nfiles = ["core.py"]\n', name)
+    snapshot = discover(tmp_path, ())[0]
+    config.write_text('[tool.mypy]\nfiles = ["."]\n')
+    assert caller_types(snapshot, {"extra.py"})["argv"] is None
+    config.write_text('[tool.mypy]\nfiles = ["core.py"]\n')
+    _write(tmp_path, "[mypy]\nfiles = extra.py\n", ".mypy.ini")
+    assert _type_advice(tmp_path, ["extra.py"])["argv"] is None

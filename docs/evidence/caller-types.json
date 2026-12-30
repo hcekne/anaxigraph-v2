@@ -1,0 +1,239 @@
+{
+  "reader_base": "c9c4c7f566e210d37c6846757ed6bc0f9f477195",
+  "experiment_sha256": {
+    "first_check.py": "21cf4999b6199fd21b033332723b9f75cbb9ac15b32e329eae33d2f8e60630ae",
+    "local_checks.py": "43fbae9dad4a99177b1b269e617a30eb37e0bb1d8528901bdb343d472e41324b"
+  },
+  "method": [
+    "Read three public checkouts using the tasks and function IDs in package-callers.json. Count each distinct external Python caller file once per requested function. Compare the union of those paths to literal mypy targets. Never execute external projects.",
+    "Use the source-only setup and task in edited-callers.json. Run first_check --before with no function IDs on each modified tree. Verify that both yield the identical command. No workflow or project modifications.",
+    "For each source use Python 3.11.17 and mypy 1.20.2 in its own locked environment. Start a separate empty cache. Run mypy with no arguments, then the reviewed additional arguments twice sharing that cache. Keep the return codes and compare exact error lines. Exclude setup and review. Each duration is one local run.",
+    "On clean V2 at reader_base supply both original symbols from caller-checks.json with its task, without --before. Run both commands after inspecting the arguments.",
+    "All suggestions are static. An outside path might already be imported, explicitly checked by CI or excluded. Commands are proposals for local comparison only."
+  ],
+  "observations": {
+    "click": {
+      "head": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "mypy": {
+        "outside": 22,
+        "test_paths_outside": 13,
+        "unsupported": 0,
+        "additional": [
+          "examples/aliases/aliases.py",
+          "examples/colors/colors.py",
+          "examples/completion/completion.py"
+        ],
+        "argv": [
+          "mypy",
+          "--config-file",
+          "pyproject.toml",
+          "src/click",
+          "tests/typing",
+          "examples/aliases/aliases.py",
+          "examples/colors/colors.py",
+          "examples/completion/completion.py"
+        ]
+      },
+      "pairs": 34,
+      "suggestion_seconds": 2.581
+    },
+    "flask": {
+      "head": "ab8149664182b662453a563161aa89013c806dc9",
+      "mypy": {
+        "outside": 9,
+        "test_paths_outside": 5,
+        "unsupported": 0,
+        "additional": [
+          "examples/celery/src/task_app/__init__.py",
+          "examples/javascript/js_example/views.py",
+          "examples/tutorial/flaskr/auth.py"
+        ],
+        "argv": [
+          "mypy",
+          "--config-file",
+          "pyproject.toml",
+          "src/flask",
+          "tests/type_check",
+          "examples/celery/src/task_app/__init__.py",
+          "examples/javascript/js_example/views.py",
+          "examples/tutorial/flaskr/auth.py"
+        ]
+      },
+      "pairs": 10,
+      "suggestion_seconds": 2.254
+    },
+    "httpx": {
+      "head": "26d48e0634e6ee9cdc0533996db289ce4b430177",
+      "mypy": {
+        "argv": null,
+        "reason": "Need unambiguous literal [tool.mypy].files in pyproject.toml"
+      },
+      "pairs": 3,
+      "suggestion_seconds": 2.266
+    },
+    "bad": {
+      "head": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+      "mypy": {
+        "outside": 4,
+        "test_paths_outside": 1,
+        "unsupported": 0,
+        "additional": [
+          "experiments/real_repository/interface_picking.py",
+          "experiments/real_repository/reach_report.py",
+          "experiments/real_repository/replay_tests.py"
+        ],
+        "argv": [
+          "mypy",
+          "--config-file",
+          "pyproject.toml",
+          "src/anaxigraph",
+          "scripts/quality.py",
+          "experiments/real_repository/interface_picking.py",
+          "experiments/real_repository/reach_report.py",
+          "experiments/real_repository/replay_tests.py"
+        ]
+      },
+      "pairs": 4,
+      "suggestion_seconds": 11.832
+    },
+    "repaired": {
+      "head": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+      "mypy": {
+        "outside": 4,
+        "test_paths_outside": 1,
+        "unsupported": 0,
+        "additional": [
+          "experiments/real_repository/interface_picking.py",
+          "experiments/real_repository/reach_report.py",
+          "experiments/real_repository/replay_tests.py"
+        ],
+        "argv": [
+          "mypy",
+          "--config-file",
+          "pyproject.toml",
+          "src/anaxigraph",
+          "scripts/quality.py",
+          "experiments/real_repository/interface_picking.py",
+          "experiments/real_repository/reach_report.py",
+          "experiments/real_repository/replay_tests.py"
+        ]
+      },
+      "pairs": 4,
+      "suggestion_seconds": 11.256
+    },
+    "current": {
+      "head": "c9c4c7f566e210d37c6846757ed6bc0f9f477195",
+      "mypy": {
+        "outside": 1,
+        "test_paths_outside": 1,
+        "unsupported": 0,
+        "additional": [
+          "tests/test_python_dependency_facts.py"
+        ],
+        "argv": [
+          "mypy",
+          "--config-file",
+          "pyproject.toml",
+          "src/anaxigraph",
+          "scripts/quality.py",
+          "experiments/real_repository/reach_report.py",
+          "experiments/real_repository/interface_picking.py",
+          "experiments/real_repository/replay_tests.py",
+          "tests/test_python_dependency_facts.py"
+        ]
+      },
+      "pairs": 3,
+      "suggestion_seconds": 11.648,
+      "default_passed_files": 72,
+      "additional_passed_files": 73
+    }
+  },
+  "source_only": {
+    "base": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+    "replace": "src/anaxigraph/indexing/python.py",
+    "with": {
+      "good": "be43fd1a1f34fefbb8bf3b72bdd2db60b561ddd4",
+      "bad": "3db20a106e2bf094a257bddf8e1c7c47504f85fd",
+      "repaired": "0490f2281997463223703a8f569c2461cb32ad89"
+    },
+    "runs": [
+      {
+        "source": "bad",
+        "check": "default",
+        "seconds": 16.797,
+        "exit": 0,
+        "errors": 0,
+        "missing_argument": 0
+      },
+      {
+        "source": "bad",
+        "check": "additional",
+        "seconds": 1.166,
+        "exit": 1,
+        "errors": 9,
+        "missing_argument": 2
+      },
+      {
+        "source": "bad",
+        "check": "repeat",
+        "seconds": 0.566,
+        "exit": 1,
+        "errors": 9,
+        "missing_argument": 2
+      },
+      {
+        "source": "repaired",
+        "check": "default",
+        "seconds": 16.727,
+        "exit": 0,
+        "errors": 0,
+        "missing_argument": 0
+      },
+      {
+        "source": "repaired",
+        "check": "additional",
+        "seconds": 1.119,
+        "exit": 1,
+        "errors": 7,
+        "missing_argument": 0
+      },
+      {
+        "source": "repaired",
+        "check": "repeat",
+        "seconds": 0.482,
+        "exit": 1,
+        "errors": 7,
+        "missing_argument": 0
+      },
+      {
+        "source": "good",
+        "check": "default",
+        "seconds": 17.89,
+        "exit": 0,
+        "errors": 0,
+        "missing_argument": 0
+      },
+      {
+        "source": "good",
+        "check": "additional",
+        "seconds": 1.042,
+        "exit": 1,
+        "errors": 7,
+        "missing_argument": 0
+      },
+      {
+        "source": "good",
+        "check": "repeat",
+        "seconds": 0.45,
+        "exit": 1,
+        "errors": 7,
+        "missing_argument": 0
+      }
+    ],
+    "diagnostics_on_all_three": 7,
+    "only_on_broken_source": [
+      "experiments/real_repository/reach_report.py:218: error: Missing positional argument \"check_shared\" in call to \"_import_fingerprint\"  [call-arg]",
+      "experiments/real_repository/replay_tests.py:104: error: Missing positional argument \"check_shared\" in call to \"_import_fingerprint\"  [call-arg]"
+    ]
+  }
+}

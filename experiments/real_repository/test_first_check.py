@@ -315,3 +315,68 @@ def test_before_uses_the_same_exclusions_and_reports_unavailable_sources(tmp_pat
     assert "ambiguous" in edits["review"]["competing.py"]
     with pytest.raises(FileNotFoundError):
         rank(app, "rate", before=tmp_path / "missing")
+
+
+def test_edit_exposes_a_missed_caller_without_dropping_any_type_check(tmp_path):
+    old, new = tmp_path / "old", tmp_path / "new"
+    for root in (old, new):
+        root.mkdir()
+        (root / "pyproject.toml").write_text(
+            '[tool.mypy]\nfiles = ["api.py", "settings.py"]\ncheck_untyped_defs = true\n'
+        )
+        (root / "settings.py").write_text("limit: int = 1\n")
+        (root / "invoice.py").write_text(
+            "from api import cost\n\ndef price() -> int: return cost(1)\n"
+        )
+    (old / "api.py").write_text("def cost(n: int) -> int: return n * 2\n")
+    (new / "api.py").write_text("def cost(n: int, rate: int) -> int: return n * rate\n")
+    args = [
+        sys.executable,
+        "-m",
+        "experiments.real_repository.first_check",
+        str(new),
+        "change the rate",
+        "--before",
+        str(old),
+    ]
+    checks = json.loads(subprocess.check_output(args))["caller_checks"]
+    assert checks["files_pytest"] is None
+    advice = checks["mypy"]
+    assert advice["additional"] == ["invoice.py"]
+    assert advice["argv"] == [
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "api.py",
+        "settings.py",
+        "invoice.py",
+    ]
+
+    def run(*command):
+        return subprocess.run(
+            [sys.executable, "-m", *command], text=True, capture_output=True, cwd=new
+        )
+
+    assert run("mypy").returncode == 0
+    (new / "settings.py").write_text("limit: int = 'bad'\n")
+    failed = run(*advice["argv"])
+    assert failed.returncode == 1
+    assert "settings.py:1: error:" in failed.stdout
+    assert "invoice.py:3: error:" in failed.stdout and "rate" in failed.stdout
+    (new / "settings.py").write_text("limit: int = 1\n")
+    (new / "api.py").write_text("def cost(n: int, rate: int = 2) -> int: return n * rate\n")
+    assert run(*advice["argv"]).returncode == 0
+
+
+def test_type_check_uses_all_callers_and_keeps_a_call_site_for_each_suggestion(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('[tool.mypy]\nfiles = ["core"]\n')
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core/__init__.py").write_text("def cost(): pass\n")
+    for i in range(23):
+        (tmp_path / f"core/internal{i}.py").write_text("import core\ncore.cost()\n")
+    (tmp_path / "shop.py").write_text("import core\ncore.cost()\n")
+    report = rank(Application(tmp_path), "cost", symbols=["symbol:core/__init__.py#cost"])
+    row = report["caller_checks"]
+    assert row["total"] == 24 and len(row["callers"]) == 20
+    assert row["mypy"]["additional"] == ["shop.py"]
+    assert any(c["path"] == "shop.py" and c["line"] == 2 for c in row["callers"])
