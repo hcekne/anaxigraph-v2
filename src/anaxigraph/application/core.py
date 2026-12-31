@@ -23,7 +23,7 @@ from anaxigraph.analysis.guidance import matching_tests, module_for, neighborhoo
 from anaxigraph.analysis.health import map_health
 from anaxigraph.analysis.patterns import production_modules
 from anaxigraph.analysis.portable import ANNOTATION_CONTRACT_VERSION
-from anaxigraph.analysis.retrieval import rank_owners
+from anaxigraph.analysis.retrieval import first_checks, rank_owners
 from anaxigraph.application import architecture as component_architecture
 from anaxigraph.application import delivery, records, selection
 from anaxigraph.application import reviews as review_operations
@@ -35,6 +35,7 @@ from anaxigraph.application.context import (
 from anaxigraph.contracts import FilePart, Graph, Node
 from anaxigraph.evidence import Evidence
 from anaxigraph.indexing import IndexSession, worktrees
+from anaxigraph.indexing.ci_evidence import verification_entries
 from anaxigraph.indexing.python import is_test
 from anaxigraph.storage import Store, read_parts
 from anaxigraph.workflows.engine import WorkflowRunner
@@ -403,7 +404,8 @@ class Application:
         graph = self._live()
         limit = _bounds(limit, 30)
         sources = self.indexer.captured_sources(graph.snapshot)
-        matches = rank_owners(graph, sources, task, limit, self._terms)
+        ranked = rank_owners(graph, sources, task, None, self._terms)
+        matches = ranked[:limit]
         task_key = hashlib.sha256(" ".join(task.casefold().split()).encode()).hexdigest()
         pinned = self.store.pin_baseline(
             str(self.root),
@@ -421,7 +423,10 @@ class Application:
             self, graph, owner_ids, kinds=("architecture", "patterns", "fresh-eyes")
         )
         brief = extension.design_brief(graph, matched_paths)
-        result = {"design_brief": brief} | prepare(
+        result = {
+            "first_checks": first_checks(graph, ranked, task, sources),
+            "design_brief": brief,
+        } | prepare(
             graph,
             matches,
             task,
@@ -457,8 +462,8 @@ class Application:
         decisions: list[dict[str, Any]] | None = None,
         include_brief: bool = False,
     ) -> dict[str, Any]:
-        if not isinstance(files, list) or not files or len(files) > 30:
-            raise ValueError("files must name between 1 and 30 relative paths")
+        if not isinstance(files, list) or not files or len(files) > 100:
+            raise ValueError("files must name between 1 and 100 relative paths")
         if any(
             not isinstance(p, str) or Path(p).is_absolute() or ".." in Path(p).parts for p in files
         ):
@@ -472,6 +477,8 @@ class Application:
             "task_id": brief["task_id"],
             "baseline_id": brief["baseline_id"],
             "files": files,
+            "first_checks": brief["first_checks"],
+            "verification": verification_entries(self.root, graph.snapshot.files, files),
             "test_examples": matching_tests(graph, files),
             "test_reach": selection.test_reach(self, graph, files),
             "findings": findings,

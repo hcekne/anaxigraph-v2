@@ -42,6 +42,34 @@ def _workflow(path: str) -> bool:
     )
 
 
+def verification_entries(root: Path, files: dict[str, str], planned: list[str]) -> dict | None:
+    """Find conventional verification scripts and literal local references without running them."""
+    names = ("verify.sh", "verify-full.sh", "check.sh", "ci.sh")
+    entries = [p for prefix in ("scripts/", "") for name in names if (p := prefix + name) in files]
+    known = {path.rpartition("/")[0] for path in files}
+    added = sorted({p.rpartition("/")[0] for p in planned} - known - {""})
+    if not entries and not added:
+        return None
+    references: set[str] = set()
+    unreadable = []
+    for path in entries:
+        try:
+            source = capture_sources(root, [path], files, maximum=16_384)[path]
+        except ValueError:
+            unreadable.append(path)
+            continue
+        references.update(ref.removeprefix("./") for ref in _SCRIPT_PATH.findall(source))
+    scripts = sorted((references & files.keys()) - set(entries))
+    return {
+        "entry_points": entries,
+        "referenced_scripts": scripts[:8],
+        "unreadable": unreadable,
+        "new_directories": added[:8],
+        "truncated": len(scripts) > 8 or len(added) > 8,
+        "advice": "Inspect these paths for setup and fast checks before a long run. Confirm collection and inventory for new paths. Names and literal references alone cannot establish required CI scope.",
+    }
+
+
 def _guard(root: Node, limit: int = 20) -> bool:
     pending: list[tuple[Node, int, frozenset[int], bool]] = [(root, 0, frozenset(), False)]
     visited, truncated = 0, False

@@ -14,6 +14,46 @@ from anaxigraph.application import Application
 from anaxigraph.contracts import Edge, Graph, Node, Snapshot
 
 
+def test_plan_uses_all_100_paths_and_flags_early_checks_for_new_directories(tmp_path):
+    (tmp_path / "stock.py").write_text("def count(): pass\n")
+    (tmp_path / "test_stock.py").write_text("import stock\ndef test_count(): stock.count()\n")
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    (scripts / "verify.sh").write_text(
+        "touch unexpected\npython scripts/inventory.py --check\n./scripts/missing.sh\n"
+    )
+    (scripts / "inventory.py").write_text("raise RuntimeError('never run this')\n")
+    (scripts / "verify-full.sh").write_text("./scripts/verify.sh\n")
+    files = [f"app/new/part_{i}.py" for i in range(99)] + ["stock.py"]
+    app = Application(tmp_path)
+    plan = app.assess_plan("Implement stock counter", files)
+    assert plan["files"] == files
+    assert plan["test_examples"]["matches"][0]["path"] == "test_stock.py"
+    advice = plan["verification"]
+    assert advice["new_directories"] == ["app/new"]
+    assert advice["entry_points"] == ["scripts/verify.sh", "scripts/verify-full.sh"]
+    assert advice["referenced_scripts"] == ["scripts/inventory.py"]
+    assert "collection" in advice["advice"]
+    assert not (tmp_path / "unexpected").exists()
+    assert not app.validate_change()["completion_allowed"]
+    with pytest.raises(ValueError, match="100"):
+        app.assess_plan("Implement counter", files + ["extra.py"])
+    with pytest.raises(ValueError, match="relative"):
+        app.assess_plan("Implement counter", [*files[:-1], "../outside.py"])
+
+
+def test_script_hints_bound_output_and_report_unreadable_entries(tmp_path):
+    (tmp_path / "verify.sh").write_text("#" * 17000)
+    (tmp_path / "check.sh").write_text("\n".join(f"./step{i}.sh" for i in range(9)))
+    for i in range(9):
+        (tmp_path / f"step{i}.sh").write_text("exit 1\n")
+    plan = Application(tmp_path).assess_plan("add checks", [f"part{i}/new.py" for i in range(10)])
+    advice = plan["verification"]
+    assert advice["unreadable"] == ["verify.sh"]
+    assert advice["truncated"]
+    assert len(advice["referenced_scripts"]) == len(advice["new_directories"]) == 8
+
+
 @pytest.mark.parametrize(
     "name,body",
     [

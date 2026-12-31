@@ -42,10 +42,53 @@ when there is no useful change to recommend.
 
 ## What to build next
 
+### What the two December builds changed
+
+Two independent agents built the same feature from the same pair of commits in a large
+application and its dependency. Both reached local review. These are elapsed times from
+before setup. Neither change went through remote CI or production.
+
+| Milestone | With 1.2.0 | Ordinary search |
+| --- | ---: | ---: |
+| First useful source | 6m 03s | 43s |
+| First failing behavior test | 9m 21s | 3m 07s |
+| Browser journey through a real local API | 39m 14s | 43m 13s |
+| First full local pass including browsers | 3h 13m 20s | 10h 11m 03s |
+| Both commits ready for review | 3h 14m 14s | 10h 11m 18s |
+
+**The long wait came from repeating expensive checks.** The ordinary-search build had
+several browser and setup repairs. The other build spent nearly five minutes waiting at
+startup and ran some checks while still editing. The implementations and machine load
+differed. One pair cannot tell us how much time AnaxiGraph saved.
+
+1. **Find a useful first failure.** 1.2 found the library but missed its best consumer
+   test. It also rejected a real plan over 30 files. [1.3](releases/1.3.0.md) searches
+   tests separately, points to external imports and accepts 100 files. Repeat the original
+   task once from the same commits. Count setup, time to a failing behavior test, repairs,
+   time to the working customer journey and full verification. Check what the agent used.
+2. **Prevent one expensive repeat.** Get a focused browser case, package installation,
+   test collection and inventory checks working before the long suite. Check that a broken
+   dependency or missing test is caught early. Rebuild from the final commits and require
+   the same consumer checks. Record edits made while tests ran and identify which evidence
+   still applies. If the advice adds time without catching a mistake, simplify it.
+3. **Shorten the longest required wait.** Use the [December research](agent-workflows-and-ci-2026-12-28.md)
+   to identify a fully independent check that runs late. Propose one reversible scheduling
+   change to its owner. After approval compare ten pushes against the prior baseline.
+   Aim for 25% less median wait with the same checks. Include runner minutes, queue time,
+   repairs, escaped defects and time to verified delivery. Keep the current pipeline if
+   correctness or cost gets worse without an agreed tradeoff.
+
+Before drawing a general conclusion, compare fresh paired tasks with the same model,
+machine resources and starting state. Alternate the order. Keep full tests and count
+failed attempts. Require a correct result sooner with no extra repairs.
+
+### Earlier backlog
+
+The priorities above come first. The entries below preserve the prior research and options.
+
 V2 already [reviews CI declarations](usage.md#cicd-and-portable-records), suggests owners
-and checks, and compares predicted tests against a full run. The work below is planned.
-Start in `experiments/`. Each step ends with a result and a decision to keep, change or drop
-the idea. The [verification plan](verification-plan.md) defines the tests and comparisons.
+and checks, and compares predicted tests against a full run. The
+[verification plan](verification-plan.md) defines the tests and comparisons.
 
 1. **Improve a real pipeline while retaining every check.** The
    [workflow experiment](../experiments/real_repository/README.md#can-an-independent-check-finish-sooner)

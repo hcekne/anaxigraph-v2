@@ -148,7 +148,13 @@ migrate an already running legacy service.
    A first manual annotation request also initializes the structural map. Review kinds that need
    current semantic briefs still require Mapping; structural refresh does not invent understanding.
 2. **Prepare** a substantial task with `prepare_change`. Keep its baseline and task identity.
-   The reply opens with a `design_brief`: questions to answer before planning and any closed
+   The [1.3.0 candidate](releases/1.3.0.md) adds `first_checks`. Read these first when the
+   behavior may live in another package. Up to three test files can match task words or a
+   quoted command such as `publish-index` or `--preview-only`. Inspect the line and follow
+   relevant `unresolved_imports` in the dependency. A matching file may exercise a
+   different feature. Verify the actual behavior and test collection. These leads remain
+   separate from observed links in `tests` and recorded execution in `test_reach`.
+   The `design_brief` includes questions to answer before planning and any closed
    families near the task (see [component principles](component-architecture-principles.md)).
    It then names likely owners, contracts, test links and relevant saved recommendations.
    Where a test run was recorded (see [Tests for a change](#tests-for-a-change)), `test_reach`
@@ -170,7 +176,11 @@ migrate an already running legacy service.
    for complete entity annotations and contracts. Plan assessment returns changes and decisions;
    `include_brief=true` explicitly repeats the preparation brief.
 3. **Assess the plan** before a substantial edit. `assess_plan` continues the prepared task even
-   when its description is reworded. Adopt, defer or reject relevant material architecture findings
+   when its description is reworded. In 1.3 pass up to 100 relative paths. Check `verification`
+   for possible entry points, files they mention and new directories to check for collection.
+   Review the project's own instructions and CI. Confirm the focused test fails for the
+   intended reason, then run the required suites against the final change.
+   Adopt, defer or reject relevant material architecture findings
    from a review, with a reason. An extension-point finding, for a plan that adds a member to a
    family by editing its registrar, is advice under `architecture.advisory`: nothing is required,
    and a decision you record remains visible at validation. A family is a set of modules in

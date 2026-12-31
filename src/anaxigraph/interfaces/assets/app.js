@@ -578,6 +578,27 @@ function renderPlanAssessment(result, request) {
   if (architecture.remaining !== undefined) parent.append(textElement("p", `${architecture.resolved} of ${architecture.total} required decisions recorded · ${architecture.remaining} remaining.`, "section-note"));
   else if (architecture.truncated) parent.append(textElement("p", "More relevant proposals exist. Expand the saved reviews and assess a narrower scope.", "review-stale"));
   parent.append(entityButton("plan", "Inspect full saved plan", "quiet"));
+  const checks = result.first_checks;
+  if (checks) {
+    parent.append(textElement("h3", "Tests matching your task"), textElement("p", checks.advice, "section-note"));
+    for (const item of checks.matches) {
+      const card = textElement("div", "", "design-alternative");
+      card.append(entityButton("module:" + item.path, item.path + ":" + item.line, "module-link"));
+      if (item.terms.length) card.append(textElement("p", item.terms.join(" · ")));
+      for (const ref of item.unresolved_imports) {
+        card.append(textElement("p", "Unresolved import on line " + ref.line + " · " + ref.name, "section-note"));
+      }
+      parent.append(card);
+    }
+  }
+  const verification = result.verification;
+  if (verification) {
+    parent.append(textElement("h3", "Before the full run"), textElement("p", verification.advice, "section-note"));
+    for (const [label, paths] of [["New directories", verification.new_directories], ["Verification scripts", verification.entry_points], ["Referenced files", verification.referenced_scripts], ["Could not read", verification.unreadable]]) {
+      if (paths.length) parent.append(textElement("p", label), textElement("pre", paths.join("\n")));
+    }
+    if (verification.truncated) parent.append(textElement("p", "Only the first eight paths in each group are shown.", "section-note"));
+  }
   const examples = result.test_examples;
   if (examples) {
     const shown = examples.matches.length;

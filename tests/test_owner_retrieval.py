@@ -230,3 +230,68 @@ def test_concise_test_list_prioritizes_owner_specific_tests_over_alphabetical_sm
     assert brief["tests_total"] == 4
     assert brief["tests"][0] == "tests/test_billing.py"
     assert [owner["path"] for owner in brief["likely_owners"]] == ["billing.py"]
+
+
+@pytest.mark.parametrize("literal", ["publish-index", "--preview-only"])
+def test_quoted_command_leads_to_definition_and_disconnected_subprocess_test(tmp_path, literal):
+    (tmp_path / "preview_publish_index.py").write_text(
+        f"def publish_index_preview_only(): return '{literal}-legacy'\n"
+    )
+    (tmp_path / "entry.py").write_text(f"def cli(parser):\n    parser.add('{literal}')\n")
+    (tmp_path / "test_entry.py").write_text(
+        f'def test_cli():\n    subprocess.run(["tool", "{literal}"])\n'
+    )
+    app = Application(tmp_path)
+    task = f"Implement {literal} for publish index preview only"
+    brief = app.prepare_change(task, limit=1)
+    owner = brief["likely_owners"][0]
+    assert owner["evidence"] == [{"path": "entry.py", "line": 2}]
+    assert f"literal: {literal}" in owner["match_reasons"]
+    check = brief["first_checks"]["matches"][0]
+    assert (check["path"], check["line"]) == ("test_entry.py", 2)
+    assert not brief["tests"]  # No observed import edge.
+    explicit = app.prepare_change(f"Fix preview_publish_index.py for {literal}")
+    assert explicit["likely_owners"][0]["path"] == "preview_publish_index.py"
+
+
+def test_cross_package_checks_survive_owner_limit_and_point_to_unresolved_imports(tmp_path):
+    for i in range(15):
+        (tmp_path / f"widget_{i}.py").write_text("def widget(): pass\n")
+    (tmp_path / "history.py").write_text("# renewals and expiry of licenses\n")
+    (tmp_path / "test_external.py").write_text(
+        "from vendor.plan import activate_license\n"
+        "from vendor import unrelated\n"
+        "def test_renewal_expiry():\n    activate_license()\n"
+    )
+    (tmp_path / "renewal.spec.ts").write_text(
+        "test('unrelated', () => {});\ntest('license expiry', () => {});\n"
+    )
+    (tmp_path / "test_widget.py").write_text("def test_widget(): pass\n")
+    (tmp_path / "conftest.py").write_text("# license renewal expiry\n")
+    task = "Add widget for license renewal and expiry"
+    app = Application(tmp_path)
+    brief = app.prepare_change(task, limit=1)
+    assert [row["path"] for row in brief["likely_owners"]] == ["history.py"]
+    assert not brief["tests"] and not brief["test_reach"]
+    checks = brief["first_checks"]
+    assert [m["path"] for m in checks["matches"]] == ["test_external.py", "renewal.spec.ts"]
+    assert checks["matches"][1]["line"] == 2
+    assert checks["matches"][0]["unresolved_imports"] == [
+        {"name": "vendor.plan.activate_license", "line": 1}
+    ]
+    assert "consumer" in checks["advice"]
+    assert app.assess_plan(task, ["widget_0.py"])["first_checks"] == checks
+    (tmp_path / "test_external.py").write_text("def test_new(): pass\n")
+    assert [m["path"] for m in app.prepare_change(task)["first_checks"]["matches"]] == [
+        "renewal.spec.ts"
+    ]
+
+
+def test_uncollected_helpers_and_one_word_hits_do_not_create_first_checks(tmp_path):
+    (tmp_path / "runtime.py").write_text("def test_activation_window(): pass\n")
+    (tmp_path / "test_only.py").write_text("def test_window(): pass\n")
+    (tmp_path / "test_error.py").write_text("activation window ???\n")
+    (tmp_path / "test_data.py").write_text("@fixture\ndef test_activation_window(): pass\n")
+    plan = Application(tmp_path).assess_plan("activation window", ["runtime.py"])
+    assert plan["first_checks"] is None
+    assert plan["verification"] is None

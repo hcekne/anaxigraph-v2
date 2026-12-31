@@ -15,6 +15,10 @@ used a file. Version 1.2.0 also suggests regression tests for a plan, estimates 
 needed for the whole checkout and flags gaps in a CI review.
 [Read the 1.2.0 release notes](https://github.com/hcekne/anaxigraph-v2/releases/tag/v1.2.0).
 
+The [1.3.0 candidate](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/releases/1.3.0.md)
+can also find tests that describe your task across package boundaries, locate a quoted
+command or flag, and highlight project checks to inspect before a long run.
+
 ## Start with uv
 
 With [uv](https://docs.astral.sh/uv/) and Python 3.11 or newer, try [AnaxiGraph 1.2.0](https://pypi.org/project/anaxigraph/1.2.0/).

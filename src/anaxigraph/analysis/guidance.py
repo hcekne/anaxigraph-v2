@@ -28,6 +28,19 @@ def _pytest_example(node: Node) -> bool:
     )
 
 
+def test_locations(graph: Graph, paths: set[str]) -> dict[str, int]:
+    """Recognizable pytest cases or browser and unit test files, pending collection."""
+    lines: dict[str, int] = {}
+    for node in graph.nodes:
+        if node.path not in paths:
+            continue
+        if node.path.endswith(".py") and _pytest_example(node):
+            lines.setdefault(node.path, node.line)
+        if node.kind == "module" and re.search(r"\.(?:spec|test)\.[cm]?[jt]sx?$", node.path):
+            lines[node.path] = node.line
+    return lines
+
+
 def _other_test_names(path: str) -> set[str]:
     folder, _, module = path.removesuffix(".py").rpartition("/")
     if module.startswith("_"):
@@ -67,10 +80,7 @@ def matching_tests(graph: Graph, paths: list[str]) -> dict | None:
     pairs = _test_pairs(graph, paths)
     if not pairs:
         return None
-    lines: dict[str, int] = {}
-    for node in graph.nodes:
-        if node.path in pairs and _pytest_example(node):
-            lines.setdefault(node.path, node.line)
+    lines = test_locations(graph, set(pairs))
     matches = [test for test in pairs if test in lines]
     if not matches:
         return None
