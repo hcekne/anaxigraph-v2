@@ -424,8 +424,8 @@ class Application:
         )
         brief = extension.design_brief(graph, matched_paths)
         result = {
-            "first_checks": first_checks(graph, ranked, task, sources),
             "design_brief": brief,
+            "first_checks": first_checks(graph, ranked, task, sources),
         } | prepare(
             graph,
             matches,
