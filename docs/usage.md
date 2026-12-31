@@ -8,20 +8,20 @@ then give the findings you accept to the coding agent as concrete work.
 ## Install and run
 
 AnaxiGraph requires Python 3.11 or newer. These examples use
-[1.2.0 from PyPI](https://pypi.org/project/anaxigraph/1.2.0/).
-See the [release notes](releases/1.2.0.md) for changes and upgrade checks.
+[1.3.0 from PyPI](https://pypi.org/project/anaxigraph/1.3.0/).
+See the [release notes](releases/1.3.0.md) for changes and upgrade checks.
 
 ```bash
-uvx --from anaxigraph==1.2.0 anaxigraph scan --repo /absolute/path/to/your/repo
-uvx --from anaxigraph==1.2.0 anaxigraph status --repo /absolute/path/to/your/repo
-uvx --from anaxigraph==1.2.0 anaxigraph serve --repo /absolute/path/to/your/repo
+uvx --from anaxigraph==1.3.0 anaxigraph scan --repo /absolute/path/to/your/repo
+uvx --from anaxigraph==1.3.0 anaxigraph status --repo /absolute/path/to/your/repo
+uvx --from anaxigraph==1.3.0 anaxigraph serve --repo /absolute/path/to/your/repo
 ```
 
 Open `http://127.0.0.1:8766`. Scanning uses no models; Mapping and other model workflows require an
 authenticated, installed Codex or Claude CLI. For a persistent executable:
 
 ```bash
-uv tool install 'anaxigraph>=1.2.0,<2'
+uv tool install 'anaxigraph>=1.3.0,<2'
 anaxigraph scan --repo /absolute/path/to/your/repo
 uv tool upgrade anaxigraph
 ```
@@ -51,6 +51,21 @@ wheel installations omit it. The evidence ledger remains available through the C
 The raw JSON task debugger also lives there; independent request/submit operations remain
 available through CLI, MCP and HTTP for every project. Normal workflow controls stay in each dashboard.
 
+## Upgrading from 1.2.0
+
+Keep the database and existing baselines. Stop processes using the installation you
+are replacing, then run the upgrade and check the result.
+
+```bash
+uv tool upgrade anaxigraph
+anaxigraph --version
+```
+
+If an exact pin keeps you on 1.2.0, run `uv tool install 'anaxigraph>=1.3.0,<2'`.
+Update separate CLI and MCP pins, then restart the affected processes. Use
+`prepare` on a familiar task and look for `first_checks`. It can be null if
+the task has no strong matches in test files.
+
 ## Upgrading from 1.1.0
 
 Back up the local `.anaxigraph-v2/` folder and any shared `anaxigraph/record.json`.
@@ -63,8 +78,8 @@ anaxigraph --version
 ```
 
 If the version is still 1.1.0, replace the old exact pin with
-`uv tool install 'anaxigraph>=1.2.0,<2'`.
-Update any separate `uvx --from` or MCP pin to `anaxigraph==1.2.0`.
+`uv tool install 'anaxigraph>=1.3.0,<2'`.
+Update any separate `uvx --from` or MCP pin to `anaxigraph==1.3.0`.
 Verify `anaxigraph --version` in the environment each process uses, then restart it.
 
 The first map refresh may take longer while the parser rebuilds file facts.
@@ -83,13 +98,13 @@ anaxigraph --version
 anaxigraph tests --help
 ```
 
-The test selector requires 1.1.0 or later. This command also accepts 1.2.0.
+The test selector requires 1.1.0 or later. This command also accepts 1.3.0.
 Running `uv tool upgrade anaxigraph` can leave 1.0.0 installed because [uv keeps the original
 version constraint](https://docs.astral.sh/uv/concepts/tools/#upgrading-tools).
 After the install above, use `uv tool upgrade anaxigraph` for future upgrades.
 
 For a CLI or MCP launcher using `uvx --from`, change its exact pin to
-`anaxigraph==1.2.0`. Restart the dashboard or MCP processes that use the updated
+`anaxigraph==1.3.0`. Restart the dashboard or MCP processes that use the updated
 installation or launcher.
 
 If you used `ci-plan` or the `ci_plan` MCP tool, record a full pytest run and switch to
@@ -101,7 +116,7 @@ If you used `ci-plan` or the `ci_plan` MCP tool, record a full pytest run and sw
 1.0 is a replacement implementation with breaking CLI, MCP and state boundaries. Existing scripts,
 plugin commands and client configurations need updating. Commands such as `up`, `understand` and
 `plan` are not 1.0 commands; start with `scan`, `serve`, and the current `--help`. Configure stdio MCP
-with `uvx --from anaxigraph==1.2.0 anaxigraph mcp --repo /absolute/path/to/your/repo` and verify an
+with `uvx --from anaxigraph==1.3.0 anaxigraph mcp --repo /absolute/path/to/your/repo` and verify an
 actual `scan` or `prepare_change` call. The [README](../README.md#connect-a-coding-agent) shows the JSON.
 
 Before trying 1.0 on an existing checkout, stop the old service and back up its local database,
@@ -148,7 +163,7 @@ migrate an already running legacy service.
    A first manual annotation request also initializes the structural map. Review kinds that need
    current semantic briefs still require Mapping; structural refresh does not invent understanding.
 2. **Prepare** a substantial task with `prepare_change`. Keep its baseline and task identity.
-   The [1.3.0 candidate](releases/1.3.0.md) adds `first_checks`. Read these first when the
+   [Version 1.3.0](releases/1.3.0.md) adds `first_checks`. Read these first when the
    behavior may live in another package. Up to three test files can match task words or a
    quoted command such as `publish-index` or `--preview-only`. Inspect the line and follow
    relevant `unresolved_imports` in the dependency. A matching file may exercise a
@@ -787,7 +802,7 @@ a random token of at least 32 characters:
 
 ```bash
 export ANAXIGRAPH_HTTP_TOKEN="$(uv run --no-project python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-uvx --from anaxigraph==1.2.0 anaxigraph serve --repo /path/to/repo --host 0.0.0.0 \
+uvx --from anaxigraph==1.3.0 anaxigraph serve --repo /path/to/repo --host 0.0.0.0 \
   --allow-origin https://anaxigraph.example.com
 ```
 

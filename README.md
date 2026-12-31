@@ -11,21 +11,17 @@ pattern reviews, implementation-blind Fresh Eyes designs, and CI/CD guidance. Us
 and dependency views yourself, or connect an agent through MCP. Both use the same saved understanding.
 
 AnaxiGraph maps Python, JavaScript and TypeScript. A recorded pytest run shows which tests
-used a file. Version 1.2.0 also suggests regression tests for a plan, estimates the checks
-needed for the whole checkout and flags gaps in a CI review.
-[Read the 1.2.0 release notes](https://github.com/hcekne/anaxigraph-v2/releases/tag/v1.2.0).
-
-The [1.3.0 candidate](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/releases/1.3.0.md)
-can also find tests that describe your task across package boundaries, locate a quoted
-command or flag, and highlight project checks to inspect before a long run.
+used a file. Version 1.3.0 also finds tests that describe your task across package
+boundaries, locates quoted commands and flags, and highlights project checks to inspect
+before a long run. [Read the 1.3.0 release notes](https://github.com/hcekne/anaxigraph-v2/releases/tag/v1.3.0).
 
 ## Start with uv
 
-With [uv](https://docs.astral.sh/uv/) and Python 3.11 or newer, try [AnaxiGraph 1.2.0](https://pypi.org/project/anaxigraph/1.2.0/).
+With [uv](https://docs.astral.sh/uv/) and Python 3.11 or newer, try [AnaxiGraph 1.3.0](https://pypi.org/project/anaxigraph/1.3.0/).
 
 ```bash
-uvx --from 'anaxigraph>=1.2.0,<2' anaxigraph scan --repo /absolute/path/to/your/repo
-uvx --from 'anaxigraph>=1.2.0,<2' anaxigraph serve --repo /absolute/path/to/your/repo
+uvx --from 'anaxigraph>=1.3.0,<2' anaxigraph scan --repo /absolute/path/to/your/repo
+uvx --from 'anaxigraph>=1.3.0,<2' anaxigraph serve --repo /absolute/path/to/your/repo
 ```
 
 Open <http://127.0.0.1:8766>. The structural map is available after scanning. Start **Mapping**
@@ -36,7 +32,7 @@ Always give `--repo` explicitly so the intended checkout is analyzed.
 For a persistent command, install once and upgrade when needed:
 
 ```bash
-uv tool install 'anaxigraph>=1.2.0,<2'
+uv tool install 'anaxigraph>=1.3.0,<2'
 anaxigraph scan --repo /absolute/path/to/your/repo
 uv tool upgrade anaxigraph
 anaxigraph --version
@@ -56,7 +52,7 @@ Replace the repository path in your MCP client's configuration:
     "anaxigraph": {
       "command": "uvx",
       "args": [
-        "--from", "anaxigraph>=1.2.0,<2", "anaxigraph",
+        "--from", "anaxigraph>=1.3.0,<2", "anaxigraph",
         "mcp", "--repo", "/absolute/path/to/your/repo"
       ]
     }
@@ -102,7 +98,7 @@ AnaxiGraph itself. It displays task evidence and measured campaign reports. The 
 describe the new scenario catalog, regression tests and their qualification status.
 
 - [Usage and upgrade guide](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/usage.md)
-- [1.2.0 release record](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/releases/1.2.0.md)
+- [1.3.0 release record](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/releases/1.3.0.md)
 - [Component architecture principles](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/component-architecture-principles.md)
 - [Recording tests and checking predictions](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/usage.md#tests-for-a-change)
 - [Architecture and component contracts](https://github.com/hcekne/anaxigraph-v2/blob/main/docs/architecture.md)
