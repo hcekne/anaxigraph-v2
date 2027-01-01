@@ -14,12 +14,21 @@ change routinely takes an hour to ship, help the team fix the code or pipeline c
 
 ## How we choose work
 
+These four goals apply together. **Design the software for fast, safe CI/CD throughout
+its life.** For an existing project, find which design decisions make ordinary changes
+expensive today. For a new project, plan how each component will be tested, built and
+released as it evolves.
+
 | Product goal | What a person or agent should be able to do | How we judge progress |
 | --- | --- | --- |
 | Better architecture | Give one capability a clear owner and a small public contract. Keep private changes local and trace shared effects. | Make a second, previously unseen change. Count affected components, new uses of private code and required checks. |
 | Faster development | Find the owner, reproduce a problem, run a useful test early and fix it in fewer attempts. | Time to first actionable feedback, first-attempt success, repair attempts and time to a correct result. |
-| Better CI/CD | Create a pipeline for a new project or improve an existing one. Review the proposed edits and verify the outcome. | Time waiting for all required checks and for verified delivery, runner minutes, cost and failures that escape. |
+| Better CI/CD | Trace recurring waits to code, tests, builds or release dependencies. Refactor the software or redesign the pipeline so routine changes require less work. | Across representative changes, compare required checks, rebuilds, coordinated releases, time to verified delivery, runner cost and escaped defects. |
 | Safer refactoring and rebuilding | Replace an implementation while keeping behavior, stored data and callers working. | Old and new behavior agree where required, planted faults are detected, recovery works and subsequent changes are easier. |
+
+Report evidence for each goal separately. Mark gaps **unmeasured**. Finishing one feature
+sooner measures development speed. To claim faster CI/CD, [compare later changes](verification-plan.md#does-the-design-make-routine-delivery-faster)
+across the project. A refactor can take longer up front and repay that cost many times.
 
 For each proposal, name the developer's problem, the current baseline, the smallest change
 worth trying and what would make us discard it. Keep improvements that demonstrate a useful
@@ -61,26 +70,30 @@ several browser and setup repairs. The other build spent nearly five minutes wai
 startup and ran some checks while still editing. The implementations and machine load
 differed. One pair cannot tell us how much time AnaxiGraph saved.
 
-1. **Find a useful first failure.** 1.2 found the library but missed its best consumer
-   test. It also rejected a real plan over 30 files. [1.3](releases/1.3.0.md) searches
-   tests separately, points to external imports and accepts 100 files. Repeat the original
-   task once from the same commits. Count setup, time to a failing behavior test, repairs,
-   time to the working customer journey and full verification. Check what the agent used.
+1. **Find dependencies that make future delivery expensive.** In a repeat of the task,
+   [1.3](releases/1.3.0.md) surfaced a useful consumer test. The agent finished locally
+   sooner but made the library's integration code import a new application module.
+   The final package report missed it. Neither design has measured follow-up CI/CD results.
+   Show the dependency before implementation when the plan reveals it, check the actual
+   imports afterward and explain which changes would force a coordinated release.
+   Compare the design with a refactor that keeps application details with their owner.
 2. **Prevent one expensive repeat.** Get a focused browser case, package installation,
    test collection and inventory checks working before the long suite. Check that a broken
    dependency or missing test is caught early. Rebuild from the final commits and require
    the same consumer checks. Record edits made while tests ran and identify which evidence
    still applies. If the advice adds time without catching a mistake, simplify it.
-3. **Shorten the longest required wait.** Use the [December research](agent-workflows-and-ci-2026-12-28.md)
-   to identify a fully independent check that runs late. Propose one reversible scheduling
-   change to its owner. After approval compare ten pushes against the prior baseline.
-   Aim for 25% less median wait with the same checks. Include runner minutes, queue time,
-   repairs, escaped defects and time to verified delivery. Keep the current pipeline if
-   correctness or cost gets worse without an agreed tradeoff.
+3. **Shorten recurring waits.** Use the [December research](agent-workflows-and-ci-2026-12-28.md)
+   to trace the longest required sequence across typical changes. If unnecessary coupling
+   forces repeated work, address the dependency. If independent checks wait on each other,
+   propose a reversible scheduling change. After approval measure ten comparable pushes
+   against the prior baseline. Aim for 25% less median wait with the same checks.
+   Include runner minutes, queue time, repairs, escaped defects and time to verified
+   delivery. Reject regressions in correctness. Make any cost increase explicit.
 
 Before drawing a general conclusion, compare fresh paired tasks with the same model,
 machine resources and starting state. Alternate the order. Keep full tests and count
-failed attempts. Require a correct result sooner with no extra repairs.
+failed attempts. For a development speed claim, require a correct result sooner with
+no extra repairs. Report the initial effort and subsequent delivery costs separately.
 
 ### Earlier backlog
 

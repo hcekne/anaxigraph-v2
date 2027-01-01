@@ -5,6 +5,38 @@ are proposed trials. Each section names the evidence we already have and the tes
 AnaxiGraph reads source and proposes changes. The developer, coding agent or CI runs the
 project and supplies results. Keep that boundary even in a generated pipeline.
 
+## Does the design make routine delivery faster?
+
+Evaluate [all four product goals](roadmap.md#how-we-choose-work) on the software the
+agent helps build. Record time to deliver the initial feature separately. The following
+comparison tests what work the design creates on the next changes.
+
+1. **Find a recurring cost.** Sample common changes from the project's history, including
+   unrelated work. Trace a repeated wait from the changed code through its dependencies,
+   required tests, builds and deployments. Record what actually ran and why. For a new
+   project, use representative tasks and label the expected frequency as an assumption.
+2. **Compare designs.** For example, a library imports a private application module to
+   read activity. Can the application supply the result through a small public contract
+   instead? Record whether AnaxiGraph identifies the dependency, explains the cost and
+   proposes a workable alternative. Compare both designs under the same pipeline first.
+   Measure any subsequent workflow change separately.
+3. **Try unseen changes on both designs.** Rename the application's private helper,
+   replace a library implementation, change the shared contract and edit an unrelated
+   component. Check which changes force a second repository to change, tests to run,
+   packages to rebuild or releases to move together. Exercise supported old and new
+   consumers and rollback. Break the shared contract deliberately and verify that the
+   required checks catch it. Keep the full reference suite and all delivery safeguards.
+4. **Report the recurring effect.** For each change type compare time to first useful
+   failure, repairs, elapsed wait for required checks, runner minutes, rebuilds,
+   coordinated deployments and time to verified delivery. Report typical and slow
+   runs, sample counts and escaped defects. Weight by how often each change occurs
+   and show the one-time refactoring cost separately. State when savings would repay it.
+
+If the code is easier to change but CI still rebuilds everything, report that distinction
+and identify the remaining cause. Smaller [test reach](roadmap.md#how-we-choose-work)
+alone cannot establish shorter waits. Where delivery was never exercised, record it as
+unmeasured. See also [rebuild and compatibility checks](#make-a-rebuild-safe-and-the-next-change-cheaper).
+
 ## Start with a faster pipeline that runs every check
 
 **First deliverable.** Given a workflow and its run history, produce one proposed edit, the
